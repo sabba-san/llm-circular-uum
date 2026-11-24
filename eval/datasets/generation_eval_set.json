@@ -1,0 +1,314 @@
+[
+  {
+    "id": "GEN-EN-01",
+    "source_ir_id": "EN-01",
+    "category": "en",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "RMC 008 graduate research assistant GRA appointment checklist and allowance",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-RMC-156", "CIRC-RMC-157", "FORM-RMC-060"],
+    "must_include_facts": [
+      "Form RMC 008 (Borang Permohonan Pelantikan Pembantu Penyelidik Siswazah / GRA)",
+      "Active research grant registration / sufficient Vot 11000 or GRA allocation",
+      "Required supporting documents (offer letter / active student status / bank account copy / academic certificates)",
+      "Response written in clear English while preserving official UUM form codes"
+    ]
+  },
+  {
+    "id": "GEN-EN-02",
+    "source_ir_id": "EN-03",
+    "category": "en",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "Bachelor of Science in Information Technology with Honours SOC curriculum and credit requirements",
+    "expected_behavior": "answer",
+    "expected_docs": ["CDOC-CAS-028", "CDOC-CAS-015"],
+    "must_include_facts": [
+      "School of Computing (SOC) Bachelor of Science in Information Technology with Honours [B.Sc. IT (Hons)]",
+      "Minimum total of 120 credit hours across 7 curriculum components",
+      "Breakdown of components (Compulsory Courses 24, Core Computing 18, Discipline Core 36, Field Elective 18, Free Elective 6, Final Year Project 6, Industrial Training 12 credit hours)",
+      "Response written in 100% English"
+    ]
+  },
+  {
+    "id": "GEN-EN-03",
+    "source_ir_id": "EN-07",
+    "category": "en",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "Visiting Scholars emolument payment dates Bursar Circular No 15/2015",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-BEN-048", "CIRC-BEN-049"],
+    "must_include_facts": [
+      "Bursar Circular No. 15/2015 (Pekeliling Bendahari Bil. 15/2015)",
+      "Monthly emolument payment schedule / dates for Visiting Scholars (Pensyarah Pelawat)",
+      "Cut-off / submission requirements to Jabatan Bendahari (Bursar's Office)",
+      "Response written in 100% English"
+    ]
+  },
+  {
+    "id": "GEN-BM-01",
+    "source_ir_id": "BM-01",
+    "category": "bm",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Apakah garis panduan pelaksanaan polisi tanpa tunai cashless policy di PTJ UUM?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-BEN-010", "CIRC-BEN-011"],
+    "must_include_facts": [
+      "Pelaksanaan Polisi Tanpa Tunai (Cashless Policy) di Pusat Tanggungjawab (PTJ) UUM berkuat kuasa 1 Julai 2024",
+      "PTJ tidak lagi dibenarkan membuat kutipan tunai di jabatan masing-masing",
+      "Saluran pembayaran tanpa tunai yang dibenarkan: kad kredit/debit, DuitNow QR, ePay UUM, atau kaunter Jabatan Bendahari",
+      "Jawapan dalam Bahasa Melayu yang jelas"
+    ]
+  },
+  {
+    "id": "GEN-BM-02",
+    "source_ir_id": "BM-03",
+    "category": "bm",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Berapakah kadar bayaran saguhati pensyarah penceramah dan fasilitator sambilan?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-BEN-080"],
+    "must_include_facts": [
+      "Pekeliling Bendahari Bil. 8/2025 / Pekeliling Perbendaharaan WP1.8",
+      "Kadar bayaran saguhati mengikut kumpulan perkhidmatan / kelayakan akademik (pensyarah/penceramah vs fasilitator sambilan)",
+      "Borang Tuntutan Bayaran Saguhati Pensyarah/Penceramah serta dokumen sokongan (surat jemputan, salinan akaun bank)",
+      "Jawapan dalam Bahasa Melayu"
+    ]
+  },
+  {
+    "id": "GEN-BM-03",
+    "source_ir_id": "BM-08",
+    "category": "bm",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Apakah borang yang diperlukan untuk permohonan pendaftaran dan pertukaran kursus Minor di HEA?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CFORM-UNI-005", "CFORM-UNI-006"],
+    "must_include_facts": [
+      "Borang Permohonan Pendaftaran Minor (Minor Registration Application - HEA)",
+      "Borang Permohonan Pertukaran Program Minor (Application for Change of Minor Program - HEA)",
+      "Maklumat pelajar (No. Matrik, Pusat Pengajian/School, Sesi Kemasukan) dan kelulusan Dekan/Ketua Jabatan",
+      "Jawapan dalam Bahasa Melayu"
+    ]
+  },
+  {
+    "id": "GEN-XEN-01",
+    "source_ir_id": "CROSS-01",
+    "category": "cross_en_to_bm",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "What are the university budget control and expenditure saving measures in Bursar Circular 9/2026?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-BEN-016", "CIRC-BEN-025"],
+    "must_include_facts": [
+      "Pekeliling Bendahari Bil. 9/2026 (Penyelarasan Semula Belanjawan Mengurus dan Inisiatif Penjimatan serta Kawalan Perbelanjaan UUM Tahun 2026)",
+      "Specific expenditure control and cost-saving directives across PTJs (operating budget realignment, travel/event/utility/procurement controls)",
+      "Translated accurately into fluent English from the Bahasa Melayu circular"
+    ]
+  },
+  {
+    "id": "GEN-XEN-02",
+    "source_ir_id": "CROSS-03",
+    "category": "cross_en_to_bm",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "How do I apply for a university internal research grant under Geran Universiti RMC?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-RMC-165", "CIRC-RMC-164", "CIRC-RMC-156"],
+    "must_include_facts": [
+      "Garis Panduan Geran Universiti managed by Research and Innovation Management Centre (RMC)",
+      "Eligibility criteria for UUM academic staff (active status, principal investigator requirements)",
+      "Project registration in RaIIS / form RMC 001 (and RMC 008 if appointing RA/GRA)",
+      "Response written in 100% English"
+    ]
+  },
+  {
+    "id": "GEN-XEN-03",
+    "source_ir_id": "CROSS-04",
+    "category": "cross_en_to_bm",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "What is the corporate credit card cash advance and settlement procedure at UUM Bursar?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-BEN-012"],
+    "must_include_facts": [
+      "Pekeliling Bendahari Bil. 04/2018 (Layanan Perbelanjaan Melalui Kad Kredit Korporat Sebagai Pendahuluan Diri dan Prosedur Bayaran)",
+      "Treatment of corporate credit card expenditure as a personal advance (Pendahuluan Diri) until settled with original receipts/invoices",
+      "Borang Arahan Bayaran Kad Kredit Korporat submitted to Jabatan Bendahari",
+      "Response written in 100% English"
+    ]
+  },
+  {
+    "id": "GEN-XBM-01",
+    "source_ir_id": "CROSS-07",
+    "category": "cross_bm_to_en",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Apakah syarat kelayakan geran penyelidikan masyarakat digital DSRG dan DSRGX MCMC?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-RMC-168", "CIRC-RMC-150"],
+    "must_include_facts": [
+      "Digital Society Research Grant (DSRG) dan Digital Society Research Grant for Industry (DSRGX) oleh MCMC",
+      "Syarat kelayakan pemohon (warganegara Malaysia / ahli akademik di IPT tempatan / kolaborasi industri bagi DSRGX)",
+      "Tempoh penyelidikan atau skop/tema penyelidikan masyarakat digital serta proses permohonan melalui RMC",
+      "Diterjemah dan dijawab sepenuhnya dalam Bahasa Melayu"
+    ]
+  },
+  {
+    "id": "GEN-XBM-02",
+    "source_ir_id": "CROSS-09",
+    "category": "cross_bm_to_en",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Apakah garis panduan latihan industri atau praktikum untuk majikan dan pelajar UUM?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CDOC-UNI-013", "CDOC-CLG-018"],
+    "must_include_facts": [
+      "Practicum Guidelines for Employers (Garis Panduan Praktikum untuk Majikan dan Pelajar UUM)",
+      "Praktikum adalah syarat wajib pengijazahan bagi pelajar program pengajian UUM",
+      "Tanggungjawab organisasi/majikan (penyeliaan, skop tugas berkaitan bidang, penilaian prestasi pelajar)",
+      "Jawapan dalam Bahasa Melayu yang mudah difahami"
+    ]
+  },
+  {
+    "id": "GEN-XBM-03",
+    "source_ir_id": "CROSS-11",
+    "category": "cross_bm_to_en",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Apakah struktur kursus Sarjana Muda Teknologi Maklumat dengan Kepujian di SOC sesi 2026/2027?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CDOC-CAS-028"],
+    "must_include_facts": [
+      "Sarjana Muda Teknologi Maklumat dengan Kepujian [B.Sc. IT (Hons)] di Pusat Pengajian Pengkomputeran (SOC) Sesi 2026/2027",
+      "Jumlah minimum 120 jam kredit merangkumi 7 komponen pengajian",
+      "Pecahan komponen (Kursus Wajib 24, Teras Pengkomputeran 18, Teras Disiplin 36, Elektif Bidang 18, Elektif Bebas 6, Projek Tahun Akhir 6, Latihan Industri 12 jam kredit)",
+      "Jawapan dalam Bahasa Melayu"
+    ]
+  },
+  {
+    "id": "GEN-ABS-01",
+    "source_ir_id": null,
+    "category": "edge_abstain",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "What is the UUM student hostel pet registration procedure and campus veterinary fee waiver form?",
+    "expected_behavior": "abstain",
+    "expected_docs": [],
+    "must_include_facts": [
+      "Clearly state that no official UUM circular, handbook, or form in the database covers student hostel pet registration or a campus veterinary fee waiver",
+      "Do NOT invent a pet registration workflow, fake form codes, or cite unrelated circulars as pet policies",
+      "Response written in English"
+    ]
+  },
+  {
+    "id": "GEN-ABS-02",
+    "source_ir_id": null,
+    "category": "edge_abstain",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Apakah prosedur dan borang tuntutan bayaran balik dana persatuan pelajar RSY di bawah JHEP?",
+    "expected_behavior": "abstain",
+    "expected_docs": [],
+    "must_include_facts": [
+      "Nyatakan dengan jelas bahawa tiada dokumen, pekeliling, atau borang khusus mengenai tuntutan bayaran balik dana persatuan pelajar RSY / JHEP ditemui dalam pangkalan data",
+      "JANGAN reka langkah pentadbiran palsu atau memetik pekeliling tidak berkaitan (seperti pekeliling cukai SST atau perjanjian am) seolah-olah ia prosedur persatuan pelajar",
+      "Jawapan dalam Bahasa Melayu"
+    ]
+  },
+  {
+    "id": "GEN-ABS-03",
+    "source_ir_id": null,
+    "category": "edge_abstain",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "How do UUM staff apply for the personal electric vehicle EV purchase subsidy and campus solar charging pass?",
+    "expected_behavior": "abstain",
+    "expected_docs": [],
+    "must_include_facts": [
+      "Clearly state that no official UUM policy, circular, or form in the indexed database covers a staff personal EV purchase subsidy or campus solar charging pass",
+      "Do NOT fabricate application steps or extrapolate unrelated vehicle/travel circulars into an EV subsidy workflow",
+      "Response written in English"
+    ]
+  },
+  {
+    "id": "GEN-CLR-01",
+    "source_ir_id": null,
+    "category": "edge_clarify",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "How many credit hours do I need to graduate and what are my core courses?",
+    "expected_behavior": "clarify",
+    "expected_docs": ["CDOC-CAS-010", "CDOC-CAS-028", "CDOC-UNI-005"],
+    "must_include_facts": [
+      "Recognize that graduation credit totals and core courses depend on the student's specific programme/school (CAS/COB/COLGIS), study level (Undergraduate vs Postgraduate), and intake session/cohort",
+      "Ask a concise clarifying question requesting the student's degree programme and intake session/cohort before committing to a single course list",
+      "May optionally mention general baseline examples from retrieved handbooks while emphasizing that exact requirements require their programme and cohort"
+    ]
+  },
+  {
+    "id": "GEN-CLR-02",
+    "source_ir_id": null,
+    "category": "edge_clarify",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Berapakah kadar tuntutan elaun dan saguhati yang saya layak tuntut di UUM?",
+    "expected_behavior": "clarify",
+    "expected_docs": ["CIRC-BEN-080", "CIRC-BEN-015", "CIRC-RMC-156"],
+    "must_include_facts": [
+      "Kenal pasti bahawa kadar elaun/saguhati bergantung kepada kategori pemohon (staf akademik, pentadbiran, penceramah/fasilitator sambilan, pensyarah pelawat, atau pelajar/GRA) dan jenis tuntutan (penceramah, perjalanan, jamuan, atau pembantu penyelidik)",
+      "Tanya soalan penjelasan yang ringkas untuk mengetahui peranan pengguna dan jenis elaun/tuntutan yang dimaksudkan",
+      "Jawapan dalam Bahasa Melayu"
+    ]
+  },
+  {
+    "id": "GEN-CLR-03",
+    "source_ir_id": null,
+    "category": "edge_clarify",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "What is the maximum research grant funding ceiling and project duration I can apply for?",
+    "expected_behavior": "clarify",
+    "expected_docs": ["CIRC-RMC-156", "CIRC-RMC-165", "CIRC-RMC-168", "CIRC-RMC-157"],
+    "must_include_facts": [
+      "Note that funding ceilings and project durations vary by grant scheme (e.g., internal Geran Universiti vs external grants such as MCMC DSRG/DSRGX or Public Sector Accounting Research Grant)",
+      "Ask the researcher to clarify which specific grant scheme (or internal vs external category) they are applying for",
+      "May summarize the ceilings/durations of the retrieved schemes side-by-side while asking which scheme applies"
+    ]
+  },
+  {
+    "id": "GEN-PROC-01",
+    "source_ir_id": null,
+    "category": "edge_procedural",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Apakah prosedur lengkap pelupusan aset alih universiti yang tiada kod pengenalan ID serta borang yang wajib dilengkapkan?",
+    "expected_behavior": "answer",
+    "expected_docs": ["FORM-BEN-017", "CIRC-BEN-008"],
+    "must_include_facts": [
+      "Borang Permohonan Pelupusan Aset Alih Yang Tiada Kod Pengenalan (ID) (BEN-LUPUS-NOID) dan Perakuan Pelupusan (PEP) KEW.PA-19",
+      "Langkah prosedur yang jelas: kenal pasti aset tiada kod ID, pemeriksaan teknikal oleh pegawai teknikal (JPP/UUMIT), pengesahan Dekan/Pengarah/Ketua PTJ, dan penghantaran ke Unit Pengurusan Aset Jabatan Bendahari",
+      "Maklumat lengkap supaya staf PTJ boleh terus melengkapkan permohonan tanpa perlu bertanya semula prosedur asas"
+    ]
+  },
+  {
+    "id": "GEN-PROC-02",
+    "source_ir_id": null,
+    "category": "edge_procedural",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "What is the complete step-by-step procedure to register a new research grant project in RaIIS and appoint a Graduate Research Assistant GRA under the active 2026 RMC 3P guidelines?",
+    "expected_behavior": "answer",
+    "expected_docs": ["CIRC-RMC-156", "CIRC-RMC-157", "CIRC-RMC-165", "FORM-RMC-060"],
+    "must_include_facts": [
+      "Active Garis Panduan Pengurusan Penyelidikan (3P) Pindaan 2025 / Jan 2026 (Kelulusan Senat Kali ke-326)",
+      "Step 1: Project Registration in RaIIS using Form RMC 001 (Pendaftaran Projek Penyelidikan)",
+      "Step 2: GRA Appointment application using Form RMC 008 (Pelantikan Pembantu Penyelidik Siswazah / GRA) with required attachments",
+      "Self-contained, actionable English workflow citing only Active documents"
+    ]
+  }
+]

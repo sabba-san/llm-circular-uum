@@ -1,73 +1,62 @@
-# Teammate & Friend Sync Guide: Upgrading to LLM UUM (689 Documents & 3-Pane UI)
+# Teammate Sync Guide: Updating to the 717-Document 3-Pane UI
 
-If your teammate or friend is seeing the old **"UUM Consensus"** single-page search screen with only **249 circulars/forms** (Image 1), follow this simple 1-click guide to upgrade their machine to the official **LLM UUM 3-Pane AI Copilot Platform** with **689 documents** and live PDF inspection (Image 2).
+If a teammate's machine still shows the old "UUM Consensus" single-page search screen with 249 circulars and forms, follow these steps to update their checkout to the 3-pane web application with 717 indexed documents and 13,622 chunks.
 
----
+## Why the screen looks different
 
-## 🔍 Why the Friend's Screen Was Different
+| Symptom on Teammate's Machine | Root Cause | Fix |
+| :--- | :--- | :--- |
+| Header says `UUM Consensus` instead of `UUM Guide & Forms` | Checkout is on an older git commit or branch | `git pull origin main` |
+| Catalog shows only 249 documents (175 circulars, 74 forms) | Local `data/uum_knowledge.db` was built before college documents and JUU statutes were ingested | Run `python3 scripts/ingest.py` to index all 717 documents |
+| Single-page search bar without 3-pane chat or PDF viewer | Old container image or stale server process | Rebuild with `docker compose up -d --build` or restart `uvicorn` |
 
-| Problem on Friend's Laptop | Root Cause | Fix |
-|---|---|---|
-| Screen says `UUM Consensus` instead of `LLM UUM` | Friend is on an older git commit or branch | `git pull origin main` |
-| Screen shows only `175 Circulars / 74 Forms` (249 total) | Local database `data/uum_knowledge.db` was created before college documents were added | `python3 ingest.py` updates to **689 documents** |
-| Single-page search bar without 3-pane chat or PDF viewer | Old template loaded from browser cache or old container | Rebuild container with `--build` or restart `uvicorn` |
+## Upgrade steps
 
----
+### Option A: Docker Compose
 
-## 🚀 1-Click Upgrade Instructions
-
-### Option A: Running via Docker Desktop (Recommended)
-
-Run these 3 commands inside the project folder:
+Run these commands inside the repository root:
 
 ```bash
 # 1. Fetch the latest code from GitHub
 git pull origin main
 
-# 2. Stop any existing containers
+# 2. Stop existing containers
 docker compose down
 
-# 3. Rebuild and launch the updated container
+# 3. Rebuild and start the stack
 docker compose up -d --build
 ```
 
-> **Note:** The updated `docker-entrypoint.sh` automatically detects if the database is missing the college documents and runs ingestion automatically!
+> **Note:** `scripts/docker-entrypoint.sh` checks whether `data/uum_knowledge.db` is missing college documents and runs `scripts/ingest.py` automatically on container startup.
 
-Open your browser to:
-👉 **`http://localhost:8000`**
+Open `http://localhost:8000` in your browser.
 
----
-
-### Option B: Running via Native Python (Virtual Environment)
+### Option B: Native Python virtual environment
 
 If running without Docker:
 
 ```bash
-# 1. Fetch latest code
+# 1. Fetch the latest code
 git pull origin main
 
-# 2. Activate virtual environment
-source venv/bin/activate       # On Linux/macOS
-# or: venv\Scripts\activate   # On Windows PowerShell
+# 2. Activate the virtual environment
+source venv/bin/activate       # Linux / macOS
+# or: venv\Scripts\activate   # Windows PowerShell
 
-# 3. Ingest the full 689-document catalog (takes ~5 seconds with cache)
-python3 ingest.py
+# 3. Ingest the 717-document catalog
+python3 scripts/ingest.py
 
-# 4. Launch the web server
+# 4. Start the web server
 python3 -m uvicorn web_app:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Open your browser to:
-👉 **`http://localhost:8000`**
+Open `http://localhost:8000` in your browser.
 
----
+## Verification checklist
 
-## ✅ Post-Upgrade Verification Checklist
+After loading `http://localhost:8000`, verify:
 
-Once loaded, confirm the following indicators appear:
-
-1. **Brand Title (Top Left):** `LLM UUM — Academic & Policy Intelligence`
-2. **Document Library Badge (Sidebar):** Shows **`689`** documents (includes CAS, COB, COLGIS, HEA, and PTJs).
-3. **Layout:** **3-Pane Copilot Interface** (Left Sidebar + Center AI Synthesis + Right PDF Reference Viewer).
-4. **Interactive Features:** Click any reference citation (e.g. `[Source 3 - p.1]`) to verify the PDF Inspector opens directly to the exact cited page in the right pane.
-
+1. Sidebar brand title reads `UUM Guide & Forms`.
+2. The `Documents & Forms` badge in the left sidebar shows `717`.
+3. The layout renders three panes: left navigation sidebar, center chat and synthesis view, and right sources and PDF inspector pane.
+4. Clicking an inline citation pill (such as `Source 1 · p.1`) opens the cited PDF page in the right pane.

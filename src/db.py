@@ -6,9 +6,12 @@ Supports:
 - SQLite with FTS5 (Local Zero-Config Fallback)
 """
 
+import hashlib
+import json
 import os
 import sys
 import logging
+from typing import Any
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from src.ai_provider import load_env, find_root_dir
@@ -342,42 +345,39 @@ def get_kb_health_stats(sqlite_path=None):
             con.close()
 
 
-def load_catalog_tables(sqlite_path=None):
-    """Load catalog tables as lists of dicts plus summary stats for UI dashboards."""
-    import sqlite3
+def text_hash(text: str) -> str:
+    """Compute deterministic SHA-256 hash of stripped chunk text for incremental embedding cache."""
+    return hashlib.sha256((text or "").strip().encode("utf-8")).hexdigest()
 
-    db_path = sqlite_path or get_sqlite_path()
-    if not os.path.exists(db_path):
-        return [], [], [], [], {}
 
-    con = sqlite3.connect(db_path, timeout=60.0)
-    con.row_factory = sqlite3.Row
-    try:
-        def _fetch(query):
+def load_existing_embeddings(
+    use_postgres: bool,
+    pg_con: Any = None,
+    sqlite_con: Any = None,
+) -> dict[str, list[float]]:
+    """Load cached chunk embeddings from PostgreSQL or SQLite keyed by text_hash(chunk_text)."""
+    existing: dict[str, list[float]] = {}
+    if use_postgres and pg_con is not None:
+        with pg_con.cursor() as cur:
+            cur.execute("SELECT chunk_text, embedding FROM document_chunks WHERE embedding IS NOT NULL;")
+            for row in cur.fetchall():
+                if row[0] and row[1]:
+                    existing[text_hash(row[0])] = row[1]
+    elif sqlite_con is not None:
+        cur = sqlite_con.cursor()
+        cur.execute(
+            "SELECT chunk_text, embedding_json "
+            "FROM document_chunks WHERE length(embedding_json) > 100;"
+        )
+        for ctext, emb_json in cur.fetchall():
+            if not ctext:
+                continue
             try:
-                return [dict(r) for r in con.execute(query).fetchall()]
-            except sqlite3.OperationalError:
-                return []
+                existing[text_hash(ctext)] = json.loads(emb_json)
+            except (ValueError, TypeError) as exc:
+                logger.debug(f"Skipping invalid cached embedding: {exc}")
+    return existing
 
-        circ_rows = _fetch("SELECT * FROM circulars ORDER BY department, status, year DESC;")
-        form_rows = _fetch("SELECT * FROM required_documents_forms ORDER BY department, form_code;")
-        college_doc_rows = _fetch("SELECT * FROM college_documents ORDER BY college, school, academic_session DESC;")
-        college_form_rows = _fetch("SELECT * FROM college_forms ORDER BY college, school, form_code;")
-
-        health = get_kb_health_stats(db_path)
-        docs = health.get("documents", {})
-        stats = {
-            "total_circulars": len(circ_rows),
-            "active_circulars": docs.get("active_circulars", 0),
-            "superseded_circulars": docs.get("superseded_circulars", 0),
-            "total_forms": len(form_rows),
-            "total_college_docs": len(college_doc_rows),
-            "total_college_forms": len(college_form_rows),
-            "total_chunks": health.get("chunks", 0),
-        }
-        return circ_rows, form_rows, college_doc_rows, college_form_rows, stats
-    finally:
-        con.close()
 
 def init_database():
     db_url = os.environ.get("DATABASE_URL", "").strip()

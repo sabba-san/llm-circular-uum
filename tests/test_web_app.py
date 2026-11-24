@@ -112,3 +112,188 @@ def test_ask_response_language_and_clean_fallback(monkeypatch):
     assert ms_data["language"] == "ms"
     assert "GEMINI_API_KEY" not in ms_data["answer"]
     assert ".env" not in ms_data["answer"]
+
+
+def test_form_checklist_and_official_docx_fill_endpoints(monkeypatch):
+    """Verify /api/form-template/{id}, /api/form-fill-official, and /api/form-autofill."""
+    import io
+    import zipfile
+
+    _disable_llm_keys(monkeypatch)
+    client = TestClient(web_app.app)
+
+    # 1. Fetch curated Grant Form checklist & fillable flag
+    tpl_resp = client.get("/api/form-template/FORM-RMC-073")
+    assert tpl_resp.status_code == 200
+    tpl = tpl_resp.json()
+    assert tpl["doc_id"] == "FORM-RMC-073"
+    assert tpl["form_code"] == "RMC-APP-GU"
+    assert tpl["fillable"] is True
+    assert len(tpl["steps"]) >= 3
+    assert len(tpl["checklist"]) >= 4
+
+    # 2. Non-mapped PDF form returns fillable=False and HTTP 400 on /api/form-fill-official
+    pdf_tpl = client.get("/api/form-template/FORM-BEN-051")
+    assert pdf_tpl.status_code == 200
+    assert pdf_tpl.json()["fillable"] is False
+
+    bad_fill = client.post(
+        "/api/form-fill-official",
+        json={"doc_id": "FORM-BEN-051", "values": {"applicant_name": "Test"}},
+    )
+    assert bad_fill.status_code == 400
+
+    # 3. Fill into the official Grant .docx and verify official ZIP parts + typed values
+    gen_resp = client.post(
+        "/api/form-fill-official",
+        json={
+            "doc_id": "FORM-RMC-073",
+            "values": {
+                "project_title": "Smart Campus Document Automation",
+                "leader_name": "Dr. Siti Aminah",
+                "school": "SOC, UUM CAS",
+            },
+        },
+    )
+    assert gen_resp.status_code == 200
+    assert (
+        gen_resp.headers["content-type"]
+        == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    )
+    disp = gen_resp.headers["content-disposition"]
+    assert "attachment;" in disp
+    assert "_filled.docx" in disp
+    assert "/" not in disp.split("filename=")[1].split(";")[0]
+
+    with zipfile.ZipFile(io.BytesIO(gen_resp.content), "r") as zf:
+        xml_body = zf.read("word/document.xml").decode("utf-8")
+        assert "Smart Campus Document Automation" in xml_body
+        assert "Dr. Siti Aminah" in xml_body
+        assert "TITLE OF PROPOSED RESEARCH" in xml_body
+
+    # 4. Offline auto-fill returns HTTP 200 with empty dict cleanly
+    auto_resp = client.post(
+        "/api/form-autofill",
+        json={"doc_id": "FORM-RMC-073", "context_text": "Applying for university grant in SOC"},
+    )
+    assert auto_resp.status_code == 200
+    assert auto_resp.json() == {"doc_id": "FORM-RMC-073", "values": {}}
+
+
+def test_word_mcp_http_endpoints_and_preview_filled(tmp_path):
+    """Verify /api/mcp/word/info, /api/mcp/word JSON-RPC 2.0 (including output_path block), and /api/form-preview-filled."""
+    client = TestClient(web_app.app)
+
+    # 1. MCP info endpoint
+    info = client.get("/api/mcp/word/info")
+    assert info.status_code == 200
+    info_data = info.json()
+    assert info_data["status"] == "ok"
+    assert info_data["allow_disk_output_http"] is False
+    tool_names = {t["name"] for t in info_data["tools"]}
+    assert {"word_list_fillable_forms", "word_inspect_docx", "word_fill_uum_form"}.issubset(tool_names)
+
+    # 2. MCP JSON-RPC initialize & tools/list
+    init_resp = client.post(
+        "/api/mcp/word",
+        json={
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+        },
+    )
+    assert init_resp.status_code == 200
+    assert init_resp.json()["result"]["serverInfo"]["name"] == "uum-msword-mcp"
+
+    # 3. Safeguard 1: HTTP MCP MUST reject output_path
+    reject_resp = client.post(
+        "/api/mcp/word",
+        json={
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+                "name": "word_fill_uum_form",
+                "arguments": {
+                    "doc_id": "FORM-RMC-060",
+                    "values": {"candidate_name": "Test RA"},
+                    "output_path": str(tmp_path / "should_not_exist.docx"),
+                },
+            },
+        },
+    )
+    assert reject_resp.status_code == 200
+    assert reject_resp.json()["error"]["code"] == -32602
+    assert not (tmp_path / "should_not_exist.docx").exists()
+
+    # 4. In-memory live preview endpoint (/api/form-preview-filled)
+    prev_resp = client.post(
+        "/api/form-preview-filled",
+        json={
+            "doc_id": "FORM-RMC-060",
+            "values": {
+                "candidate_name": "Abbas Abu Dzarr",
+                "school": "SOC",
+                "qualification": "Ijazah Sarjana Muda / Bachelor's Degree",
+            },
+        },
+    )
+    assert prev_resp.status_code == 200
+    prev_data = prev_resp.json()
+    assert prev_data["doc_id"] == "FORM-RMC-060"
+    assert len(prev_data["report"]["filled"]) >= 3
+    assert len(prev_data["report"]["auto_propagated"]) >= 1
+    assert len(prev_data["sections_preview"]) >= 5
+
+
+def test_form_extract_file_endpoint_binary_multipart_and_validation(monkeypatch):
+    """Verify POST /api/form-extract-file handles binary X-File-Name uploads (Docker-safe), multipart, and missing python-multipart."""
+    import starlette.requests
+
+    client = TestClient(web_app.app)
+
+    # 1. Dependency-free raw binary upload (exact path used by static/app.js, works without python-multipart)
+    bin_resp = client.post(
+        "/api/form-extract-file",
+        headers={
+            "Content-Type": "application/octet-stream",
+            "X-File-Name": "My%20Resume%202026.txt",
+        },
+        content=b"Dr. Ahmad Faiz\nSchool of Computing UUM\nEmail: faiz@uum.edu.my",
+    )
+    assert bin_resp.status_code == 200
+    bin_data = bin_resp.json()
+    assert bin_data["filename"] == "My Resume 2026.txt"
+    assert "Dr. Ahmad Faiz" in bin_data["text"]
+
+    # 2. Multipart .txt upload
+    ok_resp = client.post(
+        "/api/form-extract-file",
+        files={"file": ("candidate_cv.txt", b"Abbas Abu Dzarr\nBSc Computer Science UUM\nEmail: abbas@uum.edu.my", "text/plain")},
+    )
+    assert ok_resp.status_code == 200
+    data = ok_resp.json()
+    assert data["filename"] == "candidate_cv.txt"
+    assert "Abbas Abu Dzarr" in data["text"]
+    assert data["char_count"] > 10
+
+    # 3. Regression: if python-multipart is absent (e.g. minimal Docker container), multipart returns clean JSON 400 (never 500)
+    monkeypatch.setattr(starlette.requests, "parse_options_header", None)
+    no_mp_resp = client.post(
+        "/api/form-extract-file",
+        headers={"Content-Type": "multipart/form-data; boundary=----abc"},
+        content=b"------abc--\r\n",
+    )
+    assert no_mp_resp.status_code == 400
+    assert "error" in no_mp_resp.json()
+
+    # 4. Unsupported file type rejected with HTTP 400
+    bad_resp = client.post(
+        "/api/form-extract-file",
+        headers={"Content-Type": "application/octet-stream", "X-File-Name": "script.sh"},
+        content=b"#!/bin/sh\necho hi",
+    )
+    assert bad_resp.status_code == 400
+    assert "Unsupported file type" in bad_resp.json()["error"]
+

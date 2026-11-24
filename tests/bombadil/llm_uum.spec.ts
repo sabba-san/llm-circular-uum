@@ -21,22 +21,27 @@ const canSubmitDomainQuery = extract((state) => {
     return false;
   }
   const hasSpinner = doc.querySelector(".spinner-inline") !== null;
-  const submitBtn = doc.getElementById("btnSubmitQuery") as HTMLButtonElement | null;
+  const submitBtn = doc.getElementById("btnSubmitQuery");
   const queryInput = doc.getElementById("queryInput");
-  return !hasSpinner && Boolean(queryInput) && Boolean(submitBtn && !submitBtn.disabled);
+  const isBtnReady = submitBtn instanceof HTMLButtonElement && !submitBtn.disabled;
+  return !hasSpinner && Boolean(queryInput) && isBtnReady;
 });
 
 const runDomainQuery = registerCustomAction(
   "submitDomainQuery",
   async (document: Document, _window: Window, query: string) => {
     const viewSearch = document.getElementById("viewSearch");
-    const navSearch = document.getElementById("navSearch") as HTMLElement | null;
+    const navSearch = document.getElementById("navSearch");
     if (viewSearch?.classList.contains("hidden") && navSearch) {
       navSearch.click();
     }
-    const input = document.getElementById("queryInput") as HTMLTextAreaElement | null;
-    const submitBtn = document.getElementById("btnSubmitQuery") as HTMLButtonElement | null;
-    if (input && submitBtn && !submitBtn.disabled) {
+    const input = document.getElementById("queryInput");
+    const submitBtn = document.getElementById("btnSubmitQuery");
+    if (
+      input instanceof HTMLTextAreaElement &&
+      submitBtn instanceof HTMLButtonElement &&
+      !submitBtn.disabled
+    ) {
       input.value = query;
       input.dispatchEvent(new Event("input", { bubbles: true }));
       submitBtn.click();
@@ -60,19 +65,22 @@ export const domainQueryActions = actions(() => {
 // Invariant 1 extractor: HTTP 5xx server errors across navigation & fetch resources
 const httpServerErrorsCount = extract((state) => {
   const perf = state.window.performance;
-  if (!perf || typeof perf.getEntriesByType !== "function") return 0;
+  if (!perf || !("getEntriesByType" in perf)) return 0;
 
   let count5xx = 0;
+  // SAFETY: getEntriesByType("navigation") returns PerformanceNavigationTiming entries per W3C Navigation Timing L2.
   const navEntries = perf.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   for (const entry of navEntries) {
-    if (typeof entry.responseStatus === "number" && entry.responseStatus >= 500) {
+    if (entry.responseStatus !== undefined && entry.responseStatus >= 500) {
       count5xx += 1;
     }
   }
+  // SAFETY: getEntriesByType("resource") returns PerformanceResourceTiming entries per W3C Resource Timing L2.
   const resEntries = perf.getEntriesByType("resource") as PerformanceResourceTiming[];
   for (const entry of resEntries) {
+    // SAFETY: Chromium PerformanceResourceTiming entries expose an optional numeric responseStatus field.
     const status = (entry as PerformanceResourceTiming & { responseStatus?: number }).responseStatus;
-    if (typeof status === "number" && status >= 500) {
+    if (status !== undefined && status >= 500) {
       count5xx += 1;
     }
   }
@@ -83,15 +91,15 @@ const httpServerErrorsCount = extract((state) => {
 const isSearchInFlight = extract((state) => {
   const doc = state.document;
   const hasSpinner = doc.querySelector(".spinner-inline") !== null;
-  const submitBtn = doc.getElementById("btnSubmitQuery") as HTMLButtonElement | null;
-  const isBtnDisabled = Boolean(submitBtn?.disabled);
+  const submitBtn = doc.getElementById("btnSubmitQuery");
+  const isBtnDisabled = submitBtn instanceof HTMLButtonElement && submitBtn.disabled;
   return hasSpinner || isBtnDisabled;
 });
 
 // Invariant 3 extractors: clicking .btn-inspect-doc on a reference card populates #rightPane
 const inspectClicked = extract((state) => {
   const act = state.lastAction;
-  if (!act || typeof act !== "object" || !("Click" in act)) return false;
+  if (!act || !(act instanceof Object) || !("Click" in act)) return false;
   const fp = act.Click.fingerprint;
   const text = (fp.textContent || "").trim();
   const hasRefCards = state.document.querySelectorAll("#refsCardsList .ref-card").length > 0;
@@ -125,11 +133,12 @@ const savedStateConsistent = extract((state) => {
     return true;
   }
 
-  let savedItems: unknown[] = [];
+  let savedCount = 0;
   try {
     const raw = win.localStorage.getItem("uum_saved_items");
-    savedItems = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(savedItems)) return false;
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return false;
+    savedCount = parsed.length;
   } catch {
     return false;
   }
@@ -138,7 +147,7 @@ const savedStateConsistent = extract((state) => {
   if (!badgeEl) return true;
 
   const badgeCount = Number((badgeEl.textContent || "0").trim());
-  if (badgeCount !== savedItems.length) return false;
+  if (badgeCount !== savedCount) return false;
 
   const viewSaved = doc.getElementById("viewSaved");
   const savedListEl = doc.getElementById("savedList");
@@ -147,8 +156,8 @@ const savedStateConsistent = extract((state) => {
   if (isViewSavedVisible && savedListEl) {
     const domCardsCount = savedListEl.querySelectorAll(".catalog-item-card").length;
     const hasEmptyState = savedListEl.querySelector(".refs-empty-state") !== null;
-    if (domCardsCount !== savedItems.length) return false;
-    if (savedItems.length === 0 && !hasEmptyState) return false;
+    if (domCardsCount !== savedCount) return false;
+    if (savedCount === 0 && !hasEmptyState) return false;
   }
 
   return true;

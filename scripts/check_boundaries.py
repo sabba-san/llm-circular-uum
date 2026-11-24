@@ -9,23 +9,27 @@ Rules:
   B004: No silent 'except Exception: pass' in src/, web_app.py, or app.py.
   B005: Every subprocess.run(...) call must pass an explicit timeout= keyword.
   B006: Frontend JavaScript syntax check via `node --check static/app.js`.
+  B007: JS/TS anti-slop rules on static/app.js and tests/bombadil/llm_uum.spec.ts
+        (no-array-filter-map, no-runtime-typeof, no-known-value-widening,
+         require-safety-comment-for-type-assertion).
 """
 
 import ast
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WEB_UI_FILES = {"web_app.py", "app.py"}
+WEB_UI_FILES = {"web_app.py"}
 DB_DRIVERS = {"sqlite3", "psycopg2"}
 UI_FRAMEWORKS = {"starlette", "uvicorn", "streamlit"}
 
 
 def iter_python_files():
     targets = []
-    for root_file in ("web_app.py", "app.py", "pipeline.py", "ingest.py", "ask.py", "sort.py"):
+    for root_file in ("web_app.py",):
         p = os.path.join(ROOT_DIR, root_file)
         if os.path.isfile(p):
             targets.append(root_file)
@@ -125,17 +129,71 @@ def check_js_syntax():
     return []
 
 
+def check_js_ts_anti_slop():
+    errors = []
+    targets = ["static/app.js", "tests/bombadil/llm_uum.spec.ts"]
+    filter_map_re = re.compile(r"\.(?:filter|map)\s*\([^;]*?\)\s*\.(?:map|filter)\s*\(", re.DOTALL)
+    typeof_re = re.compile(r"\btypeof\s+([A-Za-z0-9_$.]+)\s*([!=]==?)\s*(['\"][A-Za-z]+['\"])")
+    widening_re = re.compile(r"\b(?:let|const|var)\s+[A-Za-z0-9_$]+\s*:\s*unknown\[\]\s*=\s*\[\s*\]")
+    ts_as_re = re.compile(r"\bas\s+(?!const\b)[A-Z][A-Za-z0-9_<>|\[\]\s&?:{}]*")
+
+    for rel_path in targets:
+        full_path = os.path.join(ROOT_DIR, rel_path)
+        if not os.path.isfile(full_path):
+            continue
+        with open(full_path, "r", encoding="utf-8") as f:
+            source = f.read()
+        lines = source.splitlines()
+
+        for m in filter_map_re.finditer(source):
+            lineno = source[: m.start()].count("\n") + 1
+            errors.append(
+                f"B007 (anti-slop/no-array-filter-map) {rel_path}:{lineno}: "
+                f"Disallowed consecutive .filter().map() / .map().filter() pass; use a single-pass helper."
+            )
+
+        for idx, line in enumerate(lines, 1):
+            stripped = line.strip()
+            if stripped.startswith("//") or stripped.startswith("*"):
+                continue
+
+            for m in typeof_re.finditer(line):
+                rhs = m.group(3).strip("'\"")
+                if rhs != "undefined":
+                    errors.append(
+                        f"B007 (anti-slop/no-runtime-typeof) {rel_path}:{idx}: "
+                        f"Disallowed runtime typeof check ({m.group(0)}); decode or narrow at the boundary."
+                    )
+
+            if widening_re.search(line):
+                errors.append(
+                    f"B007 (anti-slop/no-known-value-widening) {rel_path}:{idx}: "
+                    f"Explicit unknown[] annotation on empty array literal discards type evidence."
+                )
+
+            if rel_path.endswith(".ts") and ts_as_re.search(line):
+                prev_line = lines[idx - 2].strip() if idx >= 2 else ""
+                if "SAFETY:" not in line and "SAFETY:" not in prev_line:
+                    errors.append(
+                        f"B007 (anti-slop/require-safety-comment-for-type-assertion) {rel_path}:{idx}: "
+                        f"TypeScript 'as' assertion requires an adjacent '// SAFETY: <invariant>' comment or instanceof narrowing."
+                    )
+
+    return errors
+
+
 def main():
     all_errors = []
     for rel_path in iter_python_files():
         all_errors.extend(check_file(rel_path))
     all_errors.extend(check_js_syntax())
+    all_errors.extend(check_js_ts_anti_slop())
 
     if all_errors:
         for err in all_errors:
             print(err)
         sys.exit(1)
-    print(f"All boundary checks passed (B001-B006 across {len(iter_python_files())} Python files + static/app.js)")
+    print(f"All boundary checks passed (B001-B007 across {len(iter_python_files())} Python files + JS/TS anti-slop)")
 
 
 if __name__ == "__main__":

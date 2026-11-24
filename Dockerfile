@@ -32,11 +32,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . /app
 
 # Ensure volume mount target directories exist and make entrypoint executable
-RUN mkdir -p /app/data /app/circular_forms && chmod +x /app/docker-entrypoint.sh
+RUN mkdir -p /app/data /app/circular_forms && chmod +x /app/scripts/docker-entrypoint.sh
 
-# Expose web server ports (8000: Starlette SPA, 8501: Streamlit Dashboard)
-EXPOSE 8000 8501
+# Expose web server port (8000: Starlette 3-Pane SPA)
+EXPOSE 8000
 
 # Run entrypoint
-ENTRYPOINT ["/app/docker-entrypoint.sh"]
+ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]
 

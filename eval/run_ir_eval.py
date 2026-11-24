@@ -17,8 +17,8 @@ if ROOT_DIR not in sys.path:
 
 from src.search import UUMAssistant
 
-EVAL_SET_PATH = os.path.join(ROOT_DIR, "eval", "bilingual_eval_set.json")
-RESULTS_PATH = os.path.join(ROOT_DIR, "eval", "baseline_results.json")
+EVAL_SET_PATH = os.path.join(ROOT_DIR, "eval", "datasets", "bilingual_eval_set.json")
+RESULTS_PATH = os.path.join(ROOT_DIR, "eval", "results", "baseline_results.json")
 SQLITE_DB = os.path.join(ROOT_DIR, "data", "uum_knowledge.db")
 
 

@@ -13,7 +13,6 @@ import re
 import sys
 import time
 import json
-import hashlib
 import sqlite3
 import zipfile
 import logging
@@ -22,7 +21,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from src.ai_provider import AIProvider, load_env, find_root_dir
-from src.db import setup_sqlite, rebuild_sqlite_fts
+from src.db import setup_sqlite, rebuild_sqlite_fts, text_hash, load_existing_embeddings
 from src.college_extractor import extract_document_chunks
 
 load_env()
@@ -30,7 +29,7 @@ logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(m
 logger = logging.getLogger("CollegeIngestion")
 
 ROOT_DIR = find_root_dir()
-EXCEL_FILE = os.path.join(ROOT_DIR, "college_documents_tracker.xlsx")
+EXCEL_FILE = os.path.join(ROOT_DIR, "data", "trackers", "college_documents_tracker.xlsx")
 SQLITE_DB = os.path.join(ROOT_DIR, "data", "uum_knowledge.db")
 
 def determine_status(session_str):
@@ -264,32 +263,14 @@ def run_college_ingestion(force_reembed=False):
     print(f"[*] Generated {total_chunks} semantic chunks across all college documents.")
 
     # 4. Incremental Embedding Generation (keyed by sha256(chunk_text.strip()))
-    def _text_hash(text: str) -> str:
-        return hashlib.sha256((text or "").strip().encode("utf-8")).hexdigest()
+    existing_embeddings = (
+        {}
+        if force_reembed
+        else load_existing_embeddings(use_postgres, pg_con, sqlite_con)
+    )
 
-    existing_embeddings = {}
-    if not force_reembed:
-        if use_postgres:
-            with pg_con.cursor() as cur:
-                cur.execute("SELECT chunk_text, embedding FROM document_chunks WHERE embedding IS NOT NULL;")
-                for row in cur.fetchall():
-                    if row[0] and row[1]:
-                        existing_embeddings[_text_hash(row[0])] = row[1]
-        else:
-            cur = sqlite_con.cursor()
-            cur.execute(
-                "SELECT chunk_text, embedding_json "
-                "FROM document_chunks WHERE length(embedding_json) > 100;"
-            )
-            for ctext, emb_json in cur.fetchall():
-                if not ctext:
-                    continue
-                try:
-                    existing_embeddings[_text_hash(ctext)] = json.loads(emb_json)
-                except (ValueError, TypeError) as exc:
-                    logger.debug(f"Skipping invalid cached embedding: {exc}")
-
-    new_chunks = [ch for ch in chunks_to_insert if _text_hash(ch["chunk_text"]) not in existing_embeddings]
+    persisted_chunk_ids: set[str] = set()
+    new_chunks = [ch for ch in chunks_to_insert if text_hash(ch["chunk_text"]) not in existing_embeddings]
     if new_chunks:
         print(f"[*] Found {len(new_chunks)} new/unembedded chunks out of {total_chunks} total college chunks. Generating embeddings...")
         batch_size = 50
@@ -302,8 +283,8 @@ def run_college_ingestion(force_reembed=False):
             batch_embs = ai.batch_get_embeddings(batch_texts, batch_size=batch_size, delay=0)
             for idx, ch in enumerate(batch):
                 emb = batch_embs[idx] if idx < len(batch_embs) else [0.0] * 768
-                existing_embeddings[_text_hash(ch["chunk_text"])] = emb
-                # Incremental persistence per batch
+                existing_embeddings[text_hash(ch["chunk_text"])] = emb
+                # Incremental checkpoint persistence per batch
                 if use_postgres:
                     with pg_con.cursor() as cur:
                         cur.execute("""
@@ -323,6 +304,7 @@ def run_college_ingestion(force_reembed=False):
                         INSERT OR REPLACE INTO document_chunks (chunk_id, circular_id, circular_ref_no, department, status, section_heading, page_number, chunk_text, required_forms, doc_type, college, school, academic_level, academic_session, target_user, embedding_json)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, (ch["chunk_id"], ch["circular_id"], ch["circular_ref_no"], ch["department"], ch["status"], ch["section_heading"], ch["page_number"], ch["chunk_text"], ch["required_forms"], ch["doc_type"], ch["college"], ch["school"], ch["academic_level"], ch["academic_session"], ch["target_user"], json.dumps(emb)))
+                persisted_chunk_ids.add(ch["chunk_id"])
 
             if sqlite_con:
                 sqlite_con.commit()
@@ -333,12 +315,12 @@ def run_college_ingestion(force_reembed=False):
     else:
         print(f"[*] All {total_chunks} college chunks already have valid embeddings. (Incremental skip)")
 
-    # 5. Store / sync any remaining chunks in Database & prune stale orphan chunks
-    print(f"[*] Ensuring all {total_chunks} college chunks are synchronized...")
-    valid_chunk_ids = set()
-    for ch in chunks_to_insert:
-        valid_chunk_ids.add(ch["chunk_id"])
-        embedding = existing_embeddings.get(_text_hash(ch["chunk_text"]), [0.0] * 768)
+    # 5. Store / sync remaining un-checkpointed chunks in Database & prune stale orphan chunks
+    valid_chunk_ids = {ch["chunk_id"] for ch in chunks_to_insert}
+    remaining_chunks = [ch for ch in chunks_to_insert if ch["chunk_id"] not in persisted_chunk_ids]
+    print(f"[*] Synchronizing {len(remaining_chunks)} remaining college chunks ({len(persisted_chunk_ids)} already checkpointed)...")
+    for ch in remaining_chunks:
+        embedding = existing_embeddings.get(text_hash(ch["chunk_text"]), [0.0] * 768)
         if use_postgres:
             with pg_con.cursor() as cur:
                 cur.execute("""

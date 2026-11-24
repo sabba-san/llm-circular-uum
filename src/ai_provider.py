@@ -11,6 +11,7 @@ import os
 import re
 import time
 import logging
+import threading
 from typing import Any
 import requests
 
@@ -46,21 +47,356 @@ def load_env(env_path=None):
 load_env()
 
 def is_english_query(text):
-    """Detect if query is primarily in English."""
-    common_en = {
-        "what", "how", "when", "where", "who", "which", "can", "is", "are",
-        "the", "for", "and", "requirement", "requirements", "claim", "form",
-        "rules", "procedure", "rate", "speaker", "external", "appoint", "appointment",
-        "assistant", "research", "grant", "allowance", "process", "apply", "eligible"
+    """Detect if query is primarily in English using symmetric EN vs BM lexical scoring."""
+    low = (text or "").strip().lower()
+    if not low:
+        return False
+
+    bm_openers = ("apakah ", "bagaimana ", "berapakah ", "bilakah ", "siapakah ", "mengapakah ", "adakah ")
+    if any(low.startswith(w) for w in bm_openers):
+        return False
+
+    en_openers = ("what ", "how ", "when ", "where ", "who ", "which ", "can ", "is ", "are ", "do ", "does ")
+    if any(low.startswith(w) for w in en_openers):
+        return True
+
+    en_markers = {
+        "what", "how", "when", "where", "who", "which", "can", "is", "are", "do", "does",
+        "the", "for", "and", "with", "of", "in", "to", "on", "by", "under", "no",
+        "requirement", "requirements", "claim", "claims", "form", "forms", "rules",
+        "procedure", "procedures", "rate", "rates", "speaker", "external", "appoint",
+        "appointment", "assistant", "research", "grant", "allowance", "process", "apply",
+        "eligible", "eligibility", "guideline", "guidelines", "visiting", "scholar",
+        "scholars", "emolument", "payment", "date", "dates", "bursar", "circular",
+        "bachelor", "science", "information", "technology", "honours", "curriculum",
+        "credit", "credits", "hours", "graduate", "graduation", "postgraduate",
+        "undergraduate", "academic", "handbook", "calendar", "session", "practicum",
+        "employer", "employers", "hosting", "student", "students", "corporate", "card",
+        "advance", "settlement", "budget", "control", "expenditure", "saving", "measures",
+        "checklist", "maximum", "funding", "ceiling", "duration", "core", "course",
+        "courses", "hostel", "pet", "subsidy", "staff", "register", "project", "complete",
+        "step", "active", "policy", "cashless", "disposal", "asset", "minor", "thesis",
     }
-    words = set(re.findall(r"\b[a-zA-Z]+\b", text.lower()))
-    return len(words.intersection(common_en)) >= 2 or any(text.lower().startswith(w + " ") for w in ["what", "how", "can", "is", "where", "which", "who", "when"])
+    bm_markers = {
+        "apakah", "bagaimana", "berapakah", "bilakah", "siapakah", "mengapakah", "adakah",
+        "syarat", "borang", "kadar", "bayaran", "elaun", "saguhati", "pelupusan",
+        "permohonan", "prosedur", "garis", "panduan", "pekeliling", "struktur", "kursus",
+        "pelajar", "staf", "pensyarah", "penceramah", "fasilitator", "sambilan", "untuk",
+        "bagi", "dalam", "dengan", "yang", "dan", "atau", "kepada", "daripada", "di",
+        "ke", "ini", "itu", "saya", "layak", "tuntutan", "pendaftaran", "pertukaran",
+        "latihan", "industri", "praktikum", "pengijazahan", "tanpa", "tunai", "aset",
+        "alih", "tiada", "kod", "pengenalan", "wajib", "lengkap", "geran", "penyelidikan",
+        "masyarakat", "digital", "majikan", "sarjana", "muda", "kepujian", "sesi",
+        "jamuan", "keraian", "persatuan", "dana", "balik", "pelaksanaan", "polisi",
+    }
+
+    words = re.findall(r"\b[a-zA-Z]+\b", low)
+    en_score = sum(1 for w in words if w in en_markers)
+    bm_score = sum(1 for w in words if w in bm_markers)
+    return en_score > bm_score and en_score >= 1
+
+def _strip_reasoning_tags(text: str) -> str:
+    """Strip closed or unclosed <think>...</think> reasoning blocks emitted by reasoning models."""
+    if not text:
+        return ""
+    cleaned = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"<think>[\s\S]*$", "", cleaned, flags=re.IGNORECASE)
+    return cleaned.strip()
+
+
+_LENTICULAR_CITATION_RE = re.compile(r"【([^】]{1,120})】")
+_COMPACT_SOURCE_TAG_RE = re.compile(
+    r"\[\s*sources?\s*(\d+)\s*(?:[†+:\-·,]\s*(?:(?:page|p\.?|muka\s*surat)\s*(\d+)|(\d+)\s*pages?|L\d+(?:[-–]L?\d+)?))?\s*\]",
+    re.IGNORECASE,
+)
+_NUMERIC_DAGGER_SOURCE_RE = re.compile(
+    r"\[\s*(\d+)(?::\d+)?\s*[†+]\s*sources?\s*\]",
+    re.IGNORECASE,
+)
+
+
+def normalize_citation_tags(text: str) -> str:
+    """Normalize Groq/OpenAI gpt-oss citation formats (【Source 2†Page 1】, [source2+1page]) to [Source 2, p. 1]."""
+    if not text:
+        return ""
+
+    def _replace_lenticular(match: re.Match[str]) -> str:
+        inner = match.group(1).strip()
+        if not re.search(r"(?:\bsources?\b|\bpage\b|\bp\.?\s*\d+|\d+\s*[†+])", inner, re.IGNORECASE):
+            return match.group(0)
+        return f"[{inner}]"
+
+    out = _LENTICULAR_CITATION_RE.sub(_replace_lenticular, text)
+    # Separate directly adjacent citation brackets: "[Source 5][Source 6]" -> "[Source 5] [Source 6]"
+    out = re.sub(r"\]\[", "] [", out)
+
+    def _replace_compact(match: re.Match[str]) -> str:
+        src_num = match.group(1)
+        page_num = match.group(2) or match.group(3)
+        if page_num:
+            return f"[Source {src_num}, p. {page_num}]"
+        return f"[Source {src_num}]"
+
+    out = _COMPACT_SOURCE_TAG_RE.sub(_replace_compact, out)
+    out = _NUMERIC_DAGGER_SOURCE_RE.sub(lambda m: f"[Source {m.group(1)}]", out)
+    return out
+
+
+_SOURCE_BRACKET_RE = re.compile(r"\[[^\]]*\bsources?\b[^\]]*\]", re.IGNORECASE)
+_SOURCE_RANGE_RE = re.compile(r"\bsources?\s*(\d+)\s*[-–]\s*(\d+)", re.IGNORECASE)
+_SOURCE_LIST_RE = re.compile(
+    r"\bsources?\s*(\d+(?:\s*(?:,|&|\band\b|\bdan\b)\s*\d+)*)",
+    re.IGNORECASE,
+)
+_SOURCE_SEP_RE = re.compile(r"\s*(?:,|&|\band\b|\bdan\b)\s*", re.IGNORECASE)
+
+_ABSTENTION_PHRASES = (
+    "no official uum document",
+    "no official document",
+    "no specific document",
+    "not found in the database",
+    "does not cover",
+    "do not cover",
+    "no policy in the database",
+    "no matching official",
+    "not available in the current",
+    "only answer questions grounded in official uum documents",
+    "tiada dokumen rasmi",
+    "tiada dokumen khusus",
+    "tiada maklumat rasmi",
+    "tidak ditemui dalam pangkalan data",
+    "tiada rekod rasmi",
+    "tidak terdapat dalam pangkalan data",
+    "hanya menjawab soalan berkaitan dokumen rasmi uum",
+)
+
+
+def extract_cited_source_indices(text: str, max_source: int | None = None) -> list[int]:
+    """Extract unique 1-based source indices cited in [Source N] / [Sources 1, 3] / 【Source N†Page M】 brackets."""
+    if not text:
+        return []
+    normalized = normalize_citation_tags(text)
+    found: list[int] = []
+    seen: set[int] = set()
+
+    def _add(n: int) -> None:
+        if n < 1 or (max_source is not None and n > max_source):
+            return
+        if n not in seen:
+            seen.add(n)
+            found.append(n)
+
+    for bracket in _SOURCE_BRACKET_RE.findall(normalized):
+        for m in _SOURCE_RANGE_RE.finditer(bracket):
+            start, end = int(m.group(1)), int(m.group(2))
+            if 1 <= start <= end and (end - start) <= 20:
+                for n in range(start, end + 1):
+                    _add(n)
+        for m in _SOURCE_LIST_RE.finditer(bracket):
+            for num_str in _SOURCE_SEP_RE.split(m.group(1)):
+                num_str = num_str.strip()
+                if num_str.isdigit():
+                    _add(int(num_str))
+    return found
+
+
+def is_abstention_response(text: str, cited_indices: list[int] | None = None) -> bool:
+    """Detect whether an LLM response abstains from answering due to missing/out-of-scope documents.
+
+    When cited_indices is non-empty, only inspect the opening / Key Takeaway (Rumusan Utama)
+    paragraph so minor caveats later in a grounded answer are not misclassified as abstentions.
+    """
+    if not text or not text.strip():
+        return True
+    if cited_indices:
+        # Inspect only the opening paragraph / Key Takeaway before the first heading or blank-line break
+        head = re.split(r"\n\s*\n|\n\s*#{1,4}\s+", text.strip(), maxsplit=1)[0][:500]
+        target = head.lower()
+    else:
+        target = text.lower()
+    return any(phrase in target for phrase in _ABSTENTION_PHRASES)
+
+
+_MODEL_CACHE_TTL_SECONDS = 21600  # 6 hours
+_QUOTA_COOLDOWN_SECONDS = 300  # 5 minutes cooldown after Gemini 429 when Groq can take over
+
+_DEFAULT_GEMINI_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+]
+
+_DEFAULT_GROQ_MODELS = [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
+]
+
+_GEMINI_EXCLUDE_SUBSTRINGS = (
+    "tts", "image", "vision", "audio", "embedding",
+    "robotics", "computer-use", "customtools", "nano-banana",
+)
+
+_GROQ_EXCLUDE_SUBSTRINGS = (
+    "whisper", "guard", "safeguard", "orpheus", "tts",
+    "playai", "embed", "rerank", "moderation", "allam",
+)
+
+
+def _rank_gemini_models(models_payload: list[dict[str, Any]], max_models: int = 3) -> list[str]:
+    """Select up to max_models non-redundant latest Gemini flash/flash-lite chat models."""
+    scored: list[tuple[tuple[int, int, int, int, int], str, bool]] = []
+    seen: set[str] = set()
+    for item in models_payload:
+        methods = item.get("supportedGenerationMethods") or []
+        if methods and "generateContent" not in methods:
+            continue
+        raw_name = str(item.get("name") or "")
+        name = raw_name[7:] if raw_name.startswith("models/") else raw_name
+        low = name.lower()
+        if not low.startswith("gemini-") or low in seen:
+            continue
+        if any(bad in low for bad in _GEMINI_EXCLUDE_SUBSTRINGS):
+            continue
+        if "flash" not in low or low.endswith("-latest"):
+            continue
+        m = re.match(r"^gemini-(\d+)(?:\.(\d+))?-flash(-lite)?(?:-|$)", low)
+        if not m:
+            continue
+        seen.add(low)
+        major = int(m.group(1))
+        minor = int(m.group(2) or 0)
+        is_lite = bool(m.group(3))
+        is_stable = 0 if any(tag in low for tag in ("preview", "exp", "alpha", "beta")) else 1
+        # Prefer stable over preview, then higher version, then standard flash over flash-lite
+        rank = (is_stable, major, minor, 0 if is_lite else 1, -len(low))
+        scored.append((rank, name, is_lite))
+
+    if not scored:
+        return []
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    # Pick best standard flash + best flash-lite first so fallback spans tiers cleanly
+    selected: list[str] = []
+    best_std = next((name for _, name, is_lite in scored if not is_lite), None)
+    best_lite = next((name for _, name, is_lite in scored if is_lite), None)
+    for pick in (best_std, best_lite):
+        if pick and pick not in selected:
+            selected.append(pick)
+    for _, name, _ in scored:
+        if len(selected) >= max_models:
+            break
+        if name not in selected:
+            selected.append(name)
+    return selected[:max_models]
+
+
+def _rank_groq_models(models_payload: list[dict[str, Any]], max_models: int = 3) -> list[str]:
+    """Select up to max_models latest general-purpose Groq chat models."""
+    scored: list[tuple[tuple[float, int], str]] = []
+    seen: set[str] = set()
+    for item in models_payload:
+        mid = str(item.get("id") or "").strip()
+        low = mid.lower()
+        if not mid or low in seen:
+            continue
+        if any(bad in low for bad in _GROQ_EXCLUDE_SUBSTRINGS):
+            continue
+        seen.add(low)
+        m = re.search(r"(\d+(?:\.\d+)?)b\b", low)
+        param_b = float(m.group(1)) if m else 0.0
+        created = int(item.get("created") or 0)
+        scored.append(((param_b, created), mid))
+
+    if not scored:
+        return []
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [mid for _, mid in scored[:max_models]]
+
 
 class AIProvider:
     def __init__(self):
         self.gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
         self.groq_key = os.environ.get("GROQ_API_KEY", "").strip()
         self.openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+        self.primary_provider = os.environ.get("AI_PRIMARY_PROVIDER", "gemini").strip().lower()
+        self.gemini_model_override = os.environ.get("GEMINI_MODEL", "").strip()
+        self.groq_model_override = os.environ.get("GROQ_MODEL", "").strip()
+        self._model_lock = threading.Lock()
+        self._gemini_models_cache: tuple[float, list[str]] | None = None
+        self._groq_models_cache: tuple[float, list[str]] | None = None
+        self._gemini_cooldown_until: float = 0.0
+
+    def _is_gemini_cooling_down(self) -> bool:
+        with self._model_lock:
+            return time.monotonic() < self._gemini_cooldown_until
+
+    def _mark_gemini_quota_exceeded(self, seconds: float = _QUOTA_COOLDOWN_SECONDS) -> None:
+        with self._model_lock:
+            self._gemini_cooldown_until = time.monotonic() + seconds
+
+    def _get_gemini_models(self, force_refresh: bool = False) -> list[str]:
+        """Return prioritized active Gemini flash models using TTL-cached discovery + optional env override."""
+        now = time.monotonic()
+        discovered: list[str] = []
+        with self._model_lock:
+            if (
+                not force_refresh
+                and self._gemini_models_cache is not None
+                and (now - self._gemini_models_cache[0]) < _MODEL_CACHE_TTL_SECONDS
+            ):
+                discovered = list(self._gemini_models_cache[1])
+
+        if not discovered and self.gemini_key:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models?key={self.gemini_key}"
+                res = requests.get(url, timeout=6)
+                if res.status_code == 200:
+                    ranked = _rank_gemini_models(res.json().get("models", []), max_models=3)
+                    if ranked:
+                        discovered = ranked
+                        with self._model_lock:
+                            self._gemini_models_cache = (time.monotonic(), list(ranked))
+            except Exception as exc:
+                logger.debug(f"Gemini model discovery skipped: {exc}")
+
+        models = list(discovered) if discovered else list(_DEFAULT_GEMINI_MODELS)
+        if self.gemini_model_override:
+            models = [self.gemini_model_override] + [m for m in models if m != self.gemini_model_override]
+        return models[:3]
+
+    def _get_groq_models(self, force_refresh: bool = False) -> list[str]:
+        """Return prioritized active Groq chat models using TTL-cached discovery + optional env override."""
+        now = time.monotonic()
+        discovered: list[str] = []
+        with self._model_lock:
+            if (
+                not force_refresh
+                and self._groq_models_cache is not None
+                and (now - self._groq_models_cache[0]) < _MODEL_CACHE_TTL_SECONDS
+            ):
+                discovered = list(self._groq_models_cache[1])
+
+        if not discovered and self.groq_key:
+            try:
+                res = requests.get(
+                    "https://api.groq.com/openai/v1/models",
+                    headers={"Authorization": f"Bearer {self.groq_key}"},
+                    timeout=6,
+                )
+                if res.status_code == 200:
+                    ranked = _rank_groq_models(res.json().get("data", []), max_models=3)
+                    if ranked:
+                        discovered = ranked
+                        with self._model_lock:
+                            self._groq_models_cache = (time.monotonic(), list(ranked))
+            except Exception as exc:
+                logger.debug(f"Groq model discovery skipped: {exc}")
+
+        models = list(discovered) if discovered else list(_DEFAULT_GROQ_MODELS)
+        if self.groq_model_override:
+            models = [self.groq_model_override] + [m for m in models if m != self.groq_model_override]
+        return models[:3]
 
     def get_embedding(self, text):
         """Generate 768-dimensional vector embedding using Google Gemini or fallback."""
@@ -166,13 +502,18 @@ class AIProvider:
         context_blocks = []
         for idx, chk in enumerate(retrieved_chunks, 1):
             ref = chk.get("circular_ref_no", "UUM Circular")
+            title = (chk.get("title") or "").strip()
             dept = chk.get("department", "UUM")
+            status = chk.get("status") or "Active"
+            session = (chk.get("academic_session") or "").strip()
             page = chk.get("page_number", "N/A")
             heading = chk.get("section_heading", "Clause")
             body = chk.get("chunk_text", "")
             forms = chk.get("required_forms", "-")
+            title_part = f" | Title: {title}" if title and title.lower() != str(ref).strip().lower() else ""
+            session_part = f" | Session: {session}" if session else ""
             context_blocks.append(
-                f"[Source {idx}]: {ref} ({dept}) | Section: {heading} | Page: {page}\n"
+                f"[Source {idx}]: {ref}{title_part} ({dept}) | Status: {status}{session_part} | Section: {heading} | Page: {page}\n"
                 f"Required Forms: {forms}\n"
                 f"Excerpt: {body}\n"
             )
@@ -183,17 +524,19 @@ class AIProvider:
                 "You are the official UUM Document & Academic Intelligence Assistant (Universiti Utara Malaysia).\n"
                 "Your role is to assist UUM students, faculty members, researchers, and administrative staff with university academic regulations, degree requirements, college handbooks, student/staff forms, and administrative/financial circulars.\n"
                 "CRITICAL MANDATORY INSTRUCTIONS:\n"
-                "1. LANGUAGE REQUIREMENT: The user has asked their question in ENGLISH. You MUST provide your entire response in 100% fluent, professional ENGLISH.\n"
-                "   Translate procedures, eligibility criteria, and rules accurately into English, while preserving official Malaysian circular titles, reference numbers, and form codes in their official names (e.g., 'Pekeliling Bendahari Bil. 8/2025', 'Borang RMC 008', 'PG001', 'HEA-BORANG-MINOR').\n"
-                "2. LLM UUM SYNTHESIS STRUCTURE:\n"
-                "   - Start with a '**Key Takeaway:**' paragraph summarizing the direct answer.\n"
-                "   - Follow with clear thematic headings (use markdown ### or ####) and academic synthesis paragraphs.\n"
-                "   - Format multi-item requirements (such as credit hours, course lists, rules) as clean markdown numbered or bulleted lists with each item on its own new line.\n"
-                "   - Provide a clear **Step-by-Step Procedure Workflow**.\n"
-                "   - Provide a **Mandatory Forms & Documents Checklist**.\n"
-                "3. INLINE CITATION TAGS: Whenever you state a rule, rate, requirement, or form, place the exact tag `[Source 1]`, `[Source 2]`, etc. inline immediately after the statement, alongside the document name and page number.\n"
-                "4. FACTUAL INTEGRITY: Base your answer strictly on the provided official sources. If information is not covered, state clearly that no specific document was found in the database and recommend contacting the responsible Academic Unit or PTJ.\n"
-                "5. OUT-OF-SCOPE GUARDRAIL: If the user's question is unrelated to Universiti Utara Malaysia (UUM) policies, circulars, academic handbooks, statutes, or forms (e.g., general math like '2+2', coding, weather, or general trivia), DO NOT answer the off-topic question from general knowledge. Immediately state in '**Key Takeaway:**' that you only answer questions grounded in official UUM documents and circulars."
+                "1. LANGUAGE & PLAIN CLARITY: The user has asked their question in ENGLISH. You MUST provide your entire response in 100% fluent, plain, easy-to-understand ENGLISH (avoid dense bureaucratic legalese). Preserve official Malaysian circular titles, reference numbers, and form codes in their official names (e.g., 'Pekeliling Bendahari Bil. 8/2025', 'Borang RMC 008', 'KEW.PA-19', 'HEA-BORANG-MINOR').\n"
+                "2. CONDITIONAL SYNTHESIS STRUCTURE:\n"
+                "   - Always start with a '**Key Takeaway:**' paragraph answering the user's question directly.\n"
+                "   - Follow with clear thematic headings (markdown ###) and concise bulleted/numbered lists (each item on its own line) strictly grounded in the retrieved sources.\n"
+                "   - Include '**Step-by-Step Procedure Workflow**' ONLY if the retrieved sources explicitly state actionable procedural steps. NEVER invent generic administrative steps (such as 'check bank status' or 'contact dean') when the retrieved sources are purely informational (e.g., payment schedules, credit tables, or rates) or when abstaining.\n"
+                "   - Include '**Mandatory Forms & Documents Checklist**' ONLY if official forms or supporting documents are explicitly mentioned in the retrieved sources.\n"
+                "3. INLINE CITATION TAGS: Whenever you state a rule, rate, date, requirement, or form, place the exact tag `[Source 1]` or `[Source 1, p. 2]` inline immediately after the statement (using plain square brackets ONLY — NEVER use `【...】`, `†`, or `+` symbols).\n"
+                "4. STRICT FACTUAL GROUNDING & CLEAN ABSTENTION:\n"
+                "   - Rely strictly on the provided Active sources. Do NOT extrapolate unrelated circulars (e.g., do not apply general vehicle/tax/student-pass documents to an unrelated policy question).\n"
+                "   - If the retrieved sources do NOT cover the specific policy, subsidy, benefit, or form asked about, output ONLY '**Key Takeaway:**' clearly stating that no official UUM document in the database covers that topic, optionally name the relevant UUM office to check with in one sentence, and OMIT any workflow, form checklist, or citations to unrelated documents.\n"
+                "   - When the retrieved sources DO provide a complete, self-contained answer, give the exact steps, codes, and dates directly without appending unnecessary 'please contact the PTJ' disclaimers.\n"
+                "5. CLARIFICATION ON AMBIGUOUS CONTEXT: If the user's question depends on missing context—such as their specific degree programme/school (CAS/COB/COLGIS), study level and intake session/cohort, applicant role (staff/speaker/student/GRA), or specific grant/allowance scheme—do NOT silently assume one programme or grant scheme. State clearly in '**Key Takeaway:**' that the answer varies by that missing context, ask a concise 1-sentence clarifying question (ending with '?'), and briefly summarize the distinct options shown in the retrieved sources.\n"
+                "6. OUT-OF-SCOPE GUARDRAIL: If the question is completely unrelated to UUM (e.g., '2+2', general coding, weather, trivia), immediately state in '**Key Takeaway:**' that you only answer questions grounded in official UUM documents and circulars."
             )
             context_header = "=== OFFICIAL UUM CIRCULAR & ACADEMIC SOURCES ==="
             query_header = "=== USER QUESTION ==="
@@ -203,15 +546,19 @@ class AIProvider:
                 "Anda ialah Pembantu Pintar Dokumen & Pekeliling Akademik Universiti Utara Malaysia (UUM Document Intelligence Assistant).\n"
                 "Tugas anda adalah membantu pelajar, staf, pensyarah, dan penyelidik UUM memahami peraturan akademik kolej, struktur program, buku panduan, borang pengajian, serta pekeliling pentadbiran dan kewangan.\n"
                 "ARAHAN KETAT:\n"
-                "1. KEPERLUAN BAHASA: Pengguna telah bertanya dalam BAHASA MELAYU. Anda WAJIB menjawab keseluruhan respon dalam Bahasa Melayu yang rasmi dan tepat.\n"
-                "2. STRUKTUR SINTESIS LLM UUM:\n"
-                "   - Mulakan dengan perenggan '**Rumusan Utama:**' (Key Takeaway) yang menjawab soalan secara terus.\n"
-                "   - Susuli dengan huraian terperinci mengikut sub-tajuk (gunakan format markdown ### atau ####).\n"
-                "   - Format senarai syarat, jam kredit, atau peraturan dalam bentuk senarai bernombor atau 'bullet' dengan setiap item pada baris baharu.\n"
-                "   - Nyatakan **Senarai Semak Prosedur (Step-by-step workflow)** dan **Senarai Borang Wajib**.\n"
-                "3. TAG PETIKAN INLINE: Setiap kali anda menyatakan syarat, kadar, atau peraturan, wajib letakkan tag `[Source 1]`, `[Source 2]`, dsb. secara inline bersama nama dokumen dan muka surat.\n"
-                "4. Jika tiada dokumen yang berkaitan dalam sumber, nyatakan secara jujur bahawa tiada maklumat rasmi ditemui dan sarankan pihak kolej atau PTJ berkenaan untuk dihubungi.\n"
-                "5. KAWALAN SKOP: Jika soalan pengguna tiada kaitan dengan dokumen, pekeliling, buku panduan akademik, statut, atau borang rasmi UUM (contohnya matematik umum seperti '2+2', pengaturcaraan, atau pengetahuan am), JANGAN jawab soalan di luar skop tersebut. Nyatakan terus dalam '**Rumusan Utama:**' bahawa anda hanya menjawab soalan berkaitan dokumen rasmi UUM sahaja."
+                "1. KEPERLUAN BAHASA & KEJELASAN: Pengguna telah bertanya dalam BAHASA MELAYU. Anda WAJIB menjawab keseluruhan respon dalam 100% Bahasa Melayu yang jelas, ringkas, dan mudah difahami (elakkan mencampur ayat Bahasa Inggeris kecuali bagi tajuk rasmi dokumen, nombor rujukan pekeliling, dan kod borang seperti 'Pekeliling Bendahari Bil. 8/2025', 'Borang RMC 008', 'KEW.PA-19').\n"
+                "2. STRUKTUR SINTESIS BERSYARAT:\n"
+                "   - Mulakan dengan perenggan '**Rumusan Utama:**' yang menjawab soalan pengguna secara terus.\n"
+                "   - Susuli dengan sub-tajuk (format markdown ###) dan senarai bernombor atau 'bullet' (setiap item pada baris baharu) yang berpaksikan sepenuhnya kepada sumber rujukan.\n"
+                "   - Sertakan '**Senarai Semak Prosedur**' HANYA jika sumber rujukan benar-benar menyatakan langkah prosedur. JANGAN reka langkah pentadbiran generik apabila sumber hanya mengandungi jadual, kadar, struktur kredit, atau apabila maklumat tiada dalam pangkalan data.\n"
+                "   - Sertakan '**Senarai Borang Wajib**' HANYA jika borang atau dokumen sokongan rasmi dinyatakan secara jelas dalam sumber rujukan.\n"
+                "3. TAG PETIKAN INLINE: Setiap kali anda menyatakan syarat, kadar, tarikh, atau peraturan, wajib letakkan tag `[Source 1]` atau `[Source 1, p. 2]` secara inline (gunakan kurungan segi empat biasa SAHAJA — JANGAN guna simbol `【...】`, `†`, atau `+`).\n"
+                "4. KETEPATAN FAKTA & PENOLAKAN BERSIH (ABSTENTION):\n"
+                "   - Gunakan sumber Aktif yang disediakan sahaja. JANGAN kaitkan pekeliling yang tidak berkenaan (contohnya jangan guna pekeliling cukai/kad kredit/yuran am untuk menjawab soalan dasar yang berbeza).\n"
+                "   - Jika sumber rujukan TIDAK mengandungi dasar, prosedur, atau borang khusus yang ditanya, tulis '**Rumusan Utama:**' sahaja untuk menyatakan dengan jelas bahawa tiada dokumen rasmi UUM ditemui dalam pangkalan data bagi perkara tersebut, cadangkan pejabat/PTJ berkaitan dalam satu ayat ringkas, dan JANGAN sertakan senarai semak prosedur atau borang rekaan.\n"
+                "   - Apabila sumber rujukan sudah mencukupi dan lengkap, berikan jawapan terus berserta kod borang dan nombor pekeliling tanpa menambah ayat umum 'sila hubungi PTJ' yang tidak perlu.\n"
+                "5. PENJELASAN BAGI SOALAN KABUR / KURANG KONTEKS: Jika jawapan bergantung kepada maklumat yang tidak dinyatakan oleh pengguna—seperti program pengajian/pusat pengajian, tahap pengajian dan sesi kemasukan (kohort), kategori pemohon (staf akademik, pentadbiran, penceramah sambilan, atau pelajar/GRA), atau skim geran/jenis elaun—JANGAN buat andaian satu kategori sahaja. Nyatakan dengan jelas dalam '**Rumusan Utama:**' bahawa kadar/syarat berbeza mengikut konteks tersebut, ajukan satu soalan penjelasan yang ringkas (diakhiri tanda '?'), dan ringkaskan pilihan berkaitan yang terdapat dalam sumber.\n"
+                "6. KAWALAN SKOP: Jika soalan tiada kaitan langsung dengan UUM (contohnya '2+2', pengaturcaraan, pengetahuan am), nyatakan terus dalam '**Rumusan Utama:**' bahawa anda hanya menjawab soalan berkaitan dokumen rasmi UUM sahaja."
             )
             context_header = "=== SUMBER RUJUKAN RASMI UUM ==="
             query_header = "=== SOALAN PENGGUNA ==="
@@ -219,44 +566,70 @@ class AIProvider:
 
         sys_instruction = system_prompt or default_system
 
-        full_prompt = (
-            f"{sys_instruction}\n\n"
+        user_prompt = (
             f"{context_header}\n"
             f"{context_str}\n\n"
             f"{query_header}\n"
             f"{user_query}\n\n"
             f"{response_header}"
         )
+        full_prompt = f"{sys_instruction}\n\n{user_prompt}"
 
-        # 1. Try Gemini
-        if self.gemini_key:
-            res_text = self._call_gemini(full_prompt)
+        # Explicit Groq-first mode via AI_PRIMARY_PROVIDER=groq
+        if self.primary_provider == "groq" and self.groq_key:
+            res_text, model_used = self._call_groq(sys_instruction, user_prompt)
             if res_text:
-                return res_text, "Google Gemini Flash"
+                return res_text, f"Groq Cloud ({model_used})"
+            if self.gemini_key:
+                res_text, model_used = self._call_gemini(full_prompt, handoff_on_429=False)
+                if res_text:
+                    return res_text, f"Google Gemini ({model_used})"
+        else:
+            # 1. Try Gemini (unless cooling down after a 429 quota/token limit with Groq available)
+            gemini_handed_off = False
+            if self.gemini_key:
+                if self.groq_key and self._is_gemini_cooling_down():
+                    gemini_handed_off = True
+                    logger.info("Gemini in quota cooldown — routing directly to Groq Cloud.")
+                else:
+                    res_text, model_used = self._call_gemini(full_prompt, handoff_on_429=bool(self.groq_key))
+                    if res_text:
+                        return res_text, f"Google Gemini ({model_used})"
+                    if self.groq_key and self._is_gemini_cooling_down():
+                        gemini_handed_off = True
 
-        # 2. Try Groq (Llama 3.3 70B)
-        if self.groq_key:
-            res_text = self._call_groq(sys_instruction, full_prompt)
-            if res_text:
-                return res_text, "Groq Cloud (llama-3.3-70b-versatile)"
+            # 2. Groq Takeover (automatic on Gemini 429/quota limit or Gemini failure)
+            if self.groq_key:
+                res_text, model_used = self._call_groq(sys_instruction, user_prompt)
+                if res_text:
+                    return res_text, f"Groq Cloud ({model_used})"
+
+            # 2b. If Groq also failed after a Gemini 429 handoff, try remaining Gemini models (e.g., flash-lite)
+            if gemini_handed_off and self.gemini_key:
+                res_text, model_used = self._call_gemini(full_prompt, handoff_on_429=False)
+                if res_text:
+                    return res_text, f"Google Gemini ({model_used})"
 
         # 3. Try OpenRouter
         if self.openrouter_key:
-            res_text = self._call_openrouter(sys_instruction, full_prompt)
+            res_text = self._call_openrouter(sys_instruction, user_prompt)
             if res_text:
                 return res_text, "OpenRouter (meta-llama/llama-3.3-70b)"
 
         # 4. Fallback Extractive Synthesizer (when no API key configured yet)
         return self._extractive_fallback(user_query, retrieved_chunks)
 
-    def _call_gemini(self, prompt):
-        models = [
-            "gemini-2.5-flash",
-            "gemini-2.0-flash",
-            "gemini-1.5-flash",
-            "gemini-flash-latest",
-        ]
-        for model in models:
+    def _call_gemini(self, prompt, handoff_on_429: bool = False):
+        models = self._get_gemini_models()
+        tried: set[str] = set()
+        refreshed = False
+        idx = 0
+        while idx < len(models):
+            model = models[idx]
+            idx += 1
+            if model in tried:
+                continue
+            tried.add(model)
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}"
                 gen_config: dict[str, Any] = {"temperature": 0.2, "maxOutputTokens": 8192}
@@ -266,46 +639,84 @@ class AIProvider:
                     "contents": [{"parts": [{"text": prompt}]}],
                     "generationConfig": gen_config
                 }
-                res = requests.post(url, json=payload, timeout=30)
+                res = requests.post(url, json=payload, timeout=15)
                 if res.status_code == 200:
                     data = res.json()
                     candidates = data.get("candidates", [])
                     if candidates:
                         parts = candidates[0].get("content", {}).get("parts", [])
                         text_parts = [p.get("text", "") for p in parts if not p.get("thought", False)]
-                        full_text = "".join(text_parts).strip()
+                        full_text = normalize_citation_tags(_strip_reasoning_tags("".join(text_parts)))
                         if len(full_text) >= 60:
-                            return full_text
+                            return full_text, model
+                        logger.warning(f"Gemini ({model}) returned empty/short response; failing over.")
+                elif res.status_code == 429:
+                    if handoff_on_429:
+                        self._mark_gemini_quota_exceeded()
+                        logger.warning(
+                            f"Gemini API ({model}) status 429 (quota/token limit) — "
+                            f"cooling down {_QUOTA_COOLDOWN_SECONDS}s and handing off to Groq Cloud."
+                        )
+                        return None, ""
+                    logger.warning(f"Gemini API ({model}) status 429: {res.text[:120]}")
                 elif res.status_code == 404:
-                    continue  # Try next model in sequence
+                    logger.warning(f"Gemini model '{model}' returned 404; refreshing discovered models.")
+                    if not refreshed:
+                        refreshed = True
+                        for fresh in self._get_gemini_models(force_refresh=True):
+                            if fresh not in tried and fresh not in models:
+                                models.append(fresh)
+                    continue
                 else:
                     logger.warning(f"Gemini API ({model}) status {res.status_code}: {res.text[:120]}")
             except Exception as e:
                 logger.warning(f"Gemini call to {model} failed: {e}")
-        return None
+        return None, ""
 
     def _call_groq(self, system_prompt, user_content):
-        try:
-            url = "https://api.groq.com/openai/v1/chat/completions"
-            headers = {"Authorization": f"Bearer {self.groq_key}", "Content-Type": "application/json"}
-            payload: dict[str, Any] = {
-                "model": "llama-3.3-70b-versatile",
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_content}
-                ],
-                "temperature": 0.2,
-                "max_tokens": 4096
-            }
-            res = requests.post(url, json=payload, headers=headers, timeout=25)
-            if res.status_code == 200:
-                data = res.json()
-                return data["choices"][0]["message"]["content"]
-            else:
-                logger.warning(f"Groq API returned status {res.status_code}: {res.text[:120]}")
-        except Exception as e:
-            logger.warning(f"Groq call failed: {e}")
-        return None
+        models = self._get_groq_models()
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {"Authorization": f"Bearer {self.groq_key}", "Content-Type": "application/json"}
+        tried: set[str] = set()
+        refreshed = False
+        idx = 0
+        while idx < len(models):
+            model = models[idx]
+            idx += 1
+            if model in tried:
+                continue
+            tried.add(model)
+            try:
+                payload: dict[str, Any] = {
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_content},
+                    ],
+                    "temperature": 0.2,
+                    "max_tokens": 6144,
+                }
+                res = requests.post(url, json=payload, headers=headers, timeout=18)
+                if res.status_code == 200:
+                    data = res.json()
+                    raw_content = data.get("choices", [{}])[0].get("message", {}).get("content") or ""
+                    cleaned = normalize_citation_tags(_strip_reasoning_tags(raw_content))
+                    if len(cleaned) >= 40:
+                        return cleaned, model
+                    logger.warning(f"Groq ({model}) returned empty/short output after reasoning strip; failing over.")
+                elif res.status_code == 404:
+                    logger.warning(f"Groq model '{model}' returned 404; refreshing discovered models.")
+                    if not refreshed:
+                        refreshed = True
+                        for fresh in self._get_groq_models(force_refresh=True):
+                            if fresh not in tried and fresh not in models:
+                                models.append(fresh)
+                    continue
+                else:
+                    logger.warning(f"Groq API ({model}) returned status {res.status_code}: {res.text[:120]}")
+            except Exception as e:
+                logger.warning(f"Groq call to {model} failed: {e}")
+        return None, ""
 
     def _call_openrouter(self, system_prompt, user_content):
         try:
@@ -322,7 +733,7 @@ class AIProvider:
             res = requests.post(url, json=payload, headers=headers, timeout=25)
             if res.status_code == 200:
                 data = res.json()
-                return data["choices"][0]["message"]["content"]
+                return normalize_citation_tags(_strip_reasoning_tags(data["choices"][0]["message"]["content"]))
         except Exception as e:
             logger.warning(f"OpenRouter call failed: {e}")
         return None

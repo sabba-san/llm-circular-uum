@@ -1,89 +1,90 @@
 # UUM Circular & Project Document Intelligence System (LLM)
 
-**A centralized AI-powered hub for finding Universiti Utara Malaysia (UUM) information, circulars, guidelines, college documents, and official forms.**  
+Search and citation system for Universiti Utara Malaysia (UUM) circulars, academic handbooks, guidelines, and official forms.  
 *Prepared by: Ahmad Abbas & Lia*  
 *Universiti Utara Malaysia (UUM)*
 
----
+## Project overview
 
-## 📌 Project Overview
-The **UUM Circular & Project Document Intelligence System** is a centralized place for UUM students, researchers, and staff to quickly find official university information, administrative circulars (*Pekeliling*), SOPs, guidelines, college documents, and downloadable forms across UUM's centers of authority (PTJs) and colleges:
-- **RMC** (Research Management Centre)
-- **Jabatan Bendahari** (Bursar's Office)
-- **ICC** (Innovation & Commercialization Center)
-- **JUU** (Jabatan Undang-Undang / Legal Office)
-- **Colleges & Academic Units** (Student/academic guidelines and college forms)
+The UUM Circular & Project Document Intelligence System indexes official university circulars (*Pekeliling*), standard operating procedures, academic handbooks, and downloadable forms across UUM's centers of authority (PTJs) and colleges:
 
-Instead of searching through scattered portals and PDF folders, users can ask questions in natural language (Bahasa Melayu & English) to get direct answers, exact page/clause citations, and the right forms to fill out and download.
+- Research Management Centre (RMC)
+- Jabatan Bendahari (Bursar's Office)
+- Innovation & Commercialization Center (ICC)
+- Jabatan Undang-Undang (JUU / Legal Office)
+- Colleges and academic units (CAS, COB, COLGIS, and HEA university-wide calendars and forms)
 
----
+Students, researchers, and staff can ask questions in Bahasa Melayu or English to retrieve grounded answers, page and clause citations, and the required forms to download.
 
-## 📁 Repository Structure
+## Repository structure
 
 ```
 llm_uum/
-├── web_app.py                     # 🌐 Primary 3-Pane AI Copilot & PDF Inspector (FastAPI/Starlette, Port 8000)
-├── app.py                         # 📊 Legacy / Admin Streamlit Dashboard (Catalog Export & Demo Scenarios, Port 8501)
-├── pipeline.py                    # 🚀 Unified Automation Pipeline (Sort + Ingest in 1-Click)
-├── ask.py                         # 🔍 Ask Assistant CLI (One-shot & Interactive Mode)
-├── ingest.py                      # ⚡ Chunking & Database Ingestion CLI
-├── sort.py                        # 📊 Circular & Form Auto-Sorter & OCR CLI
-├── circular_Forms_tracker.xlsx    # Master Excel Tracker (PTJ circulars & forms catalog)
-├── college_documents_tracker.xlsx # Master Excel Tracker (College documents & forms catalog)
-├── Dockerfile                     # 🐳 Container image definition (Python 3.12 + Poppler + Tesseract)
-├── docker-compose.yml             # 🐳 1-Click Docker Compose setup
-├── docker-entrypoint.sh           # 🔄 Container startup & DB verification script
+├── web_app.py                     # 3-pane web server and PDF inspector (Starlette + Uvicorn, port 8000)
+├── Dockerfile                     # Container image definition (Python 3.12 + Poppler + Tesseract)
+├── docker-compose.yml             # Docker Compose stack (llm-uum + n8n)
 ├── .env.example                   # Environment configuration template
-├── requirements.txt               # Lightweight Python dependencies
-├── README.md                      # Project documentation & usage guide
+├── requirements.txt               # Core Python dependencies
+├── README.md                      # Project documentation and usage guide
 │
-├── templates/                     # 🎨 Web UI HTML templates (index.html)
-├── static/                        # 🎨 Web UI frontend assets (app.js, styles.css)
+├── templates/                     # Web UI HTML template (index.html)
+├── static/                        # Web UI frontend assets (app.js, styles.css)
 │
-├── src/                           # 🧠 Modular Core System Package
+├── src/                           # Core domain package
 │   ├── __init__.py                # Package initializer
-│   ├── ai_provider.py             # Multi-API LLM Client (Gemini, Groq, OpenRouter)
-│   ├── db.py                      # Dual-mode Database Setup (PostgreSQL + pgvector / SQLite)
-│   ├── ingestion.py               # Document Chunking, Semantic Embedding & Ingestion
-│   ├── search.py                  # Hybrid Search (BM25 + Semantic Vector Retrieval)
-│   ├── tracker_sorter.py          # Auto-Sorter, OCR fallback, & Tracker Generator
-│   ├── college_extractor.py       # College document metadata & text extractor
-│   ├── college_ingestion.py       # College document chunking & DB ingestion
+│   ├── ai_provider.py             # Multi-provider LLM client (Gemini Flash + Groq Cloud failover + OpenRouter)
+│   ├── db.py                      # Dual-mode database setup (PostgreSQL + pgvector / SQLite FTS5)
+│   ├── ingestion.py               # PTJ circular and form chunking, embedding, and ingestion
+│   ├── search.py                  # Hybrid search (BM25 + dense vector retrieval)
+│   ├── tracker_sorter.py          # PTJ folder scanner, OCR fallback, and tracker generator
+│   ├── college_extractor.py       # College document and tabular academic calendar extractor
+│   ├── college_ingestion.py       # College document chunking and DB ingestion
 │   ├── college_organizer.py       # College document folder organizer
 │   └── college_tracker.py         # College document Excel tracker generator
 │
-├── docs/                          # 📄 System Documentation
-│   ├── LLM_UUM_Proposal.md        # 📋 Industrial Training Proposal (Humanized Markdown)
-│   ├── LLM_UUM_Proposal.docx      # 📄 Industrial Training Proposal (Word .docx)
-│   ├── LLM_UUM_Proposal_Original.docx # 🔒 Original Proposal Backup
-│   ├── TEAM_SYNC_GUIDE.md         # 🔄 Teammate & Friend 1-Click Upgrade Guide
-│   └── PRD_... (LLM).docx         # Official System PRD & Specification
+├── scripts/                       # CLI entrypoints, verification, and container startup
+│   ├── pipeline.py                # Unified sync pipeline (sort + ingest)
+│   ├── ingest.py                  # Chunking and database ingestion CLI
+│   ├── ask.py                     # Q&A assistant CLI (one-shot and interactive mode)
+│   ├── sort.py                    # Circular and form auto-sorter and OCR CLI
+│   ├── docker-entrypoint.sh       # Container startup and DB verification script
+│   ├── check_boundaries.py        # Architectural boundary and JS/TS anti-slop checker
+│   └── verify                     # Unified verification CLI (lint, types, boundaries, tests, IR eval, UI fuzz)
 │
-├── data/                          # 💾 Local Knowledge Base & Pre-extracted Cache
-│   ├── uum_knowledge.db           # SQLite FTS5 Full-Text & Vector Database (git-ignored)
-│   └── .metadata_cache.json       # Pre-extracted metadata & OCR cache (<1s runs)
+├── eval/                          # Retrieval and generation evaluation suite
+│   ├── run_ir_eval.py             # IR retrieval benchmark (36 bilingual queries)
+│   ├── run_gen_eval.py            # End-to-end generation benchmark (20 cases + LLM judge)
+│   ├── datasets/                  # Golden evaluation JSON datasets
+│   └── results/                   # Benchmark JSON outputs and GEN_EVAL_ANALYSIS.md
 │
-└── circular_forms/                # 📂 Collected Document Corpus (95 MB)
-    ├── Bedahari/                  # Jabatan Bendahari Collection (Abbas)
-    │   ├── 02_Circulars/          # 141 Circulars (2009 - 2026)
-    │   └── 02_forms/              # 38 Official Forms & Templates
-    ├── RMC/                       # Research Management Centre (Abbas)
-    │   ├── 01_Circulars/          # 28 Circulars & Guidelines (Senat 326, etc.)
-    │   └── 01_Forms/              # 20 Forms (RMC 001 - RMC 023, RaIIS, etc.)
-    ├── ICC/                       # Innovation & Commercialization (Lia)
-    │   ├── 03_Circulars/          # (Phase 1 Collection)
-    │   └── 03_forms/              # (Phase 1 Collection)
-    └── JUU/                       # Jabatan Undang-Undang / Legal (Lia)
-        ├── 04_circulars/          # (Phase 1 Collection)
-        └── 04_forms/              # (Phase 1 Collection)
+├── tests/                         # Pytest unit suite and Bombadil UI property spec
+│
+├── docs/                          # System documentation
+│   ├── LLM_UUM_Proposal.md        # Industrial training proposal (Markdown)
+│   ├── LLM_UUM_Proposal.docx      # Industrial training proposal (Word .docx)
+│   ├── N8N_WORKFLOW_GUIDE.md      # n8n webhook integration guide
+│   ├── TEAM_SYNC_GUIDE.md         # Teammate upgrade guide
+│   └── archive/                   # Archived PRD reference document
+│
+├── data/                          # Local knowledge base, trackers, and cache (Docker volume)
+│   ├── uum_knowledge.db           # SQLite FTS5 full-text and vector database (git-ignored)
+│   ├── trackers/                  # Master Excel trackers (circular_Forms_tracker.xlsx and college_documents_tracker.xlsx)
+│   └── .metadata_cache.json       # Pre-extracted metadata and OCR cache
+│
+└── circular_forms/                # Collected document corpus (717 official UUM documents)
+    ├── Bedahari/                  # Jabatan Bendahari collection
+    ├── RMC/                       # Research Management Centre collection
+    ├── ICC/                       # Innovation & Commercialization collection
+    ├── JUU/                       # Jabatan Undang-Undang / Legal collection
+    └── College_documents/         # CAS, COB, COLGIS, and university-shared academic calendars and handbooks
 ```
 
----
-
-## ⚡ Quick Start
+## Quick start
 
 ### 1. Installation
+
 Clone the repository and set up a virtual environment:
+
 ```bash
 git clone https://github.com/sabba-san/llm-circular-uum.git
 cd llm-circular-uum
@@ -93,165 +94,168 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment (`.env`)
+### 2. Configure environment (`.env`)
+
 Copy the example template:
+
 ```bash
 cp .env.example .env
 ```
-Edit `.env` to configure your keys:
-- **`DATABASE_URL`**: Leave blank to use the built-in local SQLite database (`data/uum_knowledge.db`), or provide a PostgreSQL connection URL (e.g. from Neon / Supabase).
-- **`GEMINI_API_KEY`**: (Free tier) Get your free key at [Google AI Studio](https://aistudio.google.com/app/apikey).
-- **`GROQ_API_KEY`**: (Optional high-speed fallback) Get your free key at [Groq Console](https://console.groq.com/keys).
-- **`OPENROUTER_API_KEY`**: (Optional fallback) Get your key at [OpenRouter](https://openrouter.ai).
 
-> **Note**: Even **without any API keys configured**, the system works out-of-the-box in **Offline Extractive Mode**, returning exact clause citations and mandatory forms from the local index!
+Edit `.env` to set your keys:
 
----
+- `DATABASE_URL`: Leave blank to use the local SQLite database (`data/uum_knowledge.db`), or provide a PostgreSQL connection URL (such as Neon or Supabase).
+- `GEMINI_API_KEY`: Free-tier key from [Google AI Studio](https://aistudio.google.com/app/apikey).
+- `GROQ_API_KEY`: Optional fallback key from [Groq Console](https://console.groq.com/keys).
+- `OPENROUTER_API_KEY`: Optional secondary fallback key from [OpenRouter](https://openrouter.ai).
 
-## 🏛️ Web Interfaces
+> **Note**: If no API keys are configured, the server runs in Offline Extractive Mode and returns direct clause excerpts and form links from the local index.
 
-### 1. 3-Pane AI Copilot & Document Inspector (`web_app.py` — Port 8000)
-The primary enterprise web interface featuring a 3-pane layout, conversational chat dock, inline citation jumping, and live side-by-side PDF viewer:
+## Web interface
+
+### 3-pane web application and document inspector (`web_app.py`, port 8000)
+
+The web application provides a 3-pane layout with a conversational search view, clickable inline citations, and a side-by-side PDF and form viewer:
 
 ```bash
 # Run natively
 python3 -m uvicorn web_app:app --host 0.0.0.0 --port 8000 --reload
 
-# Or run via Docker Compose (1-Click)
+# Or run via Docker Compose
 docker compose up -d --build
 ```
-Open **`http://localhost:8000`** in your browser.
 
-> 🔄 **Teammate or Friend Sync**: If a team member's screen is showing the old single-page "UUM Consensus" search portal (249 docs), see the [Teammate & Friend Sync Guide](docs/TEAM_SYNC_GUIDE.md) to upgrade to the full 689-doc 3-pane platform in 1 click!
+Open `http://localhost:8000` in your browser.
 
-### 2. Legacy / Admin Streamlit Dashboard (`app.py` — Port 8501)
-Optional browser-based admin dashboard for interactive catalog management, Excel exporting, and 1-click supervisor presentation demos (for day-to-day use, prefer `web_app.py` above):
+> **Teammate sync**: If a teammate's machine still shows the legacy single-page 249-document search screen, follow the [Teammate Sync Guide](docs/TEAM_SYNC_GUIDE.md) to update their database to the 717-document 3-pane application.
+
+### Web capabilities
+
+- Bilingual RAG Q&A in English and Bahasa Melayu with multi-turn thread history, clickable `[Source N]` citations that jump to the cited page, a resizable PDF viewer, and downloadable form chips for cited sources.
+- Document catalog for filtering and browsing all 717 official UUM circulars, handbooks, and forms by college, PTJ, document type, or keyword.
+- Multi-provider AI routing that auto-discovers current Gemini Flash and Groq models and switches to Groq Cloud when Gemini returns HTTP `429` quota limits.
+
+## CLI commands
+
+### 1. Unified sync pipeline (`scripts/pipeline.py`)
+
+When you add new circulars or forms under `circular_forms/`, run:
 
 ```bash
-streamlit run app.py
+python3 scripts/pipeline.py
 ```
-Open **`http://localhost:8501`** in your browser.
 
-### Key Web Features:
-- **💬 Smart RAG Chatbot**: Chat in English or Bahasa Melayu with conversational memory, expandable clause citations with page numbers, and required form checklists.
-- **📋 Master Document Catalog**: Filter and browse all 175 circulars and 74 forms by PTJ, Status (`Active` vs `Superseded`), or Category, with live search and 1-click Excel download.
-- **🎓 Supervisor Presentation Mode**: Sidebar with 1-click test scenarios (*GRA Appointment*, *External Speaker Rates*, *Travel Advance*, *Asset Disposal*).
-- **🔄 In-App Pipeline Sync**: 1-click button to trigger `pipeline.py` when new documents are added.
-
----
-
-## 🚀 CLI Commands
-
-### 1. Unified Automation Pipeline (`pipeline.py`) — Recommended!
-Whenever you or your team add new circulars or forms into `circular_forms/`, run this **single command**:
-```bash
-python3 pipeline.py
-```
-This automatically:
-- Scans `circular_forms/` across all PTJs (RMC, Bendahari, ICC, JUU).
-- Extracts metadata and OCR, and updates [`circular_Forms_tracker.xlsx`](./circular_Forms_tracker.xlsx).
-- Incrementally embeds only new/modified chunks, skipping existing cached vectors to save API quota.
-- Rebuilds the search index in seconds!
+This script scans `circular_forms/` across all PTJs (RMC, Bendahari, ICC, JUU) and colleges, extracts metadata and OCR text, updates [`data/trackers/circular_Forms_tracker.xlsx`](./data/trackers/circular_Forms_tracker.xlsx) and [`data/trackers/college_documents_tracker.xlsx`](./data/trackers/college_documents_tracker.xlsx), embeds only new or modified chunks, and rebuilds the SQLite FTS5 index.
 
 Options:
+
 ```bash
 # Clean Windows artifact files (:Zone.Identifier / desktop.ini)
-python3 pipeline.py --clean
+python3 scripts/pipeline.py --clean
 
 # Force full re-embedding from scratch
-python3 pipeline.py --force-reembed
+python3 scripts/pipeline.py --force-reembed
 ```
 
----
+### 2. Ask assistant (`scripts/ask.py`)
 
-### 2. Ask Assistant (`ask.py`)
 Run a one-shot query:
+
 ```bash
-python3 ask.py "Berapakah kadar bayaran penceramah luar untuk kakitangan swasta?"
+python3 scripts/ask.py "Berapakah kadar bayaran penceramah luar untuk kakitangan swasta?"
 ```
 
 Or launch interactive chat mode:
+
 ```bash
-python3 ask.py -i
+python3 scripts/ask.py -i
 # or
-python3 ask.py --interactive
+python3 scripts/ask.py --interactive
 ```
 
-Example query topics:
+Example queries:
+
 - *"Apakah syarat lantikan GRA di bawah geran penyelidikan?"*
 - *"Bagaimana proses permohonan pendahuluan diri untuk perjalanan rasmi?"*
 - *"Apakah borang yang perlu diisi bagi pelupusan aset universiti?"*
 
----
+### 3. Ingest and chunk documents (`scripts/ingest.py`)
 
-### 2. Ingest & Chunk Documents (`ingest.py`)
-Parses all circulars & forms from `circular_Forms_tracker.xlsx`, splits text into clause-level chunks, computes vector embeddings, and builds the search index:
+Parse all circulars, academic handbooks, and forms from `data/trackers/`, split text into clause-level chunks, compute 768-dimensional vector embeddings, and build the search index:
+
 ```bash
-python3 ingest.py
+python3 scripts/ingest.py
 ```
-- Builds **3,500+ indexed chunks** across all departments.
-- Supports dual storage: automatically writes to PostgreSQL + `pgvector` when `DATABASE_URL` is set, or SQLite FTS5 when running locally.
 
----
+This indexes 13,622 chunks across 717 documents in PostgreSQL (`pgvector`) when `DATABASE_URL` is set, or local SQLite FTS5 by default.
 
-### 3. Auto-Sort Documents & Update Tracker (`sort.py`)
-Scans `circular_forms/`, extracts metadata via layout text and OCR, links forms to governing circulars, and updates [`circular_Forms_tracker.xlsx`](./circular_Forms_tracker.xlsx):
+### 4. Auto-sort documents and update tracker (`scripts/sort.py`)
+
+Scan `circular_forms/`, extract metadata from text and OCR, link forms to governing circulars, and update [`data/trackers/circular_Forms_tracker.xlsx`](./data/trackers/circular_Forms_tracker.xlsx):
+
 ```bash
-python3 sort.py
+python3 scripts/sort.py
 ```
 
 Options:
+
 ```bash
 # Clean Windows artifact files (:Zone.Identifier / desktop.ini)
-python3 sort.py --clean
+python3 scripts/sort.py --clean
 
 # Export extracted metadata to JSON
-python3 sort.py --export-json metadata.json
+python3 scripts/sort.py --export-json metadata.json
 
-# Force full re-extraction & OCR ignoring cache
-python3 sort.py --force-ocr
+# Force full re-extraction and OCR ignoring cache
+python3 scripts/sort.py --force-ocr
 ```
 
----
+### 5. Verification suite (`scripts/verify`)
 
-## 🛡️ Multi-Provider AI Architecture
+Run lint (`ruff`), type checking (`mypy`), architectural and JS/TS anti-slop boundaries, unit tests (`pytest`), and API smoke tests:
 
-The system implements a resilient multi-tier fallback architecture in `src/ai_provider.py`:
+```bash
+./scripts/verify
+./scripts/verify --eval
+./scripts/verify --ui-fuzz
+```
+
+## Multi-provider AI architecture
+
+`src/ai_provider.py` routes synthesis across four tiers:
 
 ```
 User Query
     │
     ▼
-[Hybrid Search Engine] (BM25 Keyword + Cosine Vector Retrieval)
+[Hybrid Search Engine] (40:60 Semantic Vector + BM25 Keyword Retrieval)
     │
     ▼
 Top Retrieved Context Chunks (Clause, Page, Ref No, Forms)
     │
-    ├── Tier 1: Google Gemini 1.5 Flash (Primary)
-    │       └── Failed / Rate-limited? ──► Tier 2: Groq Llama 3.3 70B (High-speed)
-    │                                              └── Failed? ──► Tier 3: OpenRouter
-    │                                                                   └── No Keys? ──► Tier 4: Offline Extractive Engine
+    ├── Tier 1: Google Gemini Flash (auto-discovered, e.g. gemini-2.5-flash)
+    │       └── HTTP 429 / Error ──► Tier 2: Groq Cloud (auto-discovered, e.g. openai/gpt-oss-120b)
+    │                                     └── Error ──► Tier 3: OpenRouter
+    │                                                       └── No Keys ──► Tier 4: Offline Extractive Engine
     ▼
-Synthesized Answer with Exact Citations & Mandatory Forms Checklist
+Synthesized Answer with Inline Citations and Cited Forms
 ```
 
----
+## Document corpus statistics
 
-## 📊 Document Corpus Statistics
-- **Total Indexed Documents**: 689 documents across PTJ and College collections
-  - **PTJ Circulars**: 175 (Jabatan Bendahari, RMC, ICC, JUU)
-  - **PTJ Forms**: 74 (KEW.PA series, RMC 001–023, BEN series, etc.)
-  - **College Documents**: 209
-  - **College Forms**: 231
-- **Semantic Text Chunks**: 12,570 chunks indexed with section headings and page citations.
+- Total indexed documents: 717 across PTJ and college collections
+  - PTJ circulars: 189 (141 Active, 48 Superseded across Jabatan Bendahari, RMC, ICC, and JUU)
+  - PTJ forms: 74 (KEW.PA series, RMC 001 to 023, BEN series, and related checklists)
+  - College academic documents: 223 (calendars, handbooks, programmes, guidelines, and rubrics)
+  - College forms: 231 (student, staff, and practicum forms across CAS, COB, COLGIS, and HEA)
+- Semantic text chunks: 13,622 chunks indexed with section headings and page citations
 
----
-
-## 🗺️ Roadmap & Phase Distribution
+## Project phases
 
 | Phase | Focus | Status |
 | :--- | :--- | :--- |
-| **Phase 1** | Data Collection & Cataloging (RMC, Bendahari, ICC, JUU) | ✅ Completed |
-| **Phase 2** | Cleaning, Parsing, Chunking & Dual Database Setup (PostgreSQL + SQLite) | ✅ Completed |
-| **Phase 3** | Hybrid RAG Pipeline, Multi-API Fallback & CLI Assistant | ✅ Completed |
-| **Phase 4** | Web UI (Streamlit Dashboard) & Final Supervisor Presentation | ✅ Completed |
+| Phase 1 | Data collection and cataloging (RMC, Bendahari, ICC, JUU, and colleges) | Completed |
+| Phase 2 | Cleaning, parsing, chunking, and dual database setup (PostgreSQL + SQLite) | Completed |
+| Phase 3 | Hybrid RAG pipeline, multi-provider failover, and CLI assistant | Completed |
+| Phase 4 | 3-pane Starlette web UI, live PDF inspector, and Docker stack | Completed |
+| Phase 5 | Bilingual IR evaluation, generation benchmark, n8n webhook, and UI fuzzing | Completed |

@@ -13,7 +13,14 @@ import math
 import threading
 from typing import Any
 import numpy as np
-from src.ai_provider import AIProvider, load_env, find_root_dir, is_english_query
+from src.ai_provider import (
+    AIProvider,
+    extract_cited_source_indices,
+    find_root_dir,
+    is_abstention_response,
+    is_english_query,
+    load_env,
+)
 from src.db import get_sqlite_path
 
 load_env()
@@ -36,7 +43,9 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "external": ["luar", "swasta", "agensi"],
     "honorarium": ["saguhati", "kadar", "bayaran", "penceramah", "pensyarah"],
     "asset": ["aset", "harta", "kew.pa"],
-    "disposal": ["pelupusan", "hapuskira", "kew.pa"],
+    "disposal": ["pelupusan", "lupus", "hapuskira", "kew.pa"],
+    "pelupusan": ["disposal", "lupus", "hapuskira", "kew.pa"],
+    "lupus": ["pelupusan", "disposal", "hapuskira"],
     "procurement": ["perolehan", "pesanan", "pembekal"],
     "quotation": ["sebutharga", "tender", "perolehan"],
     "tender": ["tender", "sebutharga", "perolehan"],
@@ -45,8 +54,15 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "medical": ["rawatan", "perubatan", "klinik"],
     "conference": ["persidangan", "seminar", "bengkel"],
     "consultancy": ["perundingan", "raiis"],
-    "advance": ["pendahuluan", "diri"],
+    "advance": ["pendahuluan", "diri", "kad", "kredit", "korporat"],
     "cash": ["wang", "runcit", "panjar", "tunai"],
+    "corporate": ["korporat", "kad", "kredit", "pendahuluan"],
+    "korporat": ["corporate", "kad", "kredit"],
+    "card": ["kad", "kredit", "korporat"],
+    "kad": ["card", "kredit", "korporat"],
+    "settlement": ["bayaran", "pelarasan", "pendahuluan"],
+    "raiis": ["raiis", "rmc", "001", "pendaftaran", "3p"],
+    "3p": ["3p", "pengurusan", "penyelidikan", "senat", "rmc"],
     "form": ["borang"],
     "forms": ["borang"],
     "intention": ["intent", "intention", "submission", "proposal", "ahsgs"],
@@ -73,10 +89,16 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "elektif": ["elective", "elektif"],
     # Academic & College Handbooks Expansion
     "handbook": ["panduan", "akademik", "buku"],
-    "calendar": ["kalendar", "akademik", "semester", "sesi"],
-    "kalendar": ["calendar", "kalendar", "akademik"],
+    "calendar": ["kalendar", "akademik", "semester", "sesi", "takwim"],
+    "kalendar": ["calendar", "kalendar", "akademik", "takwim"],
+    "takwim": ["calendar", "kalendar", "akademik", "semester"],
+    "cuti": ["break", "semester", "holiday", "holidays"],
+    "peperiksaan": ["examination", "exam", "final", "assessment"],
+    "exam": ["examination", "peperiksaan", "final", "assessment"],
+    "gugur": ["drop", "add", "course", "registration", "withdraw"],
+    "tambah": ["add", "drop", "course", "registration"],
     "curriculum": ["kurikulum", "kursus", "struktur", "kredit", "teras", "elektif"],
-    "credit": ["kredit", "jam", "kursus"],
+    "credit": ["kredit", "jam", "kursus", "kad"],
     "credits": ["kredit", "jam", "kursus"],
     "graduation": ["pengijazahan", "bergraduat", "syarat", "taraf"],
     "undergraduate": ["sarjana", "muda", "prasiswazah", "ug"],
@@ -84,7 +106,9 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "internship": ["praktikum", "latihan", "industri", "pli"],
     "practicum": ["praktikum", "latihan", "industri", "majikan"],
     "praktikum": ["practicum", "praktikum", "employer", "employers"],
-    "minor": ["minor", "elektif", "pendaftaran"],
+    "minor": ["minor", "elektif", "pendaftaran", "pertukaran", "registration"],
+    "pendaftaran": ["registration", "register", "aplication", "daftar"],
+    "pertukaran": ["change", "tukar", "pertukaran"],
     "thesis": ["tesis", "disertasi", "cadangan", "viva", "ahsgs", "gsgsg"],
     "dissertation": ["disertasi", "tesis", "viva"],
     "deferment": ["tangguh", "pengajian", "penangguhan"],
@@ -110,6 +134,120 @@ QUERY_STOPWORDS = {
     "kepada", "pada", "bagi", "adalah", "ialah", "boleh", "perlu", "hendaklah",
     "saya", "kami", "kita", "mereka", "akan", "telah", "sudah", "tidak", "bukan",
 }
+
+GENERIC_FRAMING_TOKENS = {
+    "proses", "prosedur", "borang", "diperlukan", "universiti", "uum", "cara",
+    "langkah", "syarat", "panduan", "garis", "pekeliling", "dokumen", "rasmi",
+    "maklumat", "permohonan", "process", "procedure", "form", "forms", "required",
+    "university", "official", "get", "apply", "application", "steps", "rules",
+    "requirements", "requirement", "guideline", "guidelines", "needed", "need", "want",
+}
+
+_FORM_GENERIC_PREFIX_RE = re.compile(
+    r"^(?:senarai\s+semak\s*(?:&|dan)?\s*)?(?:borang\s+)?(?:permohonan\s+)?",
+    re.IGNORECASE,
+)
+
+
+_FOLLOWUP_ATTRIBUTE_TOKENS = {
+    "mana", "deadline", "deadlines", "rate", "rates", "fee", "fees", "tarikh",
+    "kadar", "kelayakan", "eligibility", "signature", "signatures", "approval",
+    "approvals", "kelulusan", "tandatangan", "document", "documents", "supporting",
+    "sokongan", "detail", "details", "lanjut", "more", "else", "other", "lain",
+    "amount", "jumlah", "duration", "tempoh", "status", "summary", "ringkasan",
+    "submit", "submission", "hantar", "penghantaran", "sign", "explain", "elaborate",
+    "jelaskan", "huraikan", "terangkan", "contoh", "example", "examples",
+    "cost", "costs", "price", "limit", "limits", "maximum", "minimum",
+}
+
+_GENERIC_DEMONSTRATIVE_PHRASES_RE = re.compile(
+    r"\b(?:universiti\s+ini|this\s+university|tahun\s+ini|this\s+year|"
+    r"sesi\s+ini|this\s+session|semester\s+ini|this\s+semester|"
+    r"hari\s+ini|masa\s+ini|ketika\s+ini|sistem\s+ini|kolej\s+ini|this\s+system)\b",
+    re.IGNORECASE,
+)
+_ANAPHORA_PRONOUN_RE = re.compile(
+    r"\b(this|that|these|those|it|its|them|their|above|same|ini|itu|tersebut|berkenaan|tadi)\b",
+    re.IGNORECASE,
+)
+_CONTINUATION_OPENER_RE = re.compile(
+    r"^(?:how\s+about|what\s+about|and\s+what|what\s+else|any\s+other|"
+    r"tell\s+me\s+more|more\s+details|elaborate|explain\s+more|"
+    r"bagaimana\s+pula|macam\s+mana\s+pula|apa\s+lagi|terangkan\s+lagi|jelaskan\s+lagi)\b",
+    re.IGNORECASE,
+)
+
+
+def _should_carry_previous_query(query: str, previous_query: str) -> bool:
+    """Return True only when query is a genuine follow-up depending on previous_query."""
+    q = (query or "").strip()
+    prev = (previous_query or "").strip()
+    if not q or not prev or q.lower() == prev.lower():
+        return False
+
+    # Rule A: Explicit new reference code or school target not in previous_query -> topic switch
+    q_refs = set(_extract_reference_codes(q))
+    prev_refs = set(_extract_reference_codes(prev))
+    if q_refs and not (q_refs <= prev_refs):
+        return False
+
+    q_schools = _extract_school_targets(q)
+    prev_schools = _extract_school_targets(prev)
+    if q_schools and not (q_schools <= prev_schools):
+        return False
+
+    # Strip generic demonstratives ("universiti ini", "this year", etc.) before anaphora check
+    q_no_generic_demo = _GENERIC_DEMONSTRATIVE_PHRASES_RE.sub(" ", q)
+    has_anaphora = bool(_ANAPHORA_PRONOUN_RE.search(q_no_generic_demo))
+    has_continuation = bool(_CONTINUATION_OPENER_RE.search(q))
+
+    # Extract concrete topic groups, ignoring generic follow-up attribute tokens
+    raw_groups = _extract_core_topic_groups(q_no_generic_demo)
+    concrete_groups = [
+        grp for grp in raw_groups
+        if not (grp <= (_FOLLOWUP_ATTRIBUTE_TOKENS | QUERY_STOPWORDS | GENERIC_FRAMING_TOKENS))
+    ]
+
+    # Rule B: Lacks any standalone topic (e.g., "borang mana?", "what forms for that?", "deadlines for this?")
+    if not concrete_groups:
+        return True
+
+    # Build previous-turn lexical set (raw tokens + cross-lingual expansions)
+    prev_clean = re.sub(r"[^a-zA-Z0-9\s]", " ", prev.lower())
+    prev_tokens = set(expand_query_tokens(prev)) | {
+        w for w in prev_clean.split() if len(w) > 2 and w not in QUERY_STOPWORDS
+    }
+    has_topic_overlap = any(bool(grp & prev_tokens) for grp in concrete_groups)
+
+    # Rule C: Concrete topic with overlap + anaphora/continuation -> genuine follow-up
+    if has_topic_overlap and (has_anaphora or has_continuation):
+        return True
+
+    # Rule D: Short continuation fragment modifying a single aspect (e.g., "How about postgraduate?")
+    if has_continuation and len(concrete_groups) == 1 and len(q.split()) <= 5:
+        return True
+
+    # Otherwise: concrete new topic with zero overlap -> topic switch (do NOT carry over)
+    return False
+
+
+def _extract_core_topic_groups(query: str) -> list[set[str]]:
+    """Build synonym sets for distinctive (non-framing) topic words in the query."""
+    clean = re.sub(r"[^a-zA-Z0-9\s]", " ", query.lower())
+    raw_words = [w for w in clean.split() if len(w) > 2 and w not in QUERY_STOPWORDS]
+    groups: list[set[str]] = []
+    seen_roots: set[str] = set()
+    for w in raw_words:
+        if w in GENERIC_FRAMING_TOKENS or w in seen_roots:
+            continue
+        seen_roots.add(w)
+        grp = {w}
+        for syn in ENGLISH_TO_MALAY_EXPANSION.get(w, ()):
+            for part in syn.split():
+                if len(part) > 2 and part not in QUERY_STOPWORDS:
+                    grp.add(part)
+        groups.append(grp)
+    return groups
 
 
 def expand_query_tokens(query):
@@ -244,7 +382,7 @@ class UUMAssistant:
 
         if not self.use_postgres:
             if not os.path.exists(SQLITE_DB):
-                raise FileNotFoundError(f"Database not found at {SQLITE_DB}. Please run ingest.py first.")
+                raise FileNotFoundError(f"Database not found at {SQLITE_DB}. Please run scripts/ingest.py first.")
             self.sqlite_con = self._open_sqlite_connection()
             self._db_mtime = os.path.getmtime(SQLITE_DB)
         else:
@@ -541,24 +679,43 @@ class UUMAssistant:
 
     def _resolve_linked_forms(self, required_forms_str, circular_id=None):
         """Find matching downloadable form records for a chunk's required_forms string."""
-        linked = []
-        seen = set()
         if circular_id and circular_id in self.doc_registry:
             meta = self.doc_registry[circular_id]
             if meta.get("doc_type") in ("admin_form", "college_form"):
-                linked.append(meta)
-                seen.add(meta["doc_id"])
+                # A form chunk links strictly to itself (never fuzzy-match other forms)
+                return [meta]
 
         if not required_forms_str or required_forms_str.strip() in ("-", "None", "Tiada", ""):
-            return linked
+            return []
 
+        linked = []
+        seen: set[str] = set()
         rf_low = required_forms_str.lower()
+        rf_parts = [
+            _FORM_GENERIC_PREFIX_RE.sub("", part.strip()).strip()
+            for part in re.split(r"[,;\n]+", rf_low)
+            if part.strip()
+        ]
+        rf_parts = [p for p in rf_parts if len(p) >= 8]
+
         for fm in self.forms_list:
             if fm["doc_id"] in seen:
                 continue
-            code_low = fm["code"].lower()
-            title_low = fm["title"].lower()
-            if (len(code_low) >= 4 and code_low in rf_low) or (len(title_low) >= 10 and title_low[:25] in rf_low):
+            code_low = (fm.get("code") or "").strip().lower()
+            title_low = (fm.get("title") or "").strip().lower()
+            code_match = bool(
+                len(code_low) >= 4
+                and re.search(rf"(?<![a-z0-9]){re.escape(code_low)}(?![a-z0-9])", rf_low)
+            )
+            title_match = False
+            if not code_match and title_low:
+                stripped_title = _FORM_GENERIC_PREFIX_RE.sub("", title_low).strip()
+                if len(stripped_title) >= 8:
+                    title_match = any(
+                        stripped_title in part or part in stripped_title
+                        for part in rf_parts
+                    )
+            if code_match or title_match:
                 linked.append(fm)
                 seen.add(fm["doc_id"])
         return linked[:4]
@@ -586,7 +743,8 @@ class UUMAssistant:
         q_vec = self.ai.get_embedding(query)
         expanded_tokens = expand_query_tokens(query)
         ref_codes = _extract_reference_codes(query)
-        fts_query = " OR ".join(expanded_tokens[:16]) if expanded_tokens else ""
+        fts_tokens = [tok.replace('"', "") for tok in expanded_tokens[:16] if tok.replace('"', "")]
+        fts_query = " OR ".join(f'"{tok}"' for tok in fts_tokens) if fts_tokens else ""
         candidates: dict[str, dict[str, Any]] = {}
 
         if self.use_postgres and self.pg_con is not None:
@@ -779,8 +937,14 @@ class UUMAssistant:
                               AND (lower(COALESCE(circular_ref_no, '')) LIKE ?
                                    OR lower(COALESCE(required_forms, '')) LIKE ?
                                    OR lower(chunk_text) LIKE ?)
-                            LIMIT 25;
-                        """, (1 if filter_active else 0, like_pat, like_pat, like_pat))
+                            ORDER BY
+                              CASE
+                                WHEN lower(COALESCE(circular_ref_no, '')) LIKE ? THEN 0
+                                WHEN lower(chunk_text) LIKE ? THEN 1
+                                ELSE 2
+                              END ASC
+                            LIMIT 60;
+                        """, (1 if filter_active else 0, like_pat, like_pat, like_pat, like_pat, like_pat))
                         for r in cur.fetchall():
                             if _is_junk_chunk(r["chunk_text"]):
                                 continue
@@ -810,34 +974,73 @@ class UUMAssistant:
                             candidates[cid]["exact_ref_hit"] = True
 
         asks_for_form = bool(re.search(r"\b(which form|what form|borang apa|apakah borang|senarai borang)\b", query.lower()))
+        asks_how_to = bool(re.search(r"\b(how to|how do|apply|get a|proses|prosedur|cara|langkah)\b", query.lower()))
         target_schools = _extract_school_targets(query)
         target_sessions = _extract_session_years(query)
+        core_groups = _extract_core_topic_groups(query)
         results = list(candidates.values())
         max_bm25 = max([c["bm25_score"] for c in results], default=1.0) or 1.0
         for c in results:
-            base_score = (semantic_weight * c["vec_score"]) + (keyword_weight * (c["bm25_score"] / max_bm25))
+            raw_score = (semantic_weight * c["vec_score"]) + (keyword_weight * (c["bm25_score"] / max_bm25))
             if c.get("exact_ref_hit"):
-                base_score = min(1.0, base_score + 0.35)
+                raw_score += 0.35
             if asks_for_form and c.get("doc_type") in ("college_form", "admin_form"):
-                base_score = min(1.0, base_score + 0.12)
+                raw_score += 0.12
+
+            if core_groups:
+                meta = self.doc_registry.get(c.get("circular_id") or "", {})
+                title_hay = f"{meta.get('title', '')} {c.get('circular_ref_no') or ''} {c.get('section_heading') or ''}".lower()
+                full_hay = f"{title_hay} {(c.get('chunk_text') or '').lower()}"
+                title_hits = sum(1 for grp in core_groups if any(tok in title_hay for tok in grp))
+                full_hits = sum(1 for grp in core_groups if any(tok in full_hay for tok in grp))
+                if len(core_groups) >= 2:
+                    title_cov = title_hits / len(core_groups)
+                    full_cov = full_hits / len(core_groups)
+                    raw_score += (0.12 * title_cov) + (0.08 * full_cov)
+                    if full_hits == 0:
+                        raw_score -= 0.12
+                elif title_hits > 0:
+                    raw_score += 0.08
+
+                if (
+                    asks_how_to
+                    and not asks_for_form
+                    and c.get("doc_type") == "circular"
+                    and title_hits > 0
+                    and any(k in title_hay for k in ("garis panduan", "dokumen 3p", "guideline", "pekeliling"))
+                ):
+                    raw_score += 0.10
 
             if target_schools:
                 chunk_schools = _extract_chunk_schools(c)
                 if chunk_schools & target_schools:
-                    base_score = min(1.0, base_score + 0.22)
+                    raw_score += 0.22
                     c["school_match"] = True
                 elif chunk_schools:
-                    base_score = max(0.0, base_score - 0.22)
+                    raw_score -= 0.22
                     c["school_mismatch"] = True
 
             if target_sessions:
                 sess_hay = f"{c.get('academic_session') or ''} {c.get('circular_ref_no') or ''}".lower()
                 if any(tok in sess_hay for tok in target_sessions):
-                    base_score = min(1.0, base_score + 0.12)
+                    raw_score += 0.12
 
-            c["combined_score"] = round(base_score, 4)
+            # Mildly deprioritize ultra-short notice/title-banner chunks on circulars/handbooks
+            # so substantive body chunks of the same document win the per-doc diversity slots.
+            chunk_len = len((c.get("chunk_text") or "").strip())
+            if (
+                chunk_len < 140
+                and c.get("doc_type") not in ("admin_form", "college_form")
+                and not c.get("exact_ref_hit")
+            ):
+                raw_score -= 0.08
 
-        results.sort(key=lambda x: x["combined_score"], reverse=True)
+            c["_sort_score"] = raw_score
+            c["combined_score"] = round(min(1.0, max(0.0, raw_score)), 4)
+
+        results.sort(key=lambda x: x["_sort_score"], reverse=True)
+        for c in results:
+            c.pop("_sort_score", None)
 
         # When specific target_schools are requested, prioritize non-mismatched chunks first
         if target_schools:
@@ -994,9 +1197,8 @@ class UUMAssistant:
         is_en = is_english_query(query)
         lang = "en" if is_en else "ms"
         search_query = query
-        if previous_query and previous_query.strip() and previous_query.strip().lower() != query.strip().lower():
-            if len(query.split()) <= 12 or re.search(r"\b(this|that|these|those|it|ini|itu|tersebut)\b", query.lower()):
-                search_query = f"{query} {previous_query.strip()}"
+        if _should_carry_previous_query(query, previous_query):
+            search_query = f"{query} {previous_query.strip()}"
 
         retrieved = self.hybrid_search(search_query, top_k=top_k, filter_active=filter_active, scope=scope)
 
@@ -1018,28 +1220,41 @@ class UUMAssistant:
 
         response_text, provider_name = self.ai.generate_chat_response(query, retrieved)
 
-        # Deduplicate linked forms using a relative relevance floor tied to the top-ranked chunk
-        top_score = float(retrieved[0].get("combined_score", 0.0))
-        form_floor = top_score * 0.65
-        direct_form_floor = top_score * 0.55
+        # Restrict linked_forms and follow_up_questions to actually cited sources (and suppress on abstention)
+        if provider_name == "Offline Extractive Engine":
+            effective_sources = retrieved
+            abstained = False
+        else:
+            cited_indices = extract_cited_source_indices(response_text, max_source=len(retrieved))
+            abstained = is_abstention_response(response_text, cited_indices=cited_indices) or not cited_indices
+            effective_sources = [] if abstained else [retrieved[idx - 1] for idx in cited_indices]
 
         all_forms = []
         seen_fids = set()
-        for s in retrieved:
-            score = float(s.get("combined_score", 0.0))
-            is_form_doc = s.get("doc_type") in ("admin_form", "college_form")
-            if score < form_floor and not (is_form_doc and score >= direct_form_floor):
-                continue
-            for fm in s.get("linked_forms", []):
-                if fm["doc_id"] not in seen_fids:
-                    all_forms.append(fm)
-                    seen_fids.add(fm["doc_id"])
-                    if len(all_forms) >= 6:
-                        break
-            if len(all_forms) >= 6:
-                break
+        if effective_sources:
+            top_score = max(float(s.get("combined_score", 0.0)) for s in effective_sources)
+            form_floor = top_score * 0.65
+            direct_form_floor = top_score * 0.55
 
-        follow_ups = self._generate_follow_up_questions(query, retrieved, all_forms)
+            for s in effective_sources:
+                score = float(s.get("combined_score", 0.0))
+                is_form_doc = s.get("doc_type") in ("admin_form", "college_form")
+                if score < form_floor and not (is_form_doc and score >= direct_form_floor):
+                    continue
+                for fm in s.get("linked_forms", []):
+                    if fm["doc_id"] not in seen_fids:
+                        all_forms.append(fm)
+                        seen_fids.add(fm["doc_id"])
+                        if len(all_forms) >= 6:
+                            break
+                if len(all_forms) >= 6:
+                    break
+
+        follow_ups = (
+            []
+            if abstained or not effective_sources
+            else self._generate_follow_up_questions(query, effective_sources, all_forms)
+        )
 
         return {
             "answer": response_text,

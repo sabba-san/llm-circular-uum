@@ -10,16 +10,26 @@ Usage:
     ./venv/bin/uvicorn web_app:app --host 127.0.0.1 --port 8000 --reload
 """
 
+import base64
 import os
 import mimetypes
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
-from starlette.responses import JSONResponse, FileResponse, HTMLResponse
+from starlette.responses import JSONResponse, FileResponse, HTMLResponse, Response
 from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
 from src.ai_provider import load_env, find_root_dir
 from src.db import get_sqlite_path, get_kb_health_stats
+from src.form_generator import (
+    autofill_form_fields,
+    create_word_mcp_client,
+    create_word_mcp_server,
+    extract_uploaded_document_text,
+    get_form_template_schema,
+    is_official_docx_fillable,
+    sanitize_docx_filename,
+)
 from src.search import UUMAssistant
 
 load_env()
@@ -40,6 +50,8 @@ ALLOWED_SCOPES = {
 }
 
 _assistant = None
+_word_mcp_server = None
+_word_mcp_client = None
 
 
 def get_assistant():
@@ -49,6 +61,32 @@ def get_assistant():
     else:
         _assistant._ensure_fresh_sqlite()
     return _assistant
+
+
+def get_word_mcp_server():
+    """Return the HTTP-safe in-memory MS Word MCP Server (`allow_disk_output=False`)."""
+    global _word_mcp_server
+    if _word_mcp_server is None:
+        _word_mcp_server = create_word_mcp_server(
+            root_dir=ROOT_DIR,
+            allowed_docs_dir=ALLOWED_DOCS_DIR,
+            doc_registry_getter=lambda: get_assistant().doc_registry,
+            allow_disk_output=False,
+        )
+    return _word_mcp_server
+
+
+def get_word_mcp_client():
+    """Return the in-process MS Word MCP Client bound to the HTTP-safe MCP server."""
+    global _word_mcp_client
+    if _word_mcp_client is None:
+        _word_mcp_client = create_word_mcp_client(
+            root_dir=ROOT_DIR,
+            allowed_docs_dir=ALLOWED_DOCS_DIR,
+            doc_registry_getter=lambda: get_assistant().doc_registry,
+            allow_disk_output=False,
+        )
+    return _word_mcp_client
 
 
 async def homepage(request):
@@ -131,6 +169,239 @@ async def api_doc_preview(request):
         return JSONResponse({"error": "Document not found in registry."}, status_code=404)
 
     return JSONResponse(preview)
+
+
+async def api_form_template(request):
+    """Return interactive fillable schema and checklist for any UUM form or document."""
+    doc_id = request.path_params.get("doc_id", "").strip()
+    if not doc_id or len(doc_id) > 120:
+        return JSONResponse({"error": "Invalid document ID."}, status_code=400)
+
+    ast = await run_in_threadpool(get_assistant)
+    preview = await run_in_threadpool(ast.get_document_preview, doc_id)
+    if not preview:
+        return JSONResponse({"error": "Document not found in registry."}, status_code=404)
+
+    schema = await run_in_threadpool(
+        get_form_template_schema, preview["meta"], preview.get("sections", []), ROOT_DIR
+    )
+    return JSONResponse(schema)
+
+
+async def api_form_fill_official(request):
+    """Fill mapped or dynamic fields directly into the official UUM .docx via MS Word MCP."""
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+
+    doc_id = str(body.get("doc_id", "")).strip()
+    if not doc_id or len(doc_id) > 120:
+        return JSONResponse({"error": "Invalid document ID."}, status_code=400)
+
+    raw_values = body.get("values")
+    values = {str(k): str(v)[:4000] for k, v in raw_values.items() if v is not None} if isinstance(raw_values, dict) else {}
+
+    ast = await run_in_threadpool(get_assistant)
+    meta = ast.doc_registry.get(doc_id)
+    if not meta:
+        return JSONResponse({"error": "Document not found in registry."}, status_code=404)
+
+    rel_path = str(meta.get("file_path") or "")
+    if not is_official_docx_fillable(doc_id, rel_path):
+        return JSONResponse(
+            {"error": "This form is not a fillable Microsoft Word (.docx) template. Download the official file instead."},
+            status_code=400,
+        )
+
+    resolved_path = os.path.realpath(os.path.join(ROOT_DIR, rel_path))
+    if not resolved_path.startswith(ALLOWED_DOCS_DIR + os.sep):
+        return JSONResponse({"error": "Access denied outside document repository."}, status_code=403)
+    if not os.path.isfile(resolved_path):
+        return JSONResponse({"error": "Official form file not found on disk."}, status_code=404)
+
+    mcp_client = get_word_mcp_client()
+    try:
+        mcp_res = await run_in_threadpool(
+            mcp_client.call_tool,
+            "word_fill_uum_form",
+            {
+                "doc_id": doc_id,
+                "values": values,
+                "return_base64": True,
+                "include_preview": False,
+            },
+        )
+    except (ValueError, RuntimeError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    docx_bytes = base64.b64decode(str(mcp_res.get("docx_base64") or ""))
+    report = mcp_res.get("report") or {}
+
+    safe_fn = sanitize_docx_filename(os.path.basename(resolved_path), suffix="_filled.docx")
+    encoded_fn = quote(safe_fn)
+    headers = {
+        "Content-Disposition": f"attachment; filename=\"{safe_fn}\"; filename*=UTF-8''{encoded_fn}",
+        "X-Content-Type-Options": "nosniff",
+        "X-Filled-Fields": str(len(report.get("filled", []))),
+        "X-Auto-Propagated": str(len(report.get("auto_propagated", []))),
+        "X-Fill-Mode": str(report.get("fill_mode", "curated_mcp")),
+    }
+    return Response(
+        content=docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers=headers,
+    )
+
+
+async def api_form_preview_filled(request):
+    """Fill an official UUM .docx in memory via MS Word MCP and return structured section previews."""
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+
+    doc_id = str(body.get("doc_id", "")).strip()
+    if not doc_id or len(doc_id) > 120:
+        return JSONResponse({"error": "Invalid document ID."}, status_code=400)
+
+    raw_values = body.get("values")
+    values = {str(k): str(v)[:4000] for k, v in raw_values.items() if v is not None} if isinstance(raw_values, dict) else {}
+
+    ast = await run_in_threadpool(get_assistant)
+    meta = ast.doc_registry.get(doc_id)
+    if not meta:
+        return JSONResponse({"error": "Document not found in registry."}, status_code=404)
+    if not is_official_docx_fillable(doc_id, str(meta.get("file_path") or "")):
+        return JSONResponse({"error": "Preview is available for Microsoft Word (.docx) forms only."}, status_code=400)
+
+    mcp_client = get_word_mcp_client()
+    try:
+        mcp_res = await run_in_threadpool(
+            mcp_client.call_tool,
+            "word_fill_uum_form",
+            {
+                "doc_id": doc_id,
+                "values": values,
+                "return_base64": False,
+                "include_preview": True,
+            },
+        )
+    except (ValueError, RuntimeError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    return JSONResponse(
+        {
+            "doc_id": doc_id,
+            "report": mcp_res.get("report", {}),
+            "sections_preview": mcp_res.get("sections_preview", []),
+        }
+    )
+
+
+async def api_mcp_word_info(request):
+    """Return MS Word MCP server metadata and registered tools for diagnostics and UI status."""
+    server = get_word_mcp_server()
+    tools = server.get_tool_definitions()
+    return JSONResponse(
+        {
+            "status": "ok",
+            "transport": ["streamable-http", "stdio"],
+            "allow_disk_output_http": False,
+            "tools": [{"name": t["name"], "description": t["description"]} for t in tools],
+        }
+    )
+
+
+async def api_mcp_word_rpc(request):
+    """Streamable HTTP JSON-RPC 2.0 endpoint for the UUM MS Word MCP Server (strictly in-memory)."""
+    try:
+        payload = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error: invalid JSON."}},
+            status_code=400,
+        )
+
+    if not isinstance(payload, dict):
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request: expected JSON object."}},
+            status_code=400,
+        )
+
+    server = get_word_mcp_server()
+    response = await run_in_threadpool(server.handle_request, payload)
+    if response is None:
+        return Response(status_code=202)
+    return JSONResponse(response)
+
+
+async def api_form_autofill(request):
+    """Safely pre-populate non-sensitive form fields from user chat/CV/proposal context."""
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+
+    doc_id = str(body.get("doc_id", "")).strip()
+    context_text = str(body.get("context_text", "")).strip()[:6000]
+    if not doc_id or len(doc_id) > 120:
+        return JSONResponse({"error": "Invalid document ID."}, status_code=400)
+
+    ast = await run_in_threadpool(get_assistant)
+    preview = await run_in_threadpool(ast.get_document_preview, doc_id)
+    if not preview:
+        return JSONResponse({"error": "Document not found in registry."}, status_code=404)
+
+    schema = await run_in_threadpool(
+        get_form_template_schema, preview["meta"], preview.get("sections", []), ROOT_DIR
+    )
+    filled = await run_in_threadpool(autofill_form_fields, ast.ai, schema, context_text)
+    return JSONResponse({"doc_id": doc_id, "values": filled})
+
+
+async def api_form_extract_file(request):
+    """Extract readable text from an uploaded CV, Resume, or Proposal (.pdf, .docx, .txt) for Quick Auto-Fill."""
+    content_type = (request.headers.get("content-type") or "").lower()
+    filename = ""
+    raw_bytes = b""
+
+    if "multipart/form-data" in content_type:
+        try:
+            form = await request.form()
+        except (AssertionError, ValueError, RuntimeError):
+            return JSONResponse(
+                {"error": "Multipart form parsing unavailable; send raw binary with X-File-Name header or JSON base64."},
+                status_code=400,
+            )
+        upload = form.get("file")
+        if upload is None or not hasattr(upload, "read"):
+            return JSONResponse({"error": "Missing 'file' field in upload."}, status_code=400)
+        filename = str(getattr(upload, "filename", "") or "uploaded_file")
+        raw_bytes = await upload.read()
+    elif "application/json" in content_type:
+        try:
+            body = await request.json()
+        except (ValueError, TypeError):
+            return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
+        filename = str(body.get("filename") or "uploaded_file")
+        b64 = str(body.get("data_base64") or "").strip()
+        try:
+            raw_bytes = base64.b64decode(b64, validate=True)
+        except ValueError:
+            return JSONResponse({"error": "Invalid base64 file payload."}, status_code=400)
+    else:
+        # Dependency-free binary upload path (works in minimal Docker images without python-multipart)
+        raw_header_name = (request.headers.get("x-file-name") or "").strip()
+        filename = unquote(raw_header_name) if raw_header_name else "uploaded_file"
+        raw_bytes = await request.body()
+
+    try:
+        extracted = await run_in_threadpool(extract_uploaded_document_text, filename, raw_bytes)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+    return JSONResponse(extracted)
 
 
 async def api_serve_file(request):
@@ -222,6 +493,13 @@ routes = [
     Route("/api/catalog", endpoint=api_catalog, methods=["GET"]),
     Route("/api/ask", endpoint=api_ask, methods=["POST"]),
     Route("/api/doc/{doc_id}", endpoint=api_doc_preview, methods=["GET"]),
+    Route("/api/form-template/{doc_id}", endpoint=api_form_template, methods=["GET"]),
+    Route("/api/form-fill-official", endpoint=api_form_fill_official, methods=["POST"]),
+    Route("/api/form-preview-filled", endpoint=api_form_preview_filled, methods=["POST"]),
+    Route("/api/form-autofill", endpoint=api_form_autofill, methods=["POST"]),
+    Route("/api/form-extract-file", endpoint=api_form_extract_file, methods=["POST"]),
+    Route("/api/mcp/word", endpoint=api_mcp_word_rpc, methods=["POST"]),
+    Route("/api/mcp/word/info", endpoint=api_mcp_word_info, methods=["GET"]),
     Route("/api/file/{doc_id}", endpoint=api_serve_file, methods=["GET"]),
     Route("/api/document/{doc_id}/preview", endpoint=api_serve_file, methods=["GET"]),
     Route("/api/document/{doc_id}/download", endpoint=api_serve_file, methods=["GET"]),

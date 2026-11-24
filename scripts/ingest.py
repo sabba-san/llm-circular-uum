@@ -2,12 +2,19 @@
 """
 UUM Document Ingestion & Chunking CLI Entrypoint
 Usage:
-    python3 ingest.py [--circulars-only] [--college-only] [--force-reembed]
+    python3 scripts/ingest.py [--circulars-only] [--college-only] [--force-reembed]
 """
 
+import os
+import sys
 import argparse
-from src.ingestion import run_ingestion as run_circular_ingestion
-from src.college_ingestion import run_college_ingestion
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from src.ingestion import run_ingestion as run_circular_ingestion  # noqa: E402
+from src.college_ingestion import run_college_ingestion  # noqa: E402
 
 def main():
     parser = argparse.ArgumentParser(

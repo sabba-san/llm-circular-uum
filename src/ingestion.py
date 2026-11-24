@@ -11,21 +11,20 @@ import os
 import re
 import time
 import json
-import hashlib
 import sqlite3
 import subprocess
 import zipfile
 import xml.etree.ElementTree as ET
 import logging
 from src.ai_provider import AIProvider, load_env, find_root_dir
-from src.db import setup_sqlite, rebuild_sqlite_fts
+from src.db import setup_sqlite, rebuild_sqlite_fts, text_hash, load_existing_embeddings
 
 load_env()
 logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(message)s")
 logger = logging.getLogger("IngestPipeline")
 
 ROOT_DIR = find_root_dir()
-EXCEL_FILE = os.path.join(ROOT_DIR, "circular_Forms_tracker.xlsx")
+EXCEL_FILE = os.path.join(ROOT_DIR, "data", "trackers", "circular_Forms_tracker.xlsx")
 CACHE_FILE = os.path.join(ROOT_DIR, "data", ".metadata_cache.json")
 if not os.path.exists(CACHE_FILE) and os.path.exists(os.path.join(ROOT_DIR, ".metadata_cache.json")):
     CACHE_FILE = os.path.join(ROOT_DIR, ".metadata_cache.json")
@@ -297,32 +296,13 @@ def run_ingestion(force_reembed=False):
     total_chunks = len(chunks_to_insert)
 
     # 4. Check existing embeddings for incremental ingestion (keyed by sha256(chunk_text.strip()))
-    def _text_hash(text: str) -> str:
-        return hashlib.sha256((text or "").strip().encode("utf-8")).hexdigest()
+    existing_embeddings = (
+        {}
+        if force_reembed
+        else load_existing_embeddings(use_postgres, pg_con, sqlite_con)
+    )
 
-    existing_embeddings = {}
-    if not force_reembed:
-        if use_postgres:
-            with pg_con.cursor() as cur:
-                cur.execute("SELECT chunk_text, embedding FROM document_chunks WHERE embedding IS NOT NULL;")
-                for row in cur.fetchall():
-                    if row[0] and row[1]:
-                        existing_embeddings[_text_hash(row[0])] = row[1]
-        else:
-            cur = sqlite_con.cursor()
-            cur.execute(
-                "SELECT chunk_text, embedding_json "
-                "FROM document_chunks WHERE length(embedding_json) > 100;"
-            )
-            for ctext, emb_json in cur.fetchall():
-                if not ctext:
-                    continue
-                try:
-                    existing_embeddings[_text_hash(ctext)] = json.loads(emb_json)
-                except (ValueError, TypeError) as exc:
-                    logger.debug(f"Skipping invalid cached embedding: {exc}")
-
-    new_chunks = [ch for ch in chunks_to_insert if _text_hash(ch["chunk_text"]) not in existing_embeddings]
+    new_chunks = [ch for ch in chunks_to_insert if text_hash(ch["chunk_text"]) not in existing_embeddings]
     if new_chunks:
         print(f"[*] Found {len(new_chunks)} new/unembedded chunks out of {total_chunks} total. Generating embeddings...")
         batch_size = 50
@@ -335,7 +315,7 @@ def run_ingestion(force_reembed=False):
             batch_embs = ai.batch_get_embeddings(batch_texts, batch_size=batch_size, delay=0)
             for idx, ch in enumerate(batch):
                 emb = batch_embs[idx] if idx < len(batch_embs) else [0.0] * 768
-                existing_embeddings[_text_hash(ch["chunk_text"])] = emb
+                existing_embeddings[text_hash(ch["chunk_text"])] = emb
             print(f"  [+] Embedded {min(start + batch_size, len(new_chunks))}/{len(new_chunks)} new chunks")
             if b_idx + 1 < total_batches and delay > 0:
                 time.sleep(delay)
@@ -346,7 +326,7 @@ def run_ingestion(force_reembed=False):
     valid_chunk_ids = set()
     for ch in chunks_to_insert:
         valid_chunk_ids.add(ch["chunk_id"])
-        embedding = existing_embeddings.get(_text_hash(ch["chunk_text"]), [0.0] * 768)
+        embedding = existing_embeddings.get(text_hash(ch["chunk_text"]), [0.0] * 768)
         if use_postgres:
             with pg_con.cursor() as cur:
                 cur.execute("""

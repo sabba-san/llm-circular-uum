@@ -69,20 +69,41 @@
   const MAX_SAVED_THREADS = 25;
   const CATALOG_PAGE_SIZE = 100;
   const MOBILE_BREAKPOINT = 900;
+  const DEFAULT_RIGHT_PANE_W = 440;
+  const MIN_RIGHT_PANE_W = 340;
 
   // SVG Icon Templates
   const ICONS = {
     doc: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
     download: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    expandWidth: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+    shrinkWidth: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
     starFilled: '<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     starOutline: '<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     message: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     close: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
     academic: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
     warning: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    editDoc: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    checklist: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    sparkle: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><polygon points="12 2 14.8 9.2 22 12 14.8 14.8 12 22 9.2 14.8 2 12 9.2 9.2 12 2"/></svg>',
   };
 
   // ==================== Storage Helpers & Legacy Migration ====================
+  function isPlainRecord(val) {
+    return Boolean(val && val instanceof Object && !Array.isArray(val));
+  }
+
+  function compactList(items, mapper) {
+    if (!Array.isArray(items)) return [];
+    const out = [];
+    for (const item of items) {
+      const mapped = mapper(item);
+      if (mapped) out.push(mapped);
+    }
+    return out;
+  }
+
   function safeReadStorage(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -94,8 +115,19 @@
     }
   }
 
+  function safeReadObjectStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return isPlainRecord(parsed) ? parsed : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   function compactSource(s) {
-    if (!s || typeof s !== "object") return null;
+    if (!isPlainRecord(s)) return null;
     return {
       chunk_id: s.chunk_id || s.doc_id || "",
       doc_id: s.doc_id || s.circular_id || "",
@@ -113,7 +145,7 @@
   }
 
   function compactForm(f) {
-    if (!f || typeof f !== "object") return null;
+    if (!isPlainRecord(f)) return null;
     return {
       doc_id: f.doc_id || "",
       code: f.code || "",
@@ -127,25 +159,26 @@
   function normalizeStoredThreads(rawList) {
     const normalized = [];
     for (const entry of rawList) {
-      if (!entry || typeof entry !== "object") continue;
+      if (!isPlainRecord(entry)) continue;
       if (Array.isArray(entry.turns) && entry.turns.length > 0) {
-        const cleanTurns = entry.turns
-          .filter((t) => t && t.query && t.response)
-          .map((t) => ({
+        const cleanTurns = compactList(entry.turns, (t) => {
+          if (!isPlainRecord(t) || !t.query || !isPlainRecord(t.response)) return null;
+          return {
             query: String(t.query),
             scope: String(t.scope || entry.scope || "All"),
             response: {
               answer: String(t.response.answer || ""),
               provider: String(t.response.provider || ""),
               language: t.response.language || "",
-              sources: (t.response.sources || []).map(compactSource).filter(Boolean),
-              linked_forms: (t.response.linked_forms || []).map(compactForm).filter(Boolean),
+              sources: compactList(t.response.sources, compactSource),
+              linked_forms: compactList(t.response.linked_forms, compactForm),
               follow_up_questions: Array.isArray(t.response.follow_up_questions)
                 ? t.response.follow_up_questions.slice(0, 3)
                 : [],
               scope: String(t.response.scope || t.scope || "All"),
             },
-          }));
+          };
+        });
         if (cleanTurns.length > 0) {
           normalized.push({
             id: String(entry.id || `th_${Date.now()}_${normalized.length}`),
@@ -155,7 +188,7 @@
             turns: cleanTurns.slice(-12),
           });
         }
-      } else if (entry.query && entry.cachedResponse) {
+      } else if (entry.query && isPlainRecord(entry.cachedResponse)) {
         // Migrate legacy single-turn thread entry
         normalized.push({
           id: String(entry.id || `th_legacy_${normalized.length}`),
@@ -170,8 +203,8 @@
                 answer: String(entry.cachedResponse.answer || ""),
                 provider: String(entry.cachedResponse.provider || ""),
                 language: entry.cachedResponse.language || "",
-                sources: (entry.cachedResponse.sources || []).map(compactSource).filter(Boolean),
-                linked_forms: (entry.cachedResponse.linked_forms || []).map(compactForm).filter(Boolean),
+                sources: compactList(entry.cachedResponse.sources, compactSource),
+                linked_forms: compactList(entry.cachedResponse.linked_forms, compactForm),
                 follow_up_questions: Array.isArray(entry.cachedResponse.follow_up_questions)
                   ? entry.cachedResponse.follow_up_questions.slice(0, 3)
                   : [],
@@ -201,11 +234,19 @@
     catalogVisibleLimit: CATALOG_PAGE_SIZE,
     currentSources: [],
     currentDocInViewer: null,
+    currentFormDoc: null,
+    currentFormSchema: null,
+    formDraftByDoc: {},
+    formChecklists: safeReadObjectStorage("uum_form_checklists", {}),
     activeCardIndex: null,
     isSubmitting: false,
     lastQuery: "",
     autoPredictItems: [],
     autoPredictIdx: -1,
+    rightPaneWidth: (() => {
+      const saved = parseInt(localStorage.getItem("uum_right_pane_w") || "", 10);
+      return Number.isFinite(saved) && saved >= MIN_RIGHT_PANE_W ? saved : null;
+    })(),
   };
 
   // ==================== DOM Selectors ====================
@@ -254,11 +295,18 @@
     btnActiveToggle: document.getElementById("btnActiveToggle"),
     activeToggleLabel: document.getElementById("activeToggleLabel"),
     rightPane: document.getElementById("rightPane"),
+    rightPaneResizer: document.getElementById("rightPaneResizer"),
     btnCloseRightPane: document.getElementById("btnCloseRightPane"),
     tabBtnRefs: document.getElementById("tabBtnRefs"),
     tabBtnViewer: document.getElementById("tabBtnViewer"),
+    tabBtnBuilder: document.getElementById("tabBtnBuilder"),
     panelRefs: document.getElementById("panelRefs"),
     panelViewer: document.getElementById("panelViewer"),
+    panelBuilder: document.getElementById("panelBuilder"),
+    builderDocTitle: document.getElementById("builderDocTitle"),
+    builderDocSub: document.getElementById("builderDocSub"),
+    builderHeaderActions: document.getElementById("builderHeaderActions"),
+    builderBody: document.getElementById("builderBody"),
     refsCountPill: document.getElementById("refsCountPill"),
     refsEmptyState: document.getElementById("refsEmptyState"),
     refsCardsList: document.getElementById("refsCardsList"),
@@ -297,6 +345,119 @@
 
   function isDesktopViewport() {
     return window.innerWidth > MOBILE_BREAKPOINT;
+  }
+
+  function clampRightPaneWidth(rawWidth) {
+    const maxW = Math.max(
+      MIN_RIGHT_PANE_W,
+      Math.min(Math.floor(window.innerWidth * 0.72), window.innerWidth - 360)
+    );
+    return Math.max(MIN_RIGHT_PANE_W, Math.min(maxW, Math.round(rawWidth)));
+  }
+
+  function applyRightPaneWidth(widthPx, persist = false) {
+    if (!dom.rightPane) return;
+    if (!isDesktopViewport() || !widthPx) {
+      dom.rightPane.style.width = "";
+      dom.rightPane.style.minWidth = "";
+      return;
+    }
+    const clamped = clampRightPaneWidth(widthPx);
+    state.rightPaneWidth = clamped;
+    dom.rightPane.style.width = `${clamped}px`;
+    dom.rightPane.style.minWidth = `${clamped}px`;
+    if (persist) {
+      try {
+        localStorage.setItem("uum_right_pane_w", String(clamped));
+      } catch (_) {}
+    }
+  }
+
+  function resetRightPaneWidth(notify = false) {
+    state.rightPaneWidth = null;
+    try {
+      localStorage.removeItem("uum_right_pane_w");
+    } catch (_) {}
+    if (dom.rightPane) {
+      dom.rightPane.style.width = "";
+      dom.rightPane.style.minWidth = "";
+    }
+    if (notify) showToast("Document panel width reset");
+  }
+
+  function isRightPaneWidened() {
+    if (!dom.rightPane || !isDesktopViewport()) return false;
+    const current = state.rightPaneWidth || dom.rightPane.getBoundingClientRect().width || DEFAULT_RIGHT_PANE_W;
+    return current >= DEFAULT_RIGHT_PANE_W + 80;
+  }
+
+  function initRightPaneResizer() {
+    if (!dom.rightPaneResizer || !dom.rightPane) return;
+
+    let dragging = false;
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      dom.rightPaneResizer.classList.remove("dragging");
+      dom.rightPane.classList.remove("resizing");
+      document.body.classList.remove("is-resizing-pane");
+      if (state.rightPaneWidth) {
+        applyRightPaneWidth(state.rightPaneWidth, true);
+      }
+      if (state.currentDocInViewer) {
+        updateWideToggleButton();
+      }
+    };
+
+    dom.rightPaneResizer.addEventListener("pointerdown", (e) => {
+      if (!isDesktopViewport() || dom.rightPane.classList.contains("collapsed")) return;
+      e.preventDefault();
+      dragging = true;
+      dom.rightPaneResizer.classList.add("dragging");
+      dom.rightPane.classList.add("resizing");
+      document.body.classList.add("is-resizing-pane");
+      if (dom.rightPaneResizer.setPointerCapture) {
+        try {
+          dom.rightPaneResizer.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const desired = window.innerWidth - e.clientX;
+      applyRightPaneWidth(desired, false);
+    });
+
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    dom.rightPaneResizer.addEventListener("dblclick", () => {
+      if (!isDesktopViewport()) return;
+      resetRightPaneWidth(true);
+      updateWideToggleButton();
+    });
+
+    window.addEventListener("resize", () => {
+      if (!isDesktopViewport()) {
+        if (dom.rightPane) {
+          dom.rightPane.style.width = "";
+          dom.rightPane.style.minWidth = "";
+        }
+      } else if (state.rightPaneWidth) {
+        applyRightPaneWidth(state.rightPaneWidth, false);
+      }
+    });
+  }
+
+  function updateWideToggleButton() {
+    const btn = document.getElementById("btnToggleWideViewer");
+    if (!btn) return;
+    const wide = isRightPaneWidened();
+    btn.title = wide ? "Restore Default Panel Width" : "Widen Document Viewer";
+    btn.setAttribute("aria-label", btn.title);
+    btn.innerHTML = wide ? ICONS.shrinkWidth : ICONS.expandWidth;
   }
 
   function isMalayText(text, explicitLang) {
@@ -383,33 +544,61 @@
   }
 
   // ==================== Markdown, Tables & Multi-Citation Formatter ====================
+  function formatFriendlySourceLabel(src, srcIdx) {
+    if (!src) return `Ref ${srcIdx + 1}`;
+    const rawCode = String(src.form_code || src.circular_ref_no || "").trim();
+    const rawTitle = String(src.title || "").trim();
+    const isInternalId = /^(?:CIRC|FORM|CDOC|CFORM)-[A-Z]+-\d+$/i.test(rawCode);
+    let label = !isInternalId && rawCode ? rawCode : rawTitle || `Ref ${srcIdx + 1}`;
+    label = label.replace(/\s+/g, " ").trim();
+    if (label.length > 22) {
+      label = `${label.slice(0, 20).trimEnd()}…`;
+    }
+    return label || `Ref ${srcIdx + 1}`;
+  }
+
   function buildCitePillHtml(srcNum, pageNum, sources) {
     const srcIdx = parseInt(srcNum, 10) - 1;
-    if (Number.isNaN(srcIdx) || srcIdx < 0) return `[Source ${srcNum}]`;
+    if (Number.isNaN(srcIdx) || srcIdx < 0) return "";
     const src = sources && sources[srcIdx] ? sources[srcIdx] : null;
-    if (!src) return `[Source ${srcNum}]`;
+    if (!src) return "";
     const page = pageNum || src.page_number || 1;
-    const docName = src.title || src.circular_ref_no || `Source ${srcIdx + 1}`;
-    const pillText = page ? `Source ${srcIdx + 1} · p.${page}` : `Source ${srcIdx + 1}`;
+    const docName = src.title || src.circular_ref_no || `Document ${srcIdx + 1}`;
+    const shortLabel = formatFriendlySourceLabel(src, srcIdx);
+    const pillText = page ? `${shortLabel} · p.${page}` : shortLabel;
     const titleTooltip = escapeHtml(`${docName} (Page ${page}) — Click to inspect`);
     return `<button type="button" class="cite-pill" data-src-idx="${srcIdx}" data-page="${escapeHtml(String(page))}" title="${titleTooltip}">${ICONS.doc}<span>${escapeHtml(pillText)}</span></button>`;
   }
 
   function replaceCitationsInHtml(html, sources) {
-    // 1. Multi-source & single-source brackets like [Source 2, Source 5, Source 6] or [Source 1, p.2; Source 3]
-    let out = html.replace(/\[([^\]]*Source\s*\d+[^\]]*)\]/gi, (fullMatch, inner) => {
+    // 1. Standard square [...] AND OpenAI/Groq lenticular 【...】 brackets containing Source/Page tags
+    let out = html.replace(/[\[【]([^\]】]*\bsources?\s*\d+[^\]】]*)[\]】]/gi, (fullMatch, inner) => {
       const pills = [];
-      const tokenRe = /Source\s*(\d+)(?:(?:\s*[,·]\s*|\s+)(?:Page|p\.?)\s*(\d+))?/gi;
+      const seenKeys = new Set();
+      const tokenRe =
+        /sources?\s*(\d+)(?:\s*(?:[†+:\-·,]\s*|\s+)(?:(?:page|p\.?|muka\s*surat)\s*(\d+)|(\d+)\s*pages?|L\d+(?:[-–]L?\d+)?))?/gi;
       let m;
       while ((m = tokenRe.exec(inner)) !== null) {
-        pills.push(buildCitePillHtml(m[1], m[2], sources));
+        const sNum = m[1];
+        const pNum = m[2] || m[3] || null;
+        const dedupeKey = `${sNum}:${pNum || ""}`;
+        if (seenKeys.has(dedupeKey)) continue;
+        seenKeys.add(dedupeKey);
+        const pillHtml = buildCitePillHtml(sNum, pNum, sources);
+        if (pillHtml) pills.push(pillHtml);
       }
       return pills.length > 0 ? pills.join(" ") : fullMatch;
     });
 
+    // 1b. OpenAI numeric dagger citations like 【2:1†source】 or [1†source]
+    out = out.replace(/[\[【]\s*(\d+)(?::\d+)?\s*[†+]\s*sources?\s*[\]】]/gi, (fullMatch, sNum) => {
+      const pillHtml = buildCitePillHtml(sNum, null, sources);
+      return pillHtml || fullMatch;
+    });
+
     // 2. Bare numeric citations like [1] or [1, 2]
     out = out.replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (fullMatch, nums) => {
-      const parts = nums.split(",").map((n) => n.trim()).filter(Boolean);
+      const parts = compactList(nums.split(","), (n) => n.trim());
       if (parts.length === 0) return fullMatch;
       const valid = parts.every((n) => {
         const idx = parseInt(n, 10) - 1;
@@ -497,12 +686,13 @@
         continue;
       }
 
-      // Headings
-      const headingMatch = trimmed.match(/^(#{1,5})\s+(.*)$/);
+      // Headings (handles both '### Title' and bold-wrapped '**### Title**' / '#### **Title**')
+      const headingMatch = trimmed.match(/^(?:\*{1,2})?\s*(#{1,6})\s+(.*?)(?:\s*\*{1,2})?$/);
       if (headingMatch) {
         const level = headingMatch[1].length;
         const tag = level <= 2 ? "h2" : level === 3 ? "h3" : "h4";
-        htmlParts.push(`<${tag}>${formatInlineMarkdown(headingMatch[2])}</${tag}>`);
+        const cleanTitle = headingMatch[2].replace(/^#+\s+/, "").replace(/^\*\*|\*\*$/g, "").trim();
+        htmlParts.push(`<${tag}>${formatInlineMarkdown(cleanTitle)}</${tag}>`);
         i += 1;
         continue;
       }
@@ -529,13 +719,19 @@
         continue;
       }
 
-      // Ordered list (<ol>)
+      // Ordered list (<ol>) — preserves continuous numbering even when LLM puts blank lines between steps
       if (/^\d+\.\s+/.test(trimmed)) {
         const items = [];
-        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-          const itemText = lines[i].replace(/^\s*\d+\.\s+/, "");
-          items.push(`<li>${formatInlineMarkdown(itemText)}</li>`);
-          i += 1;
+        while (i < lines.length) {
+          if (/^\s*\d+\.\s+/.test(lines[i])) {
+            const itemText = lines[i].replace(/^\s*\d+\.\s+/, "");
+            items.push(`<li>${formatInlineMarkdown(itemText)}</li>`);
+            i += 1;
+          } else if (!lines[i].trim() && i + 1 < lines.length && /^\s*\d+\.\s+/.test(lines[i + 1])) {
+            i += 1;
+          } else {
+            break;
+          }
         }
         htmlParts.push(`<ol>${items.join("")}</ol>`);
         continue;
@@ -544,10 +740,16 @@
       // Unordered list (<ul>)
       if (/^[-*]\s+/.test(trimmed)) {
         const items = [];
-        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
-          const itemText = lines[i].replace(/^\s*[-*]\s+/, "");
-          items.push(`<li>${formatInlineMarkdown(itemText)}</li>`);
-          i += 1;
+        while (i < lines.length) {
+          if (/^\s*[-*]\s+/.test(lines[i])) {
+            const itemText = lines[i].replace(/^\s*[-*]\s+/, "");
+            items.push(`<li>${formatInlineMarkdown(itemText)}</li>`);
+            i += 1;
+          } else if (!lines[i].trim() && i + 1 < lines.length && /^\s*[-*]\s+/.test(lines[i + 1])) {
+            i += 1;
+          } else {
+            break;
+          }
         }
         htmlParts.push(`<ul>${items.join("")}</ul>`);
         continue;
@@ -558,7 +760,7 @@
       while (
         i < lines.length &&
         lines[i].trim() &&
-        !/^(#{1,5}\s|[-*]\s|\d+\.\s|&gt;|---|___|\*\*\*|\*\*Key Takeaway:\*\*|\*\*Rumusan Utama:\*\*)/i.test(lines[i].trim()) &&
+        !/^(?:(?:\*{1,2})?\s*#{1,6}\s|[-*]\s|\d+\.\s|&gt;|---|___|\*\*\*|\*\*Key Takeaway:\*\*|\*\*Rumusan Utama:\*\*)/i.test(lines[i].trim()) &&
         !(lines[i].trim().includes("|") && i + 1 < lines.length && isTableSeparatorLine(lines[i + 1]))
       ) {
         paraLines.push(lines[i].trim());
@@ -741,6 +943,27 @@
     }
     if (dom.viewerActions) dom.viewerActions.replaceChildren();
 
+    // 0. 1-Click Widen / Restore Document Panel button (desktop only)
+    if (isDesktopViewport()) {
+      const btnWide = document.createElement("button");
+      btnWide.type = "button";
+      btnWide.id = "btnToggleWideViewer";
+      btnWide.className = "btn-action-icon";
+      const wide = isRightPaneWidened();
+      btnWide.title = wide ? "Restore Default Panel Width" : "Widen Document Viewer";
+      btnWide.setAttribute("aria-label", btnWide.title);
+      btnWide.innerHTML = wide ? ICONS.shrinkWidth : ICONS.expandWidth;
+      btnWide.addEventListener("click", () => {
+        if (isRightPaneWidened()) {
+          resetRightPaneWidth(false);
+        } else {
+          applyRightPaneWidth(Math.round(window.innerWidth * 0.58), true);
+        }
+        updateWideToggleButton();
+      });
+      if (dom.viewerActions) dom.viewerActions.appendChild(btnWide);
+    }
+
     // 1. Open in new tab button (ONLY for inline-viewable PDFs & images — avoid duplicate download on DOCX/XLSX)
     if (isInlineViewable) {
       const btnExternal = document.createElement("a");
@@ -752,6 +975,17 @@
       btnExternal.innerHTML = '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
       if (dom.viewerActions) dom.viewerActions.appendChild(btnExternal);
     }
+
+    // 1.5. Checklist action button in Viewer toolbar
+    const btnFillForm = document.createElement("button");
+    btnFillForm.type = "button";
+    btnFillForm.className = "btn-action-icon btn-viewer-fill";
+    btnFillForm.title = "Open Submission Checklist & Official Form Helper";
+    btnFillForm.innerHTML = `${ICONS.checklist}<span>Checklist</span>`;
+    btnFillForm.addEventListener("click", () => {
+      openFormBuilder(docMeta);
+    });
+    if (dom.viewerActions) dom.viewerActions.appendChild(btnFillForm);
 
     // 2. Download button
     const btnDownload = document.createElement("a");
@@ -803,10 +1037,16 @@
             <h4>${escapeHtml(title)}</h4>
             <p>${escapeHtml(fmt)} Document • ${escapeHtml(docMeta.department || docMeta.college || "UUM")}</p>
           </div>
-          <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-download-primary" download>
-            ${ICONS.download}
-            <span>Download ${escapeHtml(fmt)}</span>
-          </a>
+          <div class="doc-download-actions">
+            <button type="button" class="btn-fill-docx-primary" id="btnViewerCardFillDocx">
+              ${ICONS.checklist}
+              <span>Checklist</span>
+            </button>
+            <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-download-primary" download>
+              ${ICONS.download}
+              <span>Download ${escapeHtml(fmt)}</span>
+            </a>
+          </div>
         </div>
         <div class="doc-sections-list">
           <div class="doc-section-card">
@@ -816,6 +1056,10 @@
         </div>
       `;
       dom.viewerBody.appendChild(container);
+      const btnCardFill = container.querySelector("#btnViewerCardFillDocx");
+      if (btnCardFill) {
+        btnCardFill.addEventListener("click", () => openFormBuilder(docMeta));
+      }
 
       if (!docMeta.chunk_text && docId) {
         fetch(`/api/doc/${encodeURIComponent(docId)}`)
@@ -865,24 +1109,722 @@
   }
 
   function switchRightTab(tabKey) {
-    if (tabKey === "viewer") {
-      dom.tabBtnViewer.classList.add("active");
-      dom.tabBtnRefs.classList.remove("active");
-      dom.tabBtnViewer.setAttribute("aria-selected", "true");
-      dom.tabBtnRefs.setAttribute("aria-selected", "false");
-      dom.panelViewer.classList.remove("hidden");
-      dom.panelRefs.classList.add("hidden");
-      if (state.currentDocInViewer) {
-        renderViewerContent();
+    const tabs = [
+      { key: "refs", btn: dom.tabBtnRefs, panel: dom.panelRefs },
+      { key: "viewer", btn: dom.tabBtnViewer, panel: dom.panelViewer },
+      { key: "builder", btn: dom.tabBtnBuilder, panel: dom.panelBuilder },
+    ];
+    for (const entry of tabs) {
+      const isActive = entry.key === tabKey;
+      if (entry.btn) {
+        entry.btn.classList.toggle("active", isActive);
+        entry.btn.setAttribute("aria-selected", isActive ? "true" : "false");
       }
-    } else {
-      dom.tabBtnRefs.classList.add("active");
-      dom.tabBtnViewer.classList.remove("active");
-      dom.tabBtnRefs.setAttribute("aria-selected", "true");
-      dom.tabBtnViewer.setAttribute("aria-selected", "false");
-      dom.panelRefs.classList.remove("hidden");
-      dom.panelViewer.classList.add("hidden");
+      if (entry.panel) {
+        entry.panel.classList.toggle("hidden", !isActive);
+      }
     }
+    if (tabKey === "viewer" && state.currentDocInViewer) {
+      renderViewerContent();
+    }
+  }
+
+  // ==================== Submission Checklist & Optional Official .docx Filler ====================
+  function persistFormChecklists() {
+    try {
+      localStorage.setItem("uum_form_checklists", JSON.stringify(state.formChecklists));
+    } catch (_) {}
+  }
+
+  function getOrInitFormDraft(docId) {
+    if (!state.formDraftByDoc[docId]) {
+      state.formDraftByDoc[docId] = { values: {}, contextNote: "" };
+    }
+    return state.formDraftByDoc[docId];
+  }
+
+  function getOrInitChecklistMap(docId) {
+    if (!isPlainRecord(state.formChecklists[docId])) {
+      state.formChecklists[docId] = {};
+    }
+    return state.formChecklists[docId];
+  }
+
+  function buildRecentChatContext() {
+    const parts = [];
+    if (state.lastQuery) {
+      parts.push(state.lastQuery);
+    }
+    if (state.activeThreadId) {
+      const activeThread = state.threads.find((t) => t.id === state.activeThreadId);
+      if (activeThread && Array.isArray(activeThread.turns)) {
+        const recent = activeThread.turns.slice(-3);
+        for (const t of recent) {
+          if (t && t.query && t.query !== state.lastQuery) {
+            parts.push(t.query);
+          }
+        }
+      }
+    }
+    return parts.join("\n").trim();
+  }
+
+  function parseDispositionFilename(headerVal, fallbackName) {
+    if (!headerVal) return fallbackName;
+    const utfMatch = headerVal.match(/filename\*=UTF-8''([^;]+)/i);
+    if (utfMatch && utfMatch[1]) {
+      try {
+        return decodeURIComponent(utfMatch[1].trim());
+      } catch (_) {}
+    }
+    const asciiMatch = headerVal.match(/filename="([^"]+)"/i);
+    if (asciiMatch && asciiMatch[1]) {
+      return asciiMatch[1].trim();
+    }
+    return fallbackName;
+  }
+
+  function openFormBuilder(docMeta) {
+    if (!docMeta) return;
+    const docId = docMeta.doc_id || docMeta.circular_id || docMeta.id;
+    if (!docId) return;
+
+    state.currentFormDoc = docMeta;
+    if (dom.rightPane) {
+      dom.rightPane.classList.remove("collapsed");
+    }
+    switchRightTab("builder");
+    syncHeaderUI();
+
+    const fallbackTitle = docMeta.title || docMeta.code || docMeta.circular_ref_no || "UUM Form";
+    if (dom.builderDocTitle) dom.builderDocTitle.textContent = fallbackTitle;
+    if (dom.builderDocSub) dom.builderDocSub.textContent = "Loading submission checklist...";
+    if (dom.builderHeaderActions) {
+      dom.builderHeaderActions.replaceChildren();
+      const btnPreviewOrig = document.createElement("button");
+      btnPreviewOrig.type = "button";
+      btnPreviewOrig.className = "btn-action-icon";
+      btnPreviewOrig.title = "View Original Official File";
+      btnPreviewOrig.innerHTML = `${ICONS.doc}<span>Original</span>`;
+      btnPreviewOrig.addEventListener("click", () => {
+        openDocumentInInspector(docMeta, null, true, true);
+      });
+      dom.builderHeaderActions.appendChild(btnPreviewOrig);
+
+      const btnDlOrig = document.createElement("a");
+      btnDlOrig.className = "btn-action-icon";
+      btnDlOrig.href = `/api/document/${encodeURIComponent(docId)}/download`;
+      btnDlOrig.download = "";
+      btnDlOrig.title = "Download Official Unmodified Form";
+      btnDlOrig.innerHTML = ICONS.download;
+      dom.builderHeaderActions.appendChild(btnDlOrig);
+    }
+
+    if (dom.builderBody) {
+      dom.builderBody.innerHTML = `
+        <div class="refs-empty-state">
+          <span class="spinner-inline"></span>
+          <p style="margin-top:10px;">Loading checklist for <strong>${escapeHtml(fallbackTitle)}</strong>...</p>
+        </div>
+      `;
+    }
+
+    fetch(`/api/form-template/${encodeURIComponent(docId)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load form checklist");
+        return res.json();
+      })
+      .then((schema) => {
+        state.currentFormSchema = schema;
+        renderFormBuilderSchema(schema, docMeta);
+      })
+      .catch(() => {
+        if (dom.builderBody) {
+          dom.builderBody.innerHTML = `
+            <div class="refs-empty-state">
+              <h3>Unable to Load Checklist</h3>
+              <p>You can still download the official file directly from the toolbar above.</p>
+            </div>
+          `;
+        }
+      });
+  }
+
+  function renderFormBuilderSchema(schema, docMeta) {
+    if (!dom.builderBody || !schema) return;
+    const docId = schema.doc_id || docMeta.doc_id;
+    const draft = getOrInitFormDraft(docId);
+    const checkedMap = getOrInitChecklistMap(docId);
+    const fmt = (schema.file_format || docMeta.file_format || "PDF").toUpperCase();
+
+    if (dom.builderDocTitle) {
+      dom.builderDocTitle.textContent = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
+    }
+    if (dom.builderDocSub) {
+      dom.builderDocSub.textContent = schema.subtitle || `${schema.department || "UUM"} • Official Submission Checklist`;
+    }
+
+    dom.builderBody.replaceChildren();
+    const scrollWrap = document.createElement("div");
+    scrollWrap.className = "builder-scroll-content";
+
+    // 1. Steps to Submit
+    const steps = Array.isArray(schema.steps) ? schema.steps : [];
+    if (steps.length > 0) {
+      const stepsCard = document.createElement("div");
+      stepsCard.className = "builder-section-card";
+      const stepsTitle = document.createElement("div");
+      stepsTitle.className = "builder-section-title";
+      stepsTitle.textContent = "Steps to Submit / Langkah Permohonan";
+      stepsCard.appendChild(stepsTitle);
+
+      const ol = document.createElement("ol");
+      ol.className = "builder-steps-list";
+      steps.forEach((stepText, idx) => {
+        const li = document.createElement("li");
+        li.className = "builder-step-item";
+        li.innerHTML = `
+          <span class="builder-step-num">${idx + 1}</span>
+          <span>${escapeHtml(stepText)}</span>
+        `;
+        ol.appendChild(li);
+      });
+      stepsCard.appendChild(ol);
+      scrollWrap.appendChild(stepsCard);
+    }
+
+    // 2. Supporting Documents Checklist (persisted per form in localStorage["uum_form_checklists"])
+    const checklist = Array.isArray(schema.checklist) ? schema.checklist : [];
+    if (checklist.length > 0) {
+      const checkCard = document.createElement("div");
+      checkCard.className = "builder-section-card";
+
+      const headerRow = document.createElement("div");
+      headerRow.className = "builder-checklist-header";
+      const checkTitle = document.createElement("div");
+      checkTitle.className = "builder-section-title";
+      checkTitle.textContent = "Supporting Documents Checklist / Senarai Semak";
+      const progressPill = document.createElement("span");
+      progressPill.className = "builder-progress-pill";
+      progressPill.id = "builderChecklistProgress";
+      headerRow.appendChild(checkTitle);
+      headerRow.appendChild(progressPill);
+      checkCard.appendChild(headerRow);
+
+      const track = document.createElement("div");
+      track.className = "builder-progress-track";
+      const fillBar = document.createElement("div");
+      fillBar.className = "builder-progress-fill";
+      track.appendChild(fillBar);
+      checkCard.appendChild(track);
+
+      const listWrap = document.createElement("div");
+      listWrap.className = "builder-checklist-list";
+      const checkboxes = [];
+
+      const updateProgress = () => {
+        let done = 0;
+        for (const entry of checkboxes) {
+          if (entry.cb.checked) done += 1;
+          entry.row.classList.toggle("checked", entry.cb.checked);
+        }
+        const total = checkboxes.length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const isDone = total > 0 && done === total;
+        progressPill.textContent = `${done} / ${total} ready`;
+        progressPill.classList.toggle("complete", isDone);
+        fillBar.style.width = `${pct}%`;
+        fillBar.classList.toggle("complete", isDone);
+      };
+
+      for (const itemText of checklist) {
+        const row = document.createElement("label");
+        row.className = "builder-check-row";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(checkedMap[itemText]);
+        cb.addEventListener("change", () => {
+          checkedMap[itemText] = cb.checked;
+          persistFormChecklists();
+          updateProgress();
+        });
+        const span = document.createElement("span");
+        span.textContent = itemText;
+        row.appendChild(cb);
+        row.appendChild(span);
+        listWrap.appendChild(row);
+        checkboxes.push({ itemText, cb, row });
+      }
+      updateProgress();
+      checkCard.appendChild(listWrap);
+      scrollWrap.appendChild(checkCard);
+    }
+
+    // 3. Primary Action: Download Official Form (unchanged original file)
+    const dlWrap = document.createElement("div");
+    dlWrap.className = "builder-official-dl-wrap";
+    dlWrap.innerHTML = `
+      <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-official-download" id="btnDownloadOfficialForm" download>
+        ${ICONS.download}
+        <span>Download Official Form (${escapeHtml(fmt)})</span>
+      </a>
+      <div class="builder-official-note">Original unmodified UUM official form — preserves exact university layout and approval stamps.</div>
+    `;
+    scrollWrap.appendChild(dlWrap);
+
+    // 4. Optional Collapsed Section: Fill directly into the Official .docx via MS Word MCP
+    const sections = Array.isArray(schema.sections) ? schema.sections : [];
+    if (schema.fillable && sections.length > 0) {
+      const details = document.createElement("details");
+      details.className = "builder-optional-fill";
+      details.id = "builderOptionalFillDetails";
+
+      const isDynamicMcp = schema.fill_mode === "dynamic_mcp";
+      const mcpBadgeLabel = isDynamicMcp ? "MS Word MCP • Dynamic .docx" : "MS Word MCP • Official .docx";
+
+      const summary = document.createElement("summary");
+      summary.className = "builder-optional-summary";
+      summary.innerHTML = `
+        <div class="builder-optional-summary-left">
+          ${ICONS.editDoc}
+          <span>Help me fill (optional)</span>
+          <span class="builder-optional-badge builder-mcp-badge">${escapeHtml(mcpBadgeLabel)}</span>
+        </div>
+        <svg class="builder-optional-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      `;
+      details.appendChild(summary);
+
+      const optBody = document.createElement("div");
+      optBody.className = "builder-optional-body";
+
+      // Optional Auto-Fill bar (with CV / Resume / Proposal PDF/DOCX/TXT Upload)
+      const autoCard = document.createElement("div");
+      autoCard.className = "builder-autofill-card";
+      const recentChat = buildRecentChatContext();
+      const looksLikeBareQuestion =
+        recentChat.length < 180 &&
+        /^(?:what|how|where|when|which|can i|apakah|bagaimana|di mana|bilakah|siapakah)\b/i.test(recentChat) &&
+        recentChat.endsWith("?");
+      const defaultCtx = draft.contextNote || (looksLikeBareQuestion ? "" : recentChat);
+      const uploadedName = draft.uploadedFileName || "";
+      autoCard.innerHTML = `
+        <div class="builder-autofill-top">
+          <div class="builder-autofill-title">${ICONS.sparkle}<span>Quick Auto-Fill (Notes / CV / PDF)</span></div>
+          <div class="builder-autofill-actions">
+            <button type="button" class="btn-autofill-upload" id="btnBuilderUploadCv" title="Upload your CV, Resume, or Research Proposal (.pdf, .docx, .txt)">
+              ${ICONS.doc}
+              <span>Upload PDF/CV</span>
+            </button>
+            <button type="button" class="btn-autofill-spark" id="btnBuilderAutoFill">
+              ${ICONS.sparkle}
+              <span>Auto-Fill</span>
+            </button>
+            <button type="button" class="btn-builder-clear" id="btnBuilderClear">Clear</button>
+          </div>
+        </div>
+        <input type="file" id="builderCvFileInput" class="hidden" accept=".pdf,.docx,.txt,.md" />
+        <div class="builder-uploaded-chip ${uploadedName ? "" : "hidden"}" id="builderUploadedFileChip">
+          <span class="builder-uploaded-chip-name" id="builderUploadedFileName">${escapeHtml(uploadedName)}</span>
+          <button type="button" class="builder-uploaded-chip-remove" id="btnRemoveUploadedCv" title="Remove attached file">&times;</button>
+        </div>
+        <textarea
+          class="builder-context-note"
+          id="builderContextInput"
+          rows="3"
+          placeholder="Upload your CV/Resume/Proposal PDF above, or paste brief researcher/budget notes here and click Auto-Fill..."
+        >${escapeHtml(defaultCtx)}</textarea>
+        <div class="builder-privacy-hint">Powered by MS Word MCP (preserves official logos, embedded fonts &amp; OpenXML styles). Upload a PDF/DOCX CV or type notes — shared details auto-flow across sub-forms and IDs are never guessed.</div>
+      `;
+      optBody.appendChild(autoCard);
+
+      const ctxTextarea = autoCard.querySelector("#builderContextInput");
+      const cvFileInput = autoCard.querySelector("#builderCvFileInput");
+      const btnUploadCv = autoCard.querySelector("#btnBuilderUploadCv");
+      const uploadedChip = autoCard.querySelector("#builderUploadedFileChip");
+      const uploadedChipName = autoCard.querySelector("#builderUploadedFileName");
+      const btnRemoveUploadedCv = autoCard.querySelector("#btnRemoveUploadedCv");
+      if (ctxTextarea) {
+        ctxTextarea.addEventListener("input", () => {
+          draft.contextNote = ctxTextarea.value;
+        });
+      }
+
+      const inputMap = {};
+      const sectionCounterUpdaters = [];
+      const refreshAllSectionCounters = () => {
+        for (const fn of sectionCounterUpdaters) {
+          fn();
+        }
+      };
+
+      sections.forEach((sec, secIdx) => {
+        const fields = Array.isArray(sec.fields) ? sec.fields : [];
+        const secDetails = document.createElement("details");
+        secDetails.className = "builder-subsec";
+        if (secIdx === 0 || sections.length === 1) {
+          secDetails.open = true;
+        }
+
+        const secSummary = document.createElement("summary");
+        secSummary.className = "builder-subsec-summary";
+        const secTitleSpan = document.createElement("span");
+        secTitleSpan.className = "builder-subsec-title";
+        secTitleSpan.textContent = sec.title || "Official Form Fields";
+        const secCountPill = document.createElement("span");
+        secCountPill.className = "builder-subsec-count";
+        secSummary.appendChild(secTitleSpan);
+        secSummary.appendChild(secCountPill);
+        secDetails.appendChild(secSummary);
+
+        const secInner = document.createElement("div");
+        secInner.className = "builder-subsec-body";
+
+        if (sec.hint) {
+          const hintBox = document.createElement("div");
+          hintBox.className = "builder-section-hint";
+          hintBox.textContent = sec.hint;
+          secInner.appendChild(hintBox);
+        }
+
+        const stack = document.createElement("div");
+        stack.className = "builder-fields-stack";
+
+        const updateSecCount = () => {
+          let filledCount = 0;
+          for (const fld of fields) {
+            const v = String(draft.values[fld.key] || "").trim();
+            if (v) filledCount += 1;
+          }
+          secCountPill.textContent = `${filledCount}/${fields.length}`;
+          secCountPill.classList.toggle("has-values", filledCount > 0);
+        };
+        sectionCounterUpdaters.push(updateSecCount);
+
+        for (const f of fields) {
+          const fieldWrap = document.createElement("div");
+          fieldWrap.className = "builder-field";
+
+          const labelRow = document.createElement("div");
+          labelRow.className = "builder-label-row";
+          const lbl = document.createElement("label");
+          lbl.className = "builder-label";
+          const inputId = `bf_${docId}_${f.key}`.replace(/[^A-Za-z0-9_-]/g, "_");
+          lbl.setAttribute("for", inputId);
+          lbl.textContent = f.label;
+          labelRow.appendChild(lbl);
+
+          if (f.sensitive) {
+            const badge = document.createElement("span");
+            badge.className = "builder-sensitive-tag";
+            badge.textContent = "Optional / Private";
+            labelRow.appendChild(badge);
+          }
+          fieldWrap.appendChild(labelRow);
+
+          let control;
+          const savedVal = draft.values[f.key] || "";
+          if (f.type === "textarea") {
+            control = document.createElement("textarea");
+            control.className = "builder-textarea";
+            control.rows = 3;
+            control.placeholder = f.placeholder || "";
+            control.value = savedVal;
+          } else if (f.type === "select" && Array.isArray(f.options)) {
+            control = document.createElement("select");
+            control.className = "builder-select";
+            for (const optVal of f.options) {
+              const opt = document.createElement("option");
+              opt.value = optVal;
+              opt.textContent = optVal || "— Select an option —";
+              if (optVal === savedVal) opt.selected = true;
+              control.appendChild(opt);
+            }
+          } else {
+            control = document.createElement("input");
+            control.type = "text";
+            control.className = "builder-input";
+            control.placeholder = f.placeholder || "";
+            control.value = savedVal;
+          }
+          control.id = inputId;
+          control.dataset.fieldKey = f.key;
+          const syncVal = () => {
+            draft.values[f.key] = control.value;
+            updateSecCount();
+          };
+          control.addEventListener("input", syncVal);
+          control.addEventListener("change", syncVal);
+
+          inputMap[f.key] = control;
+          fieldWrap.appendChild(control);
+          stack.appendChild(fieldWrap);
+        }
+
+        updateSecCount();
+        secInner.appendChild(stack);
+        secDetails.appendChild(secInner);
+        optBody.appendChild(secDetails);
+      });
+
+      // Action Buttons Row: Preview via MS Word MCP + Download Filled .docx
+      const exportRow = document.createElement("div");
+      exportRow.className = "builder-export-actions";
+
+      const btnPreviewMcp = document.createElement("button");
+      btnPreviewMcp.type = "button";
+      btnPreviewMcp.className = "btn-preview-mcp";
+      btnPreviewMcp.id = "btnPreviewFilledDocx";
+      btnPreviewMcp.innerHTML = `${ICONS.doc}<span>Preview Filled Word Sections (MCP)</span>`;
+      exportRow.appendChild(btnPreviewMcp);
+
+      const btnExportOfficial = document.createElement("button");
+      btnExportOfficial.type = "button";
+      btnExportOfficial.className = "btn-export-docx";
+      btnExportOfficial.id = "btnDownloadFilledDocx";
+      btnExportOfficial.innerHTML = `${ICONS.download}<span>Download Filled Official Form (.docx)</span>`;
+      exportRow.appendChild(btnExportOfficial);
+
+      optBody.appendChild(exportRow);
+
+      // Live MS Word MCP Preview Container (hidden until user clicks Preview)
+      const mcpPreviewBox = document.createElement("div");
+      mcpPreviewBox.className = "builder-mcp-preview-box hidden";
+      mcpPreviewBox.id = "builderMcpPreviewBox";
+      optBody.appendChild(mcpPreviewBox);
+
+      details.appendChild(optBody);
+      scrollWrap.appendChild(details);
+
+      // Wire Auto-Fill (reusable by manual button click and CV/PDF upload)
+      const btnAuto = autoCard.querySelector("#btnBuilderAutoFill");
+      const runAutoFill = (overrideText) => {
+        const ctxText = String(overrideText || (ctxTextarea ? ctxTextarea.value : "") || "").trim();
+        if (!ctxText) {
+          showToast("Upload a CV/PDF or enter brief notes above first to Auto-Fill");
+          return;
+        }
+        if (btnAuto) btnAuto.disabled = true;
+        fetch("/api/form-autofill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ doc_id: docId, context_text: ctxText }),
+        })
+          .then((res) => (res.ok ? res.json() : { values: {} }))
+          .then((resp) => {
+            const filled = (resp && resp.values) || {};
+            let count = 0;
+            for (const k of Object.keys(filled)) {
+              const v = String(filled[k] || "").trim();
+              if (v && inputMap[k]) {
+                inputMap[k].value = v;
+                draft.values[k] = v;
+                count += 1;
+              }
+            }
+            refreshAllSectionCounters();
+            if (count > 0) {
+              showToast(`Auto-filled ${count} field${count > 1 ? "s" : ""} — review collapsible sections below`);
+            } else {
+              showToast("Notes loaded — review or type directly into the fields below");
+            }
+          })
+          .catch(() => {
+            showToast("Auto-Fill unavailable offline — extracted notes are ready below for copy/paste");
+          })
+          .finally(() => {
+            if (btnAuto) btnAuto.disabled = false;
+          });
+      };
+
+      if (btnAuto) {
+        btnAuto.addEventListener("click", () => runAutoFill(""));
+      }
+
+      // Wire Upload PDF / CV / Proposal
+      if (btnUploadCv && cvFileInput) {
+        btnUploadCv.addEventListener("click", () => {
+          cvFileInput.click();
+        });
+        cvFileInput.addEventListener("change", () => {
+          const picked = cvFileInput.files && cvFileInput.files[0];
+          if (!picked) return;
+          btnUploadCv.disabled = true;
+          fetch("/api/form-extract-file", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/octet-stream",
+              "X-File-Name": encodeURIComponent(picked.name || "uploaded_file"),
+            },
+            body: picked,
+          })
+            .then((res) =>
+              res.text().then((rawText) => {
+                let payload = null;
+                try {
+                  payload = rawText ? JSON.parse(rawText) : null;
+                } catch (_) {
+                  payload = null;
+                }
+                if (!res.ok) {
+                  const errMsg =
+                    (payload && payload.error) ||
+                    (res.status === 404
+                      ? "Upload endpoint not found (HTTP 404) — restart the server to load the update"
+                      : `Could not extract file (HTTP ${res.status})`);
+                  throw new Error(errMsg);
+                }
+                if (!payload) {
+                  throw new Error("Server returned an unexpected response while reading the file");
+                }
+                return payload;
+              })
+            )
+            .then((data) => {
+              const extractedText = String((data && data.text) || "").trim();
+              const fname = String((data && data.filename) || picked.name);
+              const existingNote = (ctxTextarea ? ctxTextarea.value : "").trim();
+              const combined = existingNote && !existingNote.includes(extractedText.slice(0, 60))
+                ? `${existingNote}\n\n--- Extracted from ${fname} ---\n${extractedText}`.slice(0, 6000)
+                : extractedText;
+              if (ctxTextarea) ctxTextarea.value = combined;
+              draft.contextNote = combined;
+              draft.uploadedFileName = `${fname} (${extractedText.length} chars)`;
+              if (uploadedChipName) uploadedChipName.textContent = `Attached: ${draft.uploadedFileName}`;
+              if (uploadedChip) uploadedChip.classList.remove("hidden");
+              showToast(`Extracted text from ${fname} — running Auto-Fill...`);
+              runAutoFill(combined);
+            })
+            .catch((err) => {
+              showToast((err && err.message) || "Failed to read uploaded PDF/DOCX");
+            })
+            .finally(() => {
+              btnUploadCv.disabled = false;
+              cvFileInput.value = "";
+            });
+        });
+      }
+
+      if (btnRemoveUploadedCv) {
+        btnRemoveUploadedCv.addEventListener("click", () => {
+          draft.uploadedFileName = "";
+          if (uploadedChip) uploadedChip.classList.add("hidden");
+          if (uploadedChipName) uploadedChipName.textContent = "";
+        });
+      }
+
+      // Wire Clear
+      const btnClear = autoCard.querySelector("#btnBuilderClear");
+      if (btnClear) {
+        btnClear.addEventListener("click", () => {
+          draft.values = {};
+          draft.contextNote = "";
+          draft.uploadedFileName = "";
+          if (ctxTextarea) ctxTextarea.value = "";
+          if (uploadedChip) uploadedChip.classList.add("hidden");
+          for (const k of Object.keys(inputMap)) {
+            inputMap[k].value = "";
+          }
+          refreshAllSectionCounters();
+          mcpPreviewBox.replaceChildren();
+          mcpPreviewBox.classList.add("hidden");
+          showToast("Cleared optional fill fields");
+        });
+      }
+
+      // Wire Preview Filled Word Sections (MS Word MCP)
+      btnPreviewMcp.addEventListener("click", () => {
+        btnPreviewMcp.disabled = true;
+        mcpPreviewBox.classList.remove("hidden");
+        mcpPreviewBox.innerHTML = `<div class="builder-mcp-preview-loading"><span class="spinner-inline"></span><span>Inspecting filled Word XML via MS Word MCP...</span></div>`;
+        fetch("/api/form-preview-filled", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ doc_id: docId, values: draft.values }),
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("Preview failed");
+            return res.json();
+          })
+          .then((data) => {
+            const rep = (data && data.report) || {};
+            const filledList = Array.isArray(rep.filled) ? rep.filled : [];
+            const autoList = Array.isArray(rep.auto_propagated) ? rep.auto_propagated : [];
+            const previews = Array.isArray(data && data.sections_preview) ? data.sections_preview : [];
+
+            mcpPreviewBox.replaceChildren();
+            const metaBar = document.createElement("div");
+            metaBar.className = "builder-mcp-preview-meta";
+            metaBar.innerHTML = `
+              <strong>MS Word MCP Preview</strong>
+              <span>${filledList.length} filled &bull; ${autoList.length} auto-propagated</span>
+            `;
+            mcpPreviewBox.appendChild(metaBar);
+
+            const listEl = document.createElement("div");
+            listEl.className = "builder-mcp-preview-list";
+            previews.slice(0, 14).forEach((tbl) => {
+              const card = document.createElement("div");
+              card.className = "builder-mcp-preview-item";
+              const head = document.createElement("div");
+              head.className = "builder-mcp-preview-heading";
+              head.textContent = `Table #${tbl.index} — ${tbl.heading || "Section"}`;
+              card.appendChild(head);
+              const lines = Array.isArray(tbl.lines) ? tbl.lines : [];
+              const pre = document.createElement("div");
+              pre.className = "builder-mcp-preview-lines";
+              pre.textContent = lines.slice(0, 6).join("\n");
+              card.appendChild(pre);
+              listEl.appendChild(card);
+            });
+            mcpPreviewBox.appendChild(listEl);
+          })
+          .catch(() => {
+            mcpPreviewBox.innerHTML = `<div class="builder-mcp-preview-loading">Could not preview Word sections right now.</div>`;
+          })
+          .finally(() => {
+            btnPreviewMcp.disabled = false;
+          });
+      });
+
+      // Wire Download Filled Official Form (.docx)
+      btnExportOfficial.addEventListener("click", () => {
+        btnExportOfficial.disabled = true;
+        let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}_filled.docx`;
+        fetch("/api/form-fill-official", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            doc_id: docId,
+            values: draft.values,
+          }),
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("Failed to fill official .docx");
+            const disp = res.headers.get("Content-Disposition") || "";
+            downloadFilename = parseDispositionFilename(disp, downloadFilename);
+            return res.blob();
+          })
+          .then((blob) => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = downloadFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast("Downloaded filled official UUM .docx via MS Word MCP — open in Word to review & sign");
+          })
+          .catch(() => {
+            showToast("Could not fill official .docx — use Download Official Form above");
+          })
+          .finally(() => {
+            btnExportOfficial.disabled = false;
+          });
+      });
+    }
+
+    dom.builderBody.appendChild(scrollWrap);
   }
 
   // ==================== Saved Items / Bookmarks Controller ====================
@@ -1048,6 +1990,7 @@
         const row = document.createElement("div");
         row.className = "catalog-item-card";
         const typeLabel = DOC_TYPE_LABELS[item.doc_type] || item.doc_type || "Document";
+        const isFormItem = item.doc_type === "admin_form" || item.doc_type === "college_form";
         row.innerHTML = `
           <div class="cat-item-left">
             <div class="cat-item-title">${escapeHtml(item.title || item.circular_ref_no)}</div>
@@ -1058,9 +2001,17 @@
             </div>
           </div>
           <div class="cat-item-right">
+            ${isFormItem ? `<button type="button" class="btn-cat-fill" title="View Submission Checklist &amp; Official Form">${ICONS.checklist}<span>Checklist</span></button>` : ""}
             <span class="fmt-badge ${escapeHtml((item.file_format || "PDF").toLowerCase())}">${escapeHtml(item.file_format || "PDF")}</span>
           </div>
         `;
+        const fillBtn = row.querySelector(".btn-cat-fill");
+        if (fillBtn) {
+          fillBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openFormBuilder(item);
+          });
+        }
         row.addEventListener("click", () => {
           openDocumentInInspector(item, null, true, true);
         });
@@ -1177,6 +2128,7 @@
   function renderLinkedFormsChips(forms, isMs) {
     if (!forms || forms.length === 0) return "";
     const header = isMs ? "Borang Rasmi & Templat Tindakan:" : "Official Forms & Downloadable Templates:";
+    const checklistLabel = isMs ? "Senarai Semak" : "Checklist";
     const downloadLabel = isMs ? "Muat Turun" : "Download";
     const chips = forms
       .map((f) => {
@@ -1190,6 +2142,10 @@
               <span class="form-chip-icon">${ICONS.doc}</span>
               <span class="form-chip-title">${escapeHtml(displayTitle)}</span>
               <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(fmt)}</span>
+            </button>
+            <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}" title="${escapeHtml(checklistLabel)} — ${escapeHtml(displayTitle)}">
+              ${ICONS.checklist}
+              <span>${escapeHtml(checklistLabel)}</span>
             </button>
             <a href="${dlUrl}" class="form-chip-download" download title="${escapeHtml(downloadLabel)} ${escapeHtml(displayTitle)}">
               ${ICONS.download}
@@ -1442,6 +2398,16 @@
       });
     });
 
+    assistantTurn.querySelectorAll(".form-chip-fill").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const fid = chip.dataset.formId;
+        const targetForm = linkedForms.find((f) => f.doc_id === fid);
+        if (targetForm) {
+          openFormBuilder(targetForm);
+        }
+      });
+    });
+
     assistantTurn.querySelectorAll(".followup-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextQuery = btn.dataset.query;
@@ -1501,8 +2467,8 @@
         answer: resData.answer || "",
         provider: resData.provider || "",
         language: resData.language || "",
-        sources: (resData.sources || []).map(compactSource).filter(Boolean),
-        linked_forms: (resData.linked_forms || []).map(compactForm).filter(Boolean),
+        sources: compactList(resData.sources, compactSource),
+        linked_forms: compactList(resData.linked_forms, compactForm),
         follow_up_questions: Array.isArray(resData.follow_up_questions) ? resData.follow_up_questions.slice(0, 3) : [],
         scope: resData.scope || scope || "All",
       },
@@ -1566,20 +2532,64 @@
     });
 
     syncHeaderUI();
+    renderThreadHistory();
     dom.threadScrollArea.scrollTop = 0;
+  }
+
+  function deleteSavedThread(threadId) {
+    const idx = state.threads.findIndex((t) => t.id === threadId);
+    if (idx < 0) return;
+    state.threads.splice(idx, 1);
+    if (state.activeThreadId === threadId) {
+      state.activeThreadId = null;
+      state.activeThreadTitle = "UUM Guide & Forms";
+      state.lastQuery = "";
+      dom.turnsContainer.replaceChildren();
+      if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
+      resetViewerPlaceholder();
+      renderReferenceCards([]);
+      if (dom.rightPane) dom.rightPane.classList.add("collapsed");
+      syncHeaderUI();
+    }
+    persistThreads();
   }
 
   function renderThreadHistory() {
     if (!dom.threadsList) return;
     dom.threadsList.replaceChildren();
+    if (!state.threads || state.threads.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "threads-empty";
+      empty.textContent = "No recent chats yet";
+      dom.threadsList.appendChild(empty);
+      return;
+    }
     state.threads.forEach((th) => {
+      const isActive = th.id === state.activeThreadId;
+      const row = document.createElement("div");
+      row.className = `thread-item-row${isActive ? " active" : ""}`;
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "thread-item-btn";
-      btn.innerHTML = `${ICONS.message}<span>${escapeHtml(th.title)}</span>`;
+      btn.innerHTML = `${ICONS.message}<span class="thread-item-label">${escapeHtml(th.title)}</span>`;
       btn.title = th.turns && th.turns[0] ? th.turns[0].query : th.title;
       btn.addEventListener("click", () => restoreSavedThread(th));
-      dom.threadsList.appendChild(btn);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-thread-delete";
+      delBtn.textContent = "×";
+      delBtn.title = "Delete chat";
+      delBtn.setAttribute("aria-label", `Delete chat ${th.title}`);
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteSavedThread(th.id);
+      });
+
+      row.appendChild(btn);
+      row.appendChild(delBtn);
+      dom.threadsList.appendChild(row);
     });
   }
 
@@ -1638,6 +2648,7 @@
 
     if (dom.tabBtnRefs) dom.tabBtnRefs.addEventListener("click", () => switchRightTab("refs"));
     if (dom.tabBtnViewer) dom.tabBtnViewer.addEventListener("click", () => switchRightTab("viewer"));
+    if (dom.tabBtnBuilder) dom.tabBtnBuilder.addEventListener("click", () => switchRightTab("builder"));
     if (dom.btnBackToRefs) dom.btnBackToRefs.addEventListener("click", () => switchRightTab("refs"));
 
     if (dom.btnScopeMenu && dom.scopePopover) {
@@ -1699,6 +2710,7 @@
         switchRightTab("refs");
         if (dom.rightPane) dom.rightPane.classList.add("collapsed");
         syncScopeControls();
+        renderThreadHistory();
         switchView("search");
       });
     }
@@ -1832,6 +2844,10 @@
   // ==================== Initialization ====================
   function init() {
     applyTheme(state.activeTheme);
+    if (isDesktopViewport() && state.rightPaneWidth) {
+      applyRightPaneWidth(state.rightPaneWidth, false);
+    }
+    initRightPaneResizer();
     renderWelcomeStarters();
     renderThreadHistory();
     renderSavedList();

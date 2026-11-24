@@ -21,7 +21,7 @@ from src.tracker_sorter import ExcelWriter
 
 BASE_DIR = find_root_dir()
 COLLEGE_DIR = os.path.join(BASE_DIR, "circular_forms", "College_documents")
-DEFAULT_OUT = os.path.join(BASE_DIR, "college_documents_tracker.xlsx")
+DEFAULT_OUT = os.path.join(BASE_DIR, "data", "trackers", "college_documents_tracker.xlsx")
 
 COLLEGE_LABELS = {
     "00_university_shared": ("UNI", "University Shared (HEA / CUIC)"),

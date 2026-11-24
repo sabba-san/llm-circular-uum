@@ -19,8 +19,96 @@ import xml.etree.ElementTree as ET
 
 logger = logging.getLogger("CollegeExtractor")
 
+def _is_calendar_pdf(filepath: str) -> bool:
+    """Detect tabular Academic Calendar PDFs that require pdftotext -layout preservation."""
+    low = (filepath or "").lower()
+    return any(k in low for k in ("01_academic_calendars", "academic_calendar", "academic calendar", "kalendar akademik", "kalendar_akademik", "takwim"))
+
+
+def _extract_layout_calendar_chunks(filepath: str, max_pages: int = 20) -> list[dict]:
+    """Extract row-aligned tabular chunks from Academic Calendar PDFs using pdftotext -layout."""
+    try:
+        res = subprocess.run(
+            ["pdftotext", "-layout", filepath, "-"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=20,
+        )
+        full_text = res.stdout.decode("utf-8", errors="ignore")
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.debug(f"pdftotext -layout failed on {filepath}: {exc}")
+        return []
+
+    if len(full_text.strip()) < 50:
+        return []
+
+    chunks: list[dict] = []
+    pages = full_text.split("\x0c")
+    for p_idx in range(min(len(pages), max_pages)):
+        p = p_idx + 1
+        raw_lines = [ln.rstrip() for ln in pages[p_idx].splitlines()]
+        clean_lines = [re.sub(r" {2,}", " | ", ln.strip()) for ln in raw_lines if ln.strip()]
+        if not clean_lines:
+            continue
+
+        # Capture top page header lines (e.g., title + campus scope) to repeat on split chunks
+        page_banner = clean_lines[0]
+        if len(clean_lines) > 1 and ("APPLIES" in clean_lines[1].upper() or "UNIVERSITI" in clean_lines[1].upper()):
+            page_banner = f"{clean_lines[0]}\n{clean_lines[1]}"
+
+        heading = clean_lines[0][:100]
+        curr_lines: list[str] = []
+        curr_len = 0
+
+        for line in clean_lines:
+            up = line.upper()
+            is_major_break = (
+                (up.startswith("SECOND SEMESTER") or up.startswith("PUBLIC HOLIDAYS"))
+                and curr_len > 200
+            )
+            if is_major_break:
+                chunks.append({
+                    "page": p,
+                    "heading": heading[:100],
+                    "text": "\n".join(curr_lines)[:1900],
+                })
+                heading = line[:100]
+                curr_lines = [page_banner, line] if page_banner not in line else [line]
+                curr_len = sum(len(x) for x in curr_lines)
+                continue
+
+            if up.startswith(("FIRST SEMESTER", "SECOND SEMESTER", "PUBLIC HOLIDAYS")):
+                heading = line[:100]
+
+            if curr_len >= 1350:
+                chunks.append({
+                    "page": p,
+                    "heading": heading[:100],
+                    "text": "\n".join(curr_lines)[:1900],
+                })
+                curr_lines = [page_banner, line]
+                curr_len = sum(len(x) for x in curr_lines)
+            else:
+                curr_lines.append(line)
+                curr_len += len(line) + 1
+
+        if curr_lines:
+            chunks.append({
+                "page": p,
+                "heading": heading[:100],
+                "text": "\n".join(curr_lines)[:1900],
+            })
+
+    return chunks
+
+
 def extract_chunks_from_pdf(filepath, max_pages=150):
     """Extract page-level chunks from PDF using fast pdftotext; fallback to OCR only if PDF has no text."""
+    if _is_calendar_pdf(filepath):
+        cal_chunks = _extract_layout_calendar_chunks(filepath, max_pages=max_pages)
+        if cal_chunks:
+            return cal_chunks
+
     chunks = []
     try:
         res = subprocess.run(["pdftotext", filepath, "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
@@ -209,8 +297,8 @@ def extract_chunks_from_doc(filepath):
                 "heading": current_heading[:100],
                 "text": "\n".join(curr_paras)[:1400]
             })
-    except (zipfile.BadZipFile, KeyError, ET.ParseError, OSError) as exc:
-        logger.debug(f"DOCX extraction failed on {filepath}: {exc}")
+    except OSError as exc:
+        logger.debug(f"DOC extraction failed on {filepath}: {exc}")
     return chunks
 
 def extract_chunks_from_image(filepath):

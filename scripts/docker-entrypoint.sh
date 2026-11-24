@@ -32,10 +32,10 @@ if [ "$NEED_INGEST" = "1" ]; then
         echo "[docker-entrypoint] Please run 'docker compose down && docker compose up -d' from your WSL2 terminal." >&2
         exit 1
     fi
-    python3 ingest.py
+    python3 scripts/ingest.py
 fi
 
-# Allow passing custom commands (e.g., docker run llm-uum streamlit run app.py)
+# Allow passing custom commands (e.g., docker run llm-uum python3 scripts/ask.py "RMC 008")
 if [ $# -gt 0 ]; then
     exec "$@"
 else

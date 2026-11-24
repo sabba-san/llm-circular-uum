@@ -54,7 +54,7 @@ def step_lint():
     if not ruff:
         return False, "ruff not installed", "Run: ./venv/bin/pip install -r requirements-dev.txt"
     proc = subprocess.run(
-        [ruff, "check", "web_app.py", "pipeline.py", "ingest.py", "ask.py", "src/", "tests/", "eval/", "scripts/"],
+        [ruff, "check", "web_app.py", "src/", "tests/", "eval/", "scripts/"],
         capture_output=True,
         text=True,
         timeout=30,
@@ -70,7 +70,7 @@ def step_types():
     if not mypy:
         return False, "mypy not installed", "Run: ./venv/bin/pip install -r requirements-dev.txt"
     proc = subprocess.run(
-        [mypy, "web_app.py", "src/db.py", "src/search.py"],
+        [mypy, "web_app.py", "src/db.py", "src/search.py", "src/ai_provider.py", "src/form_generator.py", "src/word_mcp.py"],
         capture_output=True,
         text=True,
         timeout=45,

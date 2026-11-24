@@ -2,19 +2,26 @@
 """
 UUM Document Intelligence System — Unified Automation Pipeline
 Chains:
-  1. Metadata Extraction, OCR & Tracker Sorter (sort.py)
-  2. Incremental Document Chunking & Vector Search Indexing (ingest.py)
+  1. Metadata Extraction, OCR & Tracker Sorter (scripts/sort.py)
+  2. Incremental Document Chunking & Vector Search Indexing (scripts/ingest.py)
 
 Usage:
-    python3 pipeline.py [--all | --circulars-only | --college-only] [--clean] [--force-reembed] [--force-ocr]
+    python3 scripts/pipeline.py [--all | --circulars-only | --college-only] [--clean] [--force-reembed] [--force-ocr]
 """
 
+import os
+import sys
 import time
 import argparse
-from src.tracker_sorter import run_sorter
-from src.college_tracker import run_college_tracker
-from src.ingestion import run_ingestion as run_circular_ingestion
-from src.college_ingestion import run_college_ingestion
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from src.tracker_sorter import run_sorter  # noqa: E402
+from src.college_tracker import run_college_tracker  # noqa: E402
+from src.ingestion import run_ingestion as run_circular_ingestion  # noqa: E402
+from src.college_ingestion import run_college_ingestion  # noqa: E402
 
 
 def main():
@@ -58,7 +65,7 @@ def main():
     elapsed = time.time() - start_time
     print("\n" + "=" * 75)
     print(f"  ✨ PIPELINE COMPLETE IN {elapsed:.1f} SECONDS!")
-    print("  The knowledge base is up to date and ready for queries via ask.py")
+    print("  The knowledge base is up to date and ready for queries via scripts/ask.py")
     print("=" * 75 + "\n")
 
 if __name__ == "__main__":

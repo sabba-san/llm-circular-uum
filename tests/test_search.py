@@ -4,15 +4,20 @@ from concurrent.futures import ThreadPoolExecutor
 from src.search import UUMAssistant, _is_junk_chunk
 
 
+_SHARED_ASSISTANT = None
+
+
 def _make_offline_assistant(monkeypatch):
-    """Create a UUMAssistant instance with all external LLM API keys disabled."""
+    """Return a shared UUMAssistant instance with external LLM API keys disabled."""
+    global _SHARED_ASSISTANT
     for key in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
         monkeypatch.delenv(key, raising=False)
-    assistant = UUMAssistant()
-    assistant.ai.gemini_key = ""
-    assistant.ai.groq_key = ""
-    assistant.ai.openrouter_key = ""
-    return assistant
+    if _SHARED_ASSISTANT is None:
+        _SHARED_ASSISTANT = UUMAssistant()
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "gemini_key", "")
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "groq_key", "")
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "openrouter_key", "")
+    return _SHARED_ASSISTANT
 
 
 def test_rmc_008_hybrid_ranking(monkeypatch):
@@ -133,3 +138,240 @@ def test_soc_query_prioritizes_soc_and_handles_multi_school_set(monkeypatch):
     assert "SLCP" not in titles
     assert "SAPSP 26 27" not in titles
     assert any("soc" in (r.get("school", "") + " " + r.get("title", "")).lower() for r in results[:3])
+
+
+def test_asset_disposal_ranks_lupus_first_and_no_prefix_form_collision(monkeypatch):
+    """Asset disposal query ranks FORM-BEN-017 at #1 and does not attach procurement forms via 25-char prefix."""
+    assistant = _make_offline_assistant(monkeypatch)
+    q = "Apakah proses dan borang yang diperlukan untuk pelupusan aset universiti yang rosak?"
+    res = assistant.ask(q, filter_active=True, scope="All", top_k=6)
+    sources = res["sources"]
+    assert len(sources) > 0
+    assert sources[0]["doc_id"] == "FORM-BEN-017"
+    linked_ids = {f["doc_id"] for f in res["linked_forms"]}
+    assert "FORM-BEN-017" in linked_ids
+    assert "FORM-BEN-037" not in linked_ids  # Internet procurement form (old 25-char prefix collision)
+    assert "FORM-BEN-043" not in linked_ids  # Tanpa PO procurement form (old 25-char prefix collision)
+
+
+def test_grant_query_pairs_guideline_and_avoids_prefix_form_collision(monkeypatch):
+    """'how to get a grant' pairs University Grant form with grant guidelines without false RMC 006/008 prefix collisions."""
+    assistant = _make_offline_assistant(monkeypatch)
+    res = assistant.ask("how to get a grant", filter_active=True, scope="All", top_k=6)
+    doc_ids = {s["doc_id"] for s in res["sources"]}
+    assert "FORM-RMC-073" in doc_ids
+    assert any(cid in doc_ids for cid in ("CIRC-RMC-165", "CIRC-RMC-156"))
+    # FORM-RMC-068 (completion form) must NOT pull in RMC 006 via 25-char 'senarai semak & borang pe' collision
+    form68_links = assistant._resolve_linked_forms(
+        "RMC-TAMAT - Senarai Semak & Borang Perakuan Tamat Penyelidikan (Pindaan Mei 2025)",
+        circular_id="FORM-RMC-068",
+    )
+    assert [f["doc_id"] for f in form68_links] == ["FORM-RMC-068"]
+
+
+def test_strip_reasoning_tags_handles_closed_and_unclosed():
+    """Reasoning tag stripper removes both closed and unclosed <think> blocks cleanly."""
+    from src.ai_provider import _strip_reasoning_tags
+
+    assert _strip_reasoning_tags("<think>internal notes</think>Final answer.") == "Final answer."
+    assert _strip_reasoning_tags("Answer prefix <think>unclosed reasoning") == "Answer prefix"
+    assert _strip_reasoning_tags("<think>truncated reasoning without closing tag") == ""
+
+
+def test_cross_lingual_corporate_card_and_cashless_body_chunks(monkeypatch):
+    """Corporate credit card English query retrieves CIRC-BEN-012 under scope='All', and cashless policy includes substantive body text."""
+    assistant = _make_offline_assistant(monkeypatch)
+
+    card_res = assistant.hybrid_search(
+        "What is the corporate credit card cash advance and settlement procedure at UUM Bursar?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert any(r.get("doc_id") == "CIRC-BEN-012" for r in card_res)
+
+    cashless_res = assistant.hybrid_search(
+        "Apakah garis panduan pelaksanaan polisi tanpa tunai cashless policy di PTJ UUM?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    ben10_chunks = [r for r in cashless_res if r.get("doc_id") == "CIRC-BEN-010"]
+    assert len(ben10_chunks) > 0
+    assert any(
+        "julai 2024" in (r.get("chunk_text") or "").lower()
+        or "july 2024" in (r.get("chunk_text") or "").lower()
+        or "duitnow" in (r.get("chunk_text") or "").lower()
+        for r in ben10_chunks
+    )
+
+
+def test_should_carry_previous_query_blocks_topic_switches_and_generic_demonstratives():
+    """Only genuine follow-ups carry previous_query; standalone topic switches and 'universiti ini'/'this year' do not bleed."""
+    from src.search import _should_carry_previous_query
+
+    # Topic switches -> False
+    assert _should_carry_previous_query("RMC 008", "SOC handbooks 26 27") is False
+    assert _should_carry_previous_query(
+        "pelupusan aset universiti yang rosak",
+        "RMC 008 graduate research assistant GRA appointment checklist",
+    ) is False
+    assert _should_carry_previous_query(
+        "Apakah prosedur pelupusan aset di universiti ini?",
+        "RMC 008 graduate research assistant GRA appointment checklist",
+    ) is False
+    assert _should_carry_previous_query(
+        "What is the cashless policy at this university this year?",
+        "SOC handbooks 26 27",
+    ) is False
+    assert _should_carry_previous_query(
+        "Apakah kadar elaun perjalanan tahun ini?",
+        "SOC handbooks 26 27",
+    ) is False
+
+    # Genuine follow-ups -> True
+    assert _should_carry_previous_query("borang mana?", "RMC 008 GRA appointment") is True
+    assert _should_carry_previous_query("what forms for that?", "pelupusan aset universiti") is True
+    assert _should_carry_previous_query(
+        "What are the deadlines for this?",
+        "Bursar Circular 15/2015 Visiting Scholars",
+    ) is True
+    assert _should_carry_previous_query(
+        "How about postgraduate?",
+        "What are the graduation credit requirements?",
+    ) is True
+
+
+def test_multiturn_topic_switch_prevents_rmc008_bleed_into_asset_disposal(monkeypatch):
+    """Switching from RMC 008 to asset disposal in the same thread retrieves FORM-BEN-017 without RMC 008 bleed."""
+    assistant = _make_offline_assistant(monkeypatch)
+    res = assistant.ask(
+        "Apakah proses dan borang pelupusan aset universiti yang rosak?",
+        filter_active=True,
+        scope="All",
+        top_k=6,
+        previous_query="RMC 008 graduate research assistant GRA appointment checklist and allowance",
+    )
+    doc_ids = [s["doc_id"] for s in res["sources"]]
+    assert doc_ids[0] == "FORM-BEN-017"
+    assert "FORM-RMC-060" not in doc_ids
+    assert all("rmc 008" not in (s.get("circular_ref_no") or "").lower() for s in res["sources"])
+
+
+def test_abstention_and_uncited_chunks_filter_linked_forms_and_followups(monkeypatch):
+    """Abstentions return empty linked_forms and follow_up_questions; grounded answers only use cited sources."""
+    assistant = _make_offline_assistant(monkeypatch)
+
+    # 1. Abstention response -> linked_forms == [] and follow_up_questions == []
+    monkeypatch.setattr(
+        assistant.ai,
+        "generate_chat_response",
+        lambda q, chunks: (
+            "**Key Takeaway:** No official UUM document or circular in the database covers a staff EV purchase subsidy.",
+            "Google Gemini (gemini-2.5-flash)",
+        ),
+    )
+    abstain_res = assistant.ask(
+        "How do UUM staff apply for the personal electric vehicle EV purchase subsidy?",
+        filter_active=True,
+        scope="All",
+        top_k=6,
+    )
+    assert abstain_res["linked_forms"] == []
+    assert abstain_res["follow_up_questions"] == []
+
+    # 2. Grounded response citing only [Source 1] -> ignores uncited tangential [Source 2] carrying RMC 008
+    fake_chunks = [
+        {
+            "doc_id": "CDOC-CAS-028",
+            "circular_id": "CDOC-CAS-028",
+            "circular_ref_no": "SOC handbooks 26 27",
+            "title": "SOC handbooks 26 27",
+            "department": "UUM CAS",
+            "doc_type": "college_doc",
+            "page_number": 1,
+            "section_heading": "CREDIT HOURS",
+            "chunk_text": "Minimum 120 credit hours.",
+            "required_forms": "-",
+            "combined_score": 0.92,
+            "linked_forms": [],
+        },
+        {
+            "doc_id": "CIRC-RMC-170",
+            "circular_id": "CIRC-RMC-170",
+            "circular_ref_no": "Garis Panduan Satreps Fy2026",
+            "title": "Garis Panduan Satreps Fy2026",
+            "department": "RMC",
+            "doc_type": "circular",
+            "page_number": 2,
+            "section_heading": "Vot 11000",
+            "chunk_text": "GRA allowance.",
+            "required_forms": "RMC 008",
+            "combined_score": 0.88,
+            "linked_forms": [
+                {
+                    "doc_id": "FORM-RMC-060",
+                    "code": "RMC 008",
+                    "title": "Senarai Semak & Borang Permohonan Lantikan Baru RA / GRA (RMC 008)",
+                    "file_format": "PDF",
+                }
+            ],
+        },
+    ]
+    monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: fake_chunks)
+    monkeypatch.setattr(
+        assistant.ai,
+        "generate_chat_response",
+        lambda q, chunks: (
+            "**Key Takeaway:** B.Sc. IT (Hons) at SOC requires 120 credit hours [Source 1].",
+            "Google Gemini (gemini-2.5-flash)",
+        ),
+    )
+    cited_res = assistant.ask(
+        "How many credit hours do I need to graduate in SOC B.Sc. IT?",
+        filter_active=True,
+        scope="All",
+        top_k=6,
+    )
+    assert cited_res["linked_forms"] == []
+    assert len(cited_res["follow_up_questions"]) > 0
+    assert all("satreps" not in q.lower() and "rmc 008" not in q.lower() for q in cited_res["follow_up_questions"])
+    assert any("soc handbooks" in q.lower() for q in cited_res["follow_up_questions"])
+
+
+def test_academic_calendar_bilingual_retrieval_dates_and_zero_id_collisions(monkeypatch):
+    """EN & BM Academic Calendar queries rank active 2026/2027 calendar tables with real dates and 0 DB ID collisions."""
+    import sqlite3
+    from src.db import get_sqlite_path
+
+    # Verify 0 poisoned/colliding circular_id rows in SQLite
+    con = sqlite3.connect(get_sqlite_path())
+    try:
+        collisions = con.execute(
+            "SELECT COUNT(*) FROM document_chunks WHERE chunk_id LIKE 'CHK-%' AND instr(chunk_id, circular_id) = 0"
+        ).fetchone()[0]
+        assert collisions == 0
+    finally:
+        con.close()
+
+    assistant = _make_offline_assistant(monkeypatch)
+    en_res = assistant.hybrid_search(
+        "When is the course registration, add/drop week, and final exam period for session 2026/2027?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    en_top3_ids = [r["doc_id"] for r in en_res[:3]]
+    assert any(did in en_top3_ids for did in ("CDOC-UNI-001", "CDOC-UNI-002"))
+    en_top_text = " ".join(r.get("chunk_text", "") for r in en_res[:4])
+    assert "2026" in en_top_text and "2027" in en_top_text
+    assert any(lbl in en_top_text.lower() for lbl in ("final examination", "final assessment", "course registration"))
+
+    bm_res = assistant.hybrid_search(
+        "Bilakah tarikh cuti semester dan peperiksaan akhir sesi 2026/2027?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert bm_res[0]["doc_id"] in ("CDOC-UNI-001", "CDOC-UNI-002")
+    assert bm_res[0].get("academic_session") == "2026/2027"
