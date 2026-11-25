@@ -233,6 +233,38 @@
           </div>
         </div>
       </section>
+
+      <!-- VIEW D: FULL-PAGE FORM WORKSPACE -->
+      <section class="center-view hidden" id="viewFormStudio" aria-label="Official Form Workspace">
+        <div class="form-studio-container">
+          <div class="form-studio-topbar">
+            <div class="form-studio-topbar-left">
+              <button type="button" class="btn-form-back" id="btnFormStudioBack" title="Back to Chat (Esc)">
+                <svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>Back to Chat</span>
+              </button>
+              <div class="form-studio-title-wrap">
+                <h2 class="form-studio-title" id="formStudioTitle" tabindex="-1">Official Form Workspace</h2>
+                <div class="form-studio-sub" id="formStudioSub">Select any UUM form to view steps, checklist, and fill fields</div>
+              </div>
+            </div>
+            <div class="form-studio-actions">
+              <button type="button" class="btn-form-studio-action" id="btnFormStudioOriginal" title="Inspect original official file">
+                <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>View Original</span>
+              </button>
+              <a href="/" target="_blank" rel="noopener" class="btn-form-studio-action" id="btnFormStudioNewTab" title="Open this form workspace in a new browser tab">
+                <span>Open in New Tab &#8599;</span>
+              </a>
+              <a href="#" download class="btn-form-studio-primary" id="btnFormStudioDownload" title="Download unmodified official form">
+                <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download Official Form</span>
+              </a>
+            </div>
+          </div>
+          <div class="form-studio-body" id="formStudioBody"></div>
+        </div>
+      </section>
     </main>
 
     <!-- ==================== 3. RIGHT PANE (SOURCES & INSPECTOR) ==================== -->

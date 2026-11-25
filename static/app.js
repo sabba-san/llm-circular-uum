@@ -345,6 +345,14 @@
     viewSearch: document.getElementById("viewSearch"),
     viewCatalog: document.getElementById("viewCatalog"),
     viewSaved: document.getElementById("viewSaved"),
+    viewFormStudio: document.getElementById("viewFormStudio"),
+    btnFormStudioBack: document.getElementById("btnFormStudioBack"),
+    formStudioTitle: document.getElementById("formStudioTitle"),
+    formStudioSub: document.getElementById("formStudioSub"),
+    btnFormStudioOriginal: document.getElementById("btnFormStudioOriginal"),
+    btnFormStudioNewTab: document.getElementById("btnFormStudioNewTab"),
+    btnFormStudioDownload: document.getElementById("btnFormStudioDownload"),
+    formStudioBody: document.getElementById("formStudioBody"),
     currentThreadTitle: document.getElementById("currentThreadTitle"),
     activeScopeBadge: document.getElementById("activeScopeBadge"),
     btnCopyThread: document.getElementById("btnCopyThread"),
@@ -587,6 +595,9 @@
         dom.currentThreadTitle.textContent = "Documents & Forms";
       } else if (state.activeView === "saved") {
         dom.currentThreadTitle.textContent = "Saved";
+      } else if (state.activeView === "form") {
+        dom.currentThreadTitle.textContent =
+          (state.currentFormDoc && (state.currentFormDoc.title || state.currentFormDoc.code)) || "Form Workspace";
       } else {
         dom.currentThreadTitle.textContent = hasTurns ? state.activeThreadTitle : "UUM Guide & Forms";
       }
@@ -1343,47 +1354,135 @@
     return fallbackName;
   }
 
-  function openFormBuilder(docMeta) {
+  function renderBuilderSideShortcut(docMeta) {
+    if (!dom.builderBody) return;
+    dom.builderBody.replaceChildren();
+    const card = document.createElement("div");
+    card.className = "builder-panel-shortcut";
+
+    const title = document.createElement("h3");
+    title.textContent =
+      (docMeta && (docMeta.title || docMeta.code || docMeta.circular_ref_no)) || "Full-Page Form Workspace";
+    card.appendChild(title);
+
+    const desc = document.createElement("p");
+    desc.textContent =
+      "Multi-section forms open in a dedicated full-page workspace so checklists, UUM Experts lookup, and Word preview have room to breathe.";
+    card.appendChild(desc);
+
+    if (docMeta && (docMeta.doc_id || docMeta.circular_id || docMeta.id)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-export-docx";
+      btn.textContent = "Open Full-Page Form Workspace";
+      btn.addEventListener("click", () => openFormBuilder(docMeta));
+      card.appendChild(btn);
+    }
+    dom.builderBody.appendChild(card);
+  }
+
+  function closeFormWorkspace(opts = {}) {
+    const fromPopstate = Boolean(opts && opts.fromPopstate);
+    if (!fromPopstate && new URLSearchParams(window.location.search).has("form")) {
+      if (window.history.state && window.history.state.view === "form") {
+        window.history.back();
+        return;
+      }
+      try {
+        window.history.replaceState(null, "", "/");
+      } catch (_) {}
+    }
+
+    switchView("search");
+    if (state.activeThreadId && dom.turnsContainer && dom.turnsContainer.children.length === 0) {
+      const found = state.threads.find((t) => t.id === state.activeThreadId);
+      if (found) restoreSavedThread(found);
+    }
+    if (dom.queryInput) {
+      dom.queryInput.focus();
+    }
+  }
+
+  function openFormByDocId(rawDocId, opts = {}) {
+    const cleanId = String(rawDocId || "").trim();
+    if (!cleanId || cleanId.length > 120) {
+      switchView("search");
+      try {
+        window.history.replaceState(null, "", "/");
+      } catch (_) {}
+      showToast("Form not found — showing UUM Guide home");
+      return Promise.resolve(false);
+    }
+    return fetch(`/api/doc/${encodeURIComponent(cleanId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((preview) => {
+        if (preview && preview.meta && preview.meta.doc_id) {
+          openFormBuilder(preview.meta, opts);
+          return true;
+        }
+        switchView("search");
+        try {
+          window.history.replaceState(null, "", "/");
+        } catch (_) {}
+        showToast("Requested form was not found — showing UUM Guide home");
+        return false;
+      })
+      .catch(() => {
+        switchView("search");
+        showToast("Unable to load requested form right now");
+        return false;
+      });
+  }
+
+  function openFormBuilder(docMeta, opts = {}) {
     if (!docMeta) return;
     const docId = docMeta.doc_id || docMeta.circular_id || docMeta.id;
     if (!docId) return;
 
     state.currentFormDoc = docMeta;
     if (dom.rightPane) {
-      dom.rightPane.classList.remove("collapsed");
+      dom.rightPane.classList.add("collapsed");
     }
-    switchRightTab("builder");
-    syncHeaderUI();
+
+    if (!opts.fromPopstate && !opts.skipPushState) {
+      const currentParam = new URLSearchParams(window.location.search).get("form");
+      if (currentParam !== docId) {
+        try {
+          window.history.pushState({ view: "form", docId }, "", `/?form=${encodeURIComponent(docId)}`);
+        } catch (_) {}
+      }
+    }
+
+    switchView("form");
+    renderBuilderSideShortcut(docMeta);
 
     const fallbackTitle = docMeta.title || docMeta.code || docMeta.circular_ref_no || "UUM Form";
+    if (dom.formStudioTitle) dom.formStudioTitle.textContent = fallbackTitle;
+    if (dom.formStudioSub) dom.formStudioSub.textContent = "Loading submission checklist and official fields...";
     if (dom.builderDocTitle) dom.builderDocTitle.textContent = fallbackTitle;
-    if (dom.builderDocSub) dom.builderDocSub.textContent = "Loading submission checklist...";
-    if (dom.builderHeaderActions) {
-      dom.builderHeaderActions.replaceChildren();
-      const btnPreviewOrig = document.createElement("button");
-      btnPreviewOrig.type = "button";
-      btnPreviewOrig.className = "btn-action-icon";
-      btnPreviewOrig.title = "View Original Official File";
-      btnPreviewOrig.innerHTML = `${ICONS.doc}<span>Original</span>`;
-      btnPreviewOrig.addEventListener("click", () => {
-        openDocumentInInspector(docMeta, null, true, true);
-      });
-      dom.builderHeaderActions.appendChild(btnPreviewOrig);
+    if (dom.builderDocSub) dom.builderDocSub.textContent = "Open in Full-Page Form Workspace";
 
-      const btnDlOrig = document.createElement("a");
-      btnDlOrig.className = "btn-action-icon";
-      btnDlOrig.href = `/api/document/${encodeURIComponent(docId)}/download`;
-      btnDlOrig.download = "";
-      btnDlOrig.title = "Download Official Unmodified Form";
-      btnDlOrig.innerHTML = ICONS.download;
-      dom.builderHeaderActions.appendChild(btnDlOrig);
+    if (dom.btnFormStudioNewTab) {
+      dom.btnFormStudioNewTab.href = `/?form=${encodeURIComponent(docId)}`;
+    }
+    if (dom.btnFormStudioDownload) {
+      dom.btnFormStudioDownload.href = `/api/document/${encodeURIComponent(docId)}/download`;
+    }
+    if (dom.btnFormStudioOriginal) {
+      dom.btnFormStudioOriginal.onclick = () => {
+        openDocumentInInspector(docMeta, null, true, true);
+      };
     }
 
-    if (dom.builderBody) {
-      dom.builderBody.innerHTML = `
+    if (dom.formStudioTitle) {
+      dom.formStudioTitle.focus();
+    }
+
+    if (dom.formStudioBody) {
+      dom.formStudioBody.innerHTML = `
         <div class="refs-empty-state">
           <span class="spinner-inline"></span>
-          <p style="margin-top:10px;">Loading checklist for <strong>${escapeHtml(fallbackTitle)}</strong>...</p>
+          <p style="margin-top:10px;">Loading workspace for <strong>${escapeHtml(fallbackTitle)}</strong>...</p>
         </div>
       `;
     }
@@ -1398,10 +1497,10 @@
         renderFormBuilderSchema(schema, docMeta);
       })
       .catch(() => {
-        if (dom.builderBody) {
-          dom.builderBody.innerHTML = `
+        if (dom.formStudioBody) {
+          dom.formStudioBody.innerHTML = `
             <div class="refs-empty-state">
-              <h3>Unable to Load Checklist</h3>
+              <h3>Unable to Load Form Workspace</h3>
               <p>You can still download the official file directly from the toolbar above.</p>
             </div>
           `;
@@ -1410,22 +1509,28 @@
   }
 
   function renderFormBuilderSchema(schema, docMeta) {
-    if (!dom.builderBody || !schema) return;
+    if (!dom.formStudioBody || !schema) return;
     const docId = schema.doc_id || docMeta.doc_id;
     const draft = getOrInitFormDraft(docId);
     const checkedMap = getOrInitChecklistMap(docId);
     const fmt = (schema.file_format || docMeta.file_format || "PDF").toUpperCase();
 
-    if (dom.builderDocTitle) {
-      dom.builderDocTitle.textContent = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
-    }
-    if (dom.builderDocSub) {
-      dom.builderDocSub.textContent = schema.subtitle || `${schema.department || "UUM"} • Official Submission Checklist`;
-    }
+    const fullTitle = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
+    const fullSub = schema.subtitle || `${schema.department || "UUM"} • Official Submission Checklist`;
+    if (dom.formStudioTitle) dom.formStudioTitle.textContent = fullTitle;
+    if (dom.formStudioSub) dom.formStudioSub.textContent = fullSub;
+    if (dom.builderDocTitle) dom.builderDocTitle.textContent = fullTitle;
+    if (dom.builderDocSub) dom.builderDocSub.textContent = fullSub;
 
-    dom.builderBody.replaceChildren();
-    const scrollWrap = document.createElement("div");
-    scrollWrap.className = "builder-scroll-content";
+    dom.formStudioBody.replaceChildren();
+    const gridWrap = document.createElement("div");
+    gridWrap.className = "form-studio-grid";
+
+    const leftCol = document.createElement("div");
+    leftCol.className = "form-studio-left";
+
+    const rightCol = document.createElement("div");
+    rightCol.className = "form-studio-right";
 
     // 1. Steps to Submit
     const steps = Array.isArray(schema.steps) ? schema.steps : [];
@@ -1449,7 +1554,7 @@
         ol.appendChild(li);
       });
       stepsCard.appendChild(ol);
-      scrollWrap.appendChild(stepsCard);
+      leftCol.appendChild(stepsCard);
     }
 
     // 2. Supporting Documents Checklist (persisted per form in localStorage["uum_form_checklists"])
@@ -1516,7 +1621,7 @@
       }
       updateProgress();
       checkCard.appendChild(listWrap);
-      scrollWrap.appendChild(checkCard);
+      leftCol.appendChild(checkCard);
     }
 
     // 3. Primary Action: Download Official Form (unchanged original file)
@@ -1529,14 +1634,15 @@
       </a>
       <div class="builder-official-note">Original unmodified UUM official form — preserves exact university layout and approval stamps.</div>
     `;
-    scrollWrap.appendChild(dlWrap);
+    leftCol.appendChild(dlWrap);
 
-    // 4. Optional Collapsed Section: Fill directly into the Official .docx via MS Word MCP
+    // 4. Right Column: Fill directly into the Official .docx via MS Word MCP
     const sections = Array.isArray(schema.sections) ? schema.sections : [];
     if (schema.fillable && sections.length > 0) {
       const details = document.createElement("details");
       details.className = "builder-optional-fill";
       details.id = "builderOptionalFillDetails";
+      details.open = true;
 
       const isDynamicMcp = schema.fill_mode === "dynamic_mcp";
       const mcpBadgeLabel = isDynamicMcp ? "MS Word MCP • Dynamic .docx" : "MS Word MCP • Official .docx";
@@ -2247,7 +2353,7 @@
       optBody.appendChild(mcpPreviewBox);
 
       details.appendChild(optBody);
-      scrollWrap.appendChild(details);
+      rightCol.appendChild(details);
 
       // Wire Auto-Fill (reusable by manual button click and CV/PDF upload)
       const btnAuto = autoCard.querySelector("#btnBuilderAutoFill");
@@ -2490,9 +2596,19 @@
             btnExportOfficial.disabled = false;
           });
       });
+    } else {
+      const infoCard = document.createElement("div");
+      infoCard.className = "builder-section-card";
+      infoCard.innerHTML = `
+        <div class="builder-section-title">Official ${escapeHtml(fmt)} Document</div>
+        <p class="builder-official-note" style="margin:0;">This official UUM form is a ${escapeHtml(fmt)} template. Use the checklist on the left to prepare supporting attachments, then click <strong>Download Official Form</strong> to complete and submit.</p>
+      `;
+      rightCol.appendChild(infoCard);
     }
 
-    dom.builderBody.appendChild(scrollWrap);
+    gridWrap.appendChild(leftCol);
+    gridWrap.appendChild(rightCol);
+    dom.formStudioBody.appendChild(gridWrap);
   }
 
   // ==================== Saved Items / Bookmarks Controller ====================
@@ -3419,12 +3535,12 @@
     });
   }
 
-  // ==================== View Switcher (Ask UUM / Documents & Forms / Saved) ====================
+  // ==================== View Switcher (Ask UUM / Documents & Forms / Saved / Form Workspace) ====================
   function switchView(viewKey) {
     state.activeView = viewKey;
     closeMobileSidebar();
     [dom.navSearch, dom.navCatalog, dom.navSaved].forEach((b) => b && b.classList.remove("active"));
-    [dom.viewSearch, dom.viewCatalog, dom.viewSaved].forEach((v) => v && v.classList.add("hidden"));
+    [dom.viewSearch, dom.viewCatalog, dom.viewSaved, dom.viewFormStudio].forEach((v) => v && v.classList.add("hidden"));
 
     if (viewKey === "catalog") {
       if (dom.navCatalog) dom.navCatalog.classList.add("active");
@@ -3435,6 +3551,8 @@
       if (dom.viewSaved) dom.viewSaved.classList.remove("hidden");
       renderSavedChatsList();
       renderSavedList();
+    } else if (viewKey === "form") {
+      if (dom.viewFormStudio) dom.viewFormStudio.classList.remove("hidden");
     } else {
       if (dom.navSearch) dom.navSearch.classList.add("active");
       if (dom.viewSearch) dom.viewSearch.classList.remove("hidden");
@@ -3502,8 +3620,31 @@
       }
     });
 
-    // '/' keyboard shortcut to focus search composer from anywhere
+    if (dom.btnFormStudioBack) {
+      dom.btnFormStudioBack.addEventListener("click", () => {
+        closeFormWorkspace();
+      });
+    }
+
+    window.addEventListener("popstate", () => {
+      const formParam = new URLSearchParams(window.location.search).get("form");
+      if (formParam) {
+        openFormByDocId(formParam, { fromPopstate: true });
+      } else if (state.activeView === "form") {
+        closeFormWorkspace({ fromPopstate: true });
+      }
+    });
+
+    // '/' keyboard shortcut to focus search composer; 'Escape' exits Full-Page Form Workspace
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.activeView === "form") {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          e.preventDefault();
+          closeFormWorkspace();
+          return;
+        }
+      }
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -3773,7 +3914,12 @@
     updateSavedBadge();
     syncScopeControls();
     bindEvents();
-    restoreLastSession();
+    const initialFormParam = new URLSearchParams(window.location.search).get("form");
+    if (initialFormParam) {
+      openFormByDocId(initialFormParam, { skipPushState: true });
+    } else {
+      restoreLastSession();
+    }
     loadCatalog();
   }
 

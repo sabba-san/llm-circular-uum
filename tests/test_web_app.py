@@ -297,3 +297,98 @@ def test_form_extract_file_endpoint_binary_multipart_and_validation(monkeypatch)
     assert bad_resp.status_code == 400
     assert "Unsupported file type" in bad_resp.json()["error"]
 
+
+def test_uum_experts_search_and_profile_endpoints(monkeypatch):
+    """Verify GET /api/uum-experts/search and GET /api/uum-experts/profile/{staff_id} validation and error handling."""
+    from src.uum_experts import UUMExpertsError
+
+    client = TestClient(web_app.app)
+
+    # 1. Validation errors (400)
+    short_resp = client.get("/api/uum-experts/search?q=a")
+    assert short_resp.status_code == 400
+
+    bad_years = client.get("/api/uum-experts/profile/2822?years=abc")
+    assert bad_years.status_code == 400
+
+    bad_id = client.get("/api/uum-experts/profile/not-an-id")
+    assert bad_id.status_code == 400
+
+    # 2. Successful search & profile lookup
+    monkeypatch.setattr(
+        web_app,
+        "search_uum_experts",
+        lambda q, limit=8: [
+            {
+                "staff_id": "2822",
+                "name": "Associate Prof. Dr. Muhamad Dzahir Bin Kasa",
+                "department": "Pendidikan",
+                "college": "UUM College of Arts and Sciences",
+                "school": "Pendidikan, UUM College of Arts and Sciences",
+                "email": "m.dzahir@uum.edu.my",
+            }
+        ],
+    )
+    s_resp = client.get("/api/uum-experts/search?q=Dzahir")
+    assert s_resp.status_code == 200
+    s_data = s_resp.json()
+    assert s_data["query"] == "Dzahir"
+    assert s_data["results"][0]["staff_id"] == "2822"
+
+    monkeypatch.setattr(
+        web_app,
+        "get_uum_expert_profile",
+        lambda sid, years_window=3: {
+            "staff_id": sid,
+            "name": "Associate Prof. Dr. Muhamad Dzahir Bin Kasa",
+            "years_window": years_window,
+            "research_projects": [{"title": "AI Grant", "grant_name": "KPT", "role": "Ketua", "start_year": "2026", "end_year": "", "status": ""}],
+            "publications": [{"title": "Ethics Study", "venue": "Acta Psychologica", "year": "2025", "category": "journal"}],
+            "form_values": {
+                "leader_name": "Associate Prof. Dr. Muhamad Dzahir Bin Kasa",
+                "staff_id": sid,
+                "grant_track_rows": "AI Grant | KPT | Ketua | 2026 |  | ",
+                "publication_rows": "Ethics Study | Acta Psychologica | 2025",
+            },
+        },
+    )
+    p_resp = client.get("/api/uum-experts/profile/2822?years=3")
+    assert p_resp.status_code == 200
+    p_data = p_resp.json()
+    assert p_data["staff_id"] == "2822"
+    assert p_data["form_values"]["staff_id"] == "2822"
+
+    # 3. Upstream outage maps cleanly to HTTP 502 JSON
+    def raise_upstream(*args, **kwargs):
+        raise UUMExpertsError("Unable to reach UUM Experts directory.")
+
+    monkeypatch.setattr(web_app, "search_uum_experts", raise_upstream)
+    err_resp = client.get("/api/uum-experts/search?q=Dzahir")
+    assert err_resp.status_code == 502
+    assert "Unable to reach UUM Experts" in err_resp.json()["error"]
+
+
+def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
+    """Verify homepage renders Form Workspace / Demo Questions / Saved Chats containers and /api/doc rejects malicious IDs."""
+    client = TestClient(web_app.app)
+
+    home = client.get("/")
+    assert home.status_code == 200
+    assert 'id="viewFormStudio"' in home.text
+    assert 'id="sidebarDemoList"' in home.text
+    assert 'id="savedChatsList"' in home.text
+
+    deeplink = client.get("/?form=FORM-RMC-073")
+    assert deeplink.status_code == 200
+    assert 'id="viewFormStudio"' in deeplink.text
+
+    valid_doc = client.get("/api/doc/FORM-RMC-073")
+    assert valid_doc.status_code == 200
+    assert valid_doc.json()["meta"]["doc_id"] == "FORM-RMC-073"
+
+    malicious_doc = client.get('/api/doc/"><script>alert(1)</script>')
+    assert malicious_doc.status_code in (400, 404)
+    assert "<script>" not in malicious_doc.text
+
+
+
