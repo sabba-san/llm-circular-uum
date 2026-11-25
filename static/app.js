@@ -87,6 +87,8 @@
     editDoc: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
     checklist: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
     sparkle: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><polygon points="12 2 14.8 9.2 22 12 14.8 14.8 12 22 9.2 14.8 2 12 9.2 9.2 12 2"/></svg>',
+    search: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    users: '<svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   };
 
   // ==================== Storage Helpers & Legacy Migration ====================
@@ -261,6 +263,8 @@
     btnNewThread: document.getElementById("btnNewThread"),
     btnClearThreads: document.getElementById("btnClearThreads"),
     threadsList: document.getElementById("threadsList"),
+    sidebarDemoSection: document.getElementById("sidebarDemoSection"),
+    sidebarDemoList: document.getElementById("sidebarDemoList"),
     kbStatsFooter: document.getElementById("kbStatsFooter"),
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
@@ -816,6 +820,27 @@
       // Starter uses its domain scope for this query without locking future typed queries
       pill.addEventListener("click", () => triggerSearch(bm.query, bm.scope, { persistScope: false }));
       dom.heroStartersGrid.appendChild(pill);
+    });
+  }
+
+  function renderSidebarDemoQuestions() {
+    if (!dom.sidebarDemoList) return;
+    dom.sidebarDemoList.replaceChildren();
+
+    STARTERS.forEach((bm) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "demo-question-btn";
+      btn.title = bm.query;
+      btn.innerHTML = `
+        <span class="demo-question-scope">${escapeHtml(bm.scope)}</span>
+        <span class="demo-question-text">${escapeHtml(bm.title)}</span>
+      `;
+      btn.addEventListener("click", () => {
+        closeMobileSidebar();
+        triggerSearch(bm.query, bm.scope, { persistScope: false });
+      });
+      dom.sidebarDemoList.appendChild(btn);
     });
   }
 
@@ -1451,10 +1476,246 @@
 
       const inputMap = {};
       const sectionCounterUpdaters = [];
+      const widgetSyncUpdaters = [];
+      let updateTrackRecordBanner = null;
+
       const refreshAllSectionCounters = () => {
+        for (const syncFn of widgetSyncUpdaters) {
+          syncFn();
+        }
         for (const fn of sectionCounterUpdaters) {
           fn();
         }
+      };
+
+      const setBuilderFieldValue = (key, value) => {
+        const strVal = String(value == null ? "" : value);
+        draft.values[key] = strVal;
+        if (inputMap[key]) {
+          inputMap[key].value = strVal;
+        }
+      };
+
+      const fetchAndApplyExpertProfile = (staffId, lookupMode, yearsOverride, triggerBtn) => {
+        const sid = String(staffId || "").trim();
+        if (!/^\d{1,10}$/.test(sid)) {
+          showToast("Enter a numeric Staff ID (No.Per.) or search by name first");
+          return Promise.resolve(null);
+        }
+        const yearsParam = yearsOverride != null ? yearsOverride : draft.includeOlderExpertRecords ? 0 : 3;
+        if (triggerBtn) triggerBtn.disabled = true;
+        return fetch(`/api/uum-experts/profile/${encodeURIComponent(sid)}?years=${encodeURIComponent(String(yearsParam))}`)
+          .then((res) =>
+            res.json().then((payload) => {
+              if (!res.ok) {
+                throw new Error((payload && payload.error) || "Unable to retrieve profile from UUM Experts");
+              }
+              return payload;
+            })
+          )
+          .then((prof) => {
+            const fv = (prof && prof.form_values) || {};
+            draft.expertLeaderStaffId = prof.staff_id || sid;
+            draft.expertLeaderName = prof.name || "";
+
+            if (lookupMode === "grant_leader") {
+              if (fv.leader_name) setBuilderFieldValue("leader_name", fv.leader_name);
+              if (fv.staff_id) setBuilderFieldValue("staff_id", fv.staff_id);
+              if (fv.school) setBuilderFieldValue("school", fv.school);
+              if (fv.position) setBuilderFieldValue("position", fv.position);
+              if (fv.office_phone) setBuilderFieldValue("office_phone", fv.office_phone);
+              if (fv.email) setBuilderFieldValue("email", fv.email);
+              setBuilderFieldValue("grant_track_rows", fv.grant_track_rows || "");
+              setBuilderFieldValue("publication_rows", fv.publication_rows || "");
+            } else if (lookupMode === "track_only") {
+              setBuilderFieldValue("grant_track_rows", fv.grant_track_rows || "");
+              setBuilderFieldValue("publication_rows", fv.publication_rows || "");
+            } else if (lookupMode === "rmc008_pi") {
+              if (fv.pi_name) setBuilderFieldValue("pi_name", fv.pi_name);
+              if (fv.staff_id) setBuilderFieldValue("staff_id", fv.staff_id);
+              if (fv.pi_email) setBuilderFieldValue("pi_email", fv.pi_email);
+              if (fv.school && !String(draft.values.school || "").trim()) {
+                setBuilderFieldValue("school", fv.school);
+              }
+            } else if (lookupMode === "rmc001_pi") {
+              if (fv.pi_name) setBuilderFieldValue("pi_name", fv.pi_name);
+              if (fv.staff_id) setBuilderFieldValue("staff_id", fv.staff_id);
+              if (fv.email) setBuilderFieldValue("email", fv.email);
+            }
+
+            const projCount = Array.isArray(prof.research_projects) ? prof.research_projects.length : 0;
+            const pubCount = Array.isArray(prof.publications) ? prof.publications.length : 0;
+            draft.expertTrackStats = {
+              staffId: prof.staff_id || sid,
+              name: prof.name || "",
+              projCount,
+              pubCount,
+              totalProjects: prof.total_projects_all_years || projCount,
+              totalPubs: prof.total_publications_all_years || pubCount,
+              yearsWindow: prof.years_window,
+            };
+            if (updateTrackRecordBanner) {
+              updateTrackRecordBanner();
+            }
+            refreshAllSectionCounters();
+
+            if (lookupMode === "grant_leader" || lookupMode === "track_only") {
+              const scopeNote = yearsParam === 0 ? "all years" : "last 3 years";
+              showToast(
+                `UUM Experts: ${prof.name} (ID ${prof.staff_id}) • ${projCount} grant(s) & ${pubCount} publication(s) (${scopeNote})`
+              );
+            } else {
+              showToast(`Retrieved ${prof.name} (Staff ID: ${prof.staff_id}) from UUM Experts`);
+            }
+            return prof;
+          })
+          .catch((err) => {
+            showToast((err && err.message) || "UUM Experts lookup unavailable — fill fields manually");
+            return null;
+          })
+          .finally(() => {
+            if (triggerBtn) triggerBtn.disabled = false;
+          });
+      };
+
+      const buildExpertSearchWidget = (placeholderText, onSelectResult) => {
+        const box = document.createElement("div");
+        box.className = "builder-expert-lookup";
+
+        const head = document.createElement("div");
+        head.className = "builder-expert-head";
+        head.innerHTML = `${ICONS.users}<span>Retrieve from UUM Experts (experts.uum.edu.my)</span>`;
+        box.appendChild(head);
+
+        const row = document.createElement("div");
+        row.className = "builder-expert-bar";
+
+        const searchInput = document.createElement("input");
+        searchInput.type = "text";
+        searchInput.className = "builder-input builder-expert-input";
+        searchInput.placeholder = placeholderText;
+
+        const searchBtn = document.createElement("button");
+        searchBtn.type = "button";
+        searchBtn.className = "btn-expert-search";
+        searchBtn.innerHTML = `${ICONS.search}<span>Search</span>`;
+
+        row.appendChild(searchInput);
+        row.appendChild(searchBtn);
+        box.appendChild(row);
+
+        const resultsContainer = document.createElement("div");
+        resultsContainer.className = "expert-results-list hidden";
+        box.appendChild(resultsContainer);
+
+        const runExpertSearch = () => {
+          const q = searchInput.value.trim();
+          if (q.length < 2) {
+            showToast("Enter at least 2 characters (Name or Staff ID) to search UUM Experts");
+            return;
+          }
+          searchBtn.disabled = true;
+          resultsContainer.classList.remove("hidden");
+          resultsContainer.innerHTML = `<div class="expert-results-status">Searching UUM Experts...</div>`;
+
+          fetch(`/api/uum-experts/search?q=${encodeURIComponent(q)}`)
+            .then((res) =>
+              res.json().then((payload) => {
+                if (!res.ok) {
+                  throw new Error((payload && payload.error) || "UUM Experts search failed");
+                }
+                return payload;
+              })
+            )
+            .then((data) => {
+              const items = Array.isArray(data && data.results) ? data.results : [];
+              resultsContainer.replaceChildren();
+              if (items.length === 0) {
+                resultsContainer.innerHTML = `<div class="expert-results-status">No matching UUM staff found for "${escapeHtml(q)}".</div>`;
+                return;
+              }
+              for (const item of items) {
+                const itemBtn = document.createElement("button");
+                itemBtn.type = "button";
+                itemBtn.className = "expert-result-item";
+                const metaParts = [];
+                if (item.school) metaParts.push(item.school);
+                if (item.email) metaParts.push(item.email);
+                itemBtn.innerHTML = `
+                  <div class="expert-result-top">
+                    <span class="expert-result-name">${escapeHtml(item.name || "")}</span>
+                    <span class="expert-result-id">Staff ID: ${escapeHtml(item.staff_id || "")}</span>
+                  </div>
+                  <div class="expert-result-meta">${escapeHtml(metaParts.join(" • ") || "UUM Academic Staff")}</div>
+                `;
+                itemBtn.addEventListener("click", () => {
+                  resultsContainer.classList.add("hidden");
+                  resultsContainer.replaceChildren();
+                  searchInput.value = "";
+                  onSelectResult(item, searchBtn);
+                });
+                resultsContainer.appendChild(itemBtn);
+              }
+            })
+            .catch((err) => {
+              resultsContainer.innerHTML = `<div class="expert-results-status">${escapeHtml(
+                (err && err.message) || "Could not reach UUM Experts right now."
+              )}</div>`;
+            })
+            .finally(() => {
+              searchBtn.disabled = false;
+            });
+        };
+
+        searchBtn.addEventListener("click", runExpertSearch);
+        searchInput.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            runExpertSearch();
+          }
+        });
+
+        return box;
+      };
+
+      const parseCoResearcherRows = (rawText, maxRows) => {
+        const lines = String(rawText || "").split(/\r?\n/);
+        const parsed = [];
+        let hasTickedLeader = false;
+        for (const rawLine of lines) {
+          const trimmed = rawLine.trim();
+          if (!trimmed) continue;
+          const parts = trimmed.split("|");
+          const name = (parts[0] || "").trim();
+          const staffId = (parts[1] || "").trim();
+          const tickRaw = (parts[2] || "").trim().toLowerCase();
+          const wantsTick =
+            tickRaw === "yes" ||
+            tickRaw === "ya" ||
+            tickRaw === "1" ||
+            tickRaw === "true" ||
+            tickRaw === "✓" ||
+            tickRaw === "√" ||
+            tickRaw === "✔";
+          const isNextLeader = wantsTick && !hasTickedLeader;
+          if (isNextLeader) hasTickedLeader = true;
+          if (name || staffId) {
+            parsed.push({ name, staff_id: staffId, next_leader: isNextLeader });
+          }
+          if (parsed.length >= maxRows) break;
+        }
+        return parsed;
+      };
+
+      const serializeCoResearcherRows = (rows) => {
+        const lines = [];
+        for (const r of rows) {
+          const nm = String(r.name || "").replace(/\|/g, "/").trim();
+          const sid = String(r.staff_id || "").replace(/\|/g, "/").trim();
+          if (!nm && !sid) continue;
+          lines.push(`${nm} | ${sid} | ${r.next_leader ? "Yes" : "No"}`);
+        }
+        return lines.join("\n");
       };
 
       sections.forEach((sec, secIdx) => {
@@ -1484,6 +1745,70 @@
           hintBox.className = "builder-section-hint";
           hintBox.textContent = sec.hint;
           secInner.appendChild(hintBox);
+        }
+
+        if (sec.expert_track_record) {
+          const trackToolbar = document.createElement("div");
+          trackToolbar.className = "builder-track-toolbar";
+
+          const statusSpan = document.createElement("div");
+          statusSpan.className = "builder-track-status";
+
+          const controlsRow = document.createElement("div");
+          controlsRow.className = "builder-track-controls";
+
+          const toggleLabel = document.createElement("label");
+          toggleLabel.className = "builder-track-toggle";
+          const olderCb = document.createElement("input");
+          olderCb.type = "checkbox";
+          olderCb.checked = Boolean(draft.includeOlderExpertRecords);
+          const toggleTxt = document.createElement("span");
+          toggleTxt.textContent = "Include older UUM Experts records (>3 years)";
+          toggleLabel.appendChild(olderCb);
+          toggleLabel.appendChild(toggleTxt);
+
+          const syncBtn = document.createElement("button");
+          syncBtn.type = "button";
+          syncBtn.className = "btn-expert-sync-track";
+          syncBtn.innerHTML = `${ICONS.search}<span>Sync from Staff ID</span>`;
+
+          controlsRow.appendChild(toggleLabel);
+          controlsRow.appendChild(syncBtn);
+          trackToolbar.appendChild(statusSpan);
+          trackToolbar.appendChild(controlsRow);
+          secInner.appendChild(trackToolbar);
+
+          updateTrackRecordBanner = () => {
+            const st = draft.expertTrackStats;
+            if (!st) {
+              statusSpan.textContent = draft.includeOlderExpertRecords
+                ? "UUM Experts filter: All available years (select Project Leader or click Sync from Staff ID)."
+                : "UUM Experts filter: Strict last 3 years per RMC guideline.";
+              return;
+            }
+            const modeLabel = st.yearsWindow === 0 ? "all years" : "last 3 years";
+            const olderHint =
+              st.yearsWindow > 0 && (st.totalProjects > st.projCount || st.totalPubs > st.pubCount)
+                ? ` (${st.totalProjects} total grants / ${st.totalPubs} total publications on profile)`
+                : "";
+            statusSpan.textContent = `Synced ${st.name} (ID ${st.staffId}): ${st.projCount} grant(s), ${st.pubCount} publication(s) [${modeLabel}]${olderHint}`;
+          };
+          updateTrackRecordBanner();
+
+          olderCb.addEventListener("change", () => {
+            draft.includeOlderExpertRecords = olderCb.checked;
+            const activeSid = String(draft.expertLeaderStaffId || draft.values.staff_id || "").trim();
+            if (/^\d{1,10}$/.test(activeSid)) {
+              fetchAndApplyExpertProfile(activeSid, "track_only", olderCb.checked ? 0 : 3, syncBtn);
+            } else if (updateTrackRecordBanner) {
+              updateTrackRecordBanner();
+            }
+          });
+
+          syncBtn.addEventListener("click", () => {
+            const activeSid = String(draft.values.staff_id || draft.expertLeaderStaffId || "").trim();
+            fetchAndApplyExpertProfile(activeSid, "track_only", olderCb.checked ? 0 : 3, syncBtn);
+          });
         }
 
         const stack = document.createElement("div");
@@ -1521,6 +1846,24 @@
           }
           fieldWrap.appendChild(labelRow);
 
+          if (f.expert_lookup) {
+            const lookupMode = f.expert_lookup;
+            const lookupHint =
+              lookupMode === "grant_leader"
+                ? "Search Project Leader Name or Staff ID (auto-fills Section B & Section D)..."
+                : "Search Principal Investigator Name or Staff ID on UUM Experts...";
+            const lookupBox = buildExpertSearchWidget(lookupHint, (picked, btnEl) => {
+              if (picked && picked.name) {
+                setBuilderFieldValue(f.key, picked.name);
+              }
+              if (picked && picked.staff_id) {
+                setBuilderFieldValue("staff_id", picked.staff_id);
+                fetchAndApplyExpertProfile(picked.staff_id, lookupMode, null, btnEl);
+              }
+            });
+            fieldWrap.appendChild(lookupBox);
+          }
+
           let control;
           const savedVal = draft.values[f.key] || "";
           if (f.type === "textarea") {
@@ -1556,6 +1899,174 @@
           control.addEventListener("change", syncVal);
 
           inputMap[f.key] = control;
+
+          if (f.widget === "co_researchers_picker") {
+            const maxCoRows = f.max_rows || 5;
+            let coRows = parseCoResearcherRows(savedVal, maxCoRows);
+            let lastSyncedRaw = savedVal;
+
+            const pickerWrap = document.createElement("div");
+            pickerWrap.className = "co-researchers-widget";
+
+            const coLookup = buildExpertSearchWidget(
+              "Search co-researcher by Name or Staff ID on UUM Experts...",
+              (picked) => {
+                if (coRows.length >= maxCoRows) {
+                  showToast(`Maximum of ${maxCoRows} other researchers reached`);
+                  return;
+                }
+                const pickedId = String((picked && picked.staff_id) || "").trim();
+                if (pickedId && coRows.some((r) => r.staff_id === pickedId)) {
+                  showToast(`Staff ID ${pickedId} is already in Other Researchers`);
+                  return;
+                }
+                coRows.push({
+                  name: String((picked && picked.name) || "").trim(),
+                  staff_id: pickedId,
+                  next_leader: coRows.length === 0,
+                });
+                commitCoRows();
+                renderCoTable();
+                showToast(`Added ${picked.name} (Staff ID: ${pickedId})`);
+              }
+            );
+            pickerWrap.appendChild(coLookup);
+
+            const tableWrap = document.createElement("div");
+            tableWrap.className = "co-researchers-table-wrap";
+            pickerWrap.appendChild(tableWrap);
+
+            const footerRow = document.createElement("div");
+            footerRow.className = "co-researchers-footer";
+            const countBadge = document.createElement("span");
+            countBadge.className = "co-researchers-count";
+            const addManualBtn = document.createElement("button");
+            addManualBtn.type = "button";
+            addManualBtn.className = "btn-co-add-manual";
+            addManualBtn.textContent = "+ Add Manual Row";
+            footerRow.appendChild(countBadge);
+            footerRow.appendChild(addManualBtn);
+            pickerWrap.appendChild(footerRow);
+
+            const commitCoRows = () => {
+              const serialized = serializeCoResearcherRows(coRows);
+              lastSyncedRaw = serialized;
+              control.value = serialized;
+              draft.values[f.key] = serialized;
+              updateSecCount();
+            };
+
+            const renderCoTable = () => {
+              tableWrap.replaceChildren();
+              countBadge.textContent = `${coRows.length} / ${maxCoRows} co-researchers (tick √ 1 Next Appointed Leader)`;
+              addManualBtn.disabled = coRows.length >= maxCoRows;
+
+              if (coRows.length === 0) {
+                const emptyNote = document.createElement("div");
+                emptyNote.className = "co-researchers-empty";
+                emptyNote.textContent = "Search UUM Experts above to add co-researchers with their Staff ID (No.Per.), or click + Add Manual Row.";
+                tableWrap.appendChild(emptyNote);
+                return;
+              }
+
+              const headEl = document.createElement("div");
+              headEl.className = "co-researcher-row co-researcher-head";
+              headEl.innerHTML = `
+                <span>No.</span>
+                <span>Name / Nama</span>
+                <span>Staff ID</span>
+                <span title="Please tick (√) one only / Sila tanda (√) 1 sahaja">Next Leader</span>
+                <span></span>
+              `;
+              tableWrap.appendChild(headEl);
+
+              coRows.forEach((rowObj, rIdx) => {
+                const rEl = document.createElement("div");
+                rEl.className = "co-researcher-row";
+
+                const numSpan = document.createElement("span");
+                numSpan.className = "co-col-num";
+                numSpan.textContent = `${rIdx + 1}.`;
+
+                const nameInp = document.createElement("input");
+                nameInp.type = "text";
+                nameInp.className = "builder-input co-col-input";
+                nameInp.placeholder = "Full name";
+                nameInp.value = rowObj.name;
+                nameInp.addEventListener("input", () => {
+                  rowObj.name = nameInp.value;
+                  commitCoRows();
+                });
+
+                const idInp = document.createElement("input");
+                idInp.type = "text";
+                idInp.className = "builder-input co-col-input co-col-id";
+                idInp.placeholder = "No.Per.";
+                idInp.value = rowObj.staff_id;
+                idInp.addEventListener("input", () => {
+                  rowObj.staff_id = idInp.value;
+                  commitCoRows();
+                });
+
+                const tickWrap = document.createElement("label");
+                tickWrap.className = "co-col-tick";
+                tickWrap.title = "Tick as Next Appointed Leader (one only)";
+                const tickCb = document.createElement("input");
+                tickCb.type = "checkbox";
+                tickCb.checked = Boolean(rowObj.next_leader);
+                tickCb.addEventListener("change", () => {
+                  const checkedNow = tickCb.checked;
+                  for (let i = 0; i < coRows.length; i++) {
+                    coRows[i].next_leader = i === rIdx ? checkedNow : false;
+                  }
+                  commitCoRows();
+                  renderCoTable();
+                });
+                const tickMark = document.createElement("span");
+                tickMark.textContent = "√";
+                tickWrap.appendChild(tickCb);
+                tickWrap.appendChild(tickMark);
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn-co-remove";
+                delBtn.title = "Remove researcher";
+                delBtn.textContent = "×";
+                delBtn.addEventListener("click", () => {
+                  coRows.splice(rIdx, 1);
+                  commitCoRows();
+                  renderCoTable();
+                });
+
+                rEl.appendChild(numSpan);
+                rEl.appendChild(nameInp);
+                rEl.appendChild(idInp);
+                rEl.appendChild(tickWrap);
+                rEl.appendChild(delBtn);
+                tableWrap.appendChild(rEl);
+              });
+            };
+
+            addManualBtn.addEventListener("click", () => {
+              if (coRows.length >= maxCoRows) return;
+              coRows.push({ name: "", staff_id: "", next_leader: coRows.length === 0 });
+              commitCoRows();
+              renderCoTable();
+            });
+
+            widgetSyncUpdaters.push(() => {
+              if (control.value !== lastSyncedRaw) {
+                lastSyncedRaw = control.value;
+                coRows = parseCoResearcherRows(control.value, maxCoRows);
+                renderCoTable();
+              }
+            });
+
+            control.classList.add("hidden");
+            renderCoTable();
+            fieldWrap.appendChild(pickerWrap);
+          }
+
           fieldWrap.appendChild(control);
           stack.appendChild(fieldWrap);
         }
@@ -1719,10 +2230,16 @@
           draft.values = {};
           draft.contextNote = "";
           draft.uploadedFileName = "";
+          draft.expertLeaderStaffId = "";
+          draft.expertLeaderName = "";
+          draft.expertTrackStats = null;
           if (ctxTextarea) ctxTextarea.value = "";
           if (uploadedChip) uploadedChip.classList.add("hidden");
           for (const k of Object.keys(inputMap)) {
             inputMap[k].value = "";
+          }
+          if (updateTrackRecordBanner) {
+            updateTrackRecordBanner();
           }
           refreshAllSectionCounters();
           mcpPreviewBox.replaceChildren();
@@ -2848,7 +3365,11 @@
       applyRightPaneWidth(state.rightPaneWidth, false);
     }
     initRightPaneResizer();
+    if (dom.sidebarDemoSection && window.innerHeight < 760) {
+      dom.sidebarDemoSection.open = false;
+    }
     renderWelcomeStarters();
+    renderSidebarDemoQuestions();
     renderThreadHistory();
     renderSavedList();
     updateSavedBadge();
