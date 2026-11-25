@@ -1381,6 +1381,38 @@
     dom.builderBody.appendChild(card);
   }
 
+  function runDirectionalViewTransition(direction, updateDOM, targetEl) {
+    const prefersReduced =
+      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      updateDOM();
+      return;
+    }
+
+    if (document.startViewTransition) {
+      try {
+        document.startViewTransition({
+          update: updateDOM,
+          types: [direction],
+        });
+        return;
+      } catch (_) {
+        // Older View Transitions implementations without object/types support fall back below
+      }
+    }
+
+    updateDOM();
+    if (!targetEl) return;
+    const animClass = direction === "backward" ? "view-slide-in-left" : "view-slide-in-right";
+    targetEl.classList.remove("view-slide-in-right", "view-slide-in-left");
+    void targetEl.offsetWidth;
+    targetEl.classList.add(animClass);
+    const cleanup = () => {
+      targetEl.classList.remove("view-slide-in-right", "view-slide-in-left");
+    };
+    targetEl.addEventListener("animationend", cleanup, { once: true });
+  }
+
   function closeFormWorkspace(opts = {}) {
     const fromPopstate = Boolean(opts && opts.fromPopstate);
     if (!fromPopstate && new URLSearchParams(window.location.search).has("form")) {
@@ -1393,11 +1425,20 @@
       } catch (_) {}
     }
 
-    switchView("search");
-    if (state.activeThreadId && dom.turnsContainer && dom.turnsContainer.children.length === 0) {
-      const found = state.threads.find((t) => t.id === state.activeThreadId);
-      if (found) restoreSavedThread(found);
+    const doSwitch = () => {
+      switchView("search");
+      if (state.activeThreadId && dom.turnsContainer && dom.turnsContainer.children.length === 0) {
+        const found = state.threads.find((t) => t.id === state.activeThreadId);
+        if (found) restoreSavedThread(found);
+      }
+    };
+
+    if (state.activeView === "form" && opts.animate !== false) {
+      runDirectionalViewTransition("backward", doSwitch, dom.viewSearch);
+    } else {
+      doSwitch();
     }
+
     if (dom.queryInput) {
       dom.queryInput.focus();
     }
@@ -1439,10 +1480,8 @@
     const docId = docMeta.doc_id || docMeta.circular_id || docMeta.id;
     if (!docId) return;
 
+    const wasAlreadyForm = state.activeView === "form";
     state.currentFormDoc = docMeta;
-    if (dom.rightPane) {
-      dom.rightPane.classList.add("collapsed");
-    }
 
     if (!opts.fromPopstate && !opts.skipPushState) {
       const currentParam = new URLSearchParams(window.location.search).get("form");
@@ -1453,38 +1492,46 @@
       }
     }
 
-    switchView("form");
-    renderBuilderSideShortcut(docMeta);
-
     const fallbackTitle = docMeta.title || docMeta.code || docMeta.circular_ref_no || "UUM Form";
-    if (dom.formStudioTitle) dom.formStudioTitle.textContent = fallbackTitle;
-    if (dom.formStudioSub) dom.formStudioSub.textContent = "Loading submission checklist and official fields...";
-    if (dom.builderDocTitle) dom.builderDocTitle.textContent = fallbackTitle;
-    if (dom.builderDocSub) dom.builderDocSub.textContent = "Open in Full-Page Form Workspace";
+    const enterFormDOM = () => {
+      if (dom.rightPane) {
+        dom.rightPane.classList.add("collapsed");
+      }
+      switchView("form");
+      renderBuilderSideShortcut(docMeta);
+      if (dom.formStudioTitle) dom.formStudioTitle.textContent = fallbackTitle;
+      if (dom.formStudioSub) dom.formStudioSub.textContent = "Loading submission checklist and official fields...";
+      if (dom.builderDocTitle) dom.builderDocTitle.textContent = fallbackTitle;
+      if (dom.builderDocSub) dom.builderDocSub.textContent = "Open in Full-Page Form Workspace";
+      if (dom.btnFormStudioNewTab) {
+        dom.btnFormStudioNewTab.href = `/?form=${encodeURIComponent(docId)}`;
+      }
+      if (dom.btnFormStudioDownload) {
+        dom.btnFormStudioDownload.href = `/api/document/${encodeURIComponent(docId)}/download`;
+      }
+      if (dom.btnFormStudioOriginal) {
+        dom.btnFormStudioOriginal.onclick = () => {
+          openDocumentInInspector(docMeta, null, true, true);
+        };
+      }
+      if (dom.formStudioBody) {
+        dom.formStudioBody.innerHTML = `
+          <div class="refs-empty-state">
+            <span class="spinner-inline"></span>
+            <p style="margin-top:10px;">Loading workspace for <strong>${escapeHtml(fallbackTitle)}</strong>...</p>
+          </div>
+        `;
+      }
+    };
 
-    if (dom.btnFormStudioNewTab) {
-      dom.btnFormStudioNewTab.href = `/?form=${encodeURIComponent(docId)}`;
-    }
-    if (dom.btnFormStudioDownload) {
-      dom.btnFormStudioDownload.href = `/api/document/${encodeURIComponent(docId)}/download`;
-    }
-    if (dom.btnFormStudioOriginal) {
-      dom.btnFormStudioOriginal.onclick = () => {
-        openDocumentInInspector(docMeta, null, true, true);
-      };
+    if (!wasAlreadyForm && opts.animate !== false) {
+      runDirectionalViewTransition("forward", enterFormDOM, dom.viewFormStudio);
+    } else {
+      enterFormDOM();
     }
 
     if (dom.formStudioTitle) {
       dom.formStudioTitle.focus();
-    }
-
-    if (dom.formStudioBody) {
-      dom.formStudioBody.innerHTML = `
-        <div class="refs-empty-state">
-          <span class="spinner-inline"></span>
-          <p style="margin-top:10px;">Loading workspace for <strong>${escapeHtml(fallbackTitle)}</strong>...</p>
-        </div>
-      `;
     }
 
     fetch(`/api/form-template/${encodeURIComponent(docId)}`)
@@ -3886,7 +3933,7 @@
         .then((res) => (res.ok ? res.json() : null))
         .then((preview) => {
           if (preview && preview.meta && preview.meta.doc_id) {
-            openFormBuilder(preview.meta);
+            openFormBuilder(preview.meta, { skipPushState: true, animate: false });
           } else {
             state.currentFormDoc = null;
             persistLastSession();
@@ -3916,7 +3963,7 @@
     bindEvents();
     const initialFormParam = new URLSearchParams(window.location.search).get("form");
     if (initialFormParam) {
-      openFormByDocId(initialFormParam, { skipPushState: true });
+      openFormByDocId(initialFormParam, { skipPushState: true, animate: false });
     } else {
       restoreLastSession();
     }

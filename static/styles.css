@@ -4317,6 +4317,109 @@ html[data-theme="dark"] .expert-result-id {
   }
 }
 
+/* ==================== Directional Slide View Transitions (Chat <-> Form Workspace) ==================== */
+.center-pane {
+  view-transition-name: main-workspace;
+}
+
+@keyframes ws-slide-to-left {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: translateX(-28%);
+  }
+}
+
+@keyframes ws-slide-from-right {
+  from {
+    opacity: 0.25;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes ws-slide-to-right {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.4;
+    transform: translateX(28%);
+  }
+}
+
+@keyframes ws-slide-from-left {
+  from {
+    opacity: 0.25;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-group(main-workspace) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+::view-transition-old(main-workspace),
+::view-transition-new(main-workspace) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+html:active-view-transition-type(forward)::view-transition-old(main-workspace) {
+  animation-name: ws-slide-to-left;
+}
+
+html:active-view-transition-type(forward)::view-transition-new(main-workspace) {
+  animation-name: ws-slide-from-right;
+}
+
+html:active-view-transition-type(backward)::view-transition-old(main-workspace) {
+  animation-name: ws-slide-to-right;
+}
+
+html:active-view-transition-type(backward)::view-transition-new(main-workspace) {
+  animation-name: ws-slide-from-left;
+}
+
+/* Fallback entrance slide classes when View Transitions API is unavailable */
+.view-slide-in-right {
+  animation: ws-slide-from-right 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-slide-in-left {
+  animation: ws-slide-from-left 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-group(main-workspace),
+  ::view-transition-old(main-workspace),
+  ::view-transition-new(main-workspace),
+  .view-slide-in-right,
+  .view-slide-in-left {
+    animation: none !important;
+  }
+}
+
+
 
 
 
