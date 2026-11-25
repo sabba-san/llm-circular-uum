@@ -644,6 +644,80 @@ button {
   white-space: nowrap;
 }
 
+.btn-thread-pin {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, background-color 0.12s, color 0.12s;
+}
+
+.thread-item-row:hover .btn-thread-pin,
+.thread-item-row:focus-within .btn-thread-pin,
+.thread-item-row.pinned .btn-thread-pin {
+  opacity: 1;
+}
+
+.btn-thread-pin:hover {
+  background-color: var(--bg-pill);
+  color: #f59e0b;
+}
+
+.btn-thread-pin.pinned,
+.thread-item-row.pinned .btn-thread-pin {
+  color: #f59e0b;
+}
+
+.saved-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-clear-drafts {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+}
+
+.btn-clear-drafts:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+  background-color: rgba(220, 38, 38, 0.06);
+}
+
+.saved-subsection {
+  margin-bottom: 18px;
+}
+
+.saved-subsection-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 8px 2px;
+}
+
 .btn-thread-delete {
   flex-shrink: 0;
   width: 24px;
@@ -671,6 +745,7 @@ button {
 }
 
 @media (hover: none) {
+  .btn-thread-pin,
   .btn-thread-delete {
     opacity: 0.65;
   }

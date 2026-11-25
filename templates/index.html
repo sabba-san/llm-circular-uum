@@ -49,7 +49,7 @@
       <div class="sidebar-section sidebar-threads-section">
         <div class="sidebar-section-header">
           <span>Recents</span>
-          <button type="button" class="btn-link-xs" id="btnClearThreads" title="Clear history">Clear</button>
+          <button type="button" class="btn-link-xs" id="btnClearThreads" title="Clear unpinned recent chats">Clear unpinned</button>
         </div>
         <div class="threads-list" id="threadsList"></div>
       </div>
@@ -216,11 +216,21 @@
       <!-- VIEW C: SAVED -->
       <section class="center-view hidden" id="viewSaved">
         <div class="catalog-container">
-          <div class="catalog-header">
-            <h2>Saved Documents &amp; Forms</h2>
-            <p>Bookmarked circulars, clauses, and official forms saved in your browser for quick access.</p>
+          <div class="catalog-header saved-header-row">
+            <div>
+              <h2>Saved Chats, Documents &amp; Forms</h2>
+              <p>Pinned conversations, bookmarked circulars, and saved form drafts stored locally in your browser.</p>
+            </div>
+            <button type="button" class="btn-clear-drafts" id="btnClearAllDrafts" title="Delete all locally saved form drafts">Clear drafts</button>
           </div>
-          <div class="catalog-list" id="savedList"></div>
+          <div class="saved-subsection">
+            <h3 class="saved-subsection-title">Saved Chats</h3>
+            <div class="catalog-list" id="savedChatsList"></div>
+          </div>
+          <div class="saved-subsection">
+            <h3 class="saved-subsection-title">Saved Documents &amp; Forms</h3>
+            <div class="catalog-list" id="savedList"></div>
+          </div>
         </div>
       </section>
     </main>

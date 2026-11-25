@@ -71,6 +71,9 @@
   const MOBILE_BREAKPOINT = 900;
   const DEFAULT_RIGHT_PANE_W = 440;
   const MIN_RIGHT_PANE_W = 340;
+  const LAST_SESSION_KEY = "uum_last_session";
+  const FORM_DRAFTS_KEY = "uum_form_drafts";
+  const FORM_DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
   // SVG Icon Templates
   const ICONS = {
@@ -164,20 +167,24 @@
       if (!isPlainRecord(entry)) continue;
       if (Array.isArray(entry.turns) && entry.turns.length > 0) {
         const cleanTurns = compactList(entry.turns, (t) => {
-          if (!isPlainRecord(t) || !t.query || !isPlainRecord(t.response)) return null;
+          if (!isPlainRecord(t) || !t.query) return null;
+          const isInterrupted = Boolean(t.interrupted);
+          if (!isInterrupted && !isPlainRecord(t.response)) return null;
+          const resp = isPlainRecord(t.response) ? t.response : {};
           return {
             query: String(t.query),
             scope: String(t.scope || entry.scope || "All"),
+            interrupted: isInterrupted,
             response: {
-              answer: String(t.response.answer || ""),
-              provider: String(t.response.provider || ""),
-              language: t.response.language || "",
-              sources: compactList(t.response.sources, compactSource),
-              linked_forms: compactList(t.response.linked_forms, compactForm),
-              follow_up_questions: Array.isArray(t.response.follow_up_questions)
-                ? t.response.follow_up_questions.slice(0, 3)
+              answer: String(resp.answer || ""),
+              provider: String(resp.provider || ""),
+              language: resp.language || "",
+              sources: compactList(resp.sources, compactSource),
+              linked_forms: compactList(resp.linked_forms, compactForm),
+              follow_up_questions: Array.isArray(resp.follow_up_questions)
+                ? resp.follow_up_questions.slice(0, 3)
                 : [],
-              scope: String(t.response.scope || t.scope || "All"),
+              scope: String(resp.scope || t.scope || "All"),
             },
           };
         });
@@ -187,6 +194,7 @@
             title: String(entry.title || cleanTurns[0].query.slice(0, 45)),
             scope: String(entry.scope || cleanTurns[cleanTurns.length - 1].scope || "All"),
             updatedAt: String(entry.updatedAt || entry.timestamp || ""),
+            pinned: Boolean(entry.pinned),
             turns: cleanTurns.slice(-12),
           });
         }
@@ -197,10 +205,12 @@
           title: String(entry.title || entry.query.slice(0, 45)),
           scope: String(entry.scope || "All"),
           updatedAt: String(entry.timestamp || ""),
+          pinned: Boolean(entry.pinned),
           turns: [
             {
               query: String(entry.query),
               scope: String(entry.scope || "All"),
+              interrupted: false,
               response: {
                 answer: String(entry.cachedResponse.answer || ""),
                 provider: String(entry.cachedResponse.provider || ""),
@@ -221,6 +231,66 @@
     return normalized;
   }
 
+  function loadStoredFormDrafts() {
+    const out = {};
+    let mutated = false;
+    try {
+      const raw = localStorage.getItem(FORM_DRAFTS_KEY);
+      if (!raw) return out;
+      const parsed = JSON.parse(raw);
+      if (!isPlainRecord(parsed) || parsed.v !== 1 || !isPlainRecord(parsed.drafts)) {
+        return out;
+      }
+      const now = Date.now();
+      for (const docId of Object.keys(parsed.drafts)) {
+        const entry = parsed.drafts[docId];
+        if (!isPlainRecord(entry) || !isPlainRecord(entry.data)) {
+          mutated = true;
+          continue;
+        }
+        const ts = Number(entry.updatedAt);
+        if (!Number.isFinite(ts) || now - ts > FORM_DRAFT_MAX_AGE_MS) {
+          mutated = true;
+          continue;
+        }
+        out[docId] = {
+          values: isPlainRecord(entry.data.values) ? { ...entry.data.values } : {},
+          contextNote: String(entry.data.contextNote || ""),
+          uploadedFileName: String(entry.data.uploadedFileName || ""),
+          includeOlderExpertRecords: Boolean(entry.data.includeOlderExpertRecords),
+          expertLeaderStaffId: String(entry.data.expertLeaderStaffId || ""),
+          expertLeaderName: String(entry.data.expertLeaderName || ""),
+          expertTrackStats: isPlainRecord(entry.data.expertTrackStats) ? { ...entry.data.expertTrackStats } : null,
+          updatedAt: ts,
+        };
+      }
+    } catch (_) {
+      return {};
+    }
+    if (mutated) {
+      try {
+        const cleaned = {};
+        for (const k of Object.keys(out)) {
+          cleaned[k] = { updatedAt: out[k].updatedAt || Date.now(), data: out[k] };
+        }
+        localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: cleaned }));
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function loadLastSession() {
+    try {
+      const raw = localStorage.getItem(LAST_SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!isPlainRecord(parsed) || parsed.v !== 1) return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+
   // ==================== Application State ====================
   const state = {
     activeScope: "All",
@@ -238,7 +308,7 @@
     currentDocInViewer: null,
     currentFormDoc: null,
     currentFormSchema: null,
-    formDraftByDoc: {},
+    formDraftByDoc: loadStoredFormDrafts(),
     formChecklists: safeReadObjectStorage("uum_form_checklists", {}),
     activeCardIndex: null,
     isSubmitting: false,
@@ -332,6 +402,8 @@
     catalogList: document.getElementById("catalogList"),
     catalogPagination: document.getElementById("catalogPagination"),
     btnCatalogLoadMore: document.getElementById("btnCatalogLoadMore"),
+    btnClearAllDrafts: document.getElementById("btnClearAllDrafts"),
+    savedChatsList: document.getElementById("savedChatsList"),
     savedList: document.getElementById("savedList"),
     toastContainer: document.getElementById("toastContainer"),
   };
@@ -1161,9 +1233,71 @@
     } catch (_) {}
   }
 
+  function persistFormDrafts() {
+    const wrapped = {};
+    const now = Date.now();
+    for (const docId of Object.keys(state.formDraftByDoc)) {
+      const d = state.formDraftByDoc[docId];
+      if (!isPlainRecord(d)) continue;
+      const hasValues = isPlainRecord(d.values) && Object.keys(d.values).some((k) => String(d.values[k] || "").trim() !== "");
+      const hasNote = Boolean(String(d.contextNote || "").trim());
+      if (!hasValues && !hasNote) continue;
+      const ts = Number.isFinite(Number(d.updatedAt)) ? Number(d.updatedAt) : now;
+      d.updatedAt = ts;
+      wrapped[docId] = {
+        updatedAt: ts,
+        data: {
+          values: isPlainRecord(d.values) ? d.values : {},
+          contextNote: String(d.contextNote || ""),
+          uploadedFileName: String(d.uploadedFileName || ""),
+          includeOlderExpertRecords: Boolean(d.includeOlderExpertRecords),
+          expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
+          expertLeaderName: String(d.expertLeaderName || ""),
+          expertTrackStats: d.expertTrackStats || null,
+        },
+      };
+    }
+    try {
+      localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: wrapped }));
+    } catch (_) {}
+  }
+
+  function clearAllFormDrafts() {
+    state.formDraftByDoc = {};
+    try {
+      localStorage.removeItem(FORM_DRAFTS_KEY);
+    } catch (_) {}
+    if (state.currentFormDoc && state.currentFormSchema) {
+      renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
+    }
+    showToast("Cleared all saved form drafts");
+  }
+
+  function persistLastSession() {
+    const activeFormDoc = state.currentFormDoc
+      ? {
+          doc_id: state.currentFormDoc.doc_id || state.currentFormDoc.circular_id || state.currentFormDoc.id || "",
+          title: state.currentFormDoc.title || state.currentFormDoc.code || "UUM Form",
+          code: state.currentFormDoc.code || "",
+          file_format: state.currentFormDoc.file_format || "PDF",
+        }
+      : null;
+    const payload = {
+      v: 1,
+      activeView: state.activeView || "search",
+      activeThreadId: state.activeThreadId || null,
+      activeScope: state.activeScope || "All",
+      filterActive: Boolean(state.filterActive),
+      activeFormDoc: activeFormDoc && activeFormDoc.doc_id ? activeFormDoc : null,
+    };
+    try {
+      localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
   function getOrInitFormDraft(docId) {
     if (!state.formDraftByDoc[docId]) {
-      state.formDraftByDoc[docId] = { values: {}, contextNote: "" };
+      state.formDraftByDoc[docId] = { values: {}, contextNote: "", updatedAt: Date.now() };
     }
     return state.formDraftByDoc[docId];
   }
@@ -1445,6 +1579,7 @@
               <span>Auto-Fill</span>
             </button>
             <button type="button" class="btn-builder-clear" id="btnBuilderClear">Clear</button>
+            <button type="button" class="btn-builder-clear" id="btnBuilderClearDrafts" title="Delete all saved form drafts across all forms">Clear drafts</button>
           </div>
         </div>
         <input type="file" id="builderCvFileInput" class="hidden" accept=".pdf,.docx,.txt,.md" />
@@ -1471,6 +1606,8 @@
       if (ctxTextarea) {
         ctxTextarea.addEventListener("input", () => {
           draft.contextNote = ctxTextarea.value;
+          draft.updatedAt = Date.now();
+          persistFormDrafts();
         });
       }
 
@@ -1491,9 +1628,11 @@
       const setBuilderFieldValue = (key, value) => {
         const strVal = String(value == null ? "" : value);
         draft.values[key] = strVal;
+        draft.updatedAt = Date.now();
         if (inputMap[key]) {
           inputMap[key].value = strVal;
         }
+        persistFormDrafts();
       };
 
       const fetchAndApplyExpertProfile = (staffId, lookupMode, yearsOverride, triggerBtn) => {
@@ -1893,6 +2032,8 @@
           control.dataset.fieldKey = f.key;
           const syncVal = () => {
             draft.values[f.key] = control.value;
+            draft.updatedAt = Date.now();
+            persistFormDrafts();
             updateSecCount();
           };
           control.addEventListener("input", syncVal);
@@ -1953,6 +2094,8 @@
               lastSyncedRaw = serialized;
               control.value = serialized;
               draft.values[f.key] = serialized;
+              draft.updatedAt = Date.now();
+              persistFormDrafts();
               updateSecCount();
             };
 
@@ -2223,8 +2366,14 @@
         });
       }
 
-      // Wire Clear
+      // Wire Clear & Clear all drafts
       const btnClear = autoCard.querySelector("#btnBuilderClear");
+      const btnClearDrafts = autoCard.querySelector("#btnBuilderClearDrafts");
+      if (btnClearDrafts) {
+        btnClearDrafts.addEventListener("click", () => {
+          clearAllFormDrafts();
+        });
+      }
       if (btnClear) {
         btnClear.addEventListener("click", () => {
           draft.values = {};
@@ -2233,6 +2382,8 @@
           draft.expertLeaderStaffId = "";
           draft.expertLeaderName = "";
           draft.expertTrackStats = null;
+          draft.updatedAt = Date.now();
+          persistFormDrafts();
           if (ctxTextarea) ctxTextarea.value = "";
           if (uploadedChip) uploadedChip.classList.add("hidden");
           for (const k of Object.keys(inputMap)) {
@@ -2379,7 +2530,56 @@
   }
 
   function updateSavedBadge() {
-    if (dom.badgeSavedCount) dom.badgeSavedCount.textContent = state.savedItems.length;
+    let pinnedCount = 0;
+    for (const th of state.threads) {
+      if (th && th.pinned) pinnedCount += 1;
+    }
+    if (dom.badgeSavedCount) dom.badgeSavedCount.textContent = state.savedItems.length + pinnedCount;
+  }
+
+  function renderSavedChatsList() {
+    if (!dom.savedChatsList) return;
+    dom.savedChatsList.replaceChildren();
+
+    const pinnedThreads = [];
+    for (const th of state.threads) {
+      if (th && th.pinned) pinnedThreads.push(th);
+    }
+
+    if (pinnedThreads.length === 0) {
+      dom.savedChatsList.innerHTML = `
+        <div class="refs-empty-state">
+          <h3>No Saved Chats Yet</h3>
+          <p>Click the ★ icon beside any chat in Recents to pin and save it here.</p>
+        </div>
+      `;
+      return;
+    }
+
+    pinnedThreads.forEach((th) => {
+      const card = document.createElement("div");
+      card.className = "catalog-item-card";
+      const turnCount = Array.isArray(th.turns) ? th.turns.length : 0;
+      card.innerHTML = `
+        <div class="cat-item-left">
+          <div class="cat-item-title">${escapeHtml(th.title)}</div>
+          <div class="cat-item-meta">
+            <span>${escapeHtml(th.scope || "All UUM")}</span>
+            <span>${turnCount} question${turnCount === 1 ? "" : "s"}</span>
+            ${th.updatedAt ? `<span>${escapeHtml(th.updatedAt)}</span>` : ""}
+          </div>
+        </div>
+        <div class="cat-item-right">
+          <button type="button" class="btn-action-icon btn-unpin-saved-chat" title="Unpin saved chat">★</button>
+        </div>
+      `;
+      card.querySelector(".btn-unpin-saved-chat").addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePinThread(th.id);
+      });
+      card.addEventListener("click", () => restoreSavedThread(th));
+      dom.savedChatsList.appendChild(card);
+    });
   }
 
   function renderSavedList() {
@@ -2593,6 +2793,7 @@
 
     state.isSubmitting = true;
     dom.btnSubmitQuery.disabled = true;
+    recordPendingTurnInThread(queryText, targetScope);
 
     fetch("/api/ask", {
       method: "POST",
@@ -2963,7 +3164,14 @@
   // ==================== Multi-Turn Thread Persistence ====================
   function persistThreads() {
     if (state.threads.length > MAX_SAVED_THREADS) {
-      state.threads.length = MAX_SAVED_THREADS;
+      const kept = [];
+      for (const t of state.threads) {
+        if (t.pinned) kept.push(t);
+      }
+      for (const t of state.threads) {
+        if (!t.pinned && kept.length < MAX_SAVED_THREADS) kept.push(t);
+      }
+      state.threads = kept;
     }
     try {
       localStorage.setItem("uum_threads", JSON.stringify(state.threads));
@@ -2974,12 +3182,56 @@
       } catch (__) {}
     }
     renderThreadHistory();
+    renderSavedChatsList();
+    updateSavedBadge();
+  }
+
+  function recordPendingTurnInThread(query, scope) {
+    const pendingTurn = {
+      query,
+      scope: scope || "All",
+      interrupted: true,
+      response: {
+        answer: "",
+        provider: "",
+        language: "",
+        sources: [],
+        linked_forms: [],
+        follow_up_questions: [],
+        scope: scope || "All",
+      },
+    };
+    const nowLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const existingIdx = state.threads.findIndex((t) => t.id === state.activeThreadId);
+    if (existingIdx >= 0) {
+      const existing = state.threads[existingIdx];
+      existing.turns.push(pendingTurn);
+      if (existing.turns.length > 12) existing.turns = existing.turns.slice(-12);
+      existing.updatedAt = nowLabel;
+      existing.scope = scope || existing.scope || "All";
+      state.threads.splice(existingIdx, 1);
+      state.threads.unshift(existing);
+    } else {
+      const thread = {
+        id: state.activeThreadId || `th_${Date.now()}`,
+        title: query.slice(0, 45) + (query.length > 45 ? "..." : ""),
+        scope: scope || "All",
+        updatedAt: nowLabel,
+        pinned: false,
+        turns: [pendingTurn],
+      };
+      state.activeThreadId = thread.id;
+      state.threads.unshift(thread);
+    }
+    persistThreads();
+    persistLastSession();
   }
 
   function saveTurnToThreadHistory(query, scope, resData) {
     const turnRecord = {
       query,
       scope: resData.scope || scope || "All",
+      interrupted: false,
       response: {
         answer: resData.answer || "",
         provider: resData.provider || "",
@@ -2996,7 +3248,12 @@
 
     if (existingIdx >= 0) {
       const existing = state.threads[existingIdx];
-      existing.turns.push(turnRecord);
+      const lastTurn = existing.turns[existing.turns.length - 1];
+      if (lastTurn && lastTurn.interrupted && lastTurn.query === query) {
+        existing.turns[existing.turns.length - 1] = turnRecord;
+      } else {
+        existing.turns.push(turnRecord);
+      }
       if (existing.turns.length > 12) existing.turns = existing.turns.slice(-12);
       existing.updatedAt = nowLabel;
       existing.scope = turnRecord.scope;
@@ -3008,6 +3265,7 @@
         title: query.slice(0, 45) + (query.length > 45 ? "..." : ""),
         scope: turnRecord.scope,
         updatedAt: nowLabel,
+        pinned: false,
         turns: [turnRecord],
       };
       state.activeThreadId = thread.id;
@@ -3015,6 +3273,15 @@
     }
 
     persistThreads();
+    persistLastSession();
+  }
+
+  function togglePinThread(threadId) {
+    const target = state.threads.find((t) => t.id === threadId);
+    if (!target) return;
+    target.pinned = !target.pinned;
+    persistThreads();
+    showToast(target.pinned ? "Chat pinned to Saved Chats" : "Chat unpinned");
   }
 
   function restoreSavedThread(th) {
@@ -3042,6 +3309,31 @@
       assistantTurn.className = "turn-assistant";
       dom.turnsContainer.appendChild(assistantTurn);
 
+      if (turn.interrupted) {
+        assistantTurn.innerHTML = `
+          <div class="turn-assistant-meta">
+            <span class="assistant-identity">${ICONS.warning}<span>Response Interrupted</span></span>
+          </div>
+          <div class="llm-prose">
+            <p>This question was interrupted before the answer finished loading.</p>
+          </div>
+          <div class="recovery-actions">
+            <button type="button" class="btn-recovery btn-retry-interrupted">Retry Question</button>
+          </div>
+        `;
+        const retryBtn = assistantTurn.querySelector(".btn-retry-interrupted");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", () => {
+            userTurn.remove();
+            assistantTurn.remove();
+            th.turns.splice(idx, 1);
+            persistThreads();
+            triggerSearch(turn.query, turn.scope || "All", { persistScope: false });
+          });
+        }
+        return;
+      }
+
       renderAssistantTurn(assistantTurn, turn.query, turn.scope || "All", turn.response, {
         updateSourcesPanel: isLast,
         autoOpenDesktop: isLast,
@@ -3050,6 +3342,7 @@
 
     syncHeaderUI();
     renderThreadHistory();
+    persistLastSession();
     dom.threadScrollArea.scrollTop = 0;
   }
 
@@ -3069,6 +3362,7 @@
       syncHeaderUI();
     }
     persistThreads();
+    persistLastSession();
   }
 
   function renderThreadHistory() {
@@ -3081,10 +3375,13 @@
       dom.threadsList.appendChild(empty);
       return;
     }
-    state.threads.forEach((th) => {
+
+    const ordered = state.threads.slice().sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+    ordered.forEach((th) => {
       const isActive = th.id === state.activeThreadId;
+      const isPinned = Boolean(th.pinned);
       const row = document.createElement("div");
-      row.className = `thread-item-row${isActive ? " active" : ""}`;
+      row.className = `thread-item-row${isActive ? " active" : ""}${isPinned ? " pinned" : ""}`;
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -3092,6 +3389,17 @@
       btn.innerHTML = `${ICONS.message}<span class="thread-item-label">${escapeHtml(th.title)}</span>`;
       btn.title = th.turns && th.turns[0] ? th.turns[0].query : th.title;
       btn.addEventListener("click", () => restoreSavedThread(th));
+
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = `btn-thread-pin${isPinned ? " pinned" : ""}`;
+      pinBtn.textContent = "★";
+      pinBtn.title = isPinned ? "Unpin saved chat" : "Pin / Save chat";
+      pinBtn.setAttribute("aria-label", `${isPinned ? "Unpin" : "Pin"} chat ${th.title}`);
+      pinBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePinThread(th.id);
+      });
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
@@ -3105,6 +3413,7 @@
       });
 
       row.appendChild(btn);
+      row.appendChild(pinBtn);
       row.appendChild(delBtn);
       dom.threadsList.appendChild(row);
     });
@@ -3124,6 +3433,7 @@
     } else if (viewKey === "saved") {
       if (dom.navSaved) dom.navSaved.classList.add("active");
       if (dom.viewSaved) dom.viewSaved.classList.remove("hidden");
+      renderSavedChatsList();
       renderSavedList();
     } else {
       if (dom.navSearch) dom.navSearch.classList.add("active");
@@ -3131,6 +3441,7 @@
     }
 
     syncHeaderUI();
+    persistLastSession();
   }
 
   // ==================== Event Listeners ====================
@@ -3234,11 +3545,54 @@
 
     if (dom.btnClearThreads) {
       dom.btnClearThreads.addEventListener("click", () => {
-        state.threads = [];
-        localStorage.removeItem("uum_threads");
-        renderThreadHistory();
+        const pinnedOnly = [];
+        for (const t of state.threads) {
+          if (t && t.pinned) pinnedOnly.push(t);
+        }
+        const removedCount = state.threads.length - pinnedOnly.length;
+        state.threads = pinnedOnly;
+        if (state.activeThreadId && !state.threads.some((t) => t.id === state.activeThreadId)) {
+          state.activeThreadId = null;
+          state.activeThreadTitle = "UUM Guide & Forms";
+          state.lastQuery = "";
+          dom.turnsContainer.replaceChildren();
+          if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
+          resetViewerPlaceholder();
+          renderReferenceCards([]);
+          if (dom.rightPane) dom.rightPane.classList.add("collapsed");
+          syncHeaderUI();
+        }
+        persistThreads();
+        persistLastSession();
+        if (removedCount > 0) {
+          const keptMsg = pinnedOnly.length > 0 ? ` (${pinnedOnly.length} pinned kept)` : "";
+          showToast(`Cleared ${removedCount} unpinned chat${removedCount === 1 ? "" : "s"}${keptMsg}`);
+        } else {
+          showToast("No unpinned chats to clear");
+        }
       });
     }
+
+    if (dom.btnClearAllDrafts) {
+      dom.btnClearAllDrafts.addEventListener("click", () => {
+        clearAllFormDrafts();
+      });
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === FORM_DRAFTS_KEY) {
+        state.formDraftByDoc = loadStoredFormDrafts();
+        if (state.currentFormDoc && state.currentFormSchema) {
+          renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
+          showToast("Form draft updated in another tab — reloaded latest draft");
+        }
+      } else if (ev.key === "uum_threads") {
+        state.threads = normalizeStoredThreads(safeReadStorage("uum_threads", []));
+        renderThreadHistory();
+        renderSavedChatsList();
+        updateSavedBadge();
+      }
+    });
 
     // Add-only bookmark save for current turn's cited sources (never deletes existing bookmarks)
     if (dom.btnSaveThread) {
@@ -3358,6 +3712,49 @@
     }
   }
 
+  function restoreLastSession() {
+    const session = loadLastSession();
+    if (!session) return;
+
+    if (session.filterActive === true || session.filterActive === false) {
+      state.filterActive = session.filterActive;
+      if (dom.btnActiveToggle) dom.btnActiveToggle.classList.toggle("active", state.filterActive);
+      if (dom.activeToggleLabel) {
+        dom.activeToggleLabel.textContent = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
+      }
+    }
+    if (session.activeScope && SCOPES.some((s) => s.id === session.activeScope)) {
+      state.activeScope = session.activeScope;
+      syncScopeControls();
+    }
+
+    if (session.activeThreadId) {
+      const found = state.threads.find((t) => t.id === session.activeThreadId);
+      if (found) {
+        restoreSavedThread(found);
+      }
+    }
+
+    if (session.activeView === "catalog") {
+      switchView("catalog");
+    } else if (session.activeView === "saved") {
+      switchView("saved");
+    } else if (session.activeView === "form" && isPlainRecord(session.activeFormDoc) && session.activeFormDoc.doc_id) {
+      const formDocId = String(session.activeFormDoc.doc_id).trim();
+      fetch(`/api/doc/${encodeURIComponent(formDocId)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((preview) => {
+          if (preview && preview.meta && preview.meta.doc_id) {
+            openFormBuilder(preview.meta);
+          } else {
+            state.currentFormDoc = null;
+            persistLastSession();
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   // ==================== Initialization ====================
   function init() {
     applyTheme(state.activeTheme);
@@ -3371,10 +3768,12 @@
     renderWelcomeStarters();
     renderSidebarDemoQuestions();
     renderThreadHistory();
+    renderSavedChatsList();
     renderSavedList();
     updateSavedBadge();
     syncScopeControls();
     bindEvents();
+    restoreLastSession();
     loadCatalog();
   }
 
