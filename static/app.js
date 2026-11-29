@@ -3208,7 +3208,10 @@
     const lang = isMs ? "ms" : "en";
     const answerHtml = renderLLMUUMMarkdown(data.answer, sources, lang);
     const formsHtml = renderLinkedFormsChips(linkedForms, isMs);
-    const recoveryHtml = sources.length === 0 ? renderZeroResultRecovery(targetScope, queryText, isMs) : "";
+    const recoveryHtml =
+      sources.length === 0 && !data.is_system_info && data.provider !== "System Guide"
+        ? renderZeroResultRecovery(targetScope, queryText, isMs)
+        : "";
     const followUpsHtml = renderFollowUpQuestions(data.follow_up_questions, isMs);
 
     const checkedLabel = isMs

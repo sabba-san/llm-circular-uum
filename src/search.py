@@ -337,6 +337,54 @@ _VALID_SHORT_REF_RE = re.compile(
 )
 
 
+_SYSTEM_DOMAIN_BLOCK_RE = re.compile(
+    r"\b(?:grant|grants|geran|rmc|gra|ra|minor|hea|bendahari|bursar|travel|tuntutan|pelupusan|"
+    r"aset|asset|pekeliling|circular|statut|statute|visa|sapsp|thesis|tesis|cuti|leave|elaun|"
+    r"allowance|honorarium|saguhati|penceramah|speaker|borang\s+rmc|pg\d+|cform|cdoc|circ|"
+    r"calendar|kalendar|exam|peperiksaan|registration|pendaftaran|transfer|pertukaran|latihan|"
+    r"internship|practicum|praktikum|paten|patent|icc|juu|cas|cob|colgis|soc|smmtc|oyagsb)\b",
+    re.IGNORECASE,
+)
+
+_SYSTEM_IDENTITY_RE = re.compile(
+    r"(?:uum\s+guide(?:\s*(?:&|and|n|dan)\s*forms?)?|llm[\s-]*uum|"
+    r"\b(?:who|what)\s+are\s+you\b|\bwhat\s+can\s+you\s+do\b|"
+    r"\bhow\s+(?:can|do)\s+(?:you\s+help|i\s+use\s+this)\b|"
+    r"\b(?:what\s+is|tell\s+me\s+about|explain|about)\s+(?:this\s+)?(?:system|website|site|app|portal|platform|assistant|chatbot|tool)\b|"
+    r"\b(?:siapa|siapakah)\s+(?:anda|kamu|awak)\b|"
+    r"\b(?:apa|apakah)\s+(?:itu\s+)?(?:sistem|aplikasi|laman|portal)\s+ini\b|"
+    r"\b(?:apa|apakah)\s+(?:fungsi|kegunaan)\s+(?:sistem|aplikasi|laman|portal)\b|"
+    r"\bapa\s+yang\s+(?:anda|sistem\s+ini)\s+boleh\s+(?:bantu|buat)\b|"
+    r"\bcara\s+(?:guna|menggunakan)\s+(?:sistem|aplikasi|laman)\b)",
+    re.IGNORECASE,
+)
+
+_BARE_GREETING_RE = re.compile(
+    r"^(?:hi+|hello+|hey+|helo+|hai+|assalamualaikum|salam(?:\s+sejahtera)?|"
+    r"good\s+(?:morning|afternoon|evening)|selamat\s+(?:pagi|tengah\s*hari|petang|malam))"
+    r"(?:\s+(?:there|uum|uum\s+guide|bot|assistant))?[\s!?.]*$",
+    re.IGNORECASE,
+)
+
+_MALAY_SYSTEM_HINT_RE = re.compile(
+    r"\b(?:assalamualaikum|salam|selamat|apakah|apa\s+itu|siapa|siapakah|bagaimana|"
+    r"sistem\s+ini|aplikasi\s+ini|laman\s+ini|kegunaan|fungsi|boleh\s+bantu|cara\s+guna)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_system_about_query(query: str) -> bool:
+    """Detect bare greetings and meta-questions about UUM Guide & Forms (LLM UUM) itself."""
+    cleaned = re.sub(r"\s+", " ", (query or "").strip())
+    if not cleaned or len(cleaned) > 160:
+        return False
+    if _BARE_GREETING_RE.match(cleaned):
+        return True
+    if _SYSTEM_DOMAIN_BLOCK_RE.search(cleaned):
+        return False
+    return bool(_SYSTEM_IDENTITY_RE.search(cleaned))
+
+
 def _is_junk_chunk(chunk_text: str) -> bool:
     """Detect meaningless form-stub chunks (e.g. ':', 'e.g/cth :', '1 0 2 0 1 0 4') while keeping valid short headers."""
     text = (chunk_text or "").strip()
@@ -1192,10 +1240,79 @@ class UUMAssistant:
 
         return suggestions[:3]
 
+    def _build_system_about_response(self, query: str, is_en: bool, scope: str) -> dict[str, Any]:
+        """Return a grounded bilingual overview of UUM Guide & Forms using live doc_registry counts."""
+        if _MALAY_SYSTEM_HINT_RE.search(query or ""):
+            is_en = False
+        lang = "en" if is_en else "ms"
+
+        docs = list(self.doc_registry.values())
+        total_docs = len(docs)
+        circulars = sum(1 for d in docs if d.get("doc_type") == "circular" and d.get("status") != "Superseded")
+        handbooks = sum(1 for d in docs if d.get("doc_type") == "college_doc")
+        forms = sum(1 for d in docs if d.get("doc_type") in ("admin_form", "college_form"))
+
+        if is_en:
+            answer = (
+                f"**UUM Guide & Forms (LLM UUM)** is Universiti Utara Malaysia's bilingual (English & Bahasa Melayu) "
+                f"AI assistant for navigating official university procedures, circulars, academic handbooks, and fillable forms "
+                f"across **{total_docs} indexed official documents** ({circulars} active circulars, {handbooks} academic handbooks, "
+                f"and {forms} official forms).\n\n"
+                f"### What You Can Do Here\n"
+                f"- **Ask Policy & Procedure Questions:** Get step-by-step answers grounded in official UUM documents across "
+                f"CAS, COB, COLGIS, HEA, RMC, Jabatan Bendahari, ICC, and JUU—complete with clickable page citations and live PDF previews.\n"
+                f"- **Fill Official UUM Forms (Full-Page Workspace):** Open any official form to track its submission checklist, "
+                f"auto-retrieve researcher **Name, Staff ID, and 3-year track record** from **UUM Experts** (`experts.uum.edu.my`), "
+                f"auto-fill from a CV/proposal PDF, and download layout-preserving official `.docx` files via MS Word MCP.\n"
+                f"- **Browse & Save:** Search the complete **Documents & Forms** catalog, pin important chats in **Recents**, "
+                f"and save bookmarked circulars or drafts for quick return.\n\n"
+                f"Try asking a specific UUM question below or click any **Demo Question** in the sidebar to get started."
+            )
+            follow_ups = [
+                "How do I apply for a UUM research grant and which official form is required?",
+                "What are the requirements and allowance ceilings to appoint a Graduate Research Assistant (GRA)?",
+                "How do I register or change a Minor course at HEA?",
+            ]
+        else:
+            answer = (
+                f"**UUM Guide & Forms (LLM UUM)** ialah pembantu AI dwibahasa (Bahasa Melayu & Bahasa Inggeris) "
+                f"bagi Universiti Utara Malaysia untuk mencari prosedur rasmi, pekeliling, buku panduan akademik, dan borang "
+                f"daripada **{total_docs} dokumen rasmi yang diindeks** ({circulars} pekeliling aktif, {handbooks} buku panduan akademik, "
+                f"dan {forms} borang rasmi).\n\n"
+                f"### Apa Yang Anda Boleh Lakukan Di Sini\n"
+                f"- **Tanya Prosedur & Pekeliling Rasmi:** Dapatkan jawapan langkah demi langkah daripada dokumen rasmi "
+                f"CAS, COB, COLGIS, HEA, RMC, Jabatan Bendahari, ICC, dan JUU beserta rujukan muka surat dan pratonton PDF.\n"
+                f"- **Isi Borang Rasmi UUM (Ruang Kerja Borang Penuh):** Semak senarai semak permohonan, tarik **Nama, No. Staf "
+                f"dan rekod geran/penerbitan 3 tahun** secara automatik daripada **UUM Experts** (`experts.uum.edu.my`), "
+                f"muat naik CV/proposal PDF untuk auto-isi, dan muat turun fail `.docx` rasmi tanpa mengubah format asal.\n"
+                f"- **Layari & Simpan:** Cari keseluruhan katalog **Documents & Forms**, pin perbualan penting di **Recents**, "
+                f"dan simpan dokumen atau draf borang untuk rujukan semula.\n\n"
+                f"Cuba ajukan soalan khusus berkaitan UUM di bawah atau klik mana-mana **Demo Question** di bar sisi."
+            )
+            follow_ups = [
+                "Apakah prosedur dan borang yang diperlukan untuk permohonan geran penyelidikan UUM?",
+                "Apakah syarat dan kadar elaun untuk lantikan Pembantu Penyelidik Siswazah (GRA / RMC 008)?",
+                "Apakah prosedur dan borang untuk pendaftaran atau pertukaran kursus Minor di HEA?",
+            ]
+
+        return {
+            "answer": answer,
+            "provider": "System Guide",
+            "is_system_info": True,
+            "sources": [],
+            "linked_forms": [],
+            "follow_up_questions": follow_ups,
+            "query": query,
+            "scope": scope,
+            "language": lang,
+        }
+
     def ask(self, query, filter_active=True, scope="All", top_k=6, previous_query=""):
         """Ask question and generate grounded response with strict citations and linked files."""
         is_en = is_english_query(query)
         lang = "en" if is_en else "ms"
+        if _is_system_about_query(query):
+            return self._build_system_about_response(query, is_en=is_en, scope=scope)
         search_query = query
         if _should_carry_previous_query(query, previous_query):
             search_query = f"{query} {previous_query.strip()}"

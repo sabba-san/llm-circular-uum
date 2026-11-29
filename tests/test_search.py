@@ -375,3 +375,38 @@ def test_academic_calendar_bilingual_retrieval_dates_and_zero_id_collisions(monk
     )
     assert bm_res[0]["doc_id"] in ("CDOC-UNI-001", "CDOC-UNI-002")
     assert bm_res[0].get("academic_session") == "2026/2027"
+
+
+def test_system_about_and_greeting_queries_return_bilingual_overview(monkeypatch):
+    """Meta-questions about UUM Guide & Forms and bare greetings return live system overview without hijacking RAG queries."""
+    from src.search import _is_system_about_query
+
+    assistant = _make_offline_assistant(monkeypatch)
+
+    en_res = assistant.ask("hi what is uum guide n forms ?", filter_active=True, scope="All", top_k=6)
+    assert en_res["provider"] == "System Guide"
+    assert en_res["is_system_info"] is True
+    assert en_res["language"] == "en"
+    assert en_res["sources"] == []
+    assert "UUM Guide & Forms" in en_res["answer"]
+    assert "UUM Experts" in en_res["answer"]
+    assert len(en_res["follow_up_questions"]) == 3
+
+    ms_res = assistant.ask("apakah sistem uum guide & forms?", filter_active=True, scope="All", top_k=6)
+    assert ms_res["provider"] == "System Guide"
+    assert ms_res["is_system_info"] is True
+    assert ms_res["language"] == "ms"
+    assert "pembantu AI dwibahasa" in ms_res["answer"]
+    assert len(ms_res["follow_up_questions"]) == 3
+
+    salam_res = assistant.ask("assalamualaikum", filter_active=True, scope="All", top_k=6)
+    assert salam_res["provider"] == "System Guide"
+    assert salam_res["language"] == "ms"
+
+    # Must NEVER hijack real domain queries or unrelated off-topic queries
+    assert _is_system_about_query("hi") is True
+    assert _is_system_about_query("what can you do?") is True
+    assert _is_system_about_query("how do I apply for a UUM research grant?") is False
+    assert _is_system_about_query("hi how to apply for RMC 008?") is False
+    assert _is_system_about_query("what is 2+2") is False
+
