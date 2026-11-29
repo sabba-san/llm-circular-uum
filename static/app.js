@@ -2957,6 +2957,7 @@
     state.isSubmitting = true;
     dom.btnSubmitQuery.disabled = true;
     recordPendingTurnInThread(queryText, targetScope);
+    const requestStartedAt = performance.now();
 
     fetch("/api/ask", {
       method: "POST",
@@ -2973,13 +2974,28 @@
         return res.json();
       })
       .then((data) => {
-        state.isSubmitting = false;
-        dom.btnSubmitQuery.disabled = false;
+        const elapsedMs = performance.now() - requestStartedAt;
+        const minThinkMs = 550;
+        const waitMs = elapsedMs < minThinkMs ? Math.round(minThinkMs - elapsedMs) : 0;
         state.lastQuery = queryText;
-
-        renderAssistantTurn(assistantTurn, queryText, targetScope, data, { autoOpenDesktop: true });
         saveTurnToThreadHistory(queryText, targetScope, data);
-        dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
+
+        const finishRender = () => {
+          state.isSubmitting = false;
+          dom.btnSubmitQuery.disabled = false;
+          if (!assistantTurn.isConnected) return;
+          renderAssistantTurn(assistantTurn, queryText, targetScope, data, {
+            autoOpenDesktop: true,
+            animateReveal: true,
+          });
+          dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
+        };
+
+        if (waitMs > 0) {
+          setTimeout(finishRender, waitMs);
+        } else {
+          finishRender();
+        }
       })
       .catch(() => {
         state.isSubmitting = false;
@@ -3201,6 +3217,149 @@
     renderAutoPredict();
   }
 
+  function animateAssistantReveal(assistantTurn) {
+    const prefersReduced =
+      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !assistantTurn) return;
+
+    if (state.activeStreamFinish) {
+      state.activeStreamFinish();
+      state.activeStreamFinish = null;
+    }
+
+    const proseEl = assistantTurn.querySelector(".llm-prose");
+    if (!proseEl) return;
+
+    const segments = [];
+    const walker = document.createTreeWalker(proseEl, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    let totalChars = 0;
+    while (node) {
+      const parentEl = node.parentElement;
+      const insidePill = Boolean(parentEl && parentEl.closest(".cite-pill"));
+      const fullText = node.nodeValue || "";
+      if (!insidePill && fullText.trim().length > 0) {
+        segments.push({ node, fullText, len: fullText.length, startOffset: totalChars });
+        totalChars += fullText.length;
+      }
+      node = walker.nextNode();
+    }
+
+    if (segments.length === 0 || totalChars < 12) return;
+
+    // Collect inline citation pills and hide them until the reveal passes their surrounding text
+    const pills = Array.from(proseEl.querySelectorAll(".cite-pill"));
+    const deferredBlocks = Array.from(
+      assistantTurn.querySelectorAll(".action-forms-bar, .followup-section, .recovery-actions")
+    );
+
+    for (const seg of segments) {
+      seg.node.nodeValue = "";
+    }
+    for (const pill of pills) {
+      pill.classList.add("stream-hidden-pill");
+    }
+    for (const blk of deferredBlocks) {
+      blk.classList.add("stream-deferred");
+    }
+
+    const cursorEl = document.createElement("span");
+    cursorEl.className = "typing-cursor";
+    cursorEl.setAttribute("aria-hidden", "true");
+
+    // Balanced pacing: ~85 chars/sec for normal answers, gently scaling up so long answers stay <= ~7.5s
+    const charsPerSecond = Math.max(85, Math.min(240, totalChars / 7.5));
+    const startTs = performance.now();
+    let rafId = 0;
+    let finished = false;
+    let activeSegIdx = 0;
+
+    const revealPillsUpTo = (currentNode) => {
+      for (const pill of pills) {
+        if (!pill.classList.contains("stream-hidden-pill")) continue;
+        const pos = pill.compareDocumentPosition(currentNode);
+        if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
+          pill.classList.remove("stream-hidden-pill");
+        }
+      }
+    };
+
+    const finishImmediately = () => {
+      if (finished) return;
+      finished = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      for (const seg of segments) {
+        seg.node.nodeValue = seg.fullText;
+      }
+      for (const pill of pills) {
+        pill.classList.remove("stream-hidden-pill");
+      }
+      for (const blk of deferredBlocks) {
+        blk.classList.remove("stream-deferred");
+        blk.classList.add("stream-revealed");
+      }
+      if (cursorEl.parentNode) cursorEl.remove();
+      if (state.activeStreamFinish === finishImmediately) {
+        state.activeStreamFinish = null;
+      }
+    };
+
+    state.activeStreamFinish = finishImmediately;
+
+    const tick = (nowTs) => {
+      if (finished || !assistantTurn.isConnected) {
+        finishImmediately();
+        return;
+      }
+
+      const elapsedSec = Math.max(0, (nowTs - startTs) / 1000);
+      const targetChars = Math.min(totalChars, Math.floor(elapsedSec * charsPerSecond) + 2);
+
+      while (activeSegIdx < segments.length) {
+        const seg = segments[activeSegIdx];
+        const localCount = targetChars - seg.startOffset;
+        if (localCount >= seg.len) {
+          seg.node.nodeValue = seg.fullText;
+          revealPillsUpTo(seg.node);
+          activeSegIdx += 1;
+        } else {
+          // Snap slightly to clean characters without flickering mid-surrogate
+          const shown = Math.max(0, localCount);
+          seg.node.nodeValue = seg.fullText.slice(0, shown);
+          revealPillsUpTo(seg.node);
+          if (seg.node.parentNode) {
+            seg.node.parentNode.insertBefore(cursorEl, seg.node.nextSibling);
+          }
+          break;
+        }
+      }
+
+      if (dom.threadScrollArea) {
+        const distFromBottom =
+          dom.threadScrollArea.scrollHeight - dom.threadScrollArea.scrollTop - dom.threadScrollArea.clientHeight;
+        if (distFromBottom < 95) {
+          dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
+        }
+      }
+
+      if (targetChars >= totalChars || activeSegIdx >= segments.length) {
+        finishImmediately();
+        if (dom.threadScrollArea) {
+          const distFromBottom =
+            dom.threadScrollArea.scrollHeight - dom.threadScrollArea.scrollTop - dom.threadScrollArea.clientHeight;
+          if (distFromBottom < 140) {
+            dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
+          }
+        }
+        return;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+  }
+
   function renderAssistantTurn(assistantTurn, queryText, targetScope, data, opts = {}) {
     const sources = data.sources || [];
     const linkedForms = data.linked_forms || [];
@@ -3324,6 +3483,10 @@
         openDocumentInInspector(sources[0], 0, false, shouldAutoOpen);
         switchRightTab("refs");
       }
+    }
+
+    if (opts.animateReveal) {
+      animateAssistantReveal(assistantTurn);
     }
   }
 

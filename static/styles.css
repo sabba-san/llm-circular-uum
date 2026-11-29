@@ -4414,10 +4414,62 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   ::view-transition-old(main-workspace),
   ::view-transition-new(main-workspace),
   .view-slide-in-right,
-  .view-slide-in-left {
+  .view-slide-in-left,
+  .typing-cursor,
+  .stream-revealed {
     animation: none !important;
   }
 }
+
+/* ==================== Balanced Answer Streaming Reveal ==================== */
+.typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background-color: #2563eb;
+  border-radius: 1px;
+  animation: typingCursorBlink 0.8s steps(2, start) infinite;
+}
+
+html[data-theme="dark"] .typing-cursor {
+  background-color: #60a5fa;
+}
+
+@keyframes typingCursorBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cite-pill.stream-hidden-pill {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stream-deferred {
+  display: none !important;
+}
+
+.stream-revealed {
+  animation: streamFadeIn 0.25s ease-out both;
+}
+
+@keyframes streamFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 
 
 
