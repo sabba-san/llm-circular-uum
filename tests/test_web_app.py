@@ -245,6 +245,31 @@ def test_word_mcp_http_endpoints_and_preview_filled(tmp_path):
     assert len(prev_data["report"]["filled"]) >= 3
     assert len(prev_data["report"]["auto_propagated"]) >= 1
     assert len(prev_data["sections_preview"]) >= 5
+    assert prev_data["proposal_document"]["doc_id"] == "FORM-RMC-060"
+
+    # 5. Unified complete proposal preview for FORM-RMC-073 (Sections A-G + Gantt + Budget)
+    grant_prev = client.post(
+        "/api/form-preview-filled",
+        json={
+            "doc_id": "FORM-RMC-073",
+            "values": {
+                "project_title": "Single Proposal Output Verification",
+                "leader_name": "Dr. Syafiq",
+                "staff_id": "2822",
+                "gantt_milestones_rows": "Phase 1 | Report | Q1, Q2",
+                "vote_11000": "1 GRA x RM 1,500 x 10 months = RM 15,000.00",
+            },
+        },
+    )
+    assert grant_prev.status_code == 200
+    g_data = grant_prev.json()
+    assert g_data["report"]["appendix_appended"] is True
+    pdoc = g_data["proposal_document"]
+    assert pdoc["is_grant_proposal"] is True
+    assert pdoc["appendix_included"] is True
+    assert pdoc["requested_budget"] == "RM 15,000.00"
+    assert len(pdoc["tables"]["gantt_milestones"]) == 1
+    assert len(pdoc["tables"]["budget_votes"]) == 1
 
 
 def test_form_extract_file_endpoint_binary_multipart_and_validation(monkeypatch):
@@ -314,13 +339,13 @@ def test_uum_experts_search_and_profile_endpoints(monkeypatch):
     bad_id = client.get("/api/uum-experts/profile/not-an-id")
     assert bad_id.status_code == 400
 
-    # 2. Successful search & profile lookup
+    # 2. Successful search (by name and by numeric Staff ID) & profile lookup
     monkeypatch.setattr(
         web_app,
         "search_uum_experts",
         lambda q, limit=8: [
             {
-                "staff_id": "2822",
+                "staff_id": "2822" if not q.isdigit() else q,
                 "name": "Associate Prof. Dr. Muhamad Dzahir Bin Kasa",
                 "department": "Pendidikan",
                 "college": "UUM College of Arts and Sciences",
@@ -334,6 +359,10 @@ def test_uum_experts_search_and_profile_endpoints(monkeypatch):
     s_data = s_resp.json()
     assert s_data["query"] == "Dzahir"
     assert s_data["results"][0]["staff_id"] == "2822"
+
+    id_resp = client.get("/api/uum-experts/search?q=7")
+    assert id_resp.status_code == 200
+    assert id_resp.json()["results"][0]["staff_id"] == "7"
 
     monkeypatch.setattr(
         web_app,

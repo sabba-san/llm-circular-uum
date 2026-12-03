@@ -122,6 +122,19 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "pengkomputeran": ["computing", "computer", "soc"],
     "komputer": ["computer", "computing", "soc"],
     "sains": ["science", "bsc", "bachelor"],
+    # Cybersecurity (Global ACE) & CoPED Professional Certification Expansion
+    "cybersecurity": ["cybersecurity", "cyber", "keselamatan", "siber", "global", "ace", "cisam", "coped", "soc"],
+    "cyber": ["cybersecurity", "cyber", "keselamatan", "siber", "global", "ace", "cisam"],
+    "siber": ["cybersecurity", "cyber", "keselamatan", "siber", "global", "ace", "cisam"],
+    "keselamatan": ["security", "cybersecurity", "siber", "keselamatan", "global", "ace"],
+    "ace": ["global", "ace", "cybersecurity", "cisam", "certification", "invigilation", "declaration"],
+    "cisam": ["cisam", "global", "ace", "cybersecurity", "certification", "exam"],
+    "invigilation": ["invigilation", "invigilator", "exam", "attendance", "global", "ace"],
+    "capm": ["capm", "coped", "cohort", "training", "certification", "kpt", "kptip"],
+    "coped": ["coped", "soc", "capm", "global", "ace", "strata", "kptip", "ptptn", "pelepasan"],
+    "strata": ["strata", "persijilan", "skm", "coop", "coped"],
+    "ptptn": ["ptptn", "pinjaman", "kptip", "tauliah", "industri", "profesional", "coped"],
+    "kptip": ["kptip", "ptptn", "tauliah", "industri", "profesional", "coped", "capm"],
 }
 
 QUERY_STOPWORDS = {
@@ -342,7 +355,8 @@ _SYSTEM_DOMAIN_BLOCK_RE = re.compile(
     r"aset|asset|pekeliling|circular|statut|statute|visa|sapsp|thesis|tesis|cuti|leave|elaun|"
     r"allowance|honorarium|saguhati|penceramah|speaker|borang\s+rmc|pg\d+|cform|cdoc|circ|"
     r"calendar|kalendar|exam|peperiksaan|registration|pendaftaran|transfer|pertukaran|latihan|"
-    r"internship|practicum|praktikum|paten|patent|icc|juu|cas|cob|colgis|soc|smmtc|oyagsb)\b",
+    r"internship|practicum|praktikum|paten|patent|icc|juu|cas|cob|colgis|soc|smmtc|oyagsb|"
+    r"cybersecurity|cyber|siber|global\s+ace|cisam|invigilation|coped|capm|kptip|ptptn|strata)\b",
     re.IGNORECASE,
 )
 
@@ -708,7 +722,9 @@ class UUMAssistant:
         if s == "colleges":
             return dtype in ("college_doc", "college_form")
         if s == "cas":
-            return "cas" in col or "cas" in dept
+            return "cas" in col or "cas" in dept or "coped" in dept or "global ace" in dept
+        if s == "coped":
+            return "coped" in dept or "global ace" in dept or "coped" in sch
         if s == "cob":
             return "cob" in col or "cob" in dept
         if s == "colgis":
@@ -870,14 +886,19 @@ class UUMAssistant:
         else:
             sqlite_con = self._get_sqlite_con()
             if sqlite_con is not None:
-                vec_cache = self._load_vector_cache()
-                mat = vec_cache["matrix"]
-                id_to_idx = vec_cache["id_to_idx"]
-
                 q_arr = np.asarray(q_vec, dtype=np.float32) if q_vec else np.zeros(0, dtype=np.float32)
                 q_norm = float(np.linalg.norm(q_arr)) if q_arr.size else 0.0
                 q_unit = (q_arr / q_norm) if q_norm > 0.0 else q_arr
-                has_valid_vec = bool(mat.shape[0] > 0 and q_unit.size == mat.shape[1] and q_norm > 0.0)
+                if q_norm > 0.0:
+                    vec_cache = self._load_vector_cache()
+                    mat = vec_cache["matrix"]
+                    id_to_idx = vec_cache["id_to_idx"]
+                    has_valid_vec = bool(mat.shape[0] > 0 and q_unit.size == mat.shape[1])
+                else:
+                    vec_cache = None
+                    mat = np.zeros((0, 768), dtype=np.float32)
+                    id_to_idx = {}
+                    has_valid_vec = False
 
                 def _cached_sim(chunk_id: str) -> float:
                     if not has_valid_vec:
@@ -944,7 +965,7 @@ class UUMAssistant:
 
                 # 2. Vectorized NumPy semantic search across cached embeddings
                 min_sim = 0.38 if (expanded_tokens or ref_codes) else 0.62
-                if has_valid_vec:
+                if has_valid_vec and vec_cache is not None:
                     sims = mat @ q_unit
                     mask = sims > min_sim
                     if filter_active:
@@ -1353,10 +1374,13 @@ class UUMAssistant:
             form_floor = top_score * 0.65
             direct_form_floor = top_score * 0.55
 
+            # Explicit LLM citations already passed a relevance judgment; only the offline
+            # engine (which cites everything it retrieved) needs the score floor.
+            apply_score_floor = provider_name == "Offline Extractive Engine"
             for s in effective_sources:
                 score = float(s.get("combined_score", 0.0))
                 is_form_doc = s.get("doc_type") in ("admin_form", "college_form")
-                if score < form_floor and not (is_form_doc and score >= direct_form_floor):
+                if apply_score_floor and score < form_floor and not (is_form_doc and score >= direct_form_floor):
                     continue
                 for fm in s.get("linked_forms", []):
                     if fm["doc_id"] not in seen_fids:

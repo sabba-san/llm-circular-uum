@@ -13,6 +13,7 @@ Usage:
 import base64
 import os
 import mimetypes
+import threading
 from urllib.parse import quote, unquote
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
@@ -23,6 +24,7 @@ from src.ai_provider import load_env, find_root_dir
 from src.db import get_sqlite_path, get_kb_health_stats
 from src.form_generator import (
     autofill_form_fields,
+    build_complete_proposal_preview,
     create_word_mcp_client,
     create_word_mcp_server,
     extract_uploaded_document_text,
@@ -31,6 +33,7 @@ from src.form_generator import (
     sanitize_docx_filename,
 )
 from src.search import UUMAssistant
+from src.uum_experts import UUMExpertsError, extract_staff_id_token, get_uum_expert_profile, search_uum_experts
 
 load_env()
 
@@ -46,10 +49,11 @@ os.makedirs(os.path.dirname(TEMPLATE_PATH), exist_ok=True)
 ALLOWED_SCOPES = {
     "All", "All UUM", "Circulars", "Colleges",
     "CAS", "COB", "COLGIS", "HEA",
-    "RMC", "Bendahari", "ICC", "JUU",
+    "RMC", "Bendahari", "ICC", "JUU", "CoPED",
 }
 
 _assistant = None
+_assistant_lock = threading.Lock()
 _word_mcp_server = None
 _word_mcp_client = None
 
@@ -57,7 +61,9 @@ _word_mcp_client = None
 def get_assistant():
     global _assistant
     if _assistant is None:
-        _assistant = UUMAssistant()
+        with _assistant_lock:
+            if _assistant is None:
+                _assistant = UUMAssistant()
     else:
         _assistant._ensure_fresh_sqlite()
     return _assistant
@@ -290,11 +296,15 @@ async def api_form_preview_filled(request):
     except (ValueError, RuntimeError) as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
 
+    schema = await run_in_threadpool(get_form_template_schema, meta, None, ROOT_DIR)
+    proposal_doc = await run_in_threadpool(build_complete_proposal_preview, doc_id, schema, values)
+
     return JSONResponse(
         {
             "doc_id": doc_id,
             "report": mcp_res.get("report", {}),
             "sections_preview": mcp_res.get("sections_preview", []),
+            "proposal_document": proposal_doc,
         }
     )
 
@@ -404,6 +414,45 @@ async def api_form_extract_file(request):
     return JSONResponse(extracted)
 
 
+async def api_uum_experts_search(request):
+    """Search UUM Experts directory by researcher name, @uum.edu.my email, or Staff ID (nopkj)."""
+    query = (request.query_params.get("q") or "").strip()
+    is_numeric_id = bool(extract_staff_id_token(query))
+    if not query or len(query) > 100 or (not is_numeric_id and len(query) < 2):
+        return JSONResponse(
+            {"error": "Please enter a numeric Staff ID or at least 2 characters to search UUM Experts."},
+            status_code=400,
+        )
+
+    try:
+        results = await run_in_threadpool(search_uum_experts, query, 8)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    except UUMExpertsError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=502)
+
+    return JSONResponse({"query": query, "results": results})
+
+
+async def api_uum_experts_profile(request):
+    """Retrieve researcher details, Staff ID, and 3-year grants/publications from UUM Experts."""
+    staff_id = (request.path_params.get("staff_id") or "").strip()
+    raw_years = (request.query_params.get("years") or "3").strip()
+    try:
+        years_window = int(raw_years)
+    except ValueError:
+        return JSONResponse({"error": "Invalid 'years' parameter."}, status_code=400)
+
+    try:
+        profile = await run_in_threadpool(get_uum_expert_profile, staff_id, years_window)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    except UUMExpertsError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=502)
+
+    return JSONResponse(profile)
+
+
 async def api_serve_file(request):
     """Securely serve PDF, Image, or Word/Excel form by validated doc_id."""
     doc_id = request.path_params.get("doc_id", "").strip()
@@ -498,6 +547,8 @@ routes = [
     Route("/api/form-preview-filled", endpoint=api_form_preview_filled, methods=["POST"]),
     Route("/api/form-autofill", endpoint=api_form_autofill, methods=["POST"]),
     Route("/api/form-extract-file", endpoint=api_form_extract_file, methods=["POST"]),
+    Route("/api/uum-experts/search", endpoint=api_uum_experts_search, methods=["GET"]),
+    Route("/api/uum-experts/profile/{staff_id}", endpoint=api_uum_experts_profile, methods=["GET"]),
     Route("/api/mcp/word", endpoint=api_mcp_word_rpc, methods=["POST"]),
     Route("/api/mcp/word/info", endpoint=api_mcp_word_info, methods=["GET"]),
     Route("/api/file/{doc_id}", endpoint=api_serve_file, methods=["GET"]),

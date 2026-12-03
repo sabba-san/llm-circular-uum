@@ -13,6 +13,7 @@ import time
 import json
 import sqlite3
 import subprocess
+import tempfile
 import zipfile
 import xml.etree.ElementTree as ET
 import logging
@@ -92,8 +93,90 @@ def read_excel_tracker(excel_path):
 
     return circulars, forms
 
+_PASSWORD_TOKEN_RE = re.compile(r"(?i)(password\s*[:=]\s*)(\S+)")
+OCR_CACHE_FILE = os.path.join(ROOT_DIR, "data", ".ocr_page_cache.json")
+_OCR_PAGE_CACHE: dict[str, str] | None = None
+_OCR_CACHE_DIRTY = False
+
+
+def _load_ocr_page_cache() -> dict[str, str]:
+    global _OCR_PAGE_CACHE
+    if _OCR_PAGE_CACHE is not None:
+        return _OCR_PAGE_CACHE
+    if os.path.exists(OCR_CACHE_FILE):
+        try:
+            with open(OCR_CACHE_FILE, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+                if isinstance(raw, dict):
+                    _OCR_PAGE_CACHE = {str(k): str(v) for k, v in raw.items()}
+                    return _OCR_PAGE_CACHE
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.debug(f"Failed to read OCR page cache {OCR_CACHE_FILE}: {exc}")
+    _OCR_PAGE_CACHE = {}
+    return _OCR_PAGE_CACHE
+
+
+def _save_ocr_page_cache() -> None:
+    global _OCR_CACHE_DIRTY
+    if not _OCR_CACHE_DIRTY or _OCR_PAGE_CACHE is None:
+        return
+    try:
+        os.makedirs(os.path.dirname(OCR_CACHE_FILE), exist_ok=True)
+        with open(OCR_CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(_OCR_PAGE_CACHE, f, ensure_ascii=False)
+        _OCR_CACHE_DIRTY = False
+    except OSError as exc:
+        logger.debug(f"Failed to write OCR page cache {OCR_CACHE_FILE}: {exc}")
+
+
+def sanitize_ocr_text(text: str) -> str:
+    """Redact literal credential tokens after 'Password:' before storing OCR chunks in the KB."""
+    return _PASSWORD_TOKEN_RE.sub(r"\1[REDACTED]", text or "")
+
+
+def _ocr_single_pdf_page(filepath: str, page_num: int) -> str:
+    """Render a single scanned PDF page via pdftoppm and extract text with Tesseract OCR (cached)."""
+    global _OCR_CACHE_DIRTY
+    cache = _load_ocr_page_cache()
+    try:
+        stat = os.stat(filepath)
+        cache_key = f"{os.path.relpath(filepath, ROOT_DIR)}::{int(stat.st_mtime)}::{stat.st_size}::p{page_num}"
+    except OSError:
+        cache_key = ""
+    if cache_key and cache_key in cache:
+        return cache[cache_key]
+
+    extracted = ""
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            img_prefix = os.path.join(tmpdir, "page")
+            subprocess.run(
+                ["pdftoppm", "-png", "-r", "150", "-f", str(page_num), "-l", str(page_num), filepath, img_prefix],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=25,
+            )
+            imgs = sorted(os.path.join(tmpdir, f) for f in os.listdir(tmpdir) if f.endswith(".png"))
+            if imgs:
+                ocr_proc = subprocess.run(
+                    ["tesseract", imgs[0], "stdout"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=30,
+                )
+                if ocr_proc.returncode == 0:
+                    extracted = ocr_proc.stdout.decode("utf-8", errors="ignore").strip()
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.debug(f"Page OCR failed on {filepath} p.{page_num}: {exc}")
+
+    if cache_key:
+        cache[cache_key] = extracted
+        _OCR_CACHE_DIRTY = True
+    return extracted
+
+
 def chunk_document(filepath, cache_meta=None):
-    """Chunk document by pages and semantic sections."""
+    """Chunk document by pages and semantic sections (with multi-page OCR fallback for scanned PDFs)."""
     chunks = []
     ext = os.path.splitext(filepath)[1].lower()
 
@@ -104,10 +187,43 @@ def chunk_document(filepath, cache_meta=None):
             m = re.search(r"Pages:\s+(\d+)", info)
             num_pages = int(m.group(1)) if m else 1
 
-            for p in range(1, min(num_pages + 1, 20)):
+            for p in range(1, min(num_pages + 1, 21)):
                 res_p = subprocess.run(["pdftotext", "-f", str(p), "-l", str(p), filepath, "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
                 txt = res_p.stdout.decode("utf-8", errors="ignore").strip()
-                if len(txt) > 40:
+                is_ocr = False
+                if len(txt) < 40:
+                    ocr_txt = _ocr_single_pdf_page(filepath, p)
+                    if len(ocr_txt) > len(txt):
+                        txt = ocr_txt
+                        is_ocr = True
+                txt = sanitize_ocr_text(txt)
+                if is_ocr:
+                    if len(txt) > 30:
+                        raw_paras = [para.strip() for para in txt.split("\n\n") if len(para.strip()) > 20]
+                        if not raw_paras:
+                            raw_paras = [txt]
+                        curr_paras: list[str] = []
+                        curr_len = 0
+                        first_ln = raw_paras[0].split("\n")[0].strip()
+                        heading = first_ln[:80] if first_ln else f"Scanned Page {p}"
+                        for para in raw_paras:
+                            if curr_paras and curr_len + len(para) > 1100:
+                                chunks.append({
+                                    "page": p,
+                                    "heading": heading,
+                                    "text": "\n\n".join(curr_paras)[:1200],
+                                })
+                                curr_paras = []
+                                curr_len = 0
+                            curr_paras.append(para)
+                            curr_len += len(para)
+                        if curr_paras:
+                            chunks.append({
+                                "page": p,
+                                "heading": heading,
+                                "text": "\n\n".join(curr_paras)[:1200],
+                            })
+                elif len(txt) > 40:
                     paragraphs = [para.strip() for para in txt.split("\n\n") if len(para.strip()) > 30]
                     if not paragraphs:
                         paragraphs = [txt]
@@ -294,6 +410,7 @@ def run_ingestion(force_reembed=False):
             })
 
     total_chunks = len(chunks_to_insert)
+    _save_ocr_page_cache()
 
     # 4. Check existing embeddings for incremental ingestion (keyed by sha256(chunk_text.strip()))
     existing_embeddings = (

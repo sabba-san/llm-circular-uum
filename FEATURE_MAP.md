@@ -26,7 +26,7 @@ Compact index of user-facing views, HTTP routes, webhooks, CLIs, and core module
 | `GET /api/doc/{doc_id}` | `api_doc_preview` | `UUMAssistant.get_document_preview(doc_id)` |
 | `GET /api/form-template/{doc_id}` | `api_form_template` | `src.form_generator.get_form_template_schema` (checklist-first steps, curated multi-section schemas, and dynamic MS Word MCP schemas for `.docx` forms) |
 | `POST /api/form-fill-official` | `api_form_fill_official` | `WordMCPClient` → `word_fill_uum_form` (in-memory layout-preserving `.docx` filling via MS Word MCP) |
-| `POST /api/form-preview-filled` | `api_form_preview_filled` | `WordMCPClient` → `word_fill_uum_form` (returns live filled Word table previews & fill/propagation report) |
+| `POST /api/form-preview-filled` | `api_form_preview_filled` | `WordMCPClient` → `word_fill_uum_form` + `build_complete_proposal_preview` (returns unified complete proposal document preview, Gantt/budget tables, and live Word XML fill report) |
 | `POST /api/form-autofill` | `api_form_autofill` | `src.form_generator.autofill_form_fields` (safe context extraction with sensitive-ID guard) |
 | `POST /api/form-extract-file` | `api_form_extract_file` | `src.form_generator.extract_uploaded_document_text` (extracts text from uploaded CV/Resume/Proposal `.pdf`, `.docx`, `.txt` for Quick Auto-Fill) |
 | `GET /api/uum-experts/search` | `api_uum_experts_search` | `src.uum_experts.search_uum_experts` (lookup UUM academics by Name or Staff ID `nopkj` on `experts.uum.edu.my`) |
@@ -54,10 +54,10 @@ Compact index of user-facing views, HTTP routes, webhooks, CLIs, and core module
 - `src/search.py`: `UUMAssistant` (40:60 hybrid BM25 + vector search, `expand_query_tokens`, `_should_carry_previous_query`, `_extract_reference_codes`, `_generate_follow_up_questions`, `_ensure_fresh_sqlite`)
 - `src/ai_provider.py`: `AIProvider` (Auto-discovered Gemini Flash + automatic Groq Cloud takeover on 429/quota cooldown + OpenRouter + Tier 4 Offline Extractive Engine; `extract_cited_source_indices`, `is_abstention_response`, `get_embedding`, `batch_get_embeddings`, `find_root_dir`, `load_env`)
 - `src/db.py`: Dual-mode DB schema & helpers (`setup_sqlite`, `setup_postgresql`, `rebuild_sqlite_fts`)
-- `src/form_generator.py`: UI-agnostic checklist & submission steps builder, deep multi-section schemas (`FORM-RMC-060`, `FORM-RMC-073`, `FORM-BEN-036`, `FORM-RMC-069`, `CFORM-UNI-006`), shared-field auto-propagation, safe budget auto-sum, and privacy-guarded auto-fill (`autofill_form_fields`)
-- `src/uum_experts.py`: Pinned `https://experts.uum.edu.my` client & parser (`search_uum_experts`, `get_uum_expert_profile`, 3-year research project & publication parsers, TTL cache)
-- `src/word_mcp.py`: Standards-compliant MS Word (`.docx`) MCP JSON-RPC 2.0 Server (`WordMCPServer`), in-process client (`WordMCPClient`), dynamic `.docx` inspector, and namespace-/split-run-safe OpenXML editor
-- `src/ingestion.py`: PTJ circulars (`CIRC-*`, `CIRC-JUU-*`) & admin forms (`FORM-*`) chunker and embedder (`data/trackers/circular_Forms_tracker.xlsx`)
+- `src/form_generator.py`: UI-agnostic checklist & submission steps builder, deep multi-section schemas (`FORM-RMC-060`, `FORM-RMC-073` Sections A–G + Enclosed Appendix A Full Proposal/Flow Chart/Gantt Chart, `FORM-BEN-036`, `FORM-RMC-069`, `CFORM-UNI-006`), `build_complete_proposal_preview`, 1-step `staff_id_lookup` metadata, shared-field auto-propagation, safe budget auto-sum, and privacy-guarded auto-fill (`autofill_form_fields`)
+- `src/uum_experts.py`: Pinned `https://experts.uum.edu.my` client & parser (`search_uum_experts` supporting Name & 1–10 digit Staff ID, `get_uum_expert_profile` combining `researcher_info.aspx` + `researcher_print.aspx`, 3-year research project & categorized publication parsers, TTL cache)
+- `src/word_mcp.py`: Standards-compliant MS Word (`.docx`) MCP JSON-RPC 2.0 Server (`WordMCPServer`), in-process client (`WordMCPClient`), XML DTD/ENTITY hardening, `append_proposal_appendix_to_docx`, `parse_gantt_milestones`, dynamic `.docx` inspector, and namespace-/split-run-safe OpenXML editor
+- `src/ingestion.py`: PTJ circulars (`CIRC-*`, `CIRC-JUU-*`, `CIRC-ACE-*`, `CIRC-CPD-*`) & admin forms (`FORM-*`, `FORM-ACE-*`, `FORM-CPD-*`) multi-page OCR chunker (with `Password:` redaction & `.ocr_page_cache.json`) and embedder (`data/trackers/circular_Forms_tracker.xlsx`)
 - `src/college_ingestion.py`: College handbooks (`CDOC-*`) & college forms (`CFORM-*`) chunker and embedder (`data/trackers/college_documents_tracker.xlsx`)
 - `src/college_extractor.py`: Multi-format text, tabular calendar (`pdftotext -layout`), & OCR extractor (`extract_document_chunks`)
 - `src/tracker_sorter.py`: PTJ folder scanner, metadata/OCR parser, and `ExcelWriter`

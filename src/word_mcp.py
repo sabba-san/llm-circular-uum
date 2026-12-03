@@ -80,7 +80,9 @@ def extract_xml_namespaces(xml_bytes: bytes) -> list[tuple[str, str]]:
 
 
 def parse_docx_xml(orig_doc_xml: bytes) -> tuple[ET.Element, list[tuple[str, str]], dict[str, str]]:
-    """Parse word/document.xml after dynamically registering all namespaces."""
+    """Parse word/document.xml after rejecting DTD/ENTITY declarations and registering all namespaces."""
+    if re.search(rb"<!(?:DOCTYPE|ENTITY)\b", orig_doc_xml, flags=re.IGNORECASE):
+        raise ValueError("Unsafe XML declaration (DOCTYPE/ENTITY) rejected.")
     ns_pairs = extract_xml_namespaces(orig_doc_xml)
     orig_text = orig_doc_xml.decode("utf-8", errors="ignore")
     open_match = re.search(r"<w:document\b[^>]*>", orig_text)
@@ -211,6 +213,7 @@ def _extract_cell_style(
     target_tc: ET.Element,
     fallback_tc: ET.Element | None = None,
     strip_bold: bool = False,
+    strip_italic: bool = False,
 ) -> tuple[ET.Element | None, ET.Element | None]:
     """Clone existing <w:pPr> and <w:rPr> from target cell (or fallback) to preserve official font."""
     p_pr: ET.Element | None = None
@@ -243,6 +246,11 @@ def _extract_cell_style(
     if strip_bold and r_pr is not None:
         for b_tag in (f"{W}b", f"{W}bCs"):
             for node in list(r_pr.findall(b_tag)):
+                r_pr.remove(node)
+
+    if strip_italic and r_pr is not None:
+        for i_tag in (f"{W}i", f"{W}iCs"):
+            for node in list(r_pr.findall(i_tag)):
                 r_pr.remove(node)
 
     return p_pr, r_pr
@@ -318,7 +326,7 @@ def _inject_replace(target_tc: ET.Element, text: str, fallback_tc: ET.Element | 
 
 def _inject_append_para(target_tc: ET.Element, text: str) -> None:
     """Append a new styled <w:p> inside a labeled cell, trimming trailing blank filler paragraphs."""
-    p_pr, r_pr = _extract_cell_style(target_tc, fallback_tc=target_tc, strip_bold=True)
+    p_pr, r_pr = _extract_cell_style(target_tc, fallback_tc=target_tc, strip_bold=True, strip_italic=True)
     direct_ps = target_tc.findall(f"{W}p")
     while len(direct_ps) > 1:
         tail_txt = _para_text(direct_ps[-1]).strip()
@@ -469,6 +477,19 @@ def _inject_dotted_template_in_root(
         updated = re.sub(r" {2,}", " ", "".join(parts)).strip()
         r_pr = _extract_para_rpr(p, strip_bold=False)
         _replace_paragraph_runs_preserving_style(p, updated, r_pr=r_pr)
+
+        # Remove immediately following standalone all-dots continuation paragraph (e.g., RMC 008 COI line 2)
+        parent_map = {child: par for par in root.iter() for child in par}
+        parent = parent_map.get(p)
+        if parent is not None:
+            siblings = list(parent)
+            p_pos = siblings.index(p)
+            if p_pos + 1 < len(siblings) and siblings[p_pos + 1].tag == f"{W}p":
+                next_p = siblings[p_pos + 1]
+                next_txt = _para_text(next_p).strip()
+                has_media = next_p.find(f".//{W}drawing") is not None or next_p.find(f".//{W}pict") is not None
+                if next_txt and not has_media and re.fullmatch(r"[\.\s…]+", next_txt):
+                    parent.remove(next_p)
         return True
     return False
 
@@ -478,6 +499,7 @@ def _inject_section_heading_insert(
     heading_anchor: str,
     text: str,
     clear_until_anchor: str = "",
+    skip_bilingual: bool = True,
 ) -> bool:
     """Insert styled prose below a sub-heading inside a composite cell, optionally clearing sample lines."""
     needle = re.sub(r"\s+", " ", heading_anchor).strip().lower()
@@ -496,9 +518,9 @@ def _inject_section_heading_insert(
     if anchor_idx is None:
         return False
 
-    # Move past immediately following bilingual translation line (1 line if non-empty and not stop)
+    # Optionally move past immediately following bilingual translation line (1 line if non-empty and not stop)
     insert_after = anchor_idx
-    if insert_after + 1 < len(children) and children[insert_after + 1].tag == f"{W}p":
+    if skip_bilingual and insert_after + 1 < len(children) and children[insert_after + 1].tag == f"{W}p":
         nxt_txt = re.sub(r"\s+", " ", _para_text(children[insert_after + 1])).strip().lower()
         if nxt_txt and (not stop_needle or stop_needle not in nxt_txt) and "example/contoh" not in nxt_txt:
             insert_after += 1
@@ -622,6 +644,31 @@ def _inject_table_rows(
             _inject_replace(tcs[c_idx], cell_val)
             written += 1
     return written > 0
+
+
+def _keep_table_row_range_together(rows_els: list[ET.Element], start_row: int, end_row: int) -> None:
+    """Keep a contiguous sub-table block together across page breaks via cantSplit and keepNext."""
+    lo = max(0, start_row)
+    hi = min(len(rows_els) - 1, end_row)
+    if lo > hi:
+        return
+    for r_idx in range(lo, hi + 1):
+        tr = rows_els[r_idx]
+        tr_pr = tr.find(f"{W}trPr")
+        if tr_pr is None:
+            tr_pr = ET.Element(f"{W}trPr")
+            tr.insert(0, tr_pr)
+        if tr_pr.find(f"{W}cantSplit") is None:
+            ET.SubElement(tr_pr, f"{W}cantSplit")
+        if r_idx < hi:
+            for tc in tr.findall(f"{W}tc"):
+                for p in tc.findall(f"{W}p"):
+                    p_pr = p.find(f"{W}pPr")
+                    if p_pr is None:
+                        p_pr = ET.Element(f"{W}pPr")
+                        p.insert(0, p_pr)
+                    if p_pr.find(f"{W}keepNext") is None:
+                        ET.SubElement(p_pr, f"{W}keepNext")
 
 
 def _inject_digit_boxes(rows_els: list[ET.Element], r_idx: int, start_col: int, box_count: int, raw_val: str, strip_prefix: str = "") -> bool:
@@ -761,6 +808,21 @@ def apply_mapping_specs(
                     np.append(_build_styled_run(v, r_pr))
             filled_keys.append(key)
             continue
+
+        if mode == "table_rows_fill" and spec.get("keep_rows_together") and "anchor" in spec:
+            found_keep = _find_anchor_cell(
+                root,
+                anchor=str(spec["anchor"]),
+                occurrence=int(spec.get("occurrence", 0)),
+                match_mode=str(spec.get("match", "contains")),
+                table_anchor=str(spec.get("table_anchor", "")),
+                table_index=spec.get("table_index"),
+            )
+            if found_keep:
+                k_rows, k_r_idx, _k_c_idx = found_keep
+                k_start = k_r_idx + int(spec.get("row_offset", 0)) - int(spec.get("header_rows_above", 0))
+                k_end = k_r_idx + int(spec.get("row_offset", 0)) + int(spec.get("max_rows", 5)) - 1
+                _keep_table_row_range_together(k_rows, k_start, k_end)
 
         raw_val = clean_xml_text(str(values.get(key) or "")).strip()
         if not raw_val:
@@ -961,6 +1023,7 @@ def apply_mapping_specs(
                 heading_anchor=str(spec["heading_anchor"]),
                 text=raw_val,
                 clear_until_anchor=str(spec.get("clear_until_anchor") or ""),
+                skip_bilingual=bool(spec.get("skip_bilingual", True)),
             )
             (filled_keys if ok else skipped_keys).append(key)
         else:
@@ -1120,6 +1183,570 @@ def inspect_docx_structure(docx_path: str, max_tables: int = 30) -> dict[str, An
     }
 
 
+def parse_gantt_milestones(raw_val: str) -> list[dict[str, Any]]:
+    """
+    Parse milestone/Gantt rows of the form:
+    `Activity / Milestone | Deliverable | Q1, Q2` (or `M1-M3`, `Month 4-6`, etc.)
+    into structured quarter flags `[q1, q2, q3, q4]`.
+    """
+    rows = _parse_structured_rows(raw_val)
+    parsed: list[dict[str, Any]] = []
+    for idx, cols in enumerate(rows[:15], start=1):
+        activity = cols[0].strip() if len(cols) >= 1 else ""
+        if not activity:
+            continue
+        deliverable = cols[1].strip() if len(cols) >= 2 else ""
+        timeline = cols[2].strip() if len(cols) >= 3 else ""
+        tl_low = timeline.lower()
+
+        quarters = [False, False, False, False]
+        for q_idx in range(1, 5):
+            if re.search(rf"\bq\s*{q_idx}\b", tl_low):
+                quarters[q_idx - 1] = True
+
+        # Parse quarter ranges like Q1-Q3
+        for m_qr in re.finditer(r"\bq\s*([1-4])\s*[-–to]+\s*q?\s*([1-4])\b", tl_low):
+            q_start, q_end = int(m_qr.group(1)), int(m_qr.group(2))
+            for qi in range(min(q_start, q_end), max(q_start, q_end) + 1):
+                quarters[qi - 1] = True
+
+        # Parse month ranges like M1-M6, Month 4-9, Bulan 7-12
+        for m_mr in re.finditer(r"(?:m|month|bulan)\s*(\d{1,2})\s*[-–to]+\s*(?:m|month|bulan)?\s*(\d{1,2})", tl_low):
+            m_start, m_end = int(m_mr.group(1)), int(m_mr.group(2))
+            for m_num in range(max(1, min(m_start, m_end)), min(12, max(m_start, m_end)) + 1):
+                quarters[(m_num - 1) // 3] = True
+
+        # Single month token e.g. M3
+        if not any(quarters):
+            for m_single in re.finditer(r"\b(?:m|month|bulan)\s*(\d{1,2})\b", tl_low):
+                m_num = int(m_single.group(1))
+                if 1 <= m_num <= 12:
+                    quarters[(m_num - 1) // 3] = True
+
+        parsed.append(
+            {
+                "no": idx,
+                "activity": activity,
+                "deliverable": deliverable,
+                "timeline": timeline,
+                "quarters": quarters,
+            }
+        )
+    return parsed
+
+
+def _make_appendix_rpr(
+    font_name: str = "Arial Narrow",
+    size_half_pt: str = "20",
+    bold: bool = False,
+    color_hex: str = "111827",
+) -> ET.Element:
+    rpr = ET.Element(f"{W}rPr")
+    rfonts = ET.SubElement(rpr, f"{W}rFonts")
+    rfonts.set(f"{W}ascii", font_name)
+    rfonts.set(f"{W}hAnsi", font_name)
+    rfonts.set(f"{W}cs", font_name)
+    if bold:
+        ET.SubElement(rpr, f"{W}b")
+    color = ET.SubElement(rpr, f"{W}color")
+    color.set(f"{W}val", color_hex)
+    sz = ET.SubElement(rpr, f"{W}sz")
+    sz.set(f"{W}val", size_half_pt)
+    sz_cs = ET.SubElement(rpr, f"{W}szCs")
+    sz_cs.set(f"{W}val", size_half_pt)
+    return rpr
+
+
+def _make_appendix_para(
+    text: str,
+    r_pr: ET.Element | None = None,
+    space_before: str = "60",
+    space_after: str = "80",
+    align: str = "",
+) -> ET.Element:
+    p = ET.Element(f"{W}p")
+    ppr = ET.SubElement(p, f"{W}pPr")
+    sp = ET.SubElement(ppr, f"{W}spacing")
+    sp.set(f"{W}before", space_before)
+    sp.set(f"{W}after", space_after)
+    if align:
+        jc = ET.SubElement(ppr, f"{W}jc")
+        jc.set(f"{W}val", align)
+    p.append(_build_styled_run(text, r_pr))
+    return p
+
+
+def _make_bordered_table(
+    headers: list[str],
+    rows: list[list[tuple[str, str, bool, str]]],
+    col_widths_dxa: list[int],
+    font_name: str = "Arial Narrow",
+) -> ET.Element:
+    """
+    Build a standards-compliant bordered OpenXML <w:tbl>.
+
+    Each row cell tuple is `(text, fill_hex_or_empty, is_bold, align_or_empty)`.
+    """
+    tbl = ET.Element(f"{W}tbl")
+    tbl_pr = ET.SubElement(tbl, f"{W}tblPr")
+    tbl_w = ET.SubElement(tbl_pr, f"{W}tblW")
+    tbl_w.set(f"{W}w", str(sum(col_widths_dxa)))
+    tbl_w.set(f"{W}type", "dxa")
+
+    borders = ET.SubElement(tbl_pr, f"{W}tblBorders")
+    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        b_el = ET.SubElement(borders, f"{W}{side}")
+        b_el.set(f"{W}val", "single")
+        b_el.set(f"{W}sz", "4")
+        b_el.set(f"{W}space", "0")
+        b_el.set(f"{W}color", "94A3B8")
+
+    cell_mar = ET.SubElement(tbl_pr, f"{W}tblCellMar")
+    for side, w_val in (("top", "70"), ("bottom", "70"), ("left", "100"), ("right", "100")):
+        m_el = ET.SubElement(cell_mar, f"{W}{side}")
+        m_el.set(f"{W}w", w_val)
+        m_el.set(f"{W}type", "dxa")
+
+    grid = ET.SubElement(tbl, f"{W}tblGrid")
+    for w_dxa in col_widths_dxa:
+        gc = ET.SubElement(grid, f"{W}gridCol")
+        gc.set(f"{W}w", str(w_dxa))
+
+    def _append_row(cells: list[tuple[str, str, bool, str]], is_header: bool = False) -> None:
+        tr = ET.SubElement(tbl, f"{W}tr")
+        if is_header:
+            tr_pr = ET.SubElement(tr, f"{W}trPr")
+            ET.SubElement(tr_pr, f"{W}tblHeader")
+        for c_idx, (txt, fill_hex, is_bold, align) in enumerate(cells):
+            tc = ET.SubElement(tr, f"{W}tc")
+            tc_pr = ET.SubElement(tc, f"{W}tcPr")
+            w_val = col_widths_dxa[c_idx] if c_idx < len(col_widths_dxa) else 1500
+            tc_w = ET.SubElement(tc_pr, f"{W}tcW")
+            tc_w.set(f"{W}w", str(w_val))
+            tc_w.set(f"{W}type", "dxa")
+            if fill_hex:
+                shd = ET.SubElement(tc_pr, f"{W}shd")
+                shd.set(f"{W}val", "clear")
+                shd.set(f"{W}color", "auto")
+                shd.set(f"{W}fill", fill_hex)
+            txt_color = "FFFFFF" if fill_hex == "1F4E78" else "111827"
+            r_pr = _make_appendix_rpr(
+                font_name=font_name,
+                size_half_pt="18",
+                bold=is_bold or is_header,
+                color_hex=txt_color,
+            )
+            tc.append(_make_appendix_para(txt, r_pr=r_pr, space_before="30", space_after="30", align=align))
+
+    if headers:
+        _append_row([(h, "1F4E78", True, "center" if idx >= 3 and len(headers) == 7 else "left") for idx, h in enumerate(headers)], is_header=True)
+    for row in rows:
+        _append_row(row, is_header=False)
+
+    return tbl
+
+
+def _set_para_left_align(p: ET.Element) -> None:
+    """Switch justified (<w:jc w:val='both'/>) paragraphs to left alignment so values do not stretch."""
+    p_pr = p.find(f"{W}pPr")
+    if p_pr is None:
+        p_pr = ET.Element(f"{W}pPr")
+        p.insert(0, p_pr)
+    jc = p_pr.find(f"{W}jc")
+    if jc is None:
+        jc = ET.SubElement(p_pr, f"{W}jc")
+    jc.set(f"{W}val", "left")
+
+
+def _is_empty_spacer_para(p: ET.Element) -> bool:
+    if p.tag != f"{W}p":
+        return False
+    if _para_text(p).strip():
+        return False
+    if p.find(f".//{W}drawing") is not None or p.find(f".//{W}pict") is not None:
+        return False
+    if p.find(f".//{W}br") is not None:
+        return False
+    return True
+
+
+def _is_underline_only_text(txt: str) -> bool:
+    cleaned = txt.strip()
+    return bool(cleaned) and bool(re.fullmatch(r"[_\-\s]+", cleaned))
+
+
+def compact_bank_account_individu_layout(root: ET.Element, values: dict[str, str]) -> None:
+    """Compact Borang Maklumat Akaun (Individu) so it stays on 1 clean page with aligned footer rows."""
+    parent_map = {child: par for par in root.iter() for child in par}
+    target_tbl: ET.Element | None = None
+    for tbl in root.iter(f"{W}tbl"):
+        if "nama bank/cawangan" in _table_full_text(tbl).lower():
+            target_tbl = tbl
+            break
+    if target_tbl is None:
+        return
+
+    # 1. Collapse double blank spacer paragraphs immediately before/after the heading above the table
+    tbl_parent = parent_map.get(target_tbl)
+    if tbl_parent is not None:
+        sibs = list(tbl_parent)
+        t_pos = sibs.index(target_tbl)
+        to_remove_body: list[ET.Element] = []
+        for idx in range(max(0, t_pos - 10), t_pos):
+            if idx + 1 < t_pos and _is_empty_spacer_para(sibs[idx]) and _is_empty_spacer_para(sibs[idx + 1]):
+                to_remove_body.append(sibs[idx])
+        for el in to_remove_body:
+            tbl_parent.remove(el)
+
+    rows = target_tbl.findall(f"{W}tr")
+    bank_addr_filled = bool(str(values.get("bank_address") or "").strip())
+
+    # 2. Identify & clean Alamat Bank leftover underline rows, empty spacer row, Tandatangan wrap, and R10 split
+    rows_to_remove: list[ET.Element] = []
+    alamat_bank_idx: int | None = None
+    footer_row: ET.Element | None = None
+
+    for r_idx, tr in enumerate(rows):
+        tcs = tr.findall(f"{W}tc")
+        row_txt = " ".join(_direct_cell_text(tc) for tc in tcs).strip()
+        row_low = row_txt.lower()
+        if not row_txt:
+            rows_to_remove.append(tr)
+            continue
+        if "alamat bank" in row_low:
+            alamat_bank_idx = r_idx
+        if "tandatangan" in row_low and len(tcs) >= 5:
+            # Trim 27-underscore line to 22 underscores so the trailing '_' never wraps onto a second line
+            for p in tcs[4].findall(f"{W}p"):
+                pt = _para_text(p).strip()
+                if _is_underline_only_text(pt) and len(pt) > 22:
+                    r_pr = _extract_para_rpr(p, strip_bold=False)
+                    _replace_paragraph_runs_preserving_style(p, "_" * 22, r_pr=r_pr)
+        if "no.telefon/fax" in row_low and "email" in row_low:
+            footer_row = tr
+
+    if bank_addr_filled and alamat_bank_idx is not None:
+        # Remove unused R06 underline-only row and trim R07's leftover underline paragraph
+        for off in (1, 2):
+            cand_idx = alamat_bank_idx + off
+            if not (0 <= cand_idx < len(rows)):
+                continue
+            cand_tr = rows[cand_idx]
+            cand_tcs = cand_tr.findall(f"{W}tc")
+            if len(cand_tcs) < 3:
+                continue
+            c2_ps = cand_tcs[2].findall(f"{W}p")
+            if off == 1 and all(_is_underline_only_text(_para_text(p)) or not _para_text(p).strip() for p in c2_ps):
+                rows_to_remove.append(cand_tr)
+            elif off == 2:
+                for p in list(c2_ps):
+                    if _is_underline_only_text(_para_text(p)):
+                        cand_tcs[2].remove(p)
+
+    for tr in rows_to_remove:
+        if tr in list(target_tbl):
+            target_tbl.remove(tr)
+
+    # 3. Split fragile multi-paragraph footer row (Alamat / No.Telefon/Fax / Email) into 3 aligned rows
+    if footer_row is not None and footer_row in list(target_tbl):
+        addr_val = clean_xml_text(str(values.get("bank_applicant_address") or "")).strip()
+        phone_val = clean_xml_text(str(values.get("bank_phone") or "")).strip()
+        email_val = clean_xml_text(str(values.get("bank_email") or "")).strip()
+        footer_specs = [
+            ("Alamat", " :", addr_val),
+            ("No.Telefon/Fax", " :", phone_val),
+            ("Email", " :", email_val),
+        ]
+        f_pos = list(target_tbl).index(footer_row)
+        new_rows: list[ET.Element] = []
+        for lbl_txt, colon_txt, val_txt in footer_specs:
+            cloned_tr = copy.deepcopy(footer_row)
+            c_tcs = cloned_tr.findall(f"{W}tc")
+            if len(c_tcs) >= 5:
+                _inject_replace(c_tcs[2], lbl_txt)
+                _inject_replace(c_tcs[3], colon_txt)
+                _inject_replace(c_tcs[4], val_txt)
+                for tc_i in (2, 3, 4):
+                    for p in c_tcs[tc_i].findall(f"{W}p"):
+                        _set_para_left_align(p)
+            new_rows.append(cloned_tr)
+        target_tbl.remove(footer_row)
+        for offset, nr in enumerate(new_rows):
+            target_tbl.insert(f_pos + offset, nr)
+
+    # 4. Left-align filled value cells so Word never stretches short names/addresses with jc="both"
+    for tr in target_tbl.findall(f"{W}tr"):
+        tcs = tr.findall(f"{W}tc")
+        for ci, tc in enumerate(tcs):
+            if ci < 2:
+                continue
+            for p in tc.findall(f"{W}p"):
+                pt = _para_text(p).strip()
+                if "untuk tujuan pembayaran" in pt.lower():
+                    continue
+                jc = p.find(f"{W}pPr/{W}jc")
+                if jc is not None and jc.get(f"{W}val") == "both":
+                    _set_para_left_align(p)
+
+
+def compact_rmc008_coi_layout(root: ET.Element) -> None:
+    """Replace 18+ fake-break blank paragraphs before RMC 008 COI logo with one clean page break."""
+    parent_map = {child: par for par in root.iter() for child in par}
+    coi_heading: ET.Element | None = None
+    for p in root.iter(f"{W}p"):
+        if "borang pengisytiharan konflik kepentingan ra/gra" in _para_text(p).lower():
+            coi_heading = p
+            break
+    if coi_heading is None:
+        return
+
+    container = parent_map.get(coi_heading)
+    if container is None:
+        return
+
+    sibs = list(container)
+    h_pos = sibs.index(coi_heading)
+
+    # Locate the UUM RMC logo paragraph immediately preceding the COI heading
+    logo_pos: int | None = None
+    for idx in range(h_pos - 1, max(-1, h_pos - 8), -1):
+        el = sibs[idx]
+        if el.tag == f"{W}p" and (el.find(f".//{W}drawing") is not None or el.find(f".//{W}pict") is not None):
+            logo_pos = idx
+            break
+
+    anchor_pos = logo_pos if logo_pos is not None else h_pos
+
+    # Remove all consecutive empty spacer paragraphs right before the logo/heading
+    spacers_before: list[ET.Element] = []
+    idx = anchor_pos - 1
+    while idx >= 0 and _is_empty_spacer_para(sibs[idx]):
+        spacers_before.append(sibs[idx])
+        idx -= 1
+    for sp in spacers_before:
+        container.remove(sp)
+
+    # Insert one explicit page break right before the RMC logo so COI starts cleanly at top of page
+    anchor_el = sibs[anchor_pos]
+    new_pos = list(container).index(anchor_el)
+    pb_p = ET.Element(f"{W}p")
+    pb_r = ET.SubElement(pb_p, f"{W}r")
+    pb_br = ET.SubElement(pb_r, f"{W}br")
+    pb_br.set(f"{W}type", "page")
+    container.insert(new_pos, pb_p)
+
+    # Collapse double blank spacer paragraphs between Logo -> Heading -> Saya,... down to 1 blank line
+    updated_sibs = list(container)
+    h_idx = updated_sibs.index(coi_heading)
+    to_trim: list[ET.Element] = []
+    for k in range(max(0, h_idx - 4), min(len(updated_sibs) - 1, h_idx + 4)):
+        if _is_empty_spacer_para(updated_sibs[k]) and _is_empty_spacer_para(updated_sibs[k + 1]):
+            to_trim.append(updated_sibs[k])
+    for el in to_trim:
+        if el in list(container):
+            container.remove(el)
+
+
+def append_proposal_appendix_to_docx(
+    root: ET.Element,
+    values: dict[str, str],
+    vote_rows: list[tuple[str, str, str]],
+) -> bool:
+    """
+    Append an enclosed Full Research Proposal, Flow Chart, Milestone Gantt Chart & Budget Summary
+    Appendix (`LAMPIRAN A`) directly inside the same `.docx` before `<w:body>`'s trailing `<w:sectPr>`.
+    """
+    body = root.find(f"{W}body")
+    if body is None:
+        return False
+
+    has_content = any(
+        str(values.get(k) or "").strip()
+        for k in (
+            "project_title",
+            "leader_name",
+            "proposal_executive_summary",
+            "research_background",
+            "research_objectives",
+            "research_methodology",
+            "expected_results",
+            "proposal_flowchart",
+            "gantt_milestones_rows",
+            "proposal_references",
+            "requested_budget",
+        )
+    ) or bool(vote_rows)
+    if not has_content:
+        return False
+
+    # Detect template font family if present (defaults to Arial Narrow used in official RMC forms)
+    font_name = "Arial Narrow"
+    first_rfonts = root.find(f".//{W}rFonts")
+    if first_rfonts is not None:
+        cand = first_rfonts.get(f"{W}ascii") or first_rfonts.get(f"{W}hAnsi")
+        if cand:
+            font_name = cand
+
+    elements: list[ET.Element] = []
+
+    # Clean page break separating official RMC Form (Sections A-H) and Enclosed Appendix A
+    pb_p = ET.Element(f"{W}p")
+    pb_r = ET.SubElement(pb_p, f"{W}r")
+    pb_br = ET.SubElement(pb_r, f"{W}br")
+    pb_br.set(f"{W}type", "page")
+    elements.append(pb_p)
+
+    # Banner Heading
+    elements.append(
+        _make_appendix_para(
+            "APPENDIX A / LAMPIRAN A: COMPLETE RESEARCH PROPOSAL & MILESTONE GANTT CHART",
+            r_pr=_make_appendix_rpr(font_name=font_name, size_half_pt="24", bold=True, color_hex="1F4E78"),
+            space_before="80",
+            space_after="40",
+            align="center",
+        )
+    )
+    elements.append(
+        _make_appendix_para(
+            "Kertas Cadangan Penyelidikan Lengkap, Carta Alir Aktiviti & Carta Gantt (Universiti Utara Malaysia — RMC)",
+            r_pr=_make_appendix_rpr(font_name=font_name, size_half_pt="18", bold=False, color_hex="475569"),
+            space_before="0",
+            space_after="160",
+            align="center",
+        )
+    )
+
+    h2_rpr = _make_appendix_rpr(font_name=font_name, size_half_pt="21", bold=True, color_hex="1F4E78")
+    body_rpr = _make_appendix_rpr(font_name=font_name, size_half_pt="19", bold=False, color_hex="111827")
+
+    # 1. Project Overview Table
+    overview_pairs = [
+        ("Title of Proposed Research / Tajuk Penyelidikan", str(values.get("project_title") or "-").strip()),
+        (
+            "Project Leader & Staff ID / Ketua Projek & No.Per.",
+            " — ".join(p for p in (str(values.get("leader_name") or "").strip(), f"Staff ID: {values.get('staff_id')}" if str(values.get("staff_id") or "").strip() else "") if p) or "-",
+        ),
+        ("School / Pusat Pengajian", str(values.get("school") or "-").strip()),
+        (
+            "Category & Niche Area / Kategori & Bidang Tujahan",
+            " | ".join(p for p in (str(values.get("research_category") or "").strip(), str(values.get("niche_area") or "").strip()) if p) or "-",
+        ),
+        (
+            "FOR & SOE Codes / Kod FOR & SOE",
+            " | ".join(p for p in (f"FOR: {values.get('for_code')}" if str(values.get("for_code") or "").strip() else "", f"SOE: {values.get('soe_code')}" if str(values.get("soe_code") or "").strip() else "") if p) or "-",
+        ),
+        (
+            "Duration / Tempoh Penyelidikan",
+            " ".join(
+                p
+                for p in (
+                    str(values.get("duration_months") or "").strip(),
+                    f"({values.get('duration_from')} – {values.get('duration_to')})"
+                    if (str(values.get("duration_from") or "").strip() or str(values.get("duration_to") or "").strip())
+                    else "",
+                )
+                if p
+            )
+            or "-",
+        ),
+        ("Target Indexed Journal (Scopus / WoS)", str(values.get("target_journal") or "-").strip()),
+        ("Total Requested Budget / Jumlah Dipohon", str(values.get("requested_budget") or "-").strip()),
+    ]
+    elements.append(_make_appendix_para("1. Project Summary / Ringkasan Projek", r_pr=h2_rpr, space_before="100", space_after="80"))
+    overview_rows = [
+        [(lbl, "F1F5F9", True, "left"), (val, "", False, "left")]
+        for lbl, val in overview_pairs
+    ]
+    elements.append(_make_bordered_table([], overview_rows, [3200, 6200], font_name=font_name))
+
+    # 2. Consolidated Research Proposal Narrative
+    narrative_blocks = [
+        ("2.1 Executive Summary / Ringkasan Eksekutif", str(values.get("proposal_executive_summary") or "").strip()),
+        ("2.2 Research Background, Problem Statement, Hypothesis & Literature Review", str(values.get("research_background") or "").strip()),
+        ("2.3 Research Objectives / Objektif Penyelidikan", str(values.get("research_objectives") or "").strip()),
+        ("2.4 Research Methodology / Kaedah Penyelidikan", str(values.get("research_methodology") or "").strip()),
+        ("2.5 Expected Results, Publications & Human Capital Benefits", str(values.get("expected_results") or "").strip()),
+        ("2.6 Key References / Rujukan Utama", str(values.get("proposal_references") or "").strip()),
+    ]
+    present_narratives = [(title, txt) for title, txt in narrative_blocks if txt]
+    if present_narratives:
+        elements.append(_make_appendix_para("2. Complete Research Proposal / Kertas Cadangan Penyelidikan", r_pr=h2_rpr, space_before="180", space_after="60"))
+        sub_rpr = _make_appendix_rpr(font_name=font_name, size_half_pt="19", bold=True, color_hex="0F172A")
+        for sub_title, txt in present_narratives:
+            elements.append(_make_appendix_para(sub_title, r_pr=sub_rpr, space_before="100", space_after="40"))
+            elements.append(_make_appendix_para(txt, r_pr=body_rpr, space_before="0", space_after="90"))
+
+    # 3. Research Activities Flow Chart / Phases
+    flow_txt = str(values.get("proposal_flowchart") or "").strip()
+    if flow_txt:
+        elements.append(_make_appendix_para("3. Research Activities Flow Chart / Carta Alir Aktiviti Penyelidikan", r_pr=h2_rpr, space_before="160", space_after="60"))
+        flow_lines = [ln.strip() for ln in flow_txt.splitlines() if ln.strip()]
+        flow_rows = [
+            [(f"Step {i}", "F1F5F9", True, "center"), (line, "", False, "left")]
+            for i, line in enumerate(flow_lines, start=1)
+        ]
+        elements.append(_make_bordered_table(["Stage", "Research Activity & Transition Flow"], flow_rows, [1400, 8000], font_name=font_name))
+
+    # 4. Milestone & Gantt Chart Table
+    gantt_items = parse_gantt_milestones(str(values.get("gantt_milestones_rows") or ""))
+    if gantt_items:
+        elements.append(_make_appendix_para("4. Milestone & Gantt Chart / Carta Gantt & Batu Tanda Penyelidikan", r_pr=h2_rpr, space_before="180", space_after="60"))
+        gantt_rows: list[list[tuple[str, str, bool, str]]] = []
+        for item in gantt_items:
+            q_cells = [
+                ("■" if active else "", "DBEAFE" if active else "", True, "center")
+                for active in item["quarters"]
+            ]
+            gantt_rows.append(
+                [
+                    (str(item["no"]), "", False, "center"),
+                    (item["activity"], "", False, "left"),
+                    (item["deliverable"] or item["timeline"], "", False, "left"),
+                    *q_cells,
+                ]
+            )
+        elements.append(
+            _make_bordered_table(
+                ["No.", "Research Activity / Milestone", "Deliverable / Output", "Q1\n(M1–3)", "Q2\n(M4–6)", "Q3\n(M7–9)", "Q4\n(M10–12)"],
+                gantt_rows,
+                [600, 3200, 2400, 800, 800, 800, 800],
+                font_name=font_name,
+            )
+        )
+
+    # 5. Consolidated Budget Summary Table
+    if vote_rows or str(values.get("requested_budget") or "").strip():
+        elements.append(_make_appendix_para("5. Consolidated Budget Breakdown / Ringkasan Belanjawan Mengikut Vot", r_pr=h2_rpr, space_before="180", space_after="60"))
+        b_rows: list[list[tuple[str, str, bool, str]]] = [
+            [(v_label, "F8FAFC", True, "left"), (v_detail, "", False, "left"), (v_sub, "", False, "right")]
+            for v_label, v_detail, v_sub in vote_rows
+        ]
+        total_str = str(values.get("requested_budget") or "").strip()
+        if total_str:
+            b_rows.append(
+                [
+                    ("TOTAL AMOUNT / JUMLAH BESAR", "E2E8F0", True, "left"),
+                    ("Consolidated Requested Grant Amount", "E2E8F0", True, "left"),
+                    (total_str, "E2E8F0", True, "right"),
+                ]
+            )
+        elements.append(
+            _make_bordered_table(
+                ["Vote / Vot", "Expenditure Details & Justification", "Subtotal"],
+                b_rows,
+                [2100, 5600, 1700],
+                font_name=font_name,
+            )
+        )
+
+    # Insert all appendix elements directly before trailing <w:sectPr>
+    body_children = list(body)
+    sect_idx = next((i for i, ch in enumerate(body_children) if ch.tag == f"{W}sectPr"), len(body_children))
+    for offset, el in enumerate(elements):
+        body.insert(sect_idx + offset, el)
+    return True
+
+
 def build_dynamic_docx_schema_and_mapping(
     docx_path: str,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -1130,20 +1757,22 @@ def build_dynamic_docx_schema_and_mapping(
         return [], []
 
     sensitive_re = re.compile(r"(?:ic|kad\s*pengenalan|passport|staff|pekerja|matrik|matric|tel|phone|emel|email|akaun|bank|s/o)", re.IGNORECASE)
+    staff_id_re = re.compile(r"(?:staff\s*id|no\.?\s*pekerja|no\.?\s*staf|no\.?\s*per\b)", re.IGNORECASE)
     ui_fields: list[dict[str, Any]] = []
     mapping_specs: list[dict[str, Any]] = []
     for item in detected:
         lbl = str(item["label"])
         is_sens = bool(sensitive_re.search(lbl))
-        ui_fields.append(
-            {
-                "key": item["key"],
-                "label": lbl,
-                "type": "text",
-                "placeholder": "Leave blank to fill in Word" if is_sens else f"Enter {lbl[:40]}",
-                "sensitive": is_sens,
-            }
-        )
+        fld_entry: dict[str, Any] = {
+            "key": item["key"],
+            "label": lbl,
+            "type": "text",
+            "placeholder": "Enter Staff ID (No.Per.) to autofill" if staff_id_re.search(lbl) else ("Leave blank to fill in Word" if is_sens else f"Enter {lbl[:40]}"),
+            "sensitive": is_sens,
+        }
+        if staff_id_re.search(lbl):
+            fld_entry["staff_id_lookup"] = "dynamic_staff"
+        ui_fields.append(fld_entry)
         mapping_specs.append(
             {
                 "key": item["key"],

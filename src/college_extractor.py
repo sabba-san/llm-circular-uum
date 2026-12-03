@@ -102,8 +102,47 @@ def _extract_layout_calendar_chunks(filepath: str, max_pages: int = 20) -> list[
     return chunks
 
 
-def extract_chunks_from_pdf(filepath, max_pages=150):
-    """Extract page-level chunks from PDF using fast pdftotext; fallback to OCR only if PDF has no text."""
+def _ocr_pdf_page_range(filepath: str, start_page: int, end_page: int) -> list[dict]:
+    """OCR a contiguous range of scanned PDF pages in small batches with explicit timeouts."""
+    out: list[dict] = []
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            batch_size = 5
+            for batch_start in range(start_page, end_page + 1, batch_size):
+                batch_end = min(batch_start + batch_size - 1, end_page)
+                img_prefix = os.path.join(tmpdir, f"b{batch_start}_page")
+                subprocess.run(
+                    ["pdftoppm", "-png", "-r", "150", "-f", str(batch_start), "-l", str(batch_end), filepath, img_prefix],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=30,
+                )
+                imgs = sorted(
+                    f for f in os.listdir(tmpdir) if f.startswith(f"b{batch_start}_page") and f.endswith(".png")
+                )
+                for offset, img_name in enumerate(imgs):
+                    p_num = batch_start + offset
+                    ocr_proc = subprocess.run(
+                        ["tesseract", os.path.join(tmpdir, img_name), "stdout"],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        timeout=25,
+                    )
+                    if ocr_proc.returncode == 0:
+                        ocr_txt = ocr_proc.stdout.decode("utf-8", errors="ignore").strip()
+                        if len(ocr_txt) > 30:
+                            out.append({
+                                "page": p_num,
+                                "heading": f"Scanned Page {p_num}",
+                                "text": ocr_txt[:1400],
+                            })
+    except (subprocess.SubprocessError, OSError) as exc:
+        logger.debug(f"PDF OCR failed on {filepath} ({start_page}-{end_page}): {exc}")
+    return out
+
+
+def extract_chunks_from_pdf(filepath, max_pages=150, max_ocr_pages=35):
+    """Extract page-level chunks from PDF using fast pdftotext; fallback to batched OCR for scanned documents."""
     if _is_calendar_pdf(filepath):
         cal_chunks = _extract_layout_calendar_chunks(filepath, max_pages=max_pages)
         if cal_chunks:
@@ -117,40 +156,17 @@ def extract_chunks_from_pdf(filepath, max_pages=150):
         logger.debug(f"pdftotext failed on {filepath}: {exc}")
         full_text = ""
 
-    # If the entire PDF has almost no text (< 100 chars), it is a scanned document -> use OCR
+    # If the entire PDF has almost no text (< 100 chars), it is a scanned document -> batched OCR up to max_ocr_pages
     if len(full_text.strip()) < 100:
+        total_pages = max_ocr_pages
         try:
-            with tempfile.TemporaryDirectory() as tmpdir:
-                img_prefix = os.path.join(tmpdir, "page")
-                # Render up to first 5 pages for scanned documents
-                subprocess.run(
-                    ["pdftoppm", "-png", "-r", "150", "-f", "1", "-l", "5", filepath, img_prefix],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    timeout=25
-                )
-                imgs = sorted([os.path.join(tmpdir, f) for f in os.listdir(tmpdir) if f.endswith(".png")])
-                for idx, img in enumerate(imgs, 1):
-                    ocr_out = os.path.join(tmpdir, f"ocr_{idx}")
-                    subprocess.run(
-                        ["tesseract", img, ocr_out],
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.PIPE,
-                        timeout=20
-                    )
-                    txt_path = ocr_out + ".txt"
-                    if os.path.exists(txt_path):
-                        with open(txt_path, "r", encoding="utf-8", errors="ignore") as f:
-                            ocr_txt = f.read().strip()
-                        if len(ocr_txt) > 30:
-                            chunks.append({
-                                "page": idx,
-                                "heading": f"Scanned Page {idx}",
-                                "text": ocr_txt[:1400]
-                            })
-        except (subprocess.SubprocessError, OSError) as exc:
-            logger.debug(f"PDF OCR failed on {filepath}: {exc}")
-        return chunks
+            info_res = subprocess.run(["pdfinfo", filepath], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
+            m_pg = re.search(r"Pages:\s+(\d+)", info_res.stdout.decode("utf-8", errors="ignore"))
+            if m_pg:
+                total_pages = min(int(m_pg.group(1)), max_ocr_pages)
+        except (subprocess.SubprocessError, OSError):
+            total_pages = min(5, max_ocr_pages)
+        return _ocr_pdf_page_range(filepath, 1, max(1, total_pages))
 
     pages = full_text.split("\x0c") if full_text else []
     limit_pages = min(len(pages), max_pages)

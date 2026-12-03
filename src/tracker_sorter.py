@@ -37,9 +37,14 @@ DEPT_MAPPING = {
     "bendahari": "Jabatan Bendahari",
     "icc": "Innovation and Commercialization Center (ICC)",
     "juu": "Jabatan Undang-Undang (JUU)",
+    "global ace": "Global ACE Cybersecurity Certification (CoPED / SOC)",
+    "coped form": "CoPED — School of Computing (UUM CAS)",
+    "coped": "CoPED — School of Computing (UUM CAS)",
 }
 
 CATEGORIES = [
+    ("Cybersecurity Certification (Global ACE)", [r"global\s*ace", r"cisam", r"cybersecurity", r"keselamatan\s*siber", r"invigilation"]),
+    ("Professional Certification & Training (CoPED)", [r"coped", r"capm", r"kptip", r"kpt-ip", r"strata", r"tauliah\s*industri", r"pelepasan\s*pelajar"]),
     ("Procurement & Quotation", [r"perolehan", r"sebutharga", r"tender", r"pembekal", r"pesanan", r"pk\s*7", r"sebut harga"]),
     ("Travel & Mileage Claims", [r"perjalanan", r"perbatuan", r"elaun perjalanan", r"kursus dan perpindahan"]),
     ("Honorarium & Speaker Rates", [r"saguhati", r"pensyarah", r"penceramah", r"fasilitator", r"wp1\.8"]),
@@ -521,6 +526,66 @@ EXACT_FORM_REGISTRY = {
         "activity": "University Grant Application",
         "mandatory": "Mandatory",
     },
+
+    # Global ACE Cybersecurity Certification Forms (CoPED / SOC)
+    "Complaint form.pdf": {
+        "code": "ACE-FRM-06",
+        "title": "Global ACE Certification Complaint Form (CSPD-3-FRM-6-GAS)",
+        "dept": "Global ACE Cybersecurity Certification (CoPED / SOC)",
+        "circular": "Global ACE Scheme Professional Certification Program Rules",
+        "activity": "Cybersecurity Certification Complaint",
+        "mandatory": "Conditional",
+    },
+    "Declaration form global ace cert.pdf": {
+        "code": "ACE-DECL-1P",
+        "title": "Global ACE Certification Conflict of Interest Declaration Form (1-Page)",
+        "dept": "Global ACE Cybersecurity Certification (CoPED / SOC)",
+        "circular": "Global ACE Scheme Professional Certification Program Rules",
+        "activity": "Cybersecurity Certification Declaration",
+        "mandatory": "Mandatory",
+    },
+    "Declaration form.pdf": {
+        "code": "ACE-DECL-FULL",
+        "title": "Global ACE Certification Declaration Form (Full Scope & COI)",
+        "dept": "Global ACE Cybersecurity Certification (CoPED / SOC)",
+        "circular": "Global ACE Scheme Professional Certification Program Rules",
+        "activity": "Cybersecurity Certification Declaration",
+        "mandatory": "Mandatory",
+    },
+    "Global ace cert exam att slip.pdf": {
+        "code": "ACE-EXAM-SLIP",
+        "title": "Global ACE Certification Examination Attendance Slip (CISAM)",
+        "dept": "Global ACE Cybersecurity Certification (CoPED / SOC)",
+        "circular": "Global ACE Certification Examination Announcement & Hall Rules",
+        "activity": "Cybersecurity Exam Attendance",
+        "mandatory": "Mandatory",
+    },
+    "Invigilation report head.pdf": {
+        "code": "ACE-INVIG-RPT",
+        "title": "Global ACE Certification Invigilation Report (Head Invigilator)",
+        "dept": "Global ACE Cybersecurity Certification (CoPED / SOC)",
+        "circular": "Global ACE Certification Examination Announcement & Hall Rules",
+        "activity": "Cybersecurity Exam Invigilation",
+        "mandatory": "Mandatory",
+    },
+
+    # CoPED / SOC Forms
+    "Form intern abbas.pdf": {
+        "code": "SOC-INTERN-P73A",
+        "title": "SOC CoPED Industrial Training / Internship Form (UUM/CAS/SOC/P-73)",
+        "dept": "CoPED — School of Computing (UUM CAS)",
+        "circular": "UUM/CAS/SOC/P-73 Industrial Training Administration",
+        "activity": "SOC CoPED Internship Administration",
+        "mandatory": "Conditional",
+    },
+    "Form lia.pdf": {
+        "code": "SOC-INTERN-P73B",
+        "title": "SOC CoPED Industrial Training / Internship Form — Record B (UUM/CAS/SOC/P-73)",
+        "dept": "CoPED — School of Computing (UUM CAS)",
+        "circular": "UUM/CAS/SOC/P-73 Industrial Training Administration",
+        "activity": "SOC CoPED Internship Administration",
+        "mandatory": "Conditional",
+    },
 }
 
 def clean_artifacts(root_dir):
@@ -556,15 +621,30 @@ def extract_text_from_pdf(filepath, use_ocr=True):
     if len(text) < 50 and use_ocr:
         try:
             with tempfile.TemporaryDirectory() as tmpdir:
-                img_prefix = os.path.join(tmpdir, "p1")
-                subprocess.run(["pdfimages", "-png", "-f", "1", "-l", "1", filepath, img_prefix], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
-                imgs = [os.path.join(tmpdir, f) for f in os.listdir(tmpdir) if f.endswith(".png")]
-                if imgs:
-                    ocr_out = os.path.join(tmpdir, "ocr")
-                    subprocess.run(["tesseract", imgs[0], ocr_out], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+                img_prefix = os.path.join(tmpdir, "page")
+                subprocess.run(
+                    ["pdftoppm", "-png", "-r", "150", "-f", "1", "-l", "2", filepath, img_prefix],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    timeout=25,
+                )
+                imgs = sorted(os.path.join(tmpdir, f) for f in os.listdir(tmpdir) if f.endswith(".png"))
+                ocr_parts = []
+                for idx, img_path in enumerate(imgs, 1):
+                    ocr_out = os.path.join(tmpdir, f"ocr_{idx}")
+                    subprocess.run(
+                        ["tesseract", img_path, ocr_out],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        timeout=30,
+                    )
                     if os.path.exists(ocr_out + ".txt"):
                         with open(ocr_out + ".txt", "r", encoding="utf-8", errors="ignore") as f:
-                            text = f.read().strip()
+                            part = f.read().strip()
+                            if part:
+                                ocr_parts.append(part)
+                if ocr_parts:
+                    text = "\n\n".join(ocr_parts)
         except (subprocess.SubprocessError, OSError) as exc:
             logger.debug(f"PDF OCR failed on {filepath}: {exc}")
 
@@ -656,6 +736,15 @@ def parse_circular_metadata(filename, filepath, raw_text, dept_key):
         ref_no = "SATREPS FY2026"
     elif "dsrg" in filename.lower():
         ref_no = "MCMC DSRG 2025"
+    elif "rules global ace" in filename.lower():
+        ref_no = "Global ACE Exam Rules"
+    elif "uum/cas/soc/coped" in raw_text.lower():
+        m_cop = re.search(r"(UUM/CAS/SOC/CoPED/[A-Za-z0-9\-]+(?:\s*-\s*\d+)?)", raw_text, re.IGNORECASE)
+        ref_no = re.sub(r"\s+", "", m_cop.group(1)).strip() if m_cop else "UUM/CAS/SOC/CoPED"
+    elif "ptptn.600" in raw_text.lower() or "ptptn" in filename.lower() or "pnjaman" in filename.lower():
+        ref_no = "PTPTN.600-2/2/5 JLD 33 (KPT-iP)"
+    elif "kpt.600-10/2/27" in raw_text.lower():
+        ref_no = "KPT.600-10/2/27 Jld. 2"
 
     # Fallback to filename patterns
     if not ref_no or len(ref_no) < 4:
@@ -722,6 +811,24 @@ def parse_circular_metadata(filename, filepath, raw_text, dept_key):
         title = clean_name if len(clean_name) > 6 else os.path.splitext(filename)[0].replace("_", " ")
 
     title = clean_title_text(title)
+
+    # Clean curated titles for scanned Global ACE & CoPED notices/letters
+    curated_titles = {
+        "Rules global ace.pdf": "Global ACE Certification Examination Announcement & Hall Rules",
+        "Pemakliman status prog_.pdf": "Pemakluman Status Program KPT-iP & Persijilan Profesional (KPT)",
+        "Penaklumamn capm.pdf": "Pemakluman Program Persijilan CAPM Kementerian Pendidikan Tinggi (KPT)",
+        "Status kemudahan pnjaman 1.pdf": "Status Kemudahan Pinjaman PTPTN Bagi Program Tauliah Industri & Profesional (KPT-iP) — Salinan 1",
+        "Status ptptn.pdf": "Status Kemudahan Pinjaman PTPTN Bagi Program Tauliah Industri & Profesional (KPT-iP)",
+        "Hebahan permohonan pelepasan pelajar_.pdf": "Hebahan & Permohonan Pelepasan Pelajar Mengikuti Kursus Persijilan CoPED",
+        "Memohon capm.pdf": "Permohonan Program Persijilan CAPM (CoPED / School of Computing)",
+        "Persijilan strata.pdf": "Kunjungan & Perbincangan SKM Negeri Kedah — Demonstrasi Coop Compliant & Persijilan Strata",
+        "Change date training.pdf": "Confirmation of Training Date Change — CAPM Cohort 2 (15–18 Sept 2026)",
+        "Capm list cohort 2.pdf": "Updated CAPM Cohort 2 Participant List for Training (CoPED)",
+        "Cohort 2 capm list.pdf": "CAPM Cohort 2 Participant List for Training (CoPED)",
+        "Meeting log 30th sep 26.pdf": "CoPED Training Schedules, Cohort Progress & Exam Preparation Meeting Log (30 Sept 2026)",
+    }
+    if filename in curated_titles:
+        title = curated_titles[filename]
 
     # 4. Determine Category
     category = "Financial Governance & Policy"
@@ -992,12 +1099,14 @@ def process_all_documents(use_ocr=True, force_ocr=False):
         ("JUU", "04_circulars", "circular"),
         ("JUU", "04_statute", "circular"),
         ("JUU", "04_forms", "form"),
+        ("global Ace", "", "mixed"),
+        ("coped form", "", "mixed"),
     ]
 
     print("[*] Scanning circular_forms directories...")
 
     for dept, folder, doc_type in ptj_folders:
-        dir_path = os.path.join(CIRCULAR_FORMS_DIR, dept, folder)
+        dir_path = os.path.join(CIRCULAR_FORMS_DIR, dept, folder) if folder else os.path.join(CIRCULAR_FORMS_DIR, dept)
         if not os.path.exists(dir_path):
             continue
 
@@ -1035,7 +1144,18 @@ def process_all_documents(use_ocr=True, force_ocr=False):
                 cache[filepath] = {"raw_text": raw_text[:3000], "hash": file_hash}
 
             # Check if this is a form
-            is_form = (doc_type == "form") or ("borang permohonan geran universiti" in filename.lower())
+            low_fn = filename.lower()
+            is_form = (
+                doc_type == "form"
+                or ("borang permohonan geran universiti" in low_fn)
+                or (
+                    doc_type == "mixed"
+                    and (
+                        filename in EXACT_FORM_REGISTRY
+                        or any(tok in low_fn for tok in ("form", "borang", "slip", "invigilation report"))
+                    )
+                )
+            )
 
             if is_form:
                 meta = parse_form_metadata(filename, os.path.relpath(filepath, BASE_DIR), raw_text, dept)
@@ -1051,28 +1171,52 @@ def process_all_documents(use_ocr=True, force_ocr=False):
     except OSError as exc:
         logger.warning(f"Failed to save metadata cache {CACHE_FILE}: {exc}")
 
-    # Sort Circulars: Department ASC, Status (Active first), Category ASC, Date/Year DESC
+    # Sort Circulars: Original PTJs first, then JUU, then Global ACE / CoPED so existing IDs never shift
     def circ_sort_key(c):
         status_rank = 0 if c["status"] == "Active" else 1
         year_val = int(c["year"]) if c["year"].isdigit() else 0
-        # JUU sorts last so adding statutes does not renumber existing circular IDs
-        juu_last = 1 if "JUU" in c["department"] else 0
-        return (juu_last, c["department"], status_rank, c["category"], -year_val, c["ref_no"])
+        dept_s = c["department"]
+        dept_rank = 2 if ("Global ACE" in dept_s or "CoPED" in dept_s) else (1 if "JUU" in dept_s else 0)
+        return (dept_rank, dept_s, status_rank, c["category"], -year_val, c["ref_no"])
 
     circulars.sort(key=circ_sort_key)
 
     for idx, c in enumerate(circulars, 1):
-        c_code = "BEN" if "Bendahari" in c["department"] else ("RMC" if "RMC" in c["department"] else ("JUU" if "JUU" in c["department"] else "CIRC"))
+        dept_s = c["department"]
+        if "Bendahari" in dept_s:
+            c_code = "BEN"
+        elif "RMC" in dept_s:
+            c_code = "RMC"
+        elif "JUU" in dept_s:
+            c_code = "JUU"
+        elif "Global ACE" in dept_s:
+            c_code = "ACE"
+        elif "CoPED" in dept_s:
+            c_code = "CPD"
+        else:
+            c_code = "CIRC"
         c["id"] = f"CIRC-{c_code}-{idx:03d}"
 
-    # Sort Forms: Department ASC, Activity Type ASC, Form Code ASC
+    # Sort Forms: Original PTJs first, then Global ACE / CoPED so existing FORM-*-001..074 IDs never shift
     def form_sort_key(f):
-        return (f["department"], f["activity_type"], f["form_code"])
+        dept_s = f["department"]
+        dept_rank = 1 if ("Global ACE" in dept_s or "CoPED" in dept_s) else 0
+        return (dept_rank, dept_s, f["activity_type"], f["form_code"])
 
     forms.sort(key=form_sort_key)
 
     for idx, f in enumerate(forms, 1):
-        f_code = "BEN" if "Bendahari" in f["department"] else ("RMC" if "RMC" in f["department"] else "FORM")
+        dept_s = f["department"]
+        if "Bendahari" in dept_s:
+            f_code = "BEN"
+        elif "RMC" in dept_s:
+            f_code = "RMC"
+        elif "Global ACE" in dept_s:
+            f_code = "ACE"
+        elif "CoPED" in dept_s:
+            f_code = "CPD"
+        else:
+            f_code = "FORM"
         f["id"] = f"FORM-{f_code}-{idx:03d}"
 
     return circulars, forms, duplicates

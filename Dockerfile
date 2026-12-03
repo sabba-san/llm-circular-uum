@@ -16,6 +16,7 @@ ENV PYTHONUNBUFFERED=1 \
 # - tesseract-ocr: image & scanned PDF OCR fallback
 # - curl: container healthchecks
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     poppler-utils \
     tesseract-ocr \
     curl \

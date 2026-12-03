@@ -70,7 +70,16 @@ def step_types():
     if not mypy:
         return False, "mypy not installed", "Run: ./venv/bin/pip install -r requirements-dev.txt"
     proc = subprocess.run(
-        [mypy, "web_app.py", "src/db.py", "src/search.py", "src/ai_provider.py", "src/form_generator.py", "src/word_mcp.py"],
+        [
+            mypy,
+            "web_app.py",
+            "src/db.py",
+            "src/search.py",
+            "src/ai_provider.py",
+            "src/form_generator.py",
+            "src/word_mcp.py",
+            "src/uum_experts.py",
+        ],
         capture_output=True,
         text=True,
         timeout=45,

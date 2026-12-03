@@ -2,7 +2,7 @@
 
 import os
 import sqlite3
-from src.ingestion import chunk_document
+from src.ingestion import chunk_document, sanitize_ocr_text
 from src.ai_provider import find_root_dir
 
 ROOT_DIR = find_root_dir()
@@ -77,6 +77,21 @@ def test_sqlite_document_chunks_metadata():
         ).fetchone()[0]
         assert admin_form_chunks > 0
 
+        # Verify Global ACE Cybersecurity & CoPED scanned documents/forms are indexed
+        ace_coped_docs = con.execute(
+            "SELECT count(DISTINCT circular_id) FROM document_chunks "
+            "WHERE circular_id LIKE 'CIRC-ACE-%' OR circular_id LIKE 'CIRC-CPD-%' "
+            "OR circular_id LIKE 'FORM-ACE-%' OR circular_id LIKE 'FORM-CPD-%'"
+        ).fetchone()[0]
+        assert ace_coped_docs >= 19
+
+        # Ensure previously 0-chunk scanned circulars are now indexed
+        for scanned_id in ("CIRC-BEN-079", "CIRC-RMC-151", "CIRC-JUU-188"):
+            cnt = con.execute(
+                "SELECT count(*) FROM document_chunks WHERE circular_id = ?", (scanned_id,)
+            ).fetchone()[0]
+            assert cnt > 0, f"Expected scanned document {scanned_id} to have OCR chunks"
+
         # Ensure zero circular_id collisions (no circular_id may mix multiple circular_ref_no or department values)
         collided = con.execute(
             "SELECT count(*) FROM ("
@@ -88,3 +103,12 @@ def test_sqlite_document_chunks_metadata():
         assert collided == 0, f"Found {collided} poisoned circular_id entries with mixed document chunks"
     finally:
         con.close()
+
+
+def test_sanitize_ocr_text_redacts_password_tokens():
+    """Credential tokens printed after 'Password:' on scanned slips must be redacted."""
+    raw = "Username: candidate@example.com\nPassword: MySecret123!\nExam Venue: SOC Lab"
+    cleaned = sanitize_ocr_text(raw)
+    assert "MySecret123!" not in cleaned
+    assert "Password: [REDACTED]" in cleaned
+    assert "Exam Venue: SOC Lab" in cleaned

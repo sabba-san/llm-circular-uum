@@ -42,11 +42,15 @@ from src.word_mcp import (
     XML_SPACE_ATTR,
     WordMCPClient,
     WordMCPServer,
+    append_proposal_appendix_to_docx,
     apply_mapping_specs,
     build_dynamic_docx_schema_and_mapping,
     clean_xml_text,
+    compact_bank_account_individu_layout,
+    compact_rmc008_coi_layout,
     extract_docx_sections_preview,
     parse_docx_xml,
+    parse_gantt_milestones,
     rebuild_docx_zip,
     serialize_docx_xml,
 )
@@ -63,6 +67,10 @@ __all__ = [
     "extract_vote_subtotal",
     "compute_budget_total",
     "propagate_shared_form_values",
+    "PLACEHOLDER_VALUE_RE",
+    "find_placeholder_match",
+    "validate_form_values",
+    "build_complete_proposal_preview",
     "fill_official_docx",
     "autofill_form_fields",
     "extract_uploaded_document_text",
@@ -87,6 +95,16 @@ _GRANT_VOTE_KEYS = (
     "vote_29000",
     "vote_35000",
 )
+
+_GRANT_VOTE_LABELS: dict[str, str] = {
+    "vote_11000": "Vote 11000 — Salary & Wages",
+    "vote_21000": "Vote 21000 — Travelling & Transportation",
+    "vote_24000": "Vote 24000 — Rental",
+    "vote_27000": "Vote 27000 — Research Materials & Supplies",
+    "vote_28000": "Vote 28000 — Maintenance & Minor Repair",
+    "vote_29000": "Vote 29000 — Other Services (Publication / Training)",
+    "vote_35000": "Vote 35000 — Accessories & Equipment",
+}
 
 _RM_AMOUNT_RE = re.compile(
     r"(?:RM|MYR)\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)",
@@ -236,14 +254,6 @@ _BANK_ACCOUNT_INDIVIDU_MAPPINGS: list[dict[str, Any]] = [
         "col_offset": 2,
         "mode": "replace",
     },
-    {
-        "key": "bank_footer_contact",
-        "table_anchor": "Nama Bank/Cawangan",
-        "anchor": "No.Telefon/Fax",
-        "col_offset": 2,
-        "mode": "multi_para_cell",
-        "keys": ["bank_applicant_address", "_empty_line", "bank_phone", "bank_email"],
-    },
 ]
 
 
@@ -322,6 +332,12 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
         {
             "key": "office_phone",
             "anchor": "Office no./Tel. Pej.",
+            "col_offset": 1,
+            "occurrence": 0,
+        },
+        {
+            "key": "fax",
+            "anchor": "Fax/Faks",
             "col_offset": 1,
             "occurrence": 0,
         },
@@ -414,6 +430,8 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "auto_number_col": 1,
             "col_indices": [2, 3, 4],
             "tick_cols": [4],
+            "keep_rows_together": True,
+            "header_rows_above": 2,
         },
         # Section D(i) 3-Year Research Projects (7 rows)
         {
@@ -425,6 +443,8 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "max_rows": 7,
             "auto_number_col": 1,
             "col_indices": [2, 3, 4, 5, 6, 7],
+            "keep_rows_together": True,
+            "header_rows_above": 2,
         },
         # Section D(ii) 3-Year Academic Publications (5 rows)
         {
@@ -436,6 +456,8 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "max_rows": 5,
             "auto_number_col": 1,
             "col_indices": [2, 3, 4],
+            "keep_rows_together": True,
+            "header_rows_above": 2,
         },
         # Section E Detailed Research Project (a, b, c, d)
         {
@@ -458,7 +480,32 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "anchor": "Research background including",
             "col_offset": 0,
             "mode": "section_heading_insert",
-            "heading_anchor": "Research Methodology",
+            "heading_anchor": "Description of Methodology",
+            "skip_bilingual": False,
+        },
+        {
+            "key": "_flowchart_ref",
+            "anchor": "Research background including",
+            "col_offset": 0,
+            "mode": "section_heading_insert",
+            "heading_anchor": "Flow Chart of Research Activities",
+            "skip_bilingual": False,
+        },
+        {
+            "key": "_gantt_ref",
+            "anchor": "Research background including",
+            "col_offset": 0,
+            "mode": "section_heading_insert",
+            "heading_anchor": "Gantt Chart of Research Activities",
+            "skip_bilingual": False,
+        },
+        {
+            "key": "_milestones_inline",
+            "anchor": "Research background including",
+            "col_offset": 0,
+            "mode": "section_heading_insert",
+            "heading_anchor": "Milestones and Dates",
+            "skip_bilingual": False,
         },
         {
             "key": "expected_results",
@@ -515,6 +562,47 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "anchor": "TOTAL AMOUNT",
             "col_offset": 1,
             "occurrence": 0,
+        },
+        # Section G Declaration by Project Leader (TBL #10 & #11)
+        {
+            "key": "declaration_accurate",
+            "mode": "tick_map",
+            "options": {
+                "Yes — Tick (√) Accurate Information Declaration": {
+                    "table_anchor": "All information stated here are accurate",
+                    "anchor": "All information stated here are accurate",
+                    "col_offset": -1,
+                    "mark": "√",
+                },
+            },
+        },
+        {
+            "key": "_other_grants_tick",
+            "mode": "tick_map",
+            "options": {
+                "Yes": {
+                    "table_anchor": "All information stated here are accurate",
+                    "anchor": "Application of this research is also presented",
+                    "col_offset": -1,
+                    "mark": "√",
+                },
+            },
+        },
+        {
+            "key": "other_grants_details",
+            "table_anchor": "All information stated here are accurate",
+            "anchor": "Application of this research is also presented",
+            "row_offset": 1,
+            "col_offset": 0,
+            "mode": "replace",
+        },
+        {
+            "key": "declaration_date",
+            "table_anchor": "Project Leader",
+            "anchor": "Date/Tarikh",
+            "col_offset": 0,
+            "mode": "replace_placeholder_para",
+            "keep_patterns": ["Date/Tarikh"],
         },
     ],
     "FORM-RMC-060": [
@@ -1101,64 +1189,72 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
             "form_code": "RMC-APP-GU",
             "subtitle": "Research and Innovation Management Centre (RMC) • University Grant Application",
             "steps": [
-                "Fill in Sections A–F below via MS Word MCP (or paste your proposal/budget notes for Quick Auto-Fill).",
-                "Review the filled Word sections preview, then download the official .docx with all UUM layouts intact.",
-                "Obtain Dean of School / Director of CoE / Head of Department endorsement and official stamp.",
-                "Submit the signed official form and all checklist attachments to RMC before the grant cycle deadline.",
+                "Enter Project Leader Staff ID (No.Per.) in Section B for instant 1-step autofill, or paste/upload notes for Quick Auto-Fill.",
+                "Complete Sections A–G (including Research Proposal, Flow Chart, Milestone Gantt Chart & Votes 11000–35000).",
+                "Click Preview Complete Proposal to inspect the unified document, then download one complete .docx (Form A–H + Enclosed Appendix A).",
+                "Obtain Dean of School / Director of CoE / Head of Department endorsement and submit the single complete proposal package to RMC.",
             ],
             "checklist": [
-                "Completed official University Grant Application Form (Borang Permohonan Geran Universiti)",
-                "Full Research Proposal & Milestone Gantt Chart (Kertas Cadangan Penyelidikan)",
-                "Detailed Budget Breakdown by Vot — Vot 11000, 21000, 24000, 27000, 28000, 29000, 35000",
-                "3-Year Track Record of Grants & Indexed Publications (Rekod Geran & Penerbitan 3 Tahun)",
-                "Dean / Director of CoE Endorsement & Official Stamp (Sokongan Dekan / Pengarah)",
+                "Completed official University Grant Application Form (Borang Permohonan Geran Universiti — Sections A–G)",
+                "Enclosed Appendix A: Full Research Proposal, Flow Chart & Milestone Gantt Chart (auto-combined into the single .docx)",
+                "Detailed Budget Breakdown by Vot — Vot 11000, 21000, 24000, 27000, 28000, 29000, 35000 (auto-summed)",
+                "3-Year Track Record of Grants & Indexed Publications (auto-retrieved by Staff ID from UUM Experts)",
+                "Dean / Director of CoE Endorsement & Official Stamp (Sokongan Dekan / Pengarah — Section H)",
             ],
             "sections": [
                 {
                     "title": "Section A & B: Project Title & Researcher Details",
                     "fields": [
-                        {"key": "project_title", "label": "Title of Proposed Research / Tajuk Penyelidikan", "type": "textarea", "placeholder": "e.g., AI-Driven Document Intelligence for University Governance"},
-                        {"key": "leader_name", "label": "Name of Project Leader / Nama Ketua Projek", "type": "text", "placeholder": "Full name with academic title"},
-                        {"key": "staff_id", "label": "Staff ID / No.Per.", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
-                        {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., School of Computing (SOC), UUM CAS"},
-                        {"key": "ic_no", "label": "I/C No. / No. Kad Pengenalan", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
-                        {"key": "employment_status", "label": "Status / Taraf Perkhidmatan", "type": "select", "options": ["", "Permanent / Tetap", "Contract / Kontrak"]},
-                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "text", "placeholder": "Optional (if Permanent)"},
-                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "text", "placeholder": "Optional (if Contract)"},
-                        {"key": "position", "label": "Position / Jawatan", "type": "select", "options": ["", "Professor / Profesor", "Associate Professor / Prof. Madya", "Senior Lecturer / Pensyarah Kanan", "Lecturer / Pensyarah"]},
-                        {"key": "phone", "label": "Handphone No. / Tel. Bimbit", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True},
+                        {"key": "project_title", "label": "Title of Proposed Research / Tajuk Penyelidikan", "type": "textarea", "placeholder": "e.g., AI-Driven Document Intelligence for University Governance", "required": True},
+                        {"key": "leader_name", "label": "Name of Project Leader / Nama Ketua Projek", "type": "text", "placeholder": "Auto-filled from UUM Experts above, or type full name", "expert_lookup": "grant_leader", "required": True},
+                        {"key": "staff_id", "label": "Staff ID / No.Per.", "type": "text", "placeholder": "Auto-filled (or type Staff ID & press Enter)", "sensitive": True, "required": True},
+                        {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., School of Computing (SOC), UUM CAS", "required": True},
+                        {"key": "ic_no", "label": "I/C No. / No. Kad Pengenalan", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
+                        {"key": "employment_status", "label": "Status / Taraf Perkhidmatan", "type": "select", "options": ["", "Permanent / Tetap", "Contract / Kontrak"], "required": True},
+                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "text", "placeholder": "Required if Permanent", "required_if": {"key": "employment_status", "in": ["Permanent / Tetap"]}},
+                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "text", "placeholder": "Required if Contract", "required_if": {"key": "employment_status", "in": ["Contract / Kontrak"]}},
+                        {"key": "position", "label": "Position / Jawatan", "type": "select", "options": ["", "Professor / Profesor", "Associate Professor / Prof. Madya", "Senior Lecturer / Pensyarah Kanan", "Lecturer / Pensyarah"], "required": True},
+                        {"key": "phone", "label": "Handphone No. / Tel. Bimbit", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
                         {"key": "office_phone", "label": "Office No. / Tel. Pej.", "type": "text", "placeholder": "04-928XXXX", "sensitive": True},
-                        {"key": "email", "label": "Email / E-mel", "type": "text", "placeholder": "name@uum.edu.my", "sensitive": True},
+                        {"key": "fax", "label": "Fax / Faks", "type": "text", "placeholder": "Optional (e.g., 04-9285067)"},
+                        {"key": "email", "label": "Email / E-mel", "type": "text", "placeholder": "name@uum.edu.my", "sensitive": True, "required": True},
                     ],
                 },
                 {
                     "title": "Section C: Research Info, FOR/SOE Codes & Co-Researchers",
                     "fields": [
-                        {"key": "research_category", "label": "Research Category / Kategori Penyelidikan", "type": "select", "options": ["", "Science and Technology", "Non-Science and Technology"]},
-                        {"key": "niche_area", "label": "Niche Area / Bidang Tujahan", "type": "select", "options": ["", "Smart Digital Opportunities", "Business Innovation and Entrepreneurship", "Economic and Financial Analysis and Policy", "Leadership and Institutional Building", "Law and Governance", "International Relations, Security and Regional Cooperation", "Creative and Media Management", "Community Development and Social-Cultural"]},
-                        {"key": "for_code", "label": "FOR Code (7 digits, e.g., F1020104)", "type": "text", "placeholder": "e.g., F1020104"},
-                        {"key": "soe_code", "label": "SOE / SEO Code (7 digits, e.g., S2010200)", "type": "text", "placeholder": "e.g., S2010200"},
-                        {"key": "duration_months", "label": "Duration (Max 12 Months) / Tempoh", "type": "text", "placeholder": "e.g., 12 Months"},
-                        {"key": "duration_from", "label": "From / Dari", "type": "text", "placeholder": "e.g., 01/01/2027"},
-                        {"key": "duration_to", "label": "To / Hingga", "type": "text", "placeholder": "e.g., 31/12/2027"},
+                        {"key": "research_category", "label": "Research Category / Kategori Penyelidikan", "type": "select", "options": ["", "Science and Technology", "Non-Science and Technology"], "required": True},
+                        {"key": "niche_area", "label": "Niche Area / Bidang Tujahan", "type": "select", "options": ["", "Smart Digital Opportunities", "Business Innovation and Entrepreneurship", "Economic and Financial Analysis and Policy", "Leadership and Institutional Building", "Law and Governance", "International Relations, Security and Regional Cooperation", "Creative and Media Management", "Community Development and Social-Cultural"], "required": True},
+                        {"key": "for_code", "label": "FOR Code (7 digits, e.g., F1020104)", "type": "text", "placeholder": "e.g., F1020104", "required": True},
+                        {"key": "soe_code", "label": "SOE / SEO Code (7 digits, e.g., S2010200)", "type": "text", "placeholder": "e.g., S2010200", "required": True},
+                        {"key": "duration_months", "label": "Duration (Max 12 Months) / Tempoh", "type": "text", "placeholder": "e.g., 12 Months", "required": True},
+                        {"key": "duration_from", "label": "From / Dari", "type": "text", "placeholder": "e.g., 01/01/2027", "required": True},
+                        {"key": "duration_to", "label": "To / Hingga", "type": "text", "placeholder": "e.g., 31/12/2027", "required": True},
                         {"key": "target_journal", "label": "Proposed Scopus / WoS Journal", "type": "text", "placeholder": "Target indexed journal title"},
-                        {"key": "co_researchers_rows", "label": "C(vi) Other Researchers (1 per line: Name | Staff ID | Yes/No Next Leader)", "type": "textarea", "placeholder": "Dr. Ali Ahmad | 4120 | Yes\nDr. Siti Nur | 4892 | No"},
+                        {"key": "co_researchers_rows", "label": "C(vi) Other Researchers (Max 5 — Retrieve Name & Staff ID from UUM Experts)", "type": "textarea", "widget": "co_researchers_picker", "max_rows": 5, "placeholder": "Dr. Ali Ahmad | 4120 | Yes\nDr. Siti Nur | 4892 | No"},
                     ],
                 },
                 {
                     "title": "Section D: 3-Year Track Record (Grants & Publications)",
+                    "hint": "Auto-retrieved when you select the Project Leader from UUM Experts above (last 3 years). Verify Grant End Date & Status before downloading.",
+                    "expert_track_record": True,
                     "fields": [
                         {"key": "grant_track_rows", "label": "D(i) Research Projects (1 per line: Title | Grant | Role | Start | End | Status)", "type": "textarea", "placeholder": "Smart Campus NLP | FRGS | Ketua | 2024 | 2026 | Completed"},
                         {"key": "publication_rows", "label": "D(ii) Academic Publications (1 per line: Title | Journal/Book | Year)", "type": "textarea", "placeholder": "Bilingual RAG for Universities | IEEE Access | 2025"},
                     ],
                 },
                 {
-                    "title": "Section E: Detailed Research Project Proposal",
+                    "title": "Section E: Detailed Research Project Proposal, Flow & Gantt Chart",
+                    "hint": "All sections below populate Section E in the official form AND auto-compile into Enclosed Appendix A (Kertas Cadangan & Gantt Table) inside the same .docx.",
                     "fields": [
-                        {"key": "research_background", "label": "E(a) Research Background, Hypothesis / Questions & Literature Review", "type": "textarea", "placeholder": "Summarize research gap, problem statement, hypothesis, and key literature"},
-                        {"key": "research_objectives", "label": "E(b) Objective(s) of the Research (replaces template sample lines)", "type": "textarea", "placeholder": "i) To design...\nii) To develop...\niii) To evaluate..."},
-                        {"key": "research_methodology", "label": "E(c) Research Methodology, Milestones & Dates", "type": "textarea", "placeholder": "Phase 1 (M1-M3): Data collection... Phase 2 (M4-M8): Model development..."},
-                        {"key": "expected_results", "label": "E(d) Expected Results / Benefits, Publications & PG Students", "type": "textarea", "placeholder": "Expected novel framework, 2 Scopus articles, 1 MSc/PhD student"},
+                        {"key": "proposal_executive_summary", "label": "Executive Summary / Ringkasan Eksekutif (Appendix A)", "type": "textarea", "placeholder": "Concise 1-paragraph overview of the proposed research, novelty, and expected impact"},
+                        {"key": "research_background", "label": "E(a) Research Background, Hypothesis / Questions & Literature Review", "type": "textarea", "placeholder": "Summarize research gap, problem statement, hypothesis, and key literature", "required": True},
+                        {"key": "research_objectives", "label": "E(b) Objective(s) of the Research (replaces template sample lines)", "type": "textarea", "placeholder": "i) To design...\nii) To develop...\niii) To evaluate...", "required": True},
+                        {"key": "research_methodology", "label": "E(c) Research Methodology / Description of Methodology", "type": "textarea", "placeholder": "Describe research design, dataset/instruments, experimental evaluation, and validation metrics", "required": True},
+                        {"key": "proposal_flowchart", "label": "E(c) Flow Chart of Research Activities (1 stage per line — Appendix A)", "type": "textarea", "placeholder": "Stage 1: Problem Formulation & Systematic Literature Review\nStage 2: Data Collection & Pre-processing\nStage 3: Prototype Architecture & Model Development\nStage 4: Experimental Evaluation, Journal Submission & Final Report"},
+                        {"key": "gantt_milestones_rows", "label": "E(c) Milestone & Gantt Chart (1 per line: Activity | Deliverable | Q1-Q4 or M1-M12)", "type": "textarea", "placeholder": "Literature Review & Ethics Clearance | Review Matrix & Approved Protocol | Q1\nData Collection & System Design | Curated Dataset & Architecture Spec | Q1, Q2\nImplementation & Experiments | Working Prototype & Benchmark Results | Q2, Q3\nValidation, Scopus Manuscript & Closeout | Submitted Paper & Final Report | Q4"},
+                        {"key": "expected_results", "label": "E(d) Expected Results / Benefits, Publications & PG Students", "type": "textarea", "placeholder": "Novel framework/findings, 2 Scopus/WoS articles, potential applications, and 1 MSc/PhD student", "required": True},
+                        {"key": "proposal_references", "label": "Key Academic References / Rujukan Utama (Appendix A)", "type": "textarea", "placeholder": "[1] Author (2025). Title. Journal, Vol(Issue), pp.\n[2] Author (2024). Title. Conference Proceedings."},
                     ],
                 },
                 {
@@ -1172,7 +1268,17 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "vote_28000", "label": "Vote 28000 — Maintenance & Minor Repair / Baik Pulih", "type": "textarea", "placeholder": "e.g., Lab workstation maintenance = RM 500.00"},
                         {"key": "vote_29000", "label": "Vote 29000 — Other Services (Publication, Proofreading, Training)", "type": "textarea", "placeholder": "e.g., Scopus APC & proofreading = RM 2,500.00"},
                         {"key": "vote_35000", "label": "Vote 35000 — Accessories & Equipment / Aksesori & Peralatan", "type": "textarea", "placeholder": "e.g., External SSD / sensor kit = RM 1,200.00"},
-                        {"key": "requested_budget", "label": "TOTAL AMOUNT / JUMLAH BESAR (leave blank to auto-sum Votes)", "type": "text", "placeholder": "Auto-calculated from Votes above, or enter explicit RM total"},
+                        {"key": "requested_budget", "label": "TOTAL AMOUNT / JUMLAH BESAR (leave blank to auto-sum Votes)", "type": "text", "placeholder": "Auto-calculated from Votes above, or enter explicit RM total", "required": True},
+                    ],
+                },
+                {
+                    "title": "Section G: Project Leader Declaration & Complete Proposal Output",
+                    "hint": "Completes Section G (Akuan Ketua Projek) and combines the official RMC form + Appendix A (Full Proposal, Flow Chart, Gantt Table & Budget Summary) into a single .docx document.",
+                    "fields": [
+                        {"key": "declaration_accurate", "label": "Section G Accuracy Declaration / Perakuan Maklumat Benar", "type": "select", "options": ["", "Yes — Tick (√) Accurate Information Declaration", "No"], "required": True},
+                        {"key": "other_grants_details", "label": "Other Research Grants Applied For (Grant Name & Amount, if any)", "type": "textarea", "placeholder": "Leave blank if not submitted elsewhere; entering details automatically ticks the second declaration box"},
+                        {"key": "declaration_date", "label": "Declaration Date / Tarikh Akuan Ketua Projek", "type": "text", "placeholder": "e.g., 02/12/2026", "required": True},
+                        {"key": "include_full_appendix", "label": "Single-Document Output Mode", "type": "select", "options": ["", "Yes — Combine Form + Full Proposal & Gantt Appendix into Single .docx", "Form Only (Sections A–H)"]},
                     ],
                 },
             ],
@@ -1199,24 +1305,24 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                 {
                     "title": "Page 1 & Bahagian A: Principal Investigator, Grant & Candidate Core Details",
                     "fields": [
-                        {"key": "appointment_category", "label": "Appointment Type / Jenis Lantikan (Ticks Page 1 & Page 2)", "type": "select", "options": ["", "RA - Lantikan Baru / New Appointment", "GRA - Lantikan Baru / New Appointment", "RA - Pelanjutan / Extension", "GRA - Pelanjutan / Extension"]},
+                        {"key": "appointment_category", "label": "Appointment Type / Jenis Lantikan (Ticks Page 1 & Page 2)", "type": "select", "options": ["", "RA - Lantikan Baru / New Appointment", "GRA - Lantikan Baru / New Appointment", "RA - Pelanjutan / Extension", "GRA - Pelanjutan / Extension"], "required": True},
                         {"key": "checklist_ticks", "label": "Page 1 Senarai Semak Items Attached (e.g., 1,2,3,4,5 or 'all')", "type": "text", "placeholder": "e.g., 1,2,3,4,5"},
-                        {"key": "pi_name", "label": "Ketua Penyelidik / Principal Investigator (PI)", "type": "text", "placeholder": "Full name of Project Leader"},
-                        {"key": "staff_id", "label": "No. Staf Ketua Penyelidik", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
-                        {"key": "pi_email", "label": "Emel Ketua Penyelidik", "type": "text", "placeholder": "pi@uum.edu.my", "sensitive": True},
-                        {"key": "project_title", "label": "Tajuk Projek / Project Title", "type": "textarea", "placeholder": "Active registered project title"},
-                        {"key": "so_code", "label": "Kod S/O / S/O Code", "type": "text", "placeholder": "e.g., S/O 21XXX", "sensitive": True},
-                        {"key": "grant_type", "label": "Jenis Geran / Type of Grants", "type": "text", "placeholder": "e.g., FRGS / Geran Universiti"},
-                        {"key": "candidate_name", "label": "Nama RA/GRA / Name of RA/GRA", "type": "text", "placeholder": "Candidate full name"},
-                        {"key": "phone", "label": "No. Telefon Calon", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True},
-                        {"key": "email", "label": "Emel Calon", "type": "text", "placeholder": "student@ahsgs.uum.edu.my", "sensitive": True},
-                        {"key": "school", "label": "Pusat Pengajian / School", "type": "text", "placeholder": "e.g., SOC / OYAGSB / AHSGS"},
-                        {"key": "ic_no", "label": "No. IC / Passport Calon", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
+                        {"key": "pi_name", "label": "Ketua Penyelidik / Principal Investigator (PI)", "type": "text", "placeholder": "Auto-filled from UUM Experts above, or type full name", "expert_lookup": "rmc008_pi", "required": True},
+                        {"key": "staff_id", "label": "No. Staf Ketua Penyelidik / Staff ID", "type": "text", "placeholder": "Auto-filled (or type Staff ID & press Enter)", "sensitive": True, "required": True},
+                        {"key": "pi_email", "label": "Emel Ketua Penyelidik", "type": "text", "placeholder": "pi@uum.edu.my", "sensitive": True, "required": True},
+                        {"key": "project_title", "label": "Tajuk Projek / Project Title", "type": "textarea", "placeholder": "Active registered project title", "required": True},
+                        {"key": "so_code", "label": "Kod S/O / S/O Code", "type": "text", "placeholder": "e.g., S/O 21XXX", "sensitive": True, "required": True},
+                        {"key": "grant_type", "label": "Jenis Geran / Type of Grants", "type": "text", "placeholder": "e.g., FRGS / Geran Universiti", "required": True},
+                        {"key": "candidate_name", "label": "Nama RA/GRA / Name of RA/GRA", "type": "text", "placeholder": "Candidate full name", "required": True},
+                        {"key": "phone", "label": "No. Telefon Calon", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
+                        {"key": "email", "label": "Emel Calon", "type": "text", "placeholder": "student@ahsgs.uum.edu.my", "sensitive": True, "required": True},
+                        {"key": "school", "label": "Pusat Pengajian / School", "type": "text", "placeholder": "e.g., SOC / OYAGSB / AHSGS", "required": True},
+                        {"key": "ic_no", "label": "No. IC / Passport Calon", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "bank_account", "label": "No. Akaun & Bank (Ringkasan Bahagian A)", "type": "text", "placeholder": "e.g., 1234567890 (Bank Islam)", "sensitive": True},
-                        {"key": "qualification", "label": "Sijil Kelayakan Tertinggi (SPM/Diploma/Ijazah/Master/PhD)", "type": "select", "options": ["", "Ijazah Sarjana Muda / Bachelor's Degree", "Sarjana / Master's Degree", "PhD / Doktor Falsafah", "Diploma / SPM"]},
-                        {"key": "appointment_from", "label": "Tempoh Dari / Start Date", "type": "text", "placeholder": "e.g., 01/02/2027"},
-                        {"key": "appointment_to", "label": "Tempoh Hingga / End Date", "type": "text", "placeholder": "e.g., 31/01/2028"},
-                        {"key": "allowance_rate", "label": "Bayaran / Payment Rate (RM)", "type": "text", "placeholder": "e.g., RM 1,800.00 sebulan"},
+                        {"key": "qualification", "label": "Sijil Kelayakan Tertinggi (SPM/Diploma/Ijazah/Master/PhD)", "type": "select", "options": ["", "Ijazah Sarjana Muda / Bachelor's Degree", "Sarjana / Master's Degree", "PhD / Doktor Falsafah", "Diploma / SPM"], "required": True},
+                        {"key": "appointment_from", "label": "Tempoh Dari / Start Date", "type": "text", "placeholder": "e.g., 01/02/2027", "required": True},
+                        {"key": "appointment_to", "label": "Tempoh Hingga / End Date", "type": "text", "placeholder": "e.g., 31/01/2028", "required": True},
+                        {"key": "allowance_rate", "label": "Bayaran / Payment Rate (RM)", "type": "text", "placeholder": "e.g., RM 1,800.00 sebulan", "required": True},
                     ],
                 },
                 {
@@ -1284,15 +1390,15 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                 {
                     "title": "Maklumat Akaun Bank Individu (Bendahari UUM)",
                     "fields": [
-                        {"key": "bank_form_date", "label": "Tarikh / Date", "type": "text", "placeholder": "e.g., 24/11/2026"},
-                        {"key": "bank_holder_name", "label": "Nama Penuh / Full Name", "type": "text", "placeholder": "Full name as per IC / Bank Account"},
-                        {"key": "bank_ic_no", "label": "No. Kad Pengenalan / IC No.", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
-                        {"key": "bank_phone", "label": "No. Telefon / Phone No.", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True},
-                        {"key": "bank_account_no", "label": "No. Akaun Bank / Bank Account Number", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
-                        {"key": "bank_name_branch", "label": "Nama Bank / Cawangan", "type": "text", "placeholder": "e.g., Maybank / Bank Islam Cawangan Sintok", "sensitive": True},
+                        {"key": "bank_form_date", "label": "Tarikh / Date", "type": "text", "placeholder": "e.g., 24/11/2026", "required": True},
+                        {"key": "bank_holder_name", "label": "Nama Penuh / Full Name", "type": "text", "placeholder": "Full name as per IC / Bank Account", "required": True},
+                        {"key": "bank_ic_no", "label": "No. Kad Pengenalan / IC No.", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
+                        {"key": "bank_phone", "label": "No. Telefon / Phone No.", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
+                        {"key": "bank_account_no", "label": "No. Akaun Bank / Bank Account Number", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
+                        {"key": "bank_name_branch", "label": "Nama Bank / Cawangan", "type": "text", "placeholder": "e.g., Maybank / Bank Islam Cawangan Sintok", "sensitive": True, "required": True},
                         {"key": "bank_address", "label": "Alamat Bank / Bank Address", "type": "textarea", "placeholder": "Branch street address, postcode, state"},
                         {"key": "bank_applicant_address", "label": "Alamat Pemohon / Applicant Address", "type": "textarea", "placeholder": "Correspondence address"},
-                        {"key": "bank_email", "label": "Emel / Email", "type": "text", "placeholder": "name@uum.edu.my", "sensitive": True},
+                        {"key": "bank_email", "label": "Emel / Email", "type": "text", "placeholder": "name@uum.edu.my", "sensitive": True, "required": True},
                     ],
                 },
             ],
@@ -1319,19 +1425,19 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                 {
                     "title": "Maklumat Projek Penyelidikan (RaIIS)",
                     "fields": [
-                        {"key": "pi_name", "label": "Nama Penyelidik / Principal Investigator", "type": "text", "placeholder": "Full name"},
-                        {"key": "staff_id", "label": "No. Pekerja / Staff ID", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
-                        {"key": "phone", "label": "No. Telefon Bimbit", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True},
-                        {"key": "email", "label": "E-mel Rasmi", "type": "text", "placeholder": "name@uum.edu.my", "sensitive": True},
-                        {"key": "project_title", "label": "Tajuk Penyelidikan / Research Title", "type": "textarea", "placeholder": "Approved grant project title"},
-                        {"key": "research_type", "label": "Jenis Penyelidikan", "type": "select", "options": ["", "Fundamental", "Applied"]},
-                        {"key": "grant_scheme", "label": "Geran / Grant Scheme", "type": "text", "placeholder": "e.g., FRGS KPT / Geran Universiti / Industry"},
-                        {"key": "approved_amount", "label": "Jumlah Peruntukan (RM)", "type": "text", "placeholder": "e.g., RM 50,000.00"},
-                        {"key": "duration_months", "label": "Tempoh (Bulan)", "type": "text", "placeholder": "e.g., 24"},
-                        {"key": "start_date", "label": "Tarikh Mula", "type": "text", "placeholder": "e.g., 01/03/2027"},
-                        {"key": "end_date", "label": "Tarikh Jangka Tamat", "type": "text", "placeholder": "e.g., 28/02/2029"},
-                        {"key": "research_category", "label": "Kategori Penyelidikan (i)", "type": "select", "options": ["", "S&T", "Non S&T"]},
-                        {"key": "niche_area", "label": "Niche Area (Pilih SATU)", "type": "select", "options": ["", "Leadership & Institutional Building", "Creative & Media Management", "Law & Governance", "Smart Digital Opportunities", "Business Innovation & Entrepreneurship", "Economic & Financial Analysis and Policy", "International Relations, Security & Regional Cooperation", "Community Development & Socio-Cultural"]},
+                        {"key": "pi_name", "label": "Nama Penyelidik / Principal Investigator", "type": "text", "placeholder": "Auto-filled from UUM Experts above, or type full name", "expert_lookup": "rmc001_pi", "required": True},
+                        {"key": "staff_id", "label": "No. Pekerja / Staff ID", "type": "text", "placeholder": "Auto-filled (or type Staff ID & press Enter)", "sensitive": True, "required": True},
+                        {"key": "phone", "label": "No. Telefon Bimbit", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
+                        {"key": "email", "label": "E-mel Rasmi", "type": "text", "placeholder": "name@uum.edu.my", "sensitive": True, "required": True},
+                        {"key": "project_title", "label": "Tajuk Penyelidikan / Research Title", "type": "textarea", "placeholder": "Approved grant project title", "required": True},
+                        {"key": "research_type", "label": "Jenis Penyelidikan", "type": "select", "options": ["", "Fundamental", "Applied"], "required": True},
+                        {"key": "grant_scheme", "label": "Geran / Grant Scheme", "type": "text", "placeholder": "e.g., FRGS KPT / Geran Universiti / Industry", "required": True},
+                        {"key": "approved_amount", "label": "Jumlah Peruntukan (RM)", "type": "text", "placeholder": "e.g., RM 50,000.00", "required": True},
+                        {"key": "duration_months", "label": "Tempoh (Bulan)", "type": "text", "placeholder": "e.g., 24", "required": True},
+                        {"key": "start_date", "label": "Tarikh Mula", "type": "text", "placeholder": "e.g., 01/03/2027", "required": True},
+                        {"key": "end_date", "label": "Tarikh Jangka Tamat", "type": "text", "placeholder": "e.g., 28/02/2029", "required": True},
+                        {"key": "research_category", "label": "Kategori Penyelidikan (i)", "type": "select", "options": ["", "S&T", "Non S&T"], "required": True},
+                        {"key": "niche_area", "label": "Niche Area (Pilih SATU)", "type": "select", "options": ["", "Leadership & Institutional Building", "Creative & Media Management", "Law & Governance", "Smart Digital Opportunities", "Business Innovation & Entrepreneurship", "Economic & Financial Analysis and Policy", "International Relations, Security & Regional Cooperation", "Community Development & Socio-Cultural"], "required": True},
                     ],
                 },
             ],
@@ -1372,15 +1478,15 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                 {
                     "title": "Student & Minor Change Information (HEA-M05)",
                     "fields": [
-                        {"key": "student_name", "label": "Name / Nama Pelajar", "type": "text", "placeholder": "Full name as per Matric Card"},
-                        {"key": "phone", "label": "Phone No / No. Telefon", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True},
-                        {"key": "matric_no", "label": "Matric No / No. Matrik", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True},
-                        {"key": "email", "label": "e-mail", "type": "text", "placeholder": "student@student.uum.edu.my", "sensitive": True},
-                        {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., SOC — B.Sc. IT (Hons)"},
-                        {"key": "intake_session", "label": "Intake session / Sesi Kemasukan", "type": "text", "placeholder": "e.g., A261 (2026/2027)"},
-                        {"key": "current_minor", "label": "Current Minor", "type": "text", "placeholder": "Current registered minor"},
-                        {"key": "target_minor", "label": "New Minor", "type": "text", "placeholder": "e.g., Minor in Entrepreneurship"},
-                        {"key": "reason", "label": "Reason of exchange", "type": "textarea", "placeholder": "Briefly state reason for changing minor"},
+                        {"key": "student_name", "label": "Name / Nama Pelajar", "type": "text", "placeholder": "Full name as per Matric Card", "required": True},
+                        {"key": "phone", "label": "Phone No / No. Telefon", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
+                        {"key": "matric_no", "label": "Matric No / No. Matrik", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
+                        {"key": "email", "label": "e-mail", "type": "text", "placeholder": "student@student.uum.edu.my", "sensitive": True, "required": True},
+                        {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., SOC — B.Sc. IT (Hons)", "required": True},
+                        {"key": "intake_session", "label": "Intake session / Sesi Kemasukan", "type": "text", "placeholder": "e.g., A261 (2026/2027)", "required": True},
+                        {"key": "current_minor", "label": "Current Minor", "type": "text", "placeholder": "Current registered minor", "required": True},
+                        {"key": "target_minor", "label": "New Minor", "type": "text", "placeholder": "e.g., Minor in Entrepreneurship", "required": True},
+                        {"key": "reason", "label": "Reason of exchange", "type": "textarea", "placeholder": "Briefly state reason for changing minor", "required": True},
                     ],
                 },
             ],
@@ -1426,6 +1532,21 @@ def _match_curated_key(doc_id: str, code: str, title: str) -> str | None:
     return None
 
 
+_GRANT_PACKAGE_FORMS: list[dict[str, str]] = [
+    {"doc_id": "FORM-RMC-073", "code": "RMC-APP-GU", "label": "University Grant Application"},
+    {"doc_id": "FORM-RMC-069", "code": "RMC 001", "label": "RaIIS Project Registration"},
+    {"doc_id": "FORM-RMC-060", "code": "RMC 008", "label": "RA / GRA Appointment"},
+    {"doc_id": "FORM-BEN-036", "code": "BEN-EFT-IND", "label": "Bank Account (Individual)"},
+]
+
+
+def _related_forms_for(doc_id: str) -> list[dict[str, Any]]:
+    did = doc_id.strip().upper()
+    if did not in {f["doc_id"] for f in _GRANT_PACKAGE_FORMS}:
+        return []
+    return [dict(f, current=f["doc_id"] == did) for f in _GRANT_PACKAGE_FORMS]
+
+
 def get_form_template_schema(
     doc_meta: dict[str, Any],
     sections: list[dict[str, Any]] | None = None,
@@ -1460,6 +1581,7 @@ def get_form_template_schema(
             "steps": base["steps"],
             "checklist": base["checklist"],
             "sections": curated_sections,
+            "related_forms": _related_forms_for(doc_id),
         }
 
     # Dynamic MS Word MCP schema synthesis for any other .docx file present on disk
@@ -1496,6 +1618,7 @@ def get_form_template_schema(
             "Verification & Approval from Supervisor / Head of Department / Dean",
         ],
         "sections": dynamic_sections,
+        "related_forms": [],
     }
 
 
@@ -1596,13 +1719,317 @@ def propagate_shared_form_values(
         vals["_empty_line"] = ""
 
     elif did == "FORM-RMC-073":
-        # Safe Budget Auto-Sum when user filled Votes 11000-35000 and left requested_budget blank
+        # 1. Safe Budget Auto-Sum when user filled Votes 11000-35000 and left requested_budget blank
         if not vals.get("requested_budget"):
             auto_total = compute_budget_total(vals)
             if auto_total:
                 _fill_default("requested_budget", auto_total)
 
+        # 2. Section G Declaration defaults (auto-tick Accuracy when generating a filled proposal unless explicitly "No")
+        if vals.get("declaration_accurate", "").lower() == "no":
+            vals["declaration_accurate"] = ""
+        elif not vals.get("declaration_accurate") and any(
+            vals.get(k) for k in ("project_title", "leader_name", "research_background", "requested_budget")
+        ):
+            _fill_default("declaration_accurate", "Yes — Tick (√) Accurate Information Declaration")
+
+        if vals.get("other_grants_details"):
+            vals["_other_grants_tick"] = "Yes"
+
+        # 3. Section E cross-references to Enclosed Appendix A when combined output mode is active
+        appendix_enabled = vals.get("include_full_appendix", "") != "Form Only (Sections A–H)"
+        if appendix_enabled:
+            if vals.get("proposal_flowchart"):
+                _fill_default("_flowchart_ref", "Enclosed in Appendix A / Dilampirkan di Lampiran A")
+            if vals.get("gantt_milestones_rows"):
+                _fill_default("_gantt_ref", "Enclosed in Appendix A / Dilampirkan di Lampiran A")
+                gantt_items = parse_gantt_milestones(vals["gantt_milestones_rows"])
+                if gantt_items:
+                    compact_lines = [
+                        f"{it['no']}. {it['activity']}"
+                        + (f" — {it['deliverable']}" if it["deliverable"] else "")
+                        + (f" ({it['timeline']})" if it["timeline"] else "")
+                        for it in gantt_items
+                    ]
+                    _fill_default("_milestones_inline", "\n".join(compact_lines))
+
     return vals, auto_keys
+
+
+def _collect_grant_vote_rows(values: dict[str, str]) -> list[tuple[str, str, str]]:
+    """Build `(vote_label, detail_text, formatted_subtotal)` rows for non-empty Grant Budget Votes."""
+    rows: list[tuple[str, str, str]] = []
+    for key in _GRANT_VOTE_KEYS:
+        detail = str(values.get(key) or "").strip()
+        if not detail:
+            continue
+        sub = extract_vote_subtotal(detail)
+        sub_str = f"RM {sub:,.2f}" if sub is not None else "-"
+        rows.append((_GRANT_VOTE_LABELS.get(key, key), detail, sub_str))
+    return rows
+
+
+def _parse_pipe_table_rows(raw_val: str, expected_cols: int) -> list[list[str]]:
+    """Parse newline + pipe-delimited form textareas into uniform row lists for unified preview."""
+    rows: list[list[str]] = []
+    for line in str(raw_val or "").splitlines():
+        cleaned = line.strip()
+        if not cleaned:
+            continue
+        parts = [p.strip() for p in cleaned.split("|")]
+        while len(parts) < expected_cols:
+            parts.append("")
+        rows.append(parts[:expected_cols])
+    return rows
+
+
+PLACEHOLDER_VALUE_RE = re.compile(
+    r"(?:\b(?:xxx+|tbd|todo|fixme|lorem\s+ipsum)\b"
+    r"|\[\s*(?:insert|fill|tbd|todo|xxx+|enter|replace)[^\]]*\]"
+    r"|(?<!\w)(?:\.{5,}|_{4,})(?!\w))",
+    re.IGNORECASE,
+)
+
+
+def find_placeholder_match(value: str) -> str:
+    """Return the matched placeholder snippet if a field contains an unfilled marker, else ''."""
+    cleaned = str(value or "").strip()
+    if not cleaned:
+        return ""
+    match = PLACEHOLDER_VALUE_RE.search(cleaned)
+    return match.group(0) if match else ""
+
+
+def _is_field_required(field: dict[str, Any], resolved: dict[str, str]) -> bool:
+    if bool(field.get("required")):
+        return True
+    cond = field.get("required_if")
+    if not isinstance(cond, dict):
+        return False
+    dep_key = str(cond.get("key") or "")
+    if not dep_key:
+        return False
+    dep_val = str(resolved.get(dep_key) or "").strip()
+    in_list = cond.get("in")
+    if isinstance(in_list, list):
+        return dep_val in [str(x).strip() for x in in_list]
+    not_in_list = cond.get("not_in")
+    if isinstance(not_in_list, list):
+        return dep_val not in [str(x).strip() for x in not_in_list]
+    return False
+
+
+def validate_form_values(
+    doc_id: str,
+    schema: dict[str, Any],
+    field_values: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Evaluate completion progress, missing mandatory fields, and placeholder warnings."""
+    did = (doc_id or "").strip().upper()
+    resolved, _auto = propagate_shared_form_values(did, field_values)
+
+    required_total = 0
+    required_filled = 0
+    optional_total = 0
+    optional_filled = 0
+    total_fields = 0
+    total_filled = 0
+    missing_required: list[dict[str, Any]] = []
+    placeholder_warnings: list[dict[str, Any]] = []
+    sections_summary: list[dict[str, Any]] = []
+
+    for sec_idx, sec in enumerate(schema.get("sections", [])):
+        sec_title = str(sec.get("title") or f"Section {sec_idx + 1}")
+        sec_req_total = 0
+        sec_req_filled = 0
+        sec_filled = 0
+        sec_total = 0
+        sec_warnings = 0
+
+        for fld in sec.get("fields", []):
+            key = str(fld.get("key") or "")
+            if not key:
+                continue
+            label = str(fld.get("label") or key)
+            val = str(resolved.get(key) or "").strip()
+            is_req = _is_field_required(fld, resolved)
+            matched = find_placeholder_match(val) if val else ""
+
+            total_fields += 1
+            sec_total += 1
+            if val:
+                total_filled += 1
+                sec_filled += 1
+            if matched:
+                sec_warnings += 1
+                placeholder_warnings.append(
+                    {
+                        "key": key,
+                        "label": label,
+                        "section_index": sec_idx,
+                        "section_title": sec_title,
+                        "matched": matched,
+                    }
+                )
+
+            if is_req:
+                required_total += 1
+                sec_req_total += 1
+                if val and not matched:
+                    required_filled += 1
+                    sec_req_filled += 1
+                elif not val:
+                    missing_required.append(
+                        {
+                            "key": key,
+                            "label": label,
+                            "section_index": sec_idx,
+                            "section_title": sec_title,
+                        }
+                    )
+            else:
+                optional_total += 1
+                if val:
+                    optional_filled += 1
+
+        if sec_req_total > 0:
+            if sec_req_filled == sec_req_total and sec_warnings == 0:
+                sec_status = "complete"
+            elif sec_filled > 0 or sec_warnings > 0:
+                sec_status = "in_progress"
+            else:
+                sec_status = "empty"
+        else:
+            if sec_filled > 0 and sec_warnings == 0:
+                sec_status = "complete"
+            elif sec_filled > 0 or sec_warnings > 0:
+                sec_status = "in_progress"
+            else:
+                sec_status = "empty"
+
+        sections_summary.append(
+            {
+                "index": sec_idx,
+                "title": sec_title,
+                "status": sec_status,
+                "req_filled": sec_req_filled,
+                "req_total": sec_req_total,
+                "filled": sec_filled,
+                "total": sec_total,
+                "warning_count": sec_warnings,
+            }
+        )
+
+    if required_total > 0:
+        completion_pct = round((required_filled / required_total) * 100)
+    elif total_fields > 0:
+        completion_pct = round((total_filled / total_fields) * 100)
+    else:
+        completion_pct = 100
+
+    return {
+        "ready": len(missing_required) == 0 and len(placeholder_warnings) == 0,
+        "completion_pct": completion_pct,
+        "required_filled": required_filled,
+        "required_total": required_total,
+        "optional_filled": optional_filled,
+        "optional_total": optional_total,
+        "total_filled": total_filled,
+        "total_fields": total_fields,
+        "missing_required": missing_required,
+        "placeholder_warnings": placeholder_warnings,
+        "sections": sections_summary,
+    }
+
+
+def build_complete_proposal_preview(
+    doc_id: str,
+    schema: dict[str, Any],
+    field_values: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """
+    Build a unified, UI-agnostic complete document model combining all filled & auto-propagated
+    sections, structured tables (Co-Researchers, 3-Year Track Record, Gantt Chart, Budget Votes),
+    and Appendix A status so the web workspace renders one complete inspectable proposal document.
+    """
+    did = (doc_id or "").strip().upper()
+    resolved, auto_propagated = propagate_shared_form_values(did, field_values)
+    validation = validate_form_values(did, schema, resolved)
+
+    sections_out: list[dict[str, Any]] = []
+    total_fields = 0
+    filled_count = 0
+    for sec in schema.get("sections", []):
+        sec_fields_out: list[dict[str, Any]] = []
+        for fld in sec.get("fields", []):
+            key = str(fld.get("key") or "")
+            if not key:
+                continue
+            total_fields += 1
+            val = str(resolved.get(key) or "").strip()
+            if val:
+                filled_count += 1
+            sec_fields_out.append(
+                {
+                    "key": key,
+                    "label": str(fld.get("label") or key),
+                    "value": val,
+                    "type": str(fld.get("type") or "text"),
+                    "auto_propagated": key in auto_propagated,
+                }
+            )
+        sections_out.append(
+            {
+                "title": str(sec.get("title") or "Section"),
+                "filled_count": sum(1 for f in sec_fields_out if f["value"]),
+                "total_count": len(sec_fields_out),
+                "fields": sec_fields_out,
+            }
+        )
+
+    vote_rows = _collect_grant_vote_rows(resolved) if did == "FORM-RMC-073" else []
+    gantt_items = parse_gantt_milestones(resolved.get("gantt_milestones_rows", "")) if did == "FORM-RMC-073" else []
+    co_researchers = _parse_pipe_table_rows(resolved.get("co_researchers_rows", ""), 3) if did == "FORM-RMC-073" else []
+    grant_track = _parse_pipe_table_rows(resolved.get("grant_track_rows", ""), 6) if did == "FORM-RMC-073" else []
+    publications = _parse_pipe_table_rows(resolved.get("publication_rows", ""), 3) if did == "FORM-RMC-073" else []
+
+    appendix_included = did == "FORM-RMC-073" and resolved.get("include_full_appendix", "") != "Form Only (Sections A–H)"
+
+    return {
+        "doc_id": did,
+        "form_code": str(schema.get("form_code") or did),
+        "title": str(schema.get("title") or did),
+        "subtitle": str(schema.get("subtitle") or ""),
+        "department": str(schema.get("department") or "Universiti Utara Malaysia"),
+        "is_grant_proposal": did == "FORM-RMC-073",
+        "appendix_included": appendix_included,
+        "filled_count": filled_count,
+        "total_fields": total_fields,
+        "auto_propagated": auto_propagated,
+        "requested_budget": str(resolved.get("requested_budget") or ""),
+        "sections": sections_out,
+        "tables": {
+            "co_researchers": [
+                {"no": i, "name": r[0], "staff_id": r[1], "next_leader": r[2]}
+                for i, r in enumerate(co_researchers, start=1)
+            ],
+            "grant_track": [
+                {"no": i, "title": r[0], "grant": r[1], "role": r[2], "start": r[3], "end": r[4], "status": r[5]}
+                for i, r in enumerate(grant_track, start=1)
+            ],
+            "publications": [
+                {"no": i, "title": r[0], "venue": r[1], "year": r[2]}
+                for i, r in enumerate(publications, start=1)
+            ],
+            "gantt_milestones": gantt_items,
+            "budget_votes": [
+                {"vote": v_lbl, "details": v_det, "subtotal": v_sub}
+                for v_lbl, v_det, v_sub in vote_rows
+            ],
+        },
+        "resolved_values": resolved,
+        "validation": validation,
+    }
 
 
 def fill_official_docx(
@@ -1631,6 +2058,17 @@ def fill_official_docx(
 
     root, ns_pairs, root_attrs = parse_docx_xml(orig_doc_xml)
     exec_report = apply_mapping_specs(root, mapping, resolved_values)
+
+    if did in ("FORM-BEN-036", "FORM-RMC-060"):
+        compact_bank_account_individu_layout(root, resolved_values)
+    if did == "FORM-RMC-060":
+        compact_rmc008_coi_layout(root)
+
+    appendix_appended = False
+    if did == "FORM-RMC-073" and resolved_values.get("include_full_appendix", "") != "Form Only (Sections A–H)":
+        vote_rows = _collect_grant_vote_rows(resolved_values)
+        appendix_appended = append_proposal_appendix_to_docx(root, resolved_values, vote_rows)
+
     new_doc_xml = serialize_docx_xml(root, ns_pairs, root_attrs)
     filled_bytes = rebuild_docx_zip(original_path, new_doc_xml)
 
@@ -1639,6 +2077,7 @@ def fill_official_docx(
         "skipped": exec_report["skipped"],
         "auto_propagated": auto_propagated,
         "fill_mode": fill_mode,
+        "appendix_appended": appendix_appended,
     }
     return filled_bytes, report
 
@@ -1694,10 +2133,62 @@ def _verify_sensitive_value_in_context(val: str, context_text: str) -> bool:
     if v.lower() in ctx_low:
         return True
     digits = re.sub(r"\D+", "", v)
+    if 1 <= len(digits) <= 10 and re.search(rf"(?<!\d)0*{re.escape(digits)}(?!\d)", context_text or ""):
+        return True
     ctx_digits = re.sub(r"\D+", "", context_text or "")
     if len(digits) >= 5 and digits in ctx_digits:
         return True
     return False
+
+
+_EXPLICIT_STAFF_ID_RE = re.compile(
+    r"(?:staff\s*id|id\s*staf|no\.?\s*per(?:kerja|\.?)|no\.?\s*staf|nopkj)\s*[:=#-]?\s*(\d{1,10})\b",
+    re.IGNORECASE,
+)
+_EXPLICIT_UUM_EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)*uum\.edu\.my)\b", re.IGNORECASE)
+_EXPLICIT_IC_RE = re.compile(r"\b(\d{6}-\d{2}-\d{4})\b")
+_EXPLICIT_OFFICE_PHONE_RE = re.compile(r"\b(04-?928\d{4})\b")
+_EXPLICIT_MOBILE_PHONE_RE = re.compile(r"\b(01\d-?\d{7,8})\b")
+
+
+def _extract_explicit_fields_regex(field_by_key: dict[str, dict[str, Any]], context_text: str) -> dict[str, str]:
+    """Deterministically extract explicit labeled identifiers (Staff ID, UUM email, phone, IC)."""
+    out: dict[str, str] = {}
+    sid_m = _EXPLICIT_STAFF_ID_RE.search(context_text)
+    if sid_m:
+        sid_val = sid_m.group(1).strip()
+        if "staff_id" in field_by_key:
+            out["staff_id"] = sid_val
+        else:
+            for k, fld in field_by_key.items():
+                if fld.get("staff_id_lookup"):
+                    out[k] = sid_val
+                    break
+
+    email_m = _EXPLICIT_UUM_EMAIL_RE.search(context_text)
+    if email_m:
+        em = email_m.group(1).strip()
+        if "email" in field_by_key:
+            out["email"] = em
+        elif "pi_email" in field_by_key:
+            out["pi_email"] = em
+
+    ic_m = _EXPLICIT_IC_RE.search(context_text)
+    if ic_m:
+        if "ic_no" in field_by_key:
+            out["ic_no"] = ic_m.group(1)
+        elif "bank_ic_no" in field_by_key:
+            out["bank_ic_no"] = ic_m.group(1)
+
+    off_m = _EXPLICIT_OFFICE_PHONE_RE.search(context_text)
+    if off_m and "office_phone" in field_by_key:
+        out["office_phone"] = off_m.group(1)
+
+    mob_m = _EXPLICIT_MOBILE_PHONE_RE.search(context_text)
+    if mob_m and "phone" in field_by_key:
+        out["phone"] = mob_m.group(1)
+
+    return out
 
 
 def _parse_json_object(raw_text: str) -> dict[str, Any]:
@@ -1787,8 +2278,10 @@ def autofill_form_fields(
     context_text: str,
 ) -> dict[str, str]:
     """Safely map user chat/CV/proposal notes into form fields without ever inventing personal/financial IDs."""
+    from src.uum_experts import extract_staff_id_token, resolve_uum_expert_identity
+
     ctx = (context_text or "").strip()
-    if not ctx or (not ai_provider.gemini_key and not ai_provider.groq_key):
+    if not ctx:
         return {}
 
     all_fields: list[dict[str, Any]] = []
@@ -1798,53 +2291,89 @@ def autofill_form_fields(
     if not all_fields:
         return {}
 
-    field_specs = []
-    for fld in all_fields:
-        spec = f'- "{fld["key"]}": {fld["label"]}'
-        if fld.get("options"):
-            non_empty_opts = [o for o in fld["options"] if o]
-            spec += f" (Allowed options: {non_empty_opts})"
-        if _is_sensitive_field(fld):
-            spec += ' [SENSITIVE: MUST return "" unless explicitly stated verbatim in USER NOTES]'
-        field_specs.append(spec)
-
-    sys_prompt = (
-        "You extract and draft form field values for an official Universiti Utara Malaysia (UUM) MS Word form.\n"
-        "CRITICAL SAFETY RULES:\n"
-        "1. NEVER invent, guess, or placeholder-fill personal or financial identifiers (IC No., Passport, Staff ID, Matric No., Phone, Email, Bank Account, S/O Code). "
-        'Leave them as "" unless the exact value is explicitly written in the USER NOTES.\n'
-        "2. For descriptive/research/proposal/budget textareas, draft concise, professional academic content grounded strictly in USER NOTES.\n"
-        "3. For multi-row pipe-delimited fields (e.g., co_researchers_rows, grant_track_rows, publication_rows, cv_education_rows), format 1 row per line using ' | ' between columns.\n"
-        '4. If a field has Allowed options, pick the closest exact option string or "".\n'
-        "5. Output ONLY a valid JSON object mapping field keys to string values."
-    )
-    user_prompt = (
-        f"Form: {schema.get('title')} ({schema.get('form_code')})\n"
-        f"Fields:\n" + "\n".join(field_specs) + "\n\n"
-        f"USER NOTES / CV / PROPOSAL CONTEXT:\n{ctx}\n\n"
-        "Return JSON object:"
-    )
-
-    raw_json = _call_autofill_llm(ai_provider, sys_prompt, user_prompt)
-    parsed = _parse_json_object(raw_json)
-    if not parsed:
-        return {}
-
-    safe_out: dict[str, str] = {}
     field_by_key = {str(f["key"]): f for f in all_fields}
-    for k, raw_v in parsed.items():
-        if k not in field_by_key or raw_v is None:
-            continue
-        val_str = clean_xml_text(str(raw_v)).strip()
-        if not val_str:
-            continue
-        fld = field_by_key[k]
-        if _is_sensitive_field(fld) and not _verify_sensitive_value_in_context(val_str, ctx):
-            continue
-        allowed_opts = fld.get("options")
-        if isinstance(allowed_opts, list) and val_str not in allowed_opts:
-            continue
-        safe_out[k] = val_str[:3000]
+    safe_out: dict[str, str] = _extract_explicit_fields_regex(field_by_key, ctx)
+
+    if ai_provider.gemini_key or ai_provider.groq_key:
+        field_specs = []
+        for fld in all_fields:
+            spec = f'- "{fld["key"]}": {fld["label"]}'
+            if fld.get("options"):
+                non_empty_opts = [o for o in fld["options"] if o]
+                spec += f" (Allowed options: {non_empty_opts})"
+            if _is_sensitive_field(fld):
+                spec += ' [SENSITIVE: MUST return "" unless explicitly stated verbatim in USER NOTES]'
+            field_specs.append(spec)
+
+        sys_prompt = (
+            "You extract and draft form field values for an official Universiti Utara Malaysia (UUM) MS Word form.\n"
+            "CRITICAL SAFETY RULES:\n"
+            "1. NEVER invent, guess, or placeholder-fill personal or financial identifiers (IC No., Passport, Staff ID, Matric No., Phone, Email, Bank Account, S/O Code). "
+            'Leave them as "" unless the exact value is explicitly written in the USER NOTES.\n'
+            "2. For descriptive/research/proposal/budget textareas, draft concise, professional academic content grounded strictly in USER NOTES.\n"
+            "3. For multi-row pipe-delimited fields (e.g., co_researchers_rows, grant_track_rows, publication_rows, cv_education_rows), format 1 row per line using ' | ' between columns.\n"
+            '4. If a field has Allowed options, pick the closest exact option string or "".\n'
+            "5. Output ONLY a valid JSON object mapping field keys to string values."
+        )
+        user_prompt = (
+            f"Form: {schema.get('title')} ({schema.get('form_code')})\n"
+            f"Fields:\n" + "\n".join(field_specs) + "\n\n"
+            f"USER NOTES / CV / PROPOSAL CONTEXT:\n{ctx}\n\n"
+            "Return JSON object:"
+        )
+
+        raw_json = _call_autofill_llm(ai_provider, sys_prompt, user_prompt)
+        parsed = _parse_json_object(raw_json)
+        for k, raw_v in parsed.items():
+            if k not in field_by_key or raw_v is None:
+                continue
+            val_str = clean_xml_text(str(raw_v)).strip()
+            if not val_str:
+                continue
+            fld = field_by_key[k]
+            if _is_sensitive_field(fld) and not _verify_sensitive_value_in_context(val_str, ctx):
+                continue
+            allowed_opts = fld.get("options")
+            if isinstance(allowed_opts, list) and val_str not in allowed_opts:
+                continue
+            if k == "staff_id" or fld.get("staff_id_lookup"):
+                norm_sid = extract_staff_id_token(val_str)
+                if norm_sid:
+                    val_str = norm_sid
+            safe_out[k] = val_str[:3000]
+
+    # Enrich missing Staff ID and lecturer metadata from UUM Experts when unambiguous
+    has_researcher_fields = any(k in field_by_key for k in ("staff_id", "leader_name", "pi_name"))
+    if has_researcher_fields:
+        cand_sid = safe_out.get("staff_id", "")
+        cand_email = safe_out.get("email") or safe_out.get("pi_email") or ""
+        cand_name = safe_out.get("leader_name") or safe_out.get("pi_name") or ""
+        if cand_sid or cand_email or cand_name:
+            prof = resolve_uum_expert_identity(staff_id=cand_sid, email=cand_email, name=cand_name)
+            if prof and isinstance(prof.get("form_values"), dict):
+                fv = prof["form_values"]
+                for k in (
+                    "staff_id",
+                    "leader_name",
+                    "pi_name",
+                    "school",
+                    "position",
+                    "office_phone",
+                    "email",
+                    "pi_email",
+                    "grant_track_rows",
+                    "publication_rows",
+                ):
+                    if k not in field_by_key or safe_out.get(k):
+                        continue
+                    v = str(fv.get(k) or "").strip()
+                    if not v:
+                        continue
+                    allowed_opts = field_by_key[k].get("options")
+                    if isinstance(allowed_opts, list) and v not in allowed_opts:
+                        continue
+                    safe_out[k] = v[:3000]
+
     return safe_out
 
 

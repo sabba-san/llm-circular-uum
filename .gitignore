@@ -30,6 +30,7 @@ env/
 data/*.db
 data/*.db-shm
 data/*.db-wal
+data/.ocr_page_cache.json
 *.db-shm
 *.db-wal
 .env

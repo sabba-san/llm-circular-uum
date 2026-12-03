@@ -662,3 +662,326 @@ def test_extract_uploaded_document_text_supports_txt_docx_pdf_and_rejects_bad_fi
         extract_uploaded_document_text("malware.exe", b"MZ...")
     with pytest.raises(ValueError, match="Invalid PDF"):
         extract_uploaded_document_text("fake.pdf", b"not a pdf")
+
+
+def test_complete_proposal_sections_a_to_g_and_appendix_before_sectpr():
+    from src.form_generator import build_complete_proposal_preview
+    from src.word_mcp import parse_docx_xml
+
+    # XML DTD / ENTITY hardening check
+    with pytest.raises(ValueError, match="Unsafe XML declaration"):
+        parse_docx_xml(b'<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><w:document/>')
+
+    orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
+    values = {
+        "project_title": "Unified Cybersecurity & Governance AI Proposal",
+        "leader_name": "Dr. Syafiq Ahmad",
+        "staff_id": "2822",
+        "school": "School of Computing (SOC), UUM CAS",
+        "fax": "04-9285067",
+        "email": "syafiq@uum.edu.my",
+        "proposal_executive_summary": "An integrated framework uniting institutional RAG with secure form automation.",
+        "research_background": "Public universities require auditable bilingual compliance workflows.",
+        "research_objectives": "i) To design a unified proposal compiler.\nii) To evaluate retrieval accuracy.",
+        "research_methodology": "Design Science Research across 4 iterative phases.",
+        "proposal_flowchart": "Stage 1: Requirements & Corpus Audit\nStage 2: Prototype Build & Evaluation",
+        "gantt_milestones_rows": (
+            "Literature Review & Ethics | Review Matrix | Q1\n"
+            "Prototype & Experiments | Working System | Q2, Q3\n"
+            "Journal Manuscript & Closeout | Scopus Paper | M10-M12"
+        ),
+        "expected_results": "2 Scopus publications and 1 MSc graduate.",
+        "proposal_references": "[1] Lewis et al. (2020). Retrieval-Augmented Generation. NeurIPS.",
+        "vote_11000": "1 GRA x RM 1,500 x 10 months = RM 15,000.00",
+        "vote_29000": "Scopus APC = RM 2,500.00",
+        "other_grants_details": "FRGS 2026 — RM 45,000.00 (Under Review)",
+        "declaration_date": "02/12/2026",
+    }
+
+    filled_bytes, report = fill_official_docx(orig_path, "FORM-RMC-073", values)
+    assert report["skipped"] == []
+    assert report["appendix_appended"] is True
+    assert "requested_budget" in report["auto_propagated"]
+    assert "declaration_accurate" in report["auto_propagated"]
+
+    root = _assert_zip_parts_preserved(orig_path, filled_bytes)
+    body = root.find(f"{W}body")
+    assert body is not None
+    # <w:sectPr> MUST stay the final child of <w:body> for valid WordprocessingML
+    assert list(body)[-1].tag == f"{W}sectPr"
+
+    full_txt = _all_text(root)
+    assert "04-9285067" in full_txt
+    assert "FRGS 2026 — RM 45,000.00 (Under Review)" in full_txt
+    assert "02/12/2026" in full_txt
+    assert "Date/Tarikh" in full_txt
+    assert "APPENDIX A / LAMPIRAN A: COMPLETE RESEARCH PROPOSAL" in full_txt
+    assert "Stage 1: Requirements & Corpus Audit" in full_txt
+    assert "Literature Review & Ethics" in full_txt
+    assert "RM 17,500.00" in full_txt
+
+    # Unified browser preview payload matches resolved values & Gantt structure
+    schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
+    preview_doc = build_complete_proposal_preview("FORM-RMC-073", schema, values)
+    assert preview_doc["is_grant_proposal"] is True
+    assert preview_doc["appendix_included"] is True
+    assert preview_doc["requested_budget"] == "RM 17,500.00"
+    assert len(preview_doc["tables"]["gantt_milestones"]) == 3
+    assert preview_doc["tables"]["gantt_milestones"][0]["quarters"] == [True, False, False, False]
+    assert preview_doc["tables"]["gantt_milestones"][1]["quarters"] == [False, True, True, False]
+    assert preview_doc["tables"]["gantt_milestones"][2]["quarters"] == [False, False, False, True]
+    assert len(preview_doc["tables"]["budget_votes"]) == 2
+
+
+def test_placeholder_detector_flags_blanks_and_avoids_false_positives():
+    from src.form_generator import find_placeholder_match
+
+    for bad in ("xxx", "Draft XXX title", "Budget TBD", "TODO fill later", "[insert date]", ".....", "____"):
+        assert find_placeholder_match(bad), f"Expected placeholder flag for {bad!r}"
+
+    for clean in ("Tiada", "N/A", "-", "Wait...", "Data collection etc...", "Chapter XX", "Proxy server", "flexbox layout"):
+        assert find_placeholder_match(clean) == "", f"Unexpected false positive for {clean!r}"
+
+
+def test_validate_form_values_tracks_required_conditional_budget_and_preview():
+    from src.form_generator import build_complete_proposal_preview, validate_form_values
+
+    orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
+    schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
+
+    empty_res = validate_form_values("FORM-RMC-073", schema, {})
+    assert empty_res["ready"] is False
+    assert empty_res["completion_pct"] == 0
+    assert empty_res["required_total"] >= 20
+    missing_keys = {m["key"] for m in empty_res["missing_required"]}
+    assert "project_title" in missing_keys
+    assert "retirement_date" not in missing_keys
+    assert "contract_expiry_date" not in missing_keys
+
+    # Selecting Permanent activates retirement_date via required_if
+    perm_res = validate_form_values("FORM-RMC-073", schema, {"employment_status": "Permanent / Tetap"})
+    perm_missing = {m["key"] for m in perm_res["missing_required"]}
+    assert "retirement_date" in perm_missing
+    assert "contract_expiry_date" not in perm_missing
+
+    complete_vals = {
+        "project_title": "AI-Driven Cybersecurity Circular System",
+        "staff_id": "2822",
+        "leader_name": "DR. SYAFIQ BIN AHMAD",
+        "school": "School of Computing (SOC)",
+        "ic_no": "850101-02-5123",
+        "employment_status": "Permanent / Tetap",
+        "retirement_date": "01/01/2045",
+        "position": "Senior Lecturer / Pensyarah Kanan",
+        "phone": "012-3456789",
+        "email": "syafiq@uum.edu.my",
+        "research_category": "Science and Technology",
+        "niche_area": "Smart Digital Opportunities",
+        "for_code": "F1020104",
+        "soe_code": "S2010200",
+        "duration_months": "12 Months",
+        "duration_from": "01/01/2027",
+        "duration_to": "31/12/2027",
+        "research_background": "Addresses fragmented retrieval of UUM circulars and grant forms.",
+        "research_objectives": "i) Build hybrid bilingual RAG.\nii) Validate form completion accuracy.",
+        "research_methodology": "Iterative corpus indexing, OpenXML mapping, and empirical evaluation.",
+        "expected_results": "2 Scopus journal articles and 1 MSc student trained.",
+        "vote_11000": "1 GRA x RM 1,500 x 10 months = RM 15,000.00",
+        "declaration_accurate": "Yes — Tick (√) Accurate Information Declaration",
+        "declaration_date": "02/12/2026",
+    }
+    ok_res = validate_form_values("FORM-RMC-073", schema, complete_vals)
+    assert ok_res["ready"] is True
+    assert ok_res["completion_pct"] == 100
+    assert ok_res["missing_required"] == []
+    assert ok_res["placeholder_warnings"] == []
+
+    # Introducing an "xxx" placeholder marks form not ready and flags warning
+    flagged_vals = dict(complete_vals, project_title="AI Governance xxx")
+    flagged_res = validate_form_values("FORM-RMC-073", schema, flagged_vals)
+    assert flagged_res["ready"] is False
+    assert len(flagged_res["placeholder_warnings"]) == 1
+    assert flagged_res["placeholder_warnings"][0]["key"] == "project_title"
+
+    preview = build_complete_proposal_preview("FORM-RMC-073", schema, complete_vals)
+    assert preview["validation"]["ready"] is True
+    assert preview["validation"]["completion_pct"] == 100
+
+
+def test_rmc_073_keeps_subtables_together_strips_journal_italic_and_lists_related_forms():
+    orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
+    schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
+    rel_ids = [r["doc_id"] for r in schema.get("related_forms", [])]
+    assert rel_ids == ["FORM-RMC-073", "FORM-RMC-069", "FORM-RMC-060", "FORM-BEN-036"]
+    assert schema["related_forms"][0]["current"] is True
+
+    # Even with co_researchers_rows empty, C(vi) R06..R12 must get cantSplit + keepNext so rows never orphan across pages
+    filled_bytes, _report = fill_official_docx(
+        orig_path,
+        "FORM-RMC-073",
+        {
+            "project_title": "Test Pagination Stability",
+            "target_journal": "Journal of Systems and Software",
+        },
+    )
+    root = _assert_zip_parts_preserved(orig_path, filled_bytes)
+    tbls = list(root.iter(f"{W}tbl"))
+    main_tbl = next(t for t in tbls if "Other Researchers (Maximum of five researchers)" in _all_text(t))
+    rows = main_tbl.findall(f"{W}tr")
+
+    # C(v) Proposed journal appended run must not inherit italic (<w:i/>)
+    journal_row_text_runs = [
+        r for r in rows[5].iter(f"{W}r") if "Journal of Systems and Software" in "".join(t.text or "" for t in r.iter(f"{W}t"))
+    ]
+    assert journal_row_text_runs
+    for run in journal_row_text_runs:
+        r_pr = run.find(f"{W}rPr")
+        assert r_pr is None or r_pr.find(f"{W}i") is None
+
+    # C(vi) R06..R12: cantSplit on all 7 rows, keepNext on R06..R11
+    for r_idx in range(6, 13):
+        tr_pr = rows[r_idx].find(f"{W}trPr")
+        assert tr_pr is not None and tr_pr.find(f"{W}cantSplit") is not None
+        if r_idx < 12:
+            paras = [p for tc in rows[r_idx].findall(f"{W}tc") for p in tc.findall(f"{W}p")]
+            assert paras
+            assert all(p.find(f"{W}pPr") is not None and p.find(f"{W}pPr").find(f"{W}keepNext") is not None for p in paras)
+
+
+def test_autofill_detects_4digit_staff_id_offline_and_enriches_from_uum_experts(monkeypatch):
+    from src.form_generator import _verify_sensitive_value_in_context
+
+    assert _verify_sensitive_value_in_context("5698", "Project Leader Staff ID: 5698") is True
+    assert _verify_sensitive_value_in_context("No.Per. 5698", "Staff ID: 5698") is True
+    assert _verify_sensitive_value_in_context("9999", "Staff ID: 5698") is False
+
+    orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
+    schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
+
+    # 1. Offline mode still extracts explicit Staff ID & UUM email deterministically via regex
+    ai_offline = AIProvider()
+    ai_offline.gemini_key = ""
+    ai_offline.groq_key = ""
+    ai_offline.openrouter_key = ""
+    monkeypatch.setattr("src.uum_experts.resolve_uum_expert_identity", lambda **_kw: None)
+    offline_vals = autofill_form_fields(
+        ai_offline,
+        schema,
+        "No.Per: 5698 | Email: syafiq.pozi@uum.edu.my | Mobile: 012-3456789",
+    )
+    assert offline_vals["staff_id"] == "5698"
+    assert offline_vals["email"] == "syafiq.pozi@uum.edu.my"
+    assert offline_vals["phone"] == "012-3456789"
+
+    # 2. Uploaded CV with Name + Email (no Staff ID written) auto-resolves Staff ID via UUM Experts
+    monkeypatch.setattr(
+        "src.uum_experts.resolve_uum_expert_identity",
+        lambda staff_id="", email="", name="", **_kw: (
+            {
+                "staff_id": "5698",
+                "form_values": {
+                    "staff_id": "5698",
+                    "leader_name": "Dr. Muhammad Syafiq bin Mohd Pozi",
+                    "school": "Pengkomputeran, UUM College of Arts and Sciences",
+                    "position": "Lecturer / Pensyarah",
+                    "email": "syafiq.pozi@uum.edu.my",
+                },
+            }
+            if email == "syafiq.pozi@uum.edu.my"
+            else None
+        ),
+    )
+    cv_vals = autofill_form_fields(
+        ai_offline,
+        schema,
+        "CURRICULUM VITAE\nDr. Muhammad Syafiq bin Mohd Pozi\nsyafiq.pozi@uum.edu.my\nSchool of Computing, UUM",
+    )
+    assert cv_vals["staff_id"] == "5698"
+    assert cv_vals["leader_name"] == "Dr. Muhammad Syafiq bin Mohd Pozi"
+    assert cv_vals["position"] == "Lecturer / Pensyarah"
+
+
+def test_bank_account_individu_and_rmc008_coi_layout_compaction():
+    # 1. FORM-BEN-036: 3 aligned footer rows, no leftover Alamat Bank underlines, left-aligned values, short Tandatangan line
+    ben_path = OFFICIAL_PATHS["FORM-BEN-036"]
+    ben_vals = {
+        "bank_form_date": "03/12/2026",
+        "bank_holder_name": "NURUL IZZATI BINTI KAMARULZAMAN",
+        "bank_ic_no": "030418-02-5142",
+        "bank_phone": "017-9004411",
+        "bank_account_no": "02011020778899",
+        "bank_name_branch": "Bank Islam Malaysia Berhad, Cawangan Changlun",
+        "bank_address": "No. 12 & 13, Pusat Perniagaan Pekan Changlun, 06010 Changlun, Kedah Darul Aman",
+        "bank_applicant_address": "Inasis Tradewinds, Universiti Utara Malaysia, 06010 UUM Sintok, Kedah Darul Aman",
+        "bank_email": "izzati.kamarul@student.uum.edu.my",
+    }
+    ben_bytes, _rep = fill_official_docx(ben_path, "FORM-BEN-036", ben_vals)
+    ben_root = _assert_zip_parts_preserved(ben_path, ben_bytes)
+    tbl = next(t for t in ben_root.iter(f"{W}tbl") if "nama bank/cawangan" in _all_text(t).lower())
+    rows = tbl.findall(f"{W}tr")
+
+    # Footer Alamat, No.Telefon/Fax, and Email must live in 3 distinct aligned rows
+    footer_rows = [
+        [_all_text(tc).strip() for tc in tr.findall(f"{W}tc")]
+        for tr in rows[-3:]
+    ]
+    assert "Alamat" in footer_rows[0][2] and "Inasis Tradewinds" in footer_rows[0][4]
+    assert "No.Telefon/Fax" in footer_rows[1][2] and "017-9004411" in footer_rows[1][4]
+    assert "Email" in footer_rows[2][2] and "izzati.kamarul@student.uum.edu.my" in footer_rows[2][4]
+
+    # No leftover long Alamat Bank underline rows (> 30 underscores) and Tandatangan underline <= 22 chars
+    for tr in rows:
+        tcs = tr.findall(f"{W}tc")
+        row_txt = _all_text(tr)
+        if "Tandatangan" in row_txt and len(tcs) >= 5:
+            ul = _all_text(tcs[4]).strip()
+            assert ul and len(ul) <= 22
+        else:
+            assert "______________________________" not in row_txt
+        for ci, tc in enumerate(tcs):
+            if ci >= 2:
+                for p in tc.findall(f"{W}p"):
+                    jc = p.find(f"{W}pPr/{W}jc")
+                    assert jc is None or jc.get(f"{W}val") != "both"
+    assert "(Untuk Tujuan Pembayaran)" in _all_text(tbl)
+
+    # 2. FORM-RMC-060 (RMC 008): COI page has explicit page break before logo (no 18 blank lines) and no dangling dots after Saya,
+    rmc_path = OFFICIAL_PATHS["FORM-RMC-060"]
+    rmc_vals = {
+        "candidate_name": "AHMAD DANIAL BIN HAKIM",
+        "ic_no": "010615-02-5011",
+        "school": "Pusat Pengajian Pengkomputeran (SOC)",
+        "grant_type": "Kementerian Pendidikan Tinggi (FRGS)",
+        "project_title": "Data-Augmented Agentic LLM Routing Framework for Edge-Cloud Institutional Computing",
+        "declaration_date": "03/12/2026",
+        "bank_address": "No. 12 & 13, Pekan Changlun, Kedah",
+        "bank_applicant_address": "Inasis Tradewinds, UUM Sintok",
+        "phone": "017-9004411",
+        "email": "danial@student.uum.edu.my",
+    }
+    rmc_bytes, _rep2 = fill_official_docx(rmc_path, "FORM-RMC-060", rmc_vals)
+    rmc_root = _assert_zip_parts_preserved(rmc_path, rmc_bytes)
+    parent_map = {child: par for par in rmc_root.iter() for child in par}
+
+    coi_heading = next(
+        p for p in rmc_root.iter(f"{W}p") if "borang pengisytiharan konflik kepentingan ra/gra" in _all_text(p).lower()
+    )
+    container = parent_map[coi_heading]
+    sibs = list(container)
+    h_idx = sibs.index(coi_heading)
+    logo_idx = next(
+        i for i in range(h_idx - 1, max(-1, h_idx - 6), -1)
+        if sibs[i].find(f".//{W}drawing") is not None or sibs[i].find(f".//{W}pict") is not None
+    )
+    # Explicit page break immediately precedes the RMC logo (zero fake-break blank paragraphs)
+    assert logo_idx > 0 and sibs[logo_idx - 1].find(f".//{W}br[@{W}type='page']") is not None
+
+    # No standalone all-dots continuation paragraph right after Saya,...
+    saya_p = next(p for p in container.findall(f"{W}p") if _all_text(p).strip().startswith("Saya,"))
+    saya_idx = sibs.index(saya_p)
+    next_txt = _all_text(sibs[saya_idx + 1]).strip()
+    assert not (next_txt and set(next_txt) <= {".", " ", "…"})
+
+
+
+

@@ -18,6 +18,7 @@
     { id: "Bendahari", label: "Bendahari (Finance & Claims)" },
     { id: "ICC", label: "ICC (Innovation & IP)" },
     { id: "JUU", label: "JUU (Legal & Statutes)" },
+    { id: "CoPED", label: "CoPED & Global ACE (SOC)" },
   ];
 
   const STARTERS = [
@@ -412,6 +413,8 @@
     btnCatalogLoadMore: document.getElementById("btnCatalogLoadMore"),
     btnClearAllDrafts: document.getElementById("btnClearAllDrafts"),
     savedChatsList: document.getElementById("savedChatsList"),
+    savedDraftsSection: document.getElementById("savedDraftsSection"),
+    savedDraftsList: document.getElementById("savedDraftsList"),
     savedList: document.getElementById("savedList"),
     toastContainer: document.getElementById("toastContainer"),
   };
@@ -1271,6 +1274,7 @@
     try {
       localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: wrapped }));
     } catch (_) {}
+    renderSavedDraftsList();
   }
 
   function clearAllFormDrafts() {
@@ -1278,6 +1282,7 @@
     try {
       localStorage.removeItem(FORM_DRAFTS_KEY);
     } catch (_) {}
+    renderSavedDraftsList();
     if (state.currentFormDoc && state.currentFormSchema) {
       renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
     }
@@ -1555,6 +1560,323 @@
       });
   }
 
+  const PLACEHOLDER_VALUE_RE = /(?:\b(?:xxx+|tbd|todo|fixme|lorem\s+ipsum)\b|\[\s*(?:insert|fill|tbd|todo|xxx+|enter|replace)[^\]]*\]|(?:^|[^A-Za-z0-9_])(?:\.{5,}|_{4,})(?:$|[^A-Za-z0-9_]))/i;
+  const GRANT_VOTE_KEYS = ["vote_11000", "vote_21000", "vote_23000", "vote_24000", "vote_27000", "vote_28000", "vote_29000", "vote_35000", "vote_42000"];
+
+  function findPlaceholderMatch(rawVal) {
+    const cleaned = String(rawVal || "").trim();
+    if (!cleaned) return "";
+    const match = PLACEHOLDER_VALUE_RE.exec(cleaned);
+    return match ? match[0].trim() : "";
+  }
+
+  function isFormFieldRequired(field, values) {
+    if (field && field.required) return true;
+    const cond = field && field.required_if;
+    if (!isPlainRecord(cond) || !cond.key) return false;
+    const depVal = String((values && values[cond.key]) || "").trim();
+    if (Array.isArray(cond.in)) {
+      return cond.in.map((x) => String(x).trim()).includes(depVal);
+    }
+    if (Array.isArray(cond.not_in)) {
+      return !cond.not_in.map((x) => String(x).trim()).includes(depVal);
+    }
+    return false;
+  }
+
+  function evaluateFormState(docId, schema, values) {
+    const vals = isPlainRecord(values) ? values : {};
+    const sections = Array.isArray(schema && schema.sections) ? schema.sections : [];
+    const isGrant = String(docId || "").toUpperCase() === "FORM-RMC-073";
+    const hasAutoBudget =
+      isGrant && GRANT_VOTE_KEYS.some((vk) => /\d/.test(String(vals[vk] || "")));
+
+    let requiredTotal = 0;
+    let requiredFilled = 0;
+    let optionalTotal = 0;
+    let optionalFilled = 0;
+    let totalFields = 0;
+    let totalFilled = 0;
+    const missingRequired = [];
+    const placeholderWarnings = [];
+    const warningByKey = {};
+    const requiredByKey = {};
+    const sectionsSummary = [];
+
+    sections.forEach((sec, secIdx) => {
+      const secTitle = String(sec.title || `Section ${secIdx + 1}`);
+      const fields = Array.isArray(sec.fields) ? sec.fields : [];
+      let secReqTotal = 0;
+      let secReqFilled = 0;
+      let secFilled = 0;
+      let secTotal = 0;
+      let secWarnings = 0;
+      let firstIssueKey = "";
+
+      for (const fld of fields) {
+        const key = String(fld.key || "");
+        if (!key) continue;
+        const label = String(fld.label || key);
+        let val = String(vals[key] || "").trim();
+        if (!val && key === "requested_budget" && hasAutoBudget) {
+          val = "(Auto-summed from Votes)";
+        }
+        const isReq = isFormFieldRequired(fld, vals);
+        const matched = val && val !== "(Auto-summed from Votes)" ? findPlaceholderMatch(val) : "";
+        requiredByKey[key] = isReq;
+
+        totalFields += 1;
+        secTotal += 1;
+        if (val) {
+          totalFilled += 1;
+          secFilled += 1;
+        }
+        if (matched) {
+          secWarnings += 1;
+          warningByKey[key] = matched;
+          placeholderWarnings.push({
+            key,
+            label,
+            sectionIndex: secIdx,
+            sectionTitle: secTitle,
+            matched,
+          });
+          if (!firstIssueKey) firstIssueKey = key;
+        }
+        if (isReq) {
+          requiredTotal += 1;
+          secReqTotal += 1;
+          if (val && !matched) {
+            requiredFilled += 1;
+            secReqFilled += 1;
+          } else if (!val) {
+            missingRequired.push({
+              key,
+              label,
+              sectionIndex: secIdx,
+              sectionTitle: secTitle,
+            });
+            if (!firstIssueKey) firstIssueKey = key;
+          }
+        } else {
+          optionalTotal += 1;
+          if (val) optionalFilled += 1;
+        }
+      }
+
+      let status = "empty";
+      if (secReqTotal > 0) {
+        if (secReqFilled === secReqTotal && secWarnings === 0) status = "complete";
+        else if (secFilled > 0 || secWarnings > 0) status = "in_progress";
+      } else {
+        if (secFilled > 0 && secWarnings === 0) status = "complete";
+        else if (secFilled > 0 || secWarnings > 0) status = "in_progress";
+      }
+
+      sectionsSummary.push({
+        index: secIdx,
+        title: secTitle,
+        status,
+        reqFilled: secReqFilled,
+        reqTotal: secReqTotal,
+        filled: secFilled,
+        total: secTotal,
+        warningCount: secWarnings,
+        firstIssueKey,
+      });
+    });
+
+    const completionPct =
+      requiredTotal > 0
+        ? Math.round((requiredFilled / requiredTotal) * 100)
+        : totalFields > 0
+          ? Math.round((totalFilled / totalFields) * 100)
+          : 100;
+
+    return {
+      ready: missingRequired.length === 0 && placeholderWarnings.length === 0,
+      completionPct,
+      requiredFilled,
+      requiredTotal,
+      optionalFilled,
+      optionalTotal,
+      totalFilled,
+      totalFields,
+      missingRequired,
+      placeholderWarnings,
+      warningByKey,
+      requiredByKey,
+      sections: sectionsSummary,
+    };
+  }
+
+  function openPreExportCheckModal(report, opts) {
+    const existing = document.getElementById("preExportCheckModal");
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "preExportCheckModal";
+    backdrop.className = "preexport-modal-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-labelledby", "preExportModalTitle");
+
+    const dialog = document.createElement("div");
+    dialog.className = "preexport-modal-dialog";
+
+    const closeModal = () => {
+      document.removeEventListener("keydown", onKeyDown);
+      backdrop.remove();
+    };
+    const onKeyDown = (ev) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeModal();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    backdrop.addEventListener("click", (ev) => {
+      if (ev.target === backdrop) closeModal();
+    });
+
+    const header = document.createElement("div");
+    header.className = "preexport-modal-header";
+    const titleWrap = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.id = "preExportModalTitle";
+    h3.className = "preexport-modal-title";
+    h3.textContent = "Pre-Export Requirement Check";
+    const sub = document.createElement("p");
+    sub.className = "preexport-modal-sub";
+    const parts = [];
+    if (report.missingRequired.length > 0) {
+      parts.push(`${report.missingRequired.length} required field${report.missingRequired.length === 1 ? "" : "s"} missing`);
+    }
+    if (report.placeholderWarnings.length > 0) {
+      parts.push(`${report.placeholderWarnings.length} placeholder${report.placeholderWarnings.length === 1 ? "" : "s"} detected`);
+    }
+    sub.textContent = `${parts.join(" • ")} (${report.completionPct}% required ready). Click any item to jump straight to it, or download a partial draft anyway.`;
+    titleWrap.appendChild(h3);
+    titleWrap.appendChild(sub);
+
+    const btnClose = document.createElement("button");
+    btnClose.type = "button";
+    btnClose.className = "preexport-modal-close";
+    btnClose.setAttribute("aria-label", "Close pre-export check");
+    btnClose.textContent = "×";
+    btnClose.addEventListener("click", closeModal);
+    header.appendChild(titleWrap);
+    header.appendChild(btnClose);
+    dialog.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "preexport-modal-body";
+
+    const addIssueGroup = (headingText, badgeText, badgeClass, items, isPlaceholder) => {
+      if (!items.length) return;
+      const grp = document.createElement("div");
+      grp.className = "preexport-issue-group";
+
+      const grpHead = document.createElement("div");
+      grpHead.className = "preexport-issue-group-head";
+      const grpTitle = document.createElement("span");
+      grpTitle.textContent = headingText;
+      const grpBadge = document.createElement("span");
+      grpBadge.className = `preexport-issue-badge ${badgeClass}`;
+      grpBadge.textContent = badgeText;
+      grpHead.appendChild(grpTitle);
+      grpHead.appendChild(grpBadge);
+      grp.appendChild(grpHead);
+
+      const list = document.createElement("div");
+      list.className = "preexport-issue-list";
+      for (const item of items) {
+        const rowBtn = document.createElement("button");
+        rowBtn.type = "button";
+        rowBtn.className = "preexport-issue-row";
+        const info = document.createElement("div");
+        info.className = "preexport-issue-info";
+        const lblSpan = document.createElement("div");
+        lblSpan.className = "preexport-issue-label";
+        lblSpan.textContent = item.label;
+        const metaSpan = document.createElement("div");
+        metaSpan.className = "preexport-issue-meta";
+        metaSpan.textContent = isPlaceholder
+          ? `${item.sectionTitle} • Flagged text: "${item.matched}"`
+          : item.sectionTitle;
+        info.appendChild(lblSpan);
+        info.appendChild(metaSpan);
+
+        const jumpSpan = document.createElement("span");
+        jumpSpan.className = "preexport-issue-jump";
+        jumpSpan.textContent = "Jump →";
+        rowBtn.appendChild(info);
+        rowBtn.appendChild(jumpSpan);
+        rowBtn.addEventListener("click", () => {
+          closeModal();
+          if (opts && opts.onJump) opts.onJump(item.key, item.sectionIndex);
+        });
+        list.appendChild(rowBtn);
+      }
+      grp.appendChild(list);
+      body.appendChild(grp);
+    };
+
+    addIssueGroup(
+      "Leftover Placeholders Detected",
+      `${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`,
+      "warn",
+      report.placeholderWarnings,
+      true
+    );
+    addIssueGroup(
+      "Missing Required Fields",
+      `${report.missingRequired.length} missing`,
+      "missing",
+      report.missingRequired,
+      false
+    );
+    dialog.appendChild(body);
+
+    const footer = document.createElement("div");
+    footer.className = "preexport-modal-footer";
+
+    const firstIssue = report.placeholderWarnings[0] || report.missingRequired[0];
+    if (firstIssue) {
+      const btnFixFirst = document.createElement("button");
+      btnFixFirst.type = "button";
+      btnFixFirst.className = "preexport-btn-primary";
+      btnFixFirst.textContent = "Jump to First Issue";
+      btnFixFirst.addEventListener("click", () => {
+        closeModal();
+        if (opts && opts.onJump) opts.onJump(firstIssue.key, firstIssue.sectionIndex);
+      });
+      footer.appendChild(btnFixFirst);
+    }
+
+    const btnCancel = document.createElement("button");
+    btnCancel.type = "button";
+    btnCancel.className = "preexport-btn-ghost";
+    btnCancel.textContent = "Cancel";
+    btnCancel.addEventListener("click", closeModal);
+    footer.appendChild(btnCancel);
+
+    const btnAnyway = document.createElement("button");
+    btnAnyway.type = "button";
+    btnAnyway.className = "preexport-btn-secondary";
+    btnAnyway.id = "btnPreExportDownloadAnyway";
+    btnAnyway.textContent = "Download Draft Anyway (.docx)";
+    btnAnyway.addEventListener("click", () => {
+      closeModal();
+      if (opts && opts.onDownloadAnyway) opts.onDownloadAnyway();
+    });
+    footer.appendChild(btnAnyway);
+
+    dialog.appendChild(footer);
+    backdrop.appendChild(dialog);
+    document.body.appendChild(backdrop);
+  }
+
   function renderFormBuilderSchema(schema, docMeta) {
     if (!dom.formStudioBody || !schema) return;
     const docId = schema.doc_id || docMeta.doc_id;
@@ -1570,6 +1892,35 @@
     if (dom.builderDocSub) dom.builderDocSub.textContent = fullSub;
 
     dom.formStudioBody.replaceChildren();
+
+    // Optional Related Forms Quick-Switcher Bar (e.g., RMC Grant Package: RMC-073 / RMC 001 / RMC 008 / BEN-036)
+    const relatedForms = Array.isArray(schema.related_forms) ? schema.related_forms : [];
+    if (relatedForms.length > 1) {
+      const relBar = document.createElement("div");
+      relBar.className = "builder-related-bar";
+      relBar.id = "builderRelatedFormsBar";
+      const relLbl = document.createElement("span");
+      relLbl.className = "builder-related-label";
+      relLbl.textContent = "Related Forms:";
+      relBar.appendChild(relLbl);
+      for (const rf of relatedForms) {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `builder-related-pill${rf.current ? " active" : ""}`;
+        pill.textContent = `${rf.code} · ${rf.label}`;
+        if (rf.current) {
+          pill.disabled = true;
+          pill.setAttribute("aria-current", "page");
+        } else {
+          pill.addEventListener("click", () => {
+            openFormByDocId(rf.doc_id);
+          });
+        }
+        relBar.appendChild(pill);
+      }
+      dom.formStudioBody.appendChild(relBar);
+    }
+
     const gridWrap = document.createElement("div");
     gridWrap.className = "form-studio-grid";
 
@@ -1579,47 +1930,77 @@
     const rightCol = document.createElement("div");
     rightCol.className = "form-studio-right";
 
-    // 1. Steps to Submit
+    const sections = Array.isArray(schema.sections) ? schema.sections : [];
+    const isFillableForm = Boolean(schema.fillable && sections.length > 0);
+
+    // 1. Steps to Submit (collapsible <details> so left sidebar stays compact)
     const steps = Array.isArray(schema.steps) ? schema.steps : [];
     if (steps.length > 0) {
-      const stepsCard = document.createElement("div");
-      stepsCard.className = "builder-section-card";
-      const stepsTitle = document.createElement("div");
+      const stepsCard = document.createElement("details");
+      stepsCard.className = "builder-section-card builder-collapsible-card";
+      if (!isFillableForm) stepsCard.open = true;
+
+      const stepsSummary = document.createElement("summary");
+      stepsSummary.className = "builder-collapsible-summary";
+      const stepsTitle = document.createElement("span");
       stepsTitle.className = "builder-section-title";
-      stepsTitle.textContent = "Steps to Submit / Langkah Permohonan";
-      stepsCard.appendChild(stepsTitle);
+      stepsTitle.textContent = "Steps to Submit";
+      const stepsMetaWrap = document.createElement("span");
+      stepsMetaWrap.className = "builder-collapsible-meta";
+      const stepsBadge = document.createElement("span");
+      stepsBadge.className = "builder-progress-pill";
+      stepsBadge.textContent = `${steps.length} steps`;
+      const stepsChev = document.createElement("span");
+      stepsChev.className = "builder-collapsible-chev";
+      stepsChev.textContent = "▾";
+      stepsMetaWrap.appendChild(stepsBadge);
+      stepsMetaWrap.appendChild(stepsChev);
+      stepsSummary.appendChild(stepsTitle);
+      stepsSummary.appendChild(stepsMetaWrap);
+      stepsCard.appendChild(stepsSummary);
 
       const ol = document.createElement("ol");
       ol.className = "builder-steps-list";
       steps.forEach((stepText, idx) => {
         const li = document.createElement("li");
         li.className = "builder-step-item";
-        li.innerHTML = `
-          <span class="builder-step-num">${idx + 1}</span>
-          <span>${escapeHtml(stepText)}</span>
-        `;
+        const numSpan = document.createElement("span");
+        numSpan.className = "builder-step-num";
+        numSpan.textContent = String(idx + 1);
+        const txtSpan = document.createElement("span");
+        txtSpan.textContent = stepText;
+        li.appendChild(numSpan);
+        li.appendChild(txtSpan);
         ol.appendChild(li);
       });
       stepsCard.appendChild(ol);
       leftCol.appendChild(stepsCard);
     }
 
-    // 2. Supporting Documents Checklist (persisted per form in localStorage["uum_form_checklists"])
+    // 2. Supporting Documents Checklist (collapsible <details>, live pill visible even when closed)
     const checklist = Array.isArray(schema.checklist) ? schema.checklist : [];
     if (checklist.length > 0) {
-      const checkCard = document.createElement("div");
-      checkCard.className = "builder-section-card";
+      const checkCard = document.createElement("details");
+      checkCard.className = "builder-section-card builder-collapsible-card";
+      if (!isFillableForm) checkCard.open = true;
 
-      const headerRow = document.createElement("div");
-      headerRow.className = "builder-checklist-header";
-      const checkTitle = document.createElement("div");
+      const headerRow = document.createElement("summary");
+      headerRow.className = "builder-collapsible-summary";
+      const checkTitle = document.createElement("span");
       checkTitle.className = "builder-section-title";
-      checkTitle.textContent = "Supporting Documents Checklist / Senarai Semak";
+      checkTitle.textContent = "Supporting Docs Checklist";
+      const checkMetaWrap = document.createElement("span");
+      checkMetaWrap.className = "builder-collapsible-meta";
       const progressPill = document.createElement("span");
       progressPill.className = "builder-progress-pill";
       progressPill.id = "builderChecklistProgress";
+      const checkChev = document.createElement("span");
+      checkChev.className = "builder-collapsible-chev";
+      checkChev.textContent = "▾";
+      checkMetaWrap.appendChild(progressPill);
+      checkMetaWrap.appendChild(checkChev);
       headerRow.appendChild(checkTitle);
-      headerRow.appendChild(progressPill);
+      headerRow.appendChild(checkMetaWrap);
       checkCard.appendChild(headerRow);
 
       const track = document.createElement("div");
@@ -1671,45 +2052,58 @@
       leftCol.appendChild(checkCard);
     }
 
-    // 3. Primary Action: Download Official Form (unchanged original file)
-    const dlWrap = document.createElement("div");
-    dlWrap.className = "builder-official-dl-wrap";
-    dlWrap.innerHTML = `
-      <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-official-download" id="btnDownloadOfficialForm" download>
-        ${ICONS.download}
-        <span>Download Official Form (${escapeHtml(fmt)})</span>
-      </a>
-      <div class="builder-official-note">Original unmodified UUM official form — preserves exact university layout and approval stamps.</div>
-    `;
-    leftCol.appendChild(dlWrap);
-
-    // 4. Right Column: Fill directly into the Official .docx via MS Word MCP
-    const sections = Array.isArray(schema.sections) ? schema.sections : [];
-    if (schema.fillable && sections.length > 0) {
-      const details = document.createElement("details");
-      details.className = "builder-optional-fill";
-      details.id = "builderOptionalFillDetails";
-      details.open = true;
-
-      const isDynamicMcp = schema.fill_mode === "dynamic_mcp";
-      const mcpBadgeLabel = isDynamicMcp ? "MS Word MCP • Dynamic .docx" : "MS Word MCP • Official .docx";
-
-      const summary = document.createElement("summary");
-      summary.className = "builder-optional-summary";
-      summary.innerHTML = `
-        <div class="builder-optional-summary-left">
-          ${ICONS.editDoc}
-          <span>Help me fill (optional)</span>
-          <span class="builder-optional-badge builder-mcp-badge">${escapeHtml(mcpBadgeLabel)}</span>
-        </div>
-        <svg class="builder-optional-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    // 3. Download Official Form button in left column only for download-only (non-fillable) forms;
+    // fillable .docx forms already have Blank Template in the topbar and Download Filled in the editor.
+    if (!isFillableForm) {
+      const dlWrap = document.createElement("div");
+      dlWrap.className = "builder-official-dl-wrap";
+      dlWrap.innerHTML = `
+        <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-official-download" id="btnDownloadOfficialForm" download>
+          ${ICONS.download}
+          <span>Download Official Form (${escapeHtml(fmt)})</span>
+        </a>
+        <div class="builder-official-note">Original unmodified UUM official form — preserves exact university layout and approval stamps.</div>
       `;
-      details.appendChild(summary);
+      leftCol.appendChild(dlWrap);
+    }
+
+    // 4. Right Column: Clean Editor Workspace (no redundant outer box wrapper)
+    if (isFillableForm) {
+      const details = document.createElement("div");
+      details.className = "builder-editor-col";
+      details.id = "builderOptionalFillDetails";
 
       const optBody = document.createElement("div");
       optBody.className = "builder-optional-body";
 
-      // Optional Auto-Fill bar (with CV / Resume / Proposal PDF/DOCX/TXT Upload)
+      // Collapsible Quick Auto-Fill bar (auto-collapses once form already has filled values)
+      const hasExistingValues = Object.keys(draft.values || {}).some(
+        (k) => String(draft.values[k] || "").trim() !== ""
+      );
+      const autoDetails = document.createElement("details");
+      autoDetails.className = "builder-autofill-details";
+      autoDetails.id = "builderAutoFillDetails";
+      if (!hasExistingValues) autoDetails.open = true;
+
+      const autoSummary = document.createElement("summary");
+      autoSummary.className = "builder-autofill-summary";
+      const autoSumLeft = document.createElement("span");
+      autoSumLeft.className = "builder-autofill-summary-left";
+      autoSumLeft.textContent = "Quick Auto-Fill (Upload CV / PDF or Paste Notes)";
+      const autoSumRight = document.createElement("span");
+      autoSumRight.className = "builder-collapsible-meta";
+      const mcpBadge = document.createElement("span");
+      mcpBadge.className = "builder-optional-badge builder-mcp-badge";
+      mcpBadge.textContent = schema.fill_mode === "dynamic_mcp" ? "Dynamic .docx" : "Official .docx";
+      const autoChev = document.createElement("span");
+      autoChev.className = "builder-collapsible-chev";
+      autoChev.textContent = "▾";
+      autoSumRight.appendChild(mcpBadge);
+      autoSumRight.appendChild(autoChev);
+      autoSummary.appendChild(autoSumLeft);
+      autoSummary.appendChild(autoSumRight);
+      autoDetails.appendChild(autoSummary);
+
       const autoCard = document.createElement("div");
       autoCard.className = "builder-autofill-card";
       const recentChat = buildRecentChatContext();
@@ -1721,7 +2115,7 @@
       const uploadedName = draft.uploadedFileName || "";
       autoCard.innerHTML = `
         <div class="builder-autofill-top">
-          <div class="builder-autofill-title">${ICONS.sparkle}<span>Quick Auto-Fill (Notes / CV / PDF)</span></div>
+          <div class="builder-autofill-title">${ICONS.sparkle}<span>Upload CV / Proposal or Paste Notes</span></div>
           <div class="builder-autofill-actions">
             <button type="button" class="btn-autofill-upload" id="btnBuilderUploadCv" title="Upload your CV, Resume, or Research Proposal (.pdf, .docx, .txt)">
               ${ICONS.doc}
@@ -1746,9 +2140,10 @@
           rows="3"
           placeholder="Upload your CV/Resume/Proposal PDF above, or paste brief researcher/budget notes here and click Auto-Fill..."
         >${escapeHtml(defaultCtx)}</textarea>
-        <div class="builder-privacy-hint">Powered by MS Word MCP (preserves official logos, embedded fonts &amp; OpenXML styles). Upload a PDF/DOCX CV or type notes — shared details auto-flow across sub-forms and IDs are never guessed.</div>
+        <div class="builder-privacy-hint">Powered by MS Word MCP (preserves official logos, embedded fonts &amp; OpenXML styles). Shared details auto-flow across sub-forms and IDs are never guessed.</div>
       `;
-      optBody.appendChild(autoCard);
+      autoDetails.appendChild(autoCard);
+      optBody.appendChild(autoDetails);
 
       const ctxTextarea = autoCard.querySelector("#builderContextInput");
       const cvFileInput = autoCard.querySelector("#builderCvFileInput");
@@ -1765,9 +2160,184 @@
       }
 
       const inputMap = {};
+      const fieldWrapMap = {};
+      const fieldWarnMap = {};
+      const fieldReqTagMap = {};
+      const sectionDetailsEls = [];
+      const sectionCountPills = [];
       const sectionCounterUpdaters = [];
       const widgetSyncUpdaters = [];
       let updateTrackRecordBanner = null;
+
+      // Sticky Left-Column Live Form Completion & Section Navigator Card
+      const progressCard = document.createElement("div");
+      progressCard.className = "builder-section-card builder-progress-card";
+      progressCard.id = "builderProgressCard";
+
+      const progHeader = document.createElement("div");
+      progHeader.className = "builder-checklist-header";
+      const progTitle = document.createElement("div");
+      progTitle.className = "builder-section-title";
+      progTitle.textContent = "Form Completion Progress";
+      const progPctPill = document.createElement("span");
+      progPctPill.className = "builder-progress-pill";
+      progPctPill.id = "builderFormProgressPct";
+      progHeader.appendChild(progTitle);
+      progHeader.appendChild(progPctPill);
+      progressCard.appendChild(progHeader);
+
+      const progTrack = document.createElement("div");
+      progTrack.className = "builder-progress-track";
+      const progFillBar = document.createElement("div");
+      progFillBar.className = "builder-progress-fill";
+      progTrack.appendChild(progFillBar);
+      progressCard.appendChild(progTrack);
+
+      const progMeta = document.createElement("div");
+      progMeta.className = "builder-progress-meta";
+      progMeta.id = "builderFormProgressMeta";
+      progressCard.appendChild(progMeta);
+
+      const btnNextIncomplete = document.createElement("button");
+      btnNextIncomplete.type = "button";
+      btnNextIncomplete.className = "btn-jump-next-incomplete hidden";
+      btnNextIncomplete.id = "btnJumpNextIncomplete";
+      progressCard.appendChild(btnNextIncomplete);
+
+      const progSectionList = document.createElement("div");
+      progSectionList.className = "builder-progress-sections";
+      progSectionList.id = "builderProgressSections";
+      progressCard.appendChild(progSectionList);
+
+      leftCol.prepend(progressCard);
+
+      const jumpToFormField = (fieldKey, secIdx) => {
+        const targetSec = Number.isInteger(secIdx) ? sectionDetailsEls[secIdx] : null;
+        if (targetSec && !targetSec.open) {
+          targetSec.open = true;
+        }
+        const targetEl = (fieldKey && inputMap[fieldKey]) || targetSec;
+        if (!targetEl) return;
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (targetEl instanceof HTMLElement && fieldKey && inputMap[fieldKey]) {
+          setTimeout(() => {
+            targetEl.focus({ preventScroll: true });
+          }, 220);
+        }
+        const highlightTarget = (fieldKey && fieldWrapMap[fieldKey]) || targetSec;
+        if (highlightTarget) {
+          highlightTarget.classList.remove("field-jump-highlight");
+          void highlightTarget.offsetWidth;
+          highlightTarget.classList.add("field-jump-highlight");
+          setTimeout(() => {
+            highlightTarget.classList.remove("field-jump-highlight");
+          }, 1800);
+        }
+      };
+
+      const refreshFormProgress = () => {
+        const report = evaluateFormState(docId, schema, draft.values);
+        const isReady = report.ready;
+        progPctPill.textContent = isReady ? "100% Ready" : `${report.completionPct}%`;
+        progPctPill.classList.toggle("complete", isReady);
+        progFillBar.style.width = `${report.completionPct}%`;
+        progFillBar.classList.toggle("complete", isReady);
+
+        const metaParts = [];
+        if (report.requiredTotal > 0) {
+          metaParts.push(`${report.requiredFilled}/${report.requiredTotal} required`);
+          if (report.optionalTotal > 0) {
+            metaParts.push(`${report.optionalFilled}/${report.optionalTotal} optional`);
+          }
+        } else {
+          metaParts.push(`${report.totalFilled}/${report.totalFields} fields filled`);
+        }
+        if (report.placeholderWarnings.length > 0) {
+          metaParts.push(`${report.placeholderWarnings.length} placeholder warning${report.placeholderWarnings.length === 1 ? "" : "s"}`);
+        }
+        progMeta.textContent = metaParts.join(" • ");
+        progMeta.classList.toggle("has-warnings", report.placeholderWarnings.length > 0);
+
+        const nextIssue = report.placeholderWarnings[0] || report.missingRequired[0];
+        if (nextIssue) {
+          btnNextIncomplete.classList.remove("hidden");
+          btnNextIncomplete.textContent = nextIssue.matched
+            ? `Fix Placeholder: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`
+            : `Next Incomplete: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`;
+          btnNextIncomplete.onclick = () => jumpToFormField(nextIssue.key, nextIssue.sectionIndex);
+        } else {
+          btnNextIncomplete.classList.add("hidden");
+          btnNextIncomplete.onclick = null;
+        }
+
+        progSectionList.replaceChildren();
+        for (const secInfo of report.sections) {
+          const itemBtn = document.createElement("button");
+          itemBtn.type = "button";
+          itemBtn.className = `builder-prog-sec-btn status-${secInfo.status}`;
+          const dot = document.createElement("span");
+          dot.className = "builder-prog-sec-dot";
+          dot.textContent = secInfo.status === "complete" ? "✓" : secInfo.warningCount > 0 ? "!" : "";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "builder-prog-sec-name";
+          nameSpan.textContent = secInfo.title;
+          const badge = document.createElement("span");
+          badge.className = "builder-prog-sec-stat";
+          if (secInfo.warningCount > 0) {
+            badge.textContent = `${secInfo.warningCount} warn`;
+          } else if (secInfo.reqTotal > 0) {
+            badge.textContent = `${secInfo.reqFilled}/${secInfo.reqTotal}`;
+          } else {
+            badge.textContent = `${secInfo.filled}/${secInfo.total}`;
+          }
+          itemBtn.appendChild(dot);
+          itemBtn.appendChild(nameSpan);
+          itemBtn.appendChild(badge);
+          itemBtn.addEventListener("click", () => {
+            jumpToFormField(secInfo.firstIssueKey || "", secInfo.index);
+          });
+          progSectionList.appendChild(itemBtn);
+
+          const pill = sectionCountPills[secInfo.index];
+          if (pill) {
+            pill.classList.remove("has-values", "sec-complete", "sec-warning");
+            if (secInfo.warningCount > 0) {
+              pill.textContent = `${secInfo.warningCount} placeholder • ${secInfo.filled}/${secInfo.total}`;
+              pill.classList.add("sec-warning");
+            } else if (secInfo.status === "complete") {
+              pill.textContent = `✓ ${secInfo.filled}/${secInfo.total}`;
+              pill.classList.add("sec-complete");
+            } else if (secInfo.reqTotal > 0) {
+              const missingCnt = secInfo.reqTotal - secInfo.reqFilled;
+              pill.textContent = `${missingCnt} req left • ${secInfo.filled}/${secInfo.total}`;
+              pill.classList.toggle("has-values", secInfo.filled > 0);
+            } else {
+              pill.textContent = `${secInfo.filled}/${secInfo.total}`;
+              pill.classList.toggle("has-values", secInfo.filled > 0);
+            }
+          }
+        }
+
+        for (const k of Object.keys(fieldWrapMap)) {
+          const matched = report.warningByKey[k] || "";
+          const wrap = fieldWrapMap[k];
+          const warnEl = fieldWarnMap[k];
+          const reqEl = fieldReqTagMap[k];
+          if (wrap) wrap.classList.toggle("field-has-placeholder", Boolean(matched));
+          if (warnEl) {
+            if (matched) {
+              warnEl.textContent = `Placeholder detected ("${matched}") — replace before submitting`;
+              warnEl.classList.remove("hidden");
+            } else {
+              warnEl.textContent = "";
+              warnEl.classList.add("hidden");
+            }
+          }
+          if (reqEl) {
+            reqEl.classList.toggle("hidden", !report.requiredByKey[k]);
+          }
+        }
+      };
 
       const refreshAllSectionCounters = () => {
         for (const syncFn of widgetSyncUpdaters) {
@@ -1776,6 +2346,7 @@
         for (const fn of sectionCounterUpdaters) {
           fn();
         }
+        refreshFormProgress();
       };
 
       const setBuilderFieldValue = (key, value) => {
@@ -1833,6 +2404,23 @@
               if (fv.pi_name) setBuilderFieldValue("pi_name", fv.pi_name);
               if (fv.staff_id) setBuilderFieldValue("staff_id", fv.staff_id);
               if (fv.email) setBuilderFieldValue("email", fv.email);
+            } else if (lookupMode === "dynamic_staff") {
+              for (const secObj of sections) {
+                for (const fldObj of Array.isArray(secObj.fields) ? secObj.fields : []) {
+                  const lblLow = String(fldObj.label || "").toLowerCase();
+                  if (fldObj.staff_id_lookup && fv.staff_id) {
+                    setBuilderFieldValue(fldObj.key, fv.staff_id);
+                  } else if (/(?:nama|name)/.test(lblLow) && !/(?:bank|projek|project|jurnal|journal|kursus)/.test(lblLow) && fv.leader_name) {
+                    setBuilderFieldValue(fldObj.key, fv.leader_name);
+                  } else if (/(?:pusat\s*pengajian|school|jabatan|ptj|fakulti)/.test(lblLow) && fv.school) {
+                    setBuilderFieldValue(fldObj.key, fv.school);
+                  } else if (/(?:e-?mel|email)/.test(lblLow) && fv.email) {
+                    setBuilderFieldValue(fldObj.key, fv.email);
+                  } else if (/(?:tel\.?\s*pej|office|telefon|phone)/.test(lblLow) && fv.office_phone) {
+                    setBuilderFieldValue(fldObj.key, fv.office_phone);
+                  }
+                }
+              }
             }
 
             const projCount = Array.isArray(prof.research_projects) ? prof.research_projects.length : 0;
@@ -1870,13 +2458,24 @@
           });
       };
 
-      const buildExpertSearchWidget = (placeholderText, onSelectResult) => {
+      const extractStaffIdInput = (raw) => {
+        const cleaned = String(raw || "").trim();
+        const m = /^(?:(?:staff\s*id|id\s*staf|no\.?\s*per(?:kerja|\.?)|no\.?\s*staf|nopkj|id|#)\s*[:=#-]?\s*)?(\d{1,10})$/i.exec(cleaned);
+        return m ? m[1] : "";
+      };
+
+      const buildExpertSearchWidget = (placeholderText, onSelectResult, onDirectStaffId = null) => {
         const box = document.createElement("div");
         box.className = "builder-expert-lookup";
 
         const head = document.createElement("div");
         head.className = "builder-expert-head";
-        head.innerHTML = `${ICONS.users}<span>Retrieve from UUM Experts (experts.uum.edu.my)</span>`;
+        const headSpan = document.createElement("span");
+        headSpan.textContent = onDirectStaffId
+          ? "Find Lecturer by Staff ID or Name (UUM Experts)"
+          : "Add Co-Researcher by Staff ID or Name (UUM Experts)";
+        head.innerHTML = ICONS.users;
+        head.appendChild(headSpan);
         box.appendChild(head);
 
         const row = document.createElement("div");
@@ -1890,7 +2489,10 @@
         const searchBtn = document.createElement("button");
         searchBtn.type = "button";
         searchBtn.className = "btn-expert-search";
-        searchBtn.innerHTML = `${ICONS.search}<span>Search</span>`;
+        const btnSpan = document.createElement("span");
+        btnSpan.textContent = onDirectStaffId ? "Find / Autofill" : "Search";
+        searchBtn.innerHTML = ICONS.search;
+        searchBtn.appendChild(btnSpan);
 
         row.appendChild(searchInput);
         row.appendChild(searchBtn);
@@ -1902,13 +2504,28 @@
 
         const runExpertSearch = () => {
           const q = searchInput.value.trim();
-          if (q.length < 2) {
-            showToast("Enter at least 2 characters (Name or Staff ID) to search UUM Experts");
+          const extractedSid = extractStaffIdInput(q);
+          const isNumericId = Boolean(extractedSid);
+          if (!isNumericId && q.length < 2) {
+            showToast("Enter a Staff ID (No.Per.) or at least 2 characters of a name to search UUM Experts");
+            return;
+          }
+          if (isNumericId && onDirectStaffId) {
+            resultsContainer.classList.add("hidden");
+            resultsContainer.replaceChildren();
+            searchInput.value = "";
+            onDirectStaffId(extractedSid, searchBtn);
             return;
           }
           searchBtn.disabled = true;
           resultsContainer.classList.remove("hidden");
-          resultsContainer.innerHTML = `<div class="expert-results-status">Searching UUM Experts...</div>`;
+          resultsContainer.replaceChildren();
+          const statusEl = document.createElement("div");
+          statusEl.className = "expert-results-status";
+          statusEl.textContent = isNumericId
+            ? `Looking up Staff ID ${extractedSid} on UUM Experts...`
+            : "Searching UUM Experts...";
+          resultsContainer.appendChild(statusEl);
 
           fetch(`/api/uum-experts/search?q=${encodeURIComponent(q)}`)
             .then((res) =>
@@ -1923,23 +2540,36 @@
               const items = Array.isArray(data && data.results) ? data.results : [];
               resultsContainer.replaceChildren();
               if (items.length === 0) {
-                resultsContainer.innerHTML = `<div class="expert-results-status">No matching UUM staff found for "${escapeHtml(q)}".</div>`;
+                const emptyEl = document.createElement("div");
+                emptyEl.className = "expert-results-status";
+                emptyEl.textContent = `No matching UUM staff found for "${q}".`;
+                resultsContainer.appendChild(emptyEl);
                 return;
               }
               for (const item of items) {
                 const itemBtn = document.createElement("button");
                 itemBtn.type = "button";
                 itemBtn.className = "expert-result-item";
+                const topRow = document.createElement("div");
+                topRow.className = "expert-result-top";
+                const nameSpan = document.createElement("span");
+                nameSpan.className = "expert-result-name";
+                nameSpan.textContent = item.name || "";
+                const idSpan = document.createElement("span");
+                idSpan.className = "expert-result-id";
+                idSpan.textContent = `Staff ID: ${item.staff_id || ""}`;
+                topRow.appendChild(nameSpan);
+                topRow.appendChild(idSpan);
+
                 const metaParts = [];
                 if (item.school) metaParts.push(item.school);
                 if (item.email) metaParts.push(item.email);
-                itemBtn.innerHTML = `
-                  <div class="expert-result-top">
-                    <span class="expert-result-name">${escapeHtml(item.name || "")}</span>
-                    <span class="expert-result-id">Staff ID: ${escapeHtml(item.staff_id || "")}</span>
-                  </div>
-                  <div class="expert-result-meta">${escapeHtml(metaParts.join(" • ") || "UUM Academic Staff")}</div>
-                `;
+                const metaDiv = document.createElement("div");
+                metaDiv.className = "expert-result-meta";
+                metaDiv.textContent = metaParts.join(" • ") || "UUM Academic Staff";
+
+                itemBtn.appendChild(topRow);
+                itemBtn.appendChild(metaDiv);
                 itemBtn.addEventListener("click", () => {
                   resultsContainer.classList.add("hidden");
                   resultsContainer.replaceChildren();
@@ -1950,9 +2580,11 @@
               }
             })
             .catch((err) => {
-              resultsContainer.innerHTML = `<div class="expert-results-status">${escapeHtml(
-                (err && err.message) || "Could not reach UUM Experts right now."
-              )}</div>`;
+              resultsContainer.replaceChildren();
+              const errEl = document.createElement("div");
+              errEl.className = "expert-results-status";
+              errEl.textContent = (err && err.message) || "Could not reach UUM Experts right now.";
+              resultsContainer.appendChild(errEl);
             })
             .finally(() => {
               searchBtn.disabled = false;
@@ -2028,6 +2660,8 @@
         secSummary.appendChild(secTitleSpan);
         secSummary.appendChild(secCountPill);
         secDetails.appendChild(secSummary);
+        sectionDetailsEls.push(secDetails);
+        sectionCountPills.push(secCountPill);
 
         const secInner = document.createElement("div");
         secInner.className = "builder-subsec-body";
@@ -2117,6 +2751,9 @@
         };
         sectionCounterUpdaters.push(updateSecCount);
 
+        const sectionExpertField = fields.find((fld) => Boolean(fld && fld.expert_lookup));
+        const sectionExpertLookupMode = sectionExpertField ? sectionExpertField.expert_lookup : "";
+
         for (const f of fields) {
           const fieldWrap = document.createElement("div");
           fieldWrap.className = "builder-field";
@@ -2130,29 +2767,46 @@
           lbl.textContent = f.label;
           labelRow.appendChild(lbl);
 
+          const reqTag = document.createElement("span");
+          reqTag.className = "builder-required-tag";
+          reqTag.textContent = "Required";
+          if (!f.required && !f.required_if) {
+            reqTag.classList.add("hidden");
+          }
+          labelRow.appendChild(reqTag);
+          fieldReqTagMap[f.key] = reqTag;
+
           if (f.sensitive) {
             const badge = document.createElement("span");
             badge.className = "builder-sensitive-tag";
-            badge.textContent = "Optional / Private";
+            badge.textContent = f.required || f.required_if ? "Private · Not AI-Guessed" : "Optional / Private";
             labelRow.appendChild(badge);
           }
           fieldWrap.appendChild(labelRow);
+          fieldWrapMap[f.key] = fieldWrap;
 
           if (f.expert_lookup) {
             const lookupMode = f.expert_lookup;
             const lookupHint =
               lookupMode === "grant_leader"
-                ? "Search Project Leader Name or Staff ID (auto-fills Section B & Section D)..."
-                : "Search Principal Investigator Name or Staff ID on UUM Experts...";
-            const lookupBox = buildExpertSearchWidget(lookupHint, (picked, btnEl) => {
-              if (picked && picked.name) {
-                setBuilderFieldValue(f.key, picked.name);
+                ? "Type Staff ID (e.g. 5698) for instant autofill, or Name (e.g. Azizi) to search..."
+                : "Type Staff ID (No.Per.) for instant autofill, or Name to search UUM Experts...";
+            const lookupBox = buildExpertSearchWidget(
+              lookupHint,
+              (picked, btnEl) => {
+                if (picked && picked.name) {
+                  setBuilderFieldValue(f.key, picked.name);
+                }
+                if (picked && picked.staff_id) {
+                  setBuilderFieldValue("staff_id", picked.staff_id);
+                  fetchAndApplyExpertProfile(picked.staff_id, lookupMode, null, btnEl);
+                }
+              },
+              (sid, btnEl) => {
+                setBuilderFieldValue("staff_id", sid);
+                fetchAndApplyExpertProfile(sid, lookupMode, null, btnEl);
               }
-              if (picked && picked.staff_id) {
-                setBuilderFieldValue("staff_id", picked.staff_id);
-                fetchAndApplyExpertProfile(picked.staff_id, lookupMode, null, btnEl);
-              }
-            });
+            );
             fieldWrap.appendChild(lookupBox);
           }
 
@@ -2188,6 +2842,7 @@
             draft.updatedAt = Date.now();
             persistFormDrafts();
             updateSecCount();
+            refreshFormProgress();
           };
           control.addEventListener("input", syncVal);
           control.addEventListener("change", syncVal);
@@ -2294,6 +2949,9 @@
                   commitCoRows();
                 });
 
+                const idWrap = document.createElement("div");
+                idWrap.className = "co-id-cell-wrap";
+
                 const idInp = document.createElement("input");
                 idInp.type = "text";
                 idInp.className = "builder-input co-col-input co-col-id";
@@ -2303,6 +2961,52 @@
                   rowObj.staff_id = idInp.value;
                   commitCoRows();
                 });
+
+                const idFindBtn = document.createElement("button");
+                idFindBtn.type = "button";
+                idFindBtn.className = "btn-co-id-lookup";
+                idFindBtn.title = "Lookup co-researcher name by Staff ID (No.Per.)";
+                idFindBtn.textContent = "ID→";
+
+                const lookupCoById = () => {
+                  const sid = idInp.value.trim();
+                  if (!/^\d{1,10}$/.test(sid)) {
+                    showToast("Enter a numeric Staff ID (No.Per.) in this row first");
+                    return;
+                  }
+                  idFindBtn.disabled = true;
+                  fetch(`/api/uum-experts/search?q=${encodeURIComponent(sid)}`)
+                    .then((res) => res.json().then((p) => ({ ok: res.ok, p })))
+                    .then(({ ok, p }) => {
+                      const first = ok && p && Array.isArray(p.results) && p.results[0] ? p.results[0] : null;
+                      if (!first || !first.name) {
+                        showToast(`No UUM staff found for Staff ID ${sid}`);
+                        return;
+                      }
+                      rowObj.name = first.name;
+                      rowObj.staff_id = first.staff_id || sid;
+                      nameInp.value = rowObj.name;
+                      idInp.value = rowObj.staff_id;
+                      commitCoRows();
+                      showToast(`Filled co-researcher: ${rowObj.name} (${rowObj.staff_id})`);
+                    })
+                    .catch(() => {
+                      showToast("UUM Experts lookup unavailable right now");
+                    })
+                    .finally(() => {
+                      idFindBtn.disabled = false;
+                    });
+                };
+
+                idFindBtn.addEventListener("click", lookupCoById);
+                idInp.addEventListener("keydown", (ev) => {
+                  if (ev.key === "Enter") {
+                    ev.preventDefault();
+                    lookupCoById();
+                  }
+                });
+                idWrap.appendChild(idInp);
+                idWrap.appendChild(idFindBtn);
 
                 const tickWrap = document.createElement("label");
                 tickWrap.className = "co-col-tick";
@@ -2336,7 +3040,7 @@
 
                 rEl.appendChild(numSpan);
                 rEl.appendChild(nameInp);
-                rEl.appendChild(idInp);
+                rEl.appendChild(idWrap);
                 rEl.appendChild(tickWrap);
                 rEl.appendChild(delBtn);
                 tableWrap.appendChild(rEl);
@@ -2363,7 +3067,50 @@
             fieldWrap.appendChild(pickerWrap);
           }
 
-          fieldWrap.appendChild(control);
+          if (f.staff_id_lookup) {
+            const staffRow = document.createElement("div");
+            staffRow.className = "staff-id-input-row";
+            const lookupBtn = document.createElement("button");
+            lookupBtn.type = "button";
+            lookupBtn.className = "btn-staff-id-lookup";
+            lookupBtn.textContent = "Retrieve & Autofill";
+            lookupBtn.title = "Retrieve lecturer details & 3-year track record directly by Staff ID (No.Per.)";
+            const triggerStaffIdAutofill = () => {
+              const sid = control.value.trim();
+              if (!/^\d{1,10}$/.test(sid)) {
+                showToast("Enter a numeric Staff ID (No.Per.), e.g. 2822, then click Retrieve & Autofill");
+                return;
+              }
+              fetchAndApplyExpertProfile(sid, f.staff_id_lookup, null, lookupBtn);
+            };
+            lookupBtn.addEventListener("click", triggerStaffIdAutofill);
+            control.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") {
+                ev.preventDefault();
+                triggerStaffIdAutofill();
+              }
+            });
+            staffRow.appendChild(control);
+            staffRow.appendChild(lookupBtn);
+            fieldWrap.appendChild(staffRow);
+          } else {
+            if (f.key === "staff_id" && sectionExpertLookupMode) {
+              control.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter") {
+                  const sid = extractStaffIdInput(control.value);
+                  if (sid) {
+                    ev.preventDefault();
+                    fetchAndApplyExpertProfile(sid, sectionExpertLookupMode, null, null);
+                  }
+                }
+              });
+            }
+            fieldWrap.appendChild(control);
+          }
+          const warnSpan = document.createElement("div");
+          warnSpan.className = "builder-field-warning hidden";
+          fieldWrap.appendChild(warnSpan);
+          fieldWarnMap[f.key] = warnSpan;
           stack.appendChild(fieldWrap);
         }
 
@@ -2373,7 +3120,10 @@
         optBody.appendChild(secDetails);
       });
 
-      // Action Buttons Row: Preview via MS Word MCP + Download Filled .docx
+      refreshFormProgress();
+
+      // Action Buttons Row: Preview Complete Proposal + Download Single Complete .docx
+      const isGrantProposal = String(docId || "").toUpperCase() === "FORM-RMC-073";
       const exportRow = document.createElement("div");
       exportRow.className = "builder-export-actions";
 
@@ -2381,19 +3131,23 @@
       btnPreviewMcp.type = "button";
       btnPreviewMcp.className = "btn-preview-mcp";
       btnPreviewMcp.id = "btnPreviewFilledDocx";
-      btnPreviewMcp.innerHTML = `${ICONS.doc}<span>Preview Filled Word Sections (MCP)</span>`;
+      btnPreviewMcp.innerHTML = `${ICONS.doc}<span>${
+        isGrantProposal ? "Preview Complete Proposal" : "Preview Filled Document"
+      }</span>`;
       exportRow.appendChild(btnPreviewMcp);
 
       const btnExportOfficial = document.createElement("button");
       btnExportOfficial.type = "button";
       btnExportOfficial.className = "btn-export-docx";
       btnExportOfficial.id = "btnDownloadFilledDocx";
-      btnExportOfficial.innerHTML = `${ICONS.download}<span>Download Filled Official Form (.docx)</span>`;
+      btnExportOfficial.innerHTML = `${ICONS.download}<span>${
+        isGrantProposal ? "Download Complete Proposal (.docx)" : "Download Filled Official Form (.docx)"
+      }</span>`;
       exportRow.appendChild(btnExportOfficial);
 
       optBody.appendChild(exportRow);
 
-      // Live MS Word MCP Preview Container (hidden until user clicks Preview)
+      // Live Unified Proposal / Form Preview Container (hidden until user clicks Preview)
       const mcpPreviewBox = document.createElement("div");
       mcpPreviewBox.className = "builder-mcp-preview-box hidden";
       mcpPreviewBox.id = "builderMcpPreviewBox";
@@ -2427,6 +3181,11 @@
                 draft.values[k] = v;
                 count += 1;
               }
+            }
+            if (count > 0) {
+              draft.updatedAt = Date.now();
+              persistFormDrafts();
+              if (autoDetails) autoDetails.open = false;
             }
             refreshAllSectionCounters();
             if (count > 0) {
@@ -2552,11 +3311,363 @@
         });
       }
 
-      // Wire Preview Filled Word Sections (MS Word MCP)
+      const buildSafeTable = (headers, rowsData, extraClass = "") => {
+        const wrap = document.createElement("div");
+        wrap.className = `proposal-table-wrap ${extraClass}`.trim();
+        const tbl = document.createElement("table");
+        tbl.className = "proposal-doc-table";
+        const thead = document.createElement("thead");
+        const htr = document.createElement("tr");
+        for (const h of headers) {
+          const th = document.createElement("th");
+          th.textContent = h;
+          htr.appendChild(th);
+        }
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for (const row of rowsData) {
+          const tr = document.createElement("tr");
+          if (row && row._isTotal) tr.className = "proposal-table-total-row";
+          const cells = Array.isArray(row) ? row : row.cells || [];
+          for (const cell of cells) {
+            const td = document.createElement("td");
+            if (isPlainRecord(cell)) {
+              td.textContent = String(cell.text || "");
+              if (cell.className) td.className = cell.className;
+            } else {
+              td.textContent = String(cell == null ? "" : cell);
+            }
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        tbl.appendChild(tbody);
+        wrap.appendChild(tbl);
+        return wrap;
+      };
+
+      const renderUnifiedProposalPreview = (data) => {
+        const rep = (data && data.report) || {};
+        const filledList = Array.isArray(rep.filled) ? rep.filled : [];
+        const autoList = Array.isArray(rep.auto_propagated) ? rep.auto_propagated : [];
+        const previews = Array.isArray(data && data.sections_preview) ? data.sections_preview : [];
+        const pdoc = data && data.proposal_document ? data.proposal_document : null;
+
+        mcpPreviewBox.replaceChildren();
+
+        // Top toolbar
+        const metaBar = document.createElement("div");
+        metaBar.className = "builder-mcp-preview-meta proposal-preview-toolbar";
+
+        const metaLeft = document.createElement("div");
+        metaLeft.className = "proposal-preview-meta-left";
+        const titleEl = document.createElement("strong");
+        titleEl.textContent =
+          pdoc && pdoc.is_grant_proposal
+            ? "Complete Single Proposal Document Preview"
+            : "Complete Filled Document Preview";
+        const statsEl = document.createElement("span");
+        const extraTag = rep.appendix_appended ? " • Appendix A & Gantt Included" : "";
+        statsEl.textContent = `${filledList.length} Word cells filled • ${autoList.length} auto-propagated${extraTag}`;
+        metaLeft.appendChild(titleEl);
+        metaLeft.appendChild(statsEl);
+
+        const metaActions = document.createElement("div");
+        metaActions.className = "proposal-preview-actions";
+
+        const btnPrint = document.createElement("button");
+        btnPrint.type = "button";
+        btnPrint.className = "btn-proposal-tool";
+        btnPrint.textContent = "Print / Save PDF";
+        btnPrint.addEventListener("click", () => {
+          window.print();
+        });
+
+        const btnToggleXml = document.createElement("button");
+        btnToggleXml.type = "button";
+        btnToggleXml.className = "btn-proposal-tool";
+        btnToggleXml.textContent = "Word XML Tables";
+
+        metaActions.appendChild(btnPrint);
+        metaActions.appendChild(btnToggleXml);
+        metaBar.appendChild(metaLeft);
+        metaBar.appendChild(metaActions);
+        mcpPreviewBox.appendChild(metaBar);
+
+        // Unified Single-Document Sheet
+        if (pdoc) {
+          const sheet = document.createElement("article");
+          sheet.className = "proposal-doc-sheet";
+          sheet.id = "proposalDocSheet";
+
+          const banner = document.createElement("header");
+          banner.className = "proposal-doc-banner";
+          const uni = document.createElement("div");
+          uni.className = "proposal-doc-uni";
+          uni.textContent = "UNIVERSITI UTARA MALAYSIA";
+          const h3 = document.createElement("h3");
+          h3.className = "proposal-doc-title";
+          h3.textContent = pdoc.title || "Official Proposal Form";
+          const sub = document.createElement("div");
+          sub.className = "proposal-doc-sub";
+          sub.textContent = `${pdoc.form_code || docId} • ${pdoc.department || "UUM"} • ${pdoc.filled_count}/${pdoc.total_fields} fields completed`;
+          banner.appendChild(uni);
+          banner.appendChild(h3);
+          banner.appendChild(sub);
+          sheet.appendChild(banner);
+
+          const structuredTableKeys = new Set([
+            "co_researchers_rows",
+            "grant_track_rows",
+            "publication_rows",
+            "gantt_milestones_rows",
+            "vote_11000",
+            "vote_21000",
+            "vote_24000",
+            "vote_27000",
+            "vote_28000",
+            "vote_29000",
+            "vote_35000",
+            "requested_budget",
+          ]);
+
+          const tables = pdoc.tables || {};
+
+          for (const sec of Array.isArray(pdoc.sections) ? pdoc.sections : []) {
+            const secEl = document.createElement("section");
+            secEl.className = "proposal-doc-section";
+
+            const secHead = document.createElement("div");
+            secHead.className = "proposal-doc-section-head";
+            const secH = document.createElement("h4");
+            secH.textContent = sec.title || "Section";
+            const secCnt = document.createElement("span");
+            secCnt.textContent = `${sec.filled_count || 0}/${sec.total_count || 0} filled`;
+            secHead.appendChild(secH);
+            secHead.appendChild(secCnt);
+            secEl.appendChild(secHead);
+
+            const kvGrid = document.createElement("div");
+            kvGrid.className = "proposal-kv-grid";
+            let hasKv = false;
+            const narrativeFields = [];
+
+            for (const fld of Array.isArray(sec.fields) ? sec.fields : []) {
+              if (pdoc.is_grant_proposal && structuredTableKeys.has(fld.key)) {
+                continue;
+              }
+              if (fld.type === "textarea") {
+                narrativeFields.push(fld);
+                continue;
+              }
+              hasKv = true;
+              const row = document.createElement("div");
+              row.className = "proposal-kv-item";
+              const kEl = document.createElement("div");
+              kEl.className = "proposal-kv-label";
+              kEl.textContent = fld.label || fld.key;
+              if (fld.auto_propagated) {
+                const tag = document.createElement("span");
+                tag.className = "proposal-auto-badge";
+                tag.textContent = "Auto";
+                kEl.appendChild(tag);
+              }
+              const vEl = document.createElement("div");
+              vEl.className = `proposal-kv-val${fld.value ? "" : " is-empty"}`;
+              vEl.textContent = fld.value || "—";
+              row.appendChild(kEl);
+              row.appendChild(vEl);
+              kvGrid.appendChild(row);
+            }
+            if (hasKv) secEl.appendChild(kvGrid);
+
+            for (const nf of narrativeFields) {
+              const blk = document.createElement("div");
+              blk.className = "proposal-narrative-block";
+              const lbl = document.createElement("div");
+              lbl.className = "proposal-kv-label";
+              lbl.textContent = nf.label || nf.key;
+              const body = document.createElement("div");
+              body.className = `proposal-narrative-body${nf.value ? "" : " is-empty"}`;
+              body.textContent = nf.value || "Not filled yet";
+              blk.appendChild(lbl);
+              blk.appendChild(body);
+              secEl.appendChild(blk);
+            }
+
+            // Structured Tables inside corresponding FORM-RMC-073 sections
+            if (pdoc.is_grant_proposal) {
+              const secTitleLow = String(sec.title || "").toLowerCase();
+              if (secTitleLow.includes("section c")) {
+                const coList = Array.isArray(tables.co_researchers) ? tables.co_researchers : [];
+                const subLbl = document.createElement("div");
+                subLbl.className = "proposal-table-caption";
+                subLbl.textContent = "C(vi) Other Researchers / Co-Researchers";
+                secEl.appendChild(subLbl);
+                if (coList.length > 0) {
+                  secEl.appendChild(
+                    buildSafeTable(
+                      ["No.", "Name", "Staff ID (No.Per.)", "Next Leader"],
+                      coList.map((r) => [r.no, r.name, r.staff_id, r.next_leader])
+                    )
+                  );
+                } else {
+                  const empty = document.createElement("div");
+                  empty.className = "proposal-kv-val is-empty";
+                  empty.textContent = "No co-researchers added";
+                  secEl.appendChild(empty);
+                }
+              }
+
+              if (secTitleLow.includes("section d")) {
+                const gList = Array.isArray(tables.grant_track) ? tables.grant_track : [];
+                const cap1 = document.createElement("div");
+                cap1.className = "proposal-table-caption";
+                cap1.textContent = "D(i) 3-Year Research Grants Track Record";
+                secEl.appendChild(cap1);
+                if (gList.length > 0) {
+                  secEl.appendChild(
+                    buildSafeTable(
+                      ["No.", "Research Title", "Grant", "Role", "Start", "End", "Status"],
+                      gList.map((r) => [r.no, r.title, r.grant, r.role, r.start, r.end, r.status])
+                    )
+                  );
+                } else {
+                  const e1 = document.createElement("div");
+                  e1.className = "proposal-kv-val is-empty";
+                  e1.textContent = "No grant track record entries";
+                  secEl.appendChild(e1);
+                }
+
+                const pList = Array.isArray(tables.publications) ? tables.publications : [];
+                const cap2 = document.createElement("div");
+                cap2.className = "proposal-table-caption";
+                cap2.textContent = "D(ii) 3-Year Academic Publications";
+                secEl.appendChild(cap2);
+                if (pList.length > 0) {
+                  secEl.appendChild(
+                    buildSafeTable(
+                      ["No.", "Publication Title", "Journal / Book", "Year"],
+                      pList.map((r) => [r.no, r.title, r.venue, r.year])
+                    )
+                  );
+                } else {
+                  const e2 = document.createElement("div");
+                  e2.className = "proposal-kv-val is-empty";
+                  e2.textContent = "No publication entries";
+                  secEl.appendChild(e2);
+                }
+              }
+
+              if (secTitleLow.includes("section e")) {
+                const gantt = Array.isArray(tables.gantt_milestones) ? tables.gantt_milestones : [];
+                const capG = document.createElement("div");
+                capG.className = "proposal-table-caption";
+                capG.textContent = "Appendix A — Milestone & Gantt Chart (Q1–Q4)";
+                secEl.appendChild(capG);
+                if (gantt.length > 0) {
+                  secEl.appendChild(
+                    buildSafeTable(
+                      ["No.", "Activity / Milestone", "Deliverable", "Q1", "Q2", "Q3", "Q4"],
+                      gantt.map((item) => {
+                        const qs = Array.isArray(item.quarters) ? item.quarters : [false, false, false, false];
+                        return [
+                          item.no,
+                          item.activity,
+                          item.deliverable || item.timeline || "",
+                          { text: qs[0] ? "■" : "", className: qs[0] ? "gantt-cell-active" : "gantt-cell" },
+                          { text: qs[1] ? "■" : "", className: qs[1] ? "gantt-cell-active" : "gantt-cell" },
+                          { text: qs[2] ? "■" : "", className: qs[2] ? "gantt-cell-active" : "gantt-cell" },
+                          { text: qs[3] ? "■" : "", className: qs[3] ? "gantt-cell-active" : "gantt-cell" },
+                        ];
+                      }),
+                      "proposal-gantt-wrap"
+                    )
+                  );
+                } else {
+                  const eg = document.createElement("div");
+                  eg.className = "proposal-kv-val is-empty";
+                  eg.textContent = "Add Gantt milestone rows in Section E to render the Q1–Q4 schedule";
+                  secEl.appendChild(eg);
+                }
+              }
+
+              if (secTitleLow.includes("section f")) {
+                const vList = Array.isArray(tables.budget_votes) ? tables.budget_votes : [];
+                const rows = vList.map((v) => [v.vote, v.details, v.subtotal]);
+                if (pdoc.requested_budget) {
+                  rows.push({
+                    _isTotal: true,
+                    cells: ["TOTAL AMOUNT / JUMLAH BESAR", "Auto-Summed Requested Grant Amount", pdoc.requested_budget],
+                  });
+                }
+                if (rows.length > 0) {
+                  secEl.appendChild(buildSafeTable(["Vote / Vot", "Expenditure Breakdown", "Subtotal"], rows));
+                } else {
+                  const eb = document.createElement("div");
+                  eb.className = "proposal-kv-val is-empty";
+                  eb.textContent = "No budget votes entered yet";
+                  secEl.appendChild(eb);
+                }
+              }
+            }
+
+            sheet.appendChild(secEl);
+          }
+
+          if (pdoc.appendix_included) {
+            const foot = document.createElement("div");
+            foot.className = "proposal-doc-footer-note";
+            foot.textContent =
+              "Single-Document Export Ready: Downloading .docx combines Official RMC Form (Sections A–H) + Enclosed Appendix A (Full Research Proposal, Flow Chart, Milestone Gantt Table & Budget Summary) into one Word document.";
+            sheet.appendChild(foot);
+          }
+
+          mcpPreviewBox.appendChild(sheet);
+        }
+
+        // Optional Raw Word XML Tables Diagnostics (collapsed by default)
+        const listEl = document.createElement("div");
+        listEl.className = "builder-mcp-preview-list hidden";
+        previews.slice(0, 20).forEach((tbl) => {
+          const card = document.createElement("div");
+          card.className = "builder-mcp-preview-item";
+          const head = document.createElement("div");
+          head.className = "builder-mcp-preview-heading";
+          head.textContent = `Table #${tbl.index} — ${tbl.heading || "Section"}`;
+          card.appendChild(head);
+          const lines = Array.isArray(tbl.lines) ? tbl.lines : [];
+          const pre = document.createElement("div");
+          pre.className = "builder-mcp-preview-lines";
+          pre.textContent = lines.slice(0, 8).join("\n");
+          card.appendChild(pre);
+          listEl.appendChild(card);
+        });
+        mcpPreviewBox.appendChild(listEl);
+
+        btnToggleXml.addEventListener("click", () => {
+          const isHidden = listEl.classList.toggle("hidden");
+          btnToggleXml.textContent = isHidden ? "Word XML Tables" : "Hide XML Tables";
+        });
+      };
+
+      // Wire Preview Complete Proposal (MS Word MCP)
       btnPreviewMcp.addEventListener("click", () => {
         btnPreviewMcp.disabled = true;
         mcpPreviewBox.classList.remove("hidden");
-        mcpPreviewBox.innerHTML = `<div class="builder-mcp-preview-loading"><span class="spinner-inline"></span><span>Inspecting filled Word XML via MS Word MCP...</span></div>`;
+        mcpPreviewBox.replaceChildren();
+        const loading = document.createElement("div");
+        loading.className = "builder-mcp-preview-loading";
+        const sp = document.createElement("span");
+        sp.className = "spinner-inline";
+        const ltxt = document.createElement("span");
+        ltxt.textContent = "Compiling complete proposal preview via MS Word MCP...";
+        loading.appendChild(sp);
+        loading.appendChild(ltxt);
+        mcpPreviewBox.appendChild(loading);
+
         fetch("/api/form-preview-filled", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2567,48 +3678,22 @@
             return res.json();
           })
           .then((data) => {
-            const rep = (data && data.report) || {};
-            const filledList = Array.isArray(rep.filled) ? rep.filled : [];
-            const autoList = Array.isArray(rep.auto_propagated) ? rep.auto_propagated : [];
-            const previews = Array.isArray(data && data.sections_preview) ? data.sections_preview : [];
-
-            mcpPreviewBox.replaceChildren();
-            const metaBar = document.createElement("div");
-            metaBar.className = "builder-mcp-preview-meta";
-            metaBar.innerHTML = `
-              <strong>MS Word MCP Preview</strong>
-              <span>${filledList.length} filled &bull; ${autoList.length} auto-propagated</span>
-            `;
-            mcpPreviewBox.appendChild(metaBar);
-
-            const listEl = document.createElement("div");
-            listEl.className = "builder-mcp-preview-list";
-            previews.slice(0, 14).forEach((tbl) => {
-              const card = document.createElement("div");
-              card.className = "builder-mcp-preview-item";
-              const head = document.createElement("div");
-              head.className = "builder-mcp-preview-heading";
-              head.textContent = `Table #${tbl.index} — ${tbl.heading || "Section"}`;
-              card.appendChild(head);
-              const lines = Array.isArray(tbl.lines) ? tbl.lines : [];
-              const pre = document.createElement("div");
-              pre.className = "builder-mcp-preview-lines";
-              pre.textContent = lines.slice(0, 6).join("\n");
-              card.appendChild(pre);
-              listEl.appendChild(card);
-            });
-            mcpPreviewBox.appendChild(listEl);
+            renderUnifiedProposalPreview(data);
           })
           .catch(() => {
-            mcpPreviewBox.innerHTML = `<div class="builder-mcp-preview-loading">Could not preview Word sections right now.</div>`;
+            mcpPreviewBox.replaceChildren();
+            const errBox = document.createElement("div");
+            errBox.className = "builder-mcp-preview-loading";
+            errBox.textContent = "Could not compile proposal preview right now.";
+            mcpPreviewBox.appendChild(errBox);
           })
           .finally(() => {
             btnPreviewMcp.disabled = false;
           });
       });
 
-      // Wire Download Filled Official Form (.docx)
-      btnExportOfficial.addEventListener("click", () => {
+      // Wire Download Filled Official Form (.docx) with Pre-Export Requirement Checker
+      const executeOfficialDocxDownload = () => {
         btnExportOfficial.disabled = true;
         let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}_filled.docx`;
         fetch("/api/form-fill-official", {
@@ -2642,6 +3727,18 @@
           .finally(() => {
             btnExportOfficial.disabled = false;
           });
+      };
+
+      btnExportOfficial.addEventListener("click", () => {
+        const report = evaluateFormState(docId, schema, draft.values);
+        if (report.ready) {
+          executeOfficialDocxDownload();
+          return;
+        }
+        openPreExportCheckModal(report, {
+          onJump: (fieldKey, secIdx) => jumpToFormField(fieldKey, secIdx),
+          onDownloadAnyway: () => executeOfficialDocxDownload(),
+        });
       });
     } else {
       const infoCard = document.createElement("div");
@@ -2745,7 +3842,65 @@
     });
   }
 
+  function renderSavedDraftsList() {
+    if (!dom.savedDraftsList || !dom.savedDraftsSection) return;
+    dom.savedDraftsList.replaceChildren();
+    const docIds = Object.keys(state.formDraftByDoc || {}).filter((did) => {
+      const d = state.formDraftByDoc[did];
+      if (!isPlainRecord(d)) return false;
+      const hasVals = isPlainRecord(d.values) && Object.keys(d.values).some((k) => String(d.values[k] || "").trim() !== "");
+      return hasVals || Boolean(String(d.contextNote || "").trim());
+    });
+    if (docIds.length === 0) {
+      dom.savedDraftsSection.classList.add("hidden");
+      return;
+    }
+    dom.savedDraftsSection.classList.remove("hidden");
+    const byId = new Map((state.catalogItems || []).map((it) => [it.doc_id, it]));
+    for (const did of docIds) {
+      const d = state.formDraftByDoc[did];
+      const meta = byId.get(did);
+      const filledCnt = isPlainRecord(d.values)
+        ? Object.keys(d.values).filter((k) => String(d.values[k] || "").trim() !== "").length
+        : 0;
+      const card = document.createElement("div");
+      card.className = "catalog-item-card";
+      const left = document.createElement("div");
+      left.className = "cat-item-left";
+      const titleEl = document.createElement("div");
+      titleEl.className = "cat-item-title";
+      titleEl.textContent = (meta && meta.title) || did;
+      const metaEl = document.createElement("div");
+      metaEl.className = "cat-item-meta";
+      const codeSpan = document.createElement("span");
+      codeSpan.textContent = (meta && meta.code) || did;
+      const countSpan = document.createElement("span");
+      countSpan.textContent = `${filledCnt} field${filledCnt === 1 ? "" : "s"} saved`;
+      metaEl.appendChild(codeSpan);
+      metaEl.appendChild(countSpan);
+      left.appendChild(titleEl);
+      left.appendChild(metaEl);
+
+      const right = document.createElement("div");
+      right.className = "cat-item-right";
+      const resumeBtn = document.createElement("button");
+      resumeBtn.type = "button";
+      resumeBtn.className = "btn-cat-action";
+      resumeBtn.textContent = "Resume Form";
+      resumeBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openFormByDocId(did);
+      });
+      right.appendChild(resumeBtn);
+      card.appendChild(left);
+      card.appendChild(right);
+      card.addEventListener("click", () => openFormByDocId(did));
+      dom.savedDraftsList.appendChild(card);
+    }
+  }
+
   function renderSavedList() {
+    renderSavedDraftsList();
     if (!dom.savedList) return;
     dom.savedList.replaceChildren();
 
@@ -2842,7 +3997,7 @@
         if (!itemCol.includes(collegeFilter.toUpperCase())) return false;
       }
       if (query) {
-        const hay = `${item.title} ${item.circular_ref_no || ""} ${item.code || ""} ${item.department || ""} ${item.scope_keywords || ""}`.toLowerCase();
+        const hay = `${item.doc_id || ""} ${item.title} ${item.circular_ref_no || ""} ${item.code || ""} ${item.department || ""} ${item.scope_keywords || ""}`.toLowerCase();
         if (!hay.includes(query)) return false;
       }
       return true;

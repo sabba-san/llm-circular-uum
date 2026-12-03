@@ -8,14 +8,14 @@
   "baseline_summary": {
     "ALL": {
       "count": 36,
-      "p3": 0.4259,
-      "r3": 0.875,
+      "p3": 0.4352,
+      "r3": 0.8889,
       "mrr3": 0.9306,
-      "ndcg3": 0.8869,
+      "ndcg3": 0.8897,
       "p5": 0.2611,
       "r5": 0.8889,
       "mrr5": 0.9306,
-      "ndcg5": 0.8902
+      "ndcg5": 0.8897
     },
     "en": {
       "count": 12,
@@ -30,14 +30,14 @@
     },
     "bm": {
       "count": 12,
-      "p3": 0.4166,
-      "r3": 0.9167,
+      "p3": 0.4444,
+      "r3": 0.9583,
       "mrr3": 1.0,
-      "ndcg3": 0.9251,
+      "ndcg3": 0.9336,
       "p5": 0.2667,
       "r5": 0.9583,
       "mrr5": 1.0,
-      "ndcg5": 0.935
+      "ndcg5": 0.9336
     },
     "cross_en_to_bm": {
       "count": 6,
@@ -68,14 +68,14 @@
       "keyword_weight": 1.0,
       "ALL": {
         "count": 36,
-        "p3": 0.4259,
-        "r3": 0.8611,
-        "mrr3": 0.9213,
-        "ndcg3": 0.8702,
+        "p3": 0.4167,
+        "r3": 0.8333,
+        "mrr3": 0.912,
+        "ndcg3": 0.8629,
         "p5": 0.2611,
         "r5": 0.8889,
-        "mrr5": 0.9282,
-        "ndcg5": 0.8821
+        "mrr5": 0.9259,
+        "ndcg5": 0.8869
       }
     },
     {
@@ -83,14 +83,14 @@
       "keyword_weight": 0.6,
       "ALL": {
         "count": 36,
-        "p3": 0.4259,
-        "r3": 0.875,
+        "p3": 0.4352,
+        "r3": 0.8889,
         "mrr3": 0.9306,
-        "ndcg3": 0.8869,
+        "ndcg3": 0.8897,
         "p5": 0.2611,
         "r5": 0.8889,
         "mrr5": 0.9306,
-        "ndcg5": 0.8902
+        "ndcg5": 0.8897
       }
     },
     {
@@ -101,11 +101,11 @@
         "p3": 0.4259,
         "r3": 0.875,
         "mrr3": 0.9352,
-        "ndcg3": 0.8905,
+        "ndcg3": 0.8895,
         "p5": 0.2611,
         "r5": 0.8889,
         "mrr5": 0.9352,
-        "ndcg5": 0.8935
+        "ndcg5": 0.8928
       }
     },
     {
@@ -116,11 +116,11 @@
         "p3": 0.4259,
         "r3": 0.875,
         "mrr3": 0.9491,
-        "ndcg3": 0.8998,
+        "ndcg3": 0.8988,
         "p5": 0.2611,
         "r5": 0.8889,
         "mrr5": 0.9491,
-        "ndcg5": 0.9027
+        "ndcg5": 0.9021
       }
     },
     {
@@ -131,11 +131,11 @@
         "p3": 0.4074,
         "r3": 0.8472,
         "mrr3": 0.9259,
-        "ndcg3": 0.876,
-        "p5": 0.2611,
-        "r5": 0.8889,
-        "mrr5": 0.9315,
-        "ndcg5": 0.8911
+        "ndcg3": 0.875,
+        "p5": 0.2556,
+        "r5": 0.875,
+        "mrr5": 0.9259,
+        "ndcg5": 0.8816
       }
     },
     {
@@ -146,11 +146,11 @@
         "p3": 0.3704,
         "r3": 0.7639,
         "mrr3": 0.8426,
-        "ndcg3": 0.7987,
-        "p5": 0.2444,
-        "r5": 0.8472,
+        "ndcg3": 0.7977,
+        "p5": 0.25,
+        "r5": 0.8611,
         "mrr5": 0.862,
-        "ndcg5": 0.8346
+        "ndcg5": 0.8369
       }
     }
   ],
@@ -194,8 +194,8 @@
         "FORM-BEN-051",
         "CIRC-BEN-085",
         "CIRC-BEN-015",
-        "CIRC-BEN-086",
-        "CIRC-BEN-051"
+        "CIRC-BEN-097",
+        "CIRC-BEN-016"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -220,8 +220,8 @@
         "CDOC-CAS-030",
         "CDOC-CAS-029",
         "CDOC-CAS-028",
-        "CDOC-CAS-005",
-        "CDOC-CAS-011"
+        "FORM-CPD-076",
+        "CDOC-CAS-005"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -274,8 +274,7 @@
       },
       "retrieved_top5": [
         "CIRC-RMC-168",
-        "FORM-RMC-073",
-        "FORM-RMC-068"
+        "FORM-RMC-073"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -403,8 +402,8 @@
         "CIRC-BEN-048",
         "CIRC-BEN-049",
         "CIRC-BEN-080",
-        "CIRC-BEN-043",
-        "CIRC-BEN-096"
+        "CIRC-BEN-096",
+        "CIRC-BEN-043"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -482,7 +481,7 @@
         "CFORM-CLG-004",
         "CDOC-CLG-016",
         "CDOC-CLG-013",
-        "CFORM-CLG-002"
+        "CDOC-CLG-014"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -559,20 +558,20 @@
       },
       "retrieved_top5": [
         "CIRC-BEN-010",
+        "CIRC-BEN-079",
         "CIRC-BEN-011",
-        "FORM-BEN-025",
-        "CIRC-BEN-022",
-        "CIRC-BEN-020"
+        "CIRC-BEN-014",
+        "CIRC-BEN-091"
       ],
       "metrics": {
         "p3": 0.6667,
         "r3": 1.0,
         "mrr3": 1.0,
-        "ndcg3": 1.0,
+        "ndcg3": 0.9639,
         "p5": 0.4,
         "r5": 1.0,
         "mrr5": 1.0,
-        "ndcg5": 1.0
+        "ndcg5": 0.9639
       }
     },
     {
@@ -587,8 +586,8 @@
         "CIRC-BEN-015",
         "CIRC-BEN-085",
         "FORM-BEN-051",
-        "CIRC-BEN-086",
-        "CIRC-BEN-062"
+        "CIRC-BEN-097",
+        "CIRC-BEN-086"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -613,8 +612,8 @@
         "CIRC-BEN-080",
         "FORM-BEN-051",
         "CIRC-BEN-081",
-        "CIRC-BEN-030",
-        "CIRC-BEN-062"
+        "FORM-BEN-040",
+        "CIRC-BEN-095"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -639,6 +638,7 @@
         "CIRC-BEN-012",
         "CIRC-BEN-009",
         "FORM-BEN-026",
+        "CIRC-BEN-036",
         "CIRC-BEN-018"
       ],
       "metrics": {
@@ -664,19 +664,19 @@
       "retrieved_top5": [
         "CIRC-BEN-011",
         "FORM-BEN-025",
-        "CIRC-BEN-090",
         "CIRC-BEN-010",
-        "CIRC-BEN-096"
+        "CIRC-BEN-064",
+        "CIRC-BEN-090"
       ],
       "metrics": {
-        "p3": 0.3333,
-        "r3": 0.5,
+        "p3": 0.6667,
+        "r3": 1.0,
         "mrr3": 1.0,
-        "ndcg3": 0.8262,
+        "ndcg3": 0.9639,
         "p5": 0.4,
         "r5": 1.0,
         "mrr5": 1.0,
-        "ndcg5": 0.9448
+        "ndcg5": 0.9639
       }
     },
     {
@@ -717,9 +717,7 @@
       "retrieved_top5": [
         "CIRC-RMC-152",
         "FORM-RMC-074",
-        "CIRC-RMC-162",
-        "CIRC-RMC-165",
-        "CIRC-RMC-170"
+        "CIRC-RMC-162"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -796,10 +794,10 @@
       },
       "retrieved_top5": [
         "CIRC-BEN-008",
-        "CIRC-BEN-068",
-        "CIRC-BEN-049",
-        "CIRC-BEN-067",
-        "CIRC-BEN-018"
+        "CIRC-BEN-059",
+        "CIRC-BEN-090",
+        "CIRC-BEN-018",
+        "CIRC-BEN-012"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -878,7 +876,7 @@
         "CIRC-BEN-025",
         "CIRC-BEN-018",
         "CIRC-BEN-051",
-        "CIRC-BEN-049"
+        "CIRC-BEN-015"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -903,8 +901,8 @@
         "FORM-BEN-051",
         "CIRC-BEN-085",
         "CIRC-BEN-015",
-        "CIRC-BEN-086",
-        "CIRC-BEN-051"
+        "CIRC-BEN-097",
+        "CIRC-BEN-016"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -1033,8 +1031,7 @@
       },
       "retrieved_top5": [
         "CIRC-RMC-168",
-        "FORM-RMC-069",
-        "FORM-RMC-073"
+        "FORM-RMC-069"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -1059,9 +1056,9 @@
       "retrieved_top5": [
         "CIRC-BEN-048",
         "CIRC-BEN-049",
-        "CIRC-BEN-081",
+        "CIRC-BEN-080",
         "CIRC-BEN-096",
-        "CIRC-BEN-080"
+        "CIRC-BEN-081"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -1134,8 +1131,8 @@
         "CDOC-CAS-030",
         "CDOC-CAS-029",
         "CDOC-CAS-028",
-        "CDOC-CAS-005",
-        "CDOC-CAS-011"
+        "FORM-CPD-076",
+        "CDOC-CAS-005"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -1161,8 +1158,8 @@
         "CDOC-UNI-002",
         "CDOC-UNI-001",
         "CDOC-UNI-003",
-        "CDOC-UNI-005",
-        "CDOC-UNI-004"
+        "CDOC-UNI-004",
+        "CDOC-UNI-005"
       ],
       "metrics": {
         "p3": 0.6667,
