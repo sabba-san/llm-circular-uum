@@ -73,6 +73,7 @@ def step_types():
         [
             mypy,
             "web_app.py",
+            "src/auth.py",
             "src/db.py",
             "src/search.py",
             "src/ai_provider.py",

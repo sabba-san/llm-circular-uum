@@ -152,9 +152,10 @@ EXACT_FORM_REGISTRY = {
         "code": "BEN-KADAR-ELN",
         "title": "Jadual Kadar Elaun Perjalanan Kenderaan, Makan dan Lojing",
         "dept": "Jabatan Bendahari",
-        "circular": "Pekeliling Bendahari Bil. 3/2023 (Pindaan Kadar Perbatuan)",
+        "circular": "Superseded by Pekeliling Bendahari Bil. 10/2026 (WP1.4 Mei 2026)",
         "activity": "Travel Allowance Rate Schedule",
         "mandatory": "Optional",
+        "notes": "Superseded by Pekeliling Bendahari Bil. 10/2026 (WP1.4 Mei 2026); historical reference only",
     },
     "New-_Borang_Persetujuan_potongan_gaji_pembelian_telefon_melalui_pakej_celcom.doc": {
         "code": "BEN-CELCOM-POT",
@@ -168,9 +169,10 @@ EXACT_FORM_REGISTRY = {
         "code": "BEN-TRV-GUIDE",
         "title": "Panduan Tuntutan Perjalanan Rasmi, Berkursus, Bertukar & Berpindah (Terkini)",
         "dept": "Jabatan Bendahari",
-        "circular": "Pekeliling Bendahari Bil. 3/2023 & Garis Panduan Tuntutan Rasmi",
+        "circular": "Superseded by Pekeliling Bendahari Bil. 10/2026 (WP1.4 Mei 2026)",
         "activity": "Travel Claim Instructions",
         "mandatory": "Mandatory",
+        "notes": "Superseded by Pekeliling Bendahari Bil. 10/2026 (WP1.4 Mei 2026); historical reference only",
     },
     "PANDUAN_PINJAMAN_KENDERAAN_2019.pdf": {
         "code": "BEN-PINJ-KDRN",
@@ -442,9 +444,10 @@ EXACT_FORM_REGISTRY = {
         "code": "BEN-TRV-RMC",
         "title": "Borang Tuntutan Perjalanan, Kursus dan Perpindahan (Kegunaan Penyelidikan)",
         "dept": "Research Management Centre (RMC)",
-        "circular": "Pekeliling Bendahari Bil. 3/2023 & Dokumen 3P UUM",
+        "circular": "Superseded by Pekeliling Bendahari Bil. 10/2026 (WP1.4 Mei 2026) & Dokumen 3P UUM",
         "activity": "Research Fieldwork Travel Claim",
         "mandatory": "Mandatory",
+        "notes": "Superseded by Pekeliling Bendahari Bil. 10/2026 (WP1.4 Mei 2026); use Lampiran D/E WP1.4",
     },
     "Borang_tuntutan_gaji_pembantu_new_form_2023(1).docx": {
         "code": "RIMC 016",
@@ -610,15 +613,18 @@ def compute_md5(filepath):
     return h.hexdigest()
 
 def extract_text_from_pdf(filepath, use_ocr=True):
-    """Extract text from PDF using pdftotext, fallback to pdfimages + tesseract for scanned documents."""
+    """Extract text from PDF using pdftotext, running OCR on scanned cover pages (even in hybrid PDFs)."""
     text = ""
+    page1_text = ""
     try:
+        res1 = subprocess.run(["pdftotext", "-f", "1", "-l", "1", filepath, "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+        page1_text = res1.stdout.decode("utf-8", errors="ignore").strip()
         res = subprocess.run(["pdftotext", "-f", "1", "-l", "3", filepath, "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
         text = res.stdout.decode("utf-8", errors="ignore").strip()
     except (subprocess.SubprocessError, OSError) as exc:
         logger.debug(f"pdftotext failed on {filepath}: {exc}")
 
-    if len(text) < 50 and use_ocr:
+    if (len(page1_text) < 40 or len(text) < 50) and use_ocr:
         try:
             with tempfile.TemporaryDirectory() as tmpdir:
                 img_prefix = os.path.join(tmpdir, "page")
@@ -644,7 +650,8 @@ def extract_text_from_pdf(filepath, use_ocr=True):
                             if part:
                                 ocr_parts.append(part)
                 if ocr_parts:
-                    text = "\n\n".join(ocr_parts)
+                    ocr_text = "\n\n".join(ocr_parts)
+                    text = f"{ocr_text}\n\n{text}".strip() if text else ocr_text
         except (subprocess.SubprocessError, OSError) as exc:
             logger.debug(f"PDF OCR failed on {filepath}: {exc}")
 
@@ -812,8 +819,10 @@ def parse_circular_metadata(filename, filepath, raw_text, dept_key):
 
     title = clean_title_text(title)
 
-    # Clean curated titles for scanned Global ACE & CoPED notices/letters
+    # Clean curated titles for scanned Global ACE, CoPED, and hybrid Bendahari circulars
     curated_titles = {
+        "PB10-2026 complete set.pdf": "Menerima Pakai Pekeliling Perbendaharaan WP1.4: Kemudahan Bertugas Rasmi dan Berkursus bagi Pegawai Perkhidmatan Awam Persekutuan (Mei 2026)",
+        "pb10-2026-complete-set.pdf": "Menerima Pakai Pekeliling Perbendaharaan WP1.4: Kemudahan Bertugas Rasmi dan Berkursus bagi Pegawai Perkhidmatan Awam Persekutuan (Mei 2026)",
         "Rules global ace.pdf": "Global ACE Certification Examination Announcement & Hall Rules",
         "Pemakliman status prog_.pdf": "Pemakluman Status Program KPT-iP & Persijilan Profesional (KPT)",
         "Penaklumamn capm.pdf": "Pemakluman Program Persijilan CAPM Kementerian Pendidikan Tinggi (KPT)",
@@ -841,7 +850,26 @@ def parse_circular_metadata(filename, filepath, raw_text, dept_key):
     # 5. Lifecycle Status (Active vs Superseded)
     status = "Active"
     supersedes = ""
-    if "gaji" in text_corpus:
+    low_fn = filename.lower()
+    if "pb10-2026" in low_fn:
+        ref_no = "PEKELILING BENDAHARI BIL. 10/2026"
+        category = "Travel & Mileage Claims"
+        effective_date = "17 Ogos 2026"
+        year = "2026"
+        status = "Active"
+        supersedes = (
+            "Pekeliling Bendahari Bil. 3/2023, Pekeliling Bendahari Bil. 8/2024, "
+            "Pekeliling Bendahari Bil. 2/2020, Pekeliling Bendahari Bil. 3/2020, "
+            "Pekeliling Bendahari Bil. 11/2014, Pekeliling Bendahari Bil. 4/2011 & PP WP1.4 (Januari 2026)"
+        )
+    elif low_fn in (
+        "pb_2-2020.pdf",
+        "pekeliling_bendahari_bil_3_2020.pdf",
+        "pekeliling_bil_11.pdf",
+        "2011-04.pdf",
+    ):
+        status = "Superseded"
+    elif "gaji" in text_corpus:
         if year != "2026" and year != "2025" and year != "Unknown":
             status = "Superseded"
             supersedes = f"Tarikh Pembayaran Gaji {int(year)-1}" if year.isdigit() else ""
@@ -849,23 +877,29 @@ def parse_circular_metadata(filename, filepath, raw_text, dept_key):
         if year != "2026" and year != "Unknown":
             status = "Superseded"
             supersedes = f"Urusan Akhir Tahun {int(year)-1}" if year.isdigit() else ""
-    elif "perbatuan" in text_corpus or "kadar elaun" in text_corpus:
-        if year and year.isdigit() and int(year) < 2023:
+    elif "perbatuan" in text_corpus or "kadar elaun" in text_corpus or low_fn == "pb-8-2024.pdf":
+        if year and year.isdigit() and int(year) < 2026:
             status = "Superseded"
     elif "penyelidik muda" in text_corpus:
         if year == "2025":
             status = "Superseded"
             supersedes = "Garis Panduan Penyelidikan Penyelidik Muda 2024"
-    elif "pprn" in text_corpus and "bil 1" in filename.lower():
+    elif "pprn" in text_corpus and "bil 1" in low_fn:
         status = "Superseded"
 
     # 6. Attached / Required Forms
     req_forms = []
-    form_matches = re.findall(r"(RMC\s*\d+|KEW\.PA[\-\s]*\d+|BORANG\s+[A-Z0-9\-_]+)", raw_text[:1200], re.IGNORECASE)
-    for fm in form_matches:
-        fm_clean = " ".join(fm.split()).upper()
-        if fm_clean not in req_forms and len(fm_clean) > 4:
-            req_forms.append(fm_clean)
+    if "pb10-2026" in low_fn:
+        req_forms = [
+            "Lampiran D (Borang Tuntutan Elaun Perjalanan Dalam Negeri WP1.4)",
+            "Lampiran E (Borang Tuntutan Elaun Perjalanan Luar Negeri WP1.4)",
+        ]
+    else:
+        form_matches = re.findall(r"(RMC\s*\d+|KEW\.PA[\-\s]*\d+|BORANG\s+[A-Z0-9\-_]+)", raw_text[:1200], re.IGNORECASE)
+        for fm in form_matches:
+            fm_clean = " ".join(fm.split()).upper()
+            if fm_clean not in req_forms and len(fm_clean) > 4:
+                req_forms.append(fm_clean)
 
     if not req_forms:
         if "perjalanan" in text_corpus or "perbatuan" in text_corpus:
@@ -913,7 +947,7 @@ def parse_form_metadata(filename, filepath, raw_text, dept_key):
             "filename": filename,
             "filepath": filepath,
             "format": ext.replace(".", "").upper(),
-            "notes": f"Standard UUM template ({ext.replace('.', '').upper()})",
+            "notes": info.get("notes") or f"Standard UUM template ({ext.replace('.', '').upper()})",
         }
 
     # Fallback heuristic
@@ -1073,7 +1107,72 @@ class ExcelWriter:
             z.writestr("xl/worksheets/sheet1.xml", sheet1_xml)
             z.writestr("xl/worksheets/sheet2.xml", sheet2_xml)
 
-def process_all_documents(use_ocr=True, force_ocr=False):
+def _load_existing_tracker_ids(excel_path, cache):
+    """Load existing File_Path -> ID and MD5 -> ID maps from circular_Forms_tracker.xlsx to keep IDs stable."""
+    circ_by_path = {}
+    circ_by_hash = {}
+    form_by_path = {}
+    form_by_hash = {}
+    if not excel_path or not os.path.exists(excel_path):
+        return circ_by_path, circ_by_hash, form_by_path, form_by_hash
+
+    rel_hash_map = {}
+    for abs_p, meta in (cache or {}).items():
+        h = meta.get("hash") if isinstance(meta, dict) else None
+        if h:
+            rel_p = os.path.relpath(abs_p, BASE_DIR).replace("\\", "/")
+            rel_hash_map[rel_p] = h
+
+    try:
+        with zipfile.ZipFile(excel_path, "r") as z:
+            shared_strings = []
+            if "xl/sharedStrings.xml" in z.namelist():
+                sst = ET.fromstring(z.read("xl/sharedStrings.xml"))
+                for si in sst.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}si"):
+                    t = "".join(n.text for n in si.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t") if n.text)
+                    shared_strings.append(t)
+
+            def parse_rows(sheet_path):
+                if sheet_path not in z.namelist():
+                    return []
+                sheet = ET.fromstring(z.read(sheet_path))
+                rows = []
+                for row in sheet.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}row"):
+                    vals = []
+                    for c in row.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}c"):
+                        v = c.find("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}v")
+                        val = v.text if v is not None else ""
+                        if c.attrib.get("t") == "s" and val.isdigit():
+                            val = shared_strings[int(val)]
+                        vals.append(val)
+                    rows.append(vals)
+                return rows
+
+            for r in parse_rows("xl/worksheets/sheet1.xml")[1:]:
+                if len(r) >= 10 and r[0] and r[9]:
+                    rp = r[9].replace("\\", "/")
+                    circ_by_path[rp] = r[0]
+                    if rp in rel_hash_map:
+                        circ_by_hash[rel_hash_map[rp]] = r[0]
+
+            for r in parse_rows("xl/worksheets/sheet2.xml")[1:]:
+                if len(r) >= 8 and r[0] and r[7]:
+                    rp = r[7].replace("\\", "/")
+                    form_by_path[rp] = r[0]
+                    if rp in rel_hash_map:
+                        form_by_hash[rel_hash_map[rp]] = r[0]
+    except (zipfile.BadZipFile, KeyError, ET.ParseError, OSError) as exc:
+        logger.warning(f"Failed to read existing tracker IDs from {excel_path}: {exc}")
+
+    return circ_by_path, circ_by_hash, form_by_path, form_by_hash
+
+
+def _extract_id_seq(doc_id):
+    m = re.search(r"-(\d+)$", doc_id or "")
+    return int(m.group(1)) if m else 0
+
+
+def process_all_documents(use_ocr=True, force_ocr=False, existing_excel=DEFAULT_EXCEL_OUT):
     """Scan and process all documents across all departments."""
     cache = {}
     if os.path.exists(CACHE_FILE) and not force_ocr:
@@ -1083,6 +1182,8 @@ def process_all_documents(use_ocr=True, force_ocr=False):
         except (OSError, json.JSONDecodeError) as exc:
             logger.warning(f"Failed to load metadata cache {CACHE_FILE}: {exc}")
             cache = {}
+
+    circ_by_path, circ_by_hash, form_by_path, form_by_hash = _load_existing_tracker_ids(existing_excel, cache)
 
     circulars = []
     forms = []
@@ -1159,9 +1260,11 @@ def process_all_documents(use_ocr=True, force_ocr=False):
 
             if is_form:
                 meta = parse_form_metadata(filename, os.path.relpath(filepath, BASE_DIR), raw_text, dept)
+                meta["_hash"] = file_hash
                 forms.append(meta)
             else:
                 meta = parse_circular_metadata(filename, os.path.relpath(filepath, BASE_DIR), raw_text, dept)
+                meta["_hash"] = file_hash
                 circulars.append(meta)
 
     # Save cache
@@ -1181,21 +1284,36 @@ def process_all_documents(use_ocr=True, force_ocr=False):
 
     circulars.sort(key=circ_sort_key)
 
-    for idx, c in enumerate(circulars, 1):
-        dept_s = c["department"]
-        if "Bendahari" in dept_s:
-            c_code = "BEN"
-        elif "RMC" in dept_s:
-            c_code = "RMC"
-        elif "JUU" in dept_s:
-            c_code = "JUU"
-        elif "Global ACE" in dept_s:
-            c_code = "ACE"
-        elif "CoPED" in dept_s:
-            c_code = "CPD"
+    used_circ_ids = set()
+    max_circ_seq = max((_extract_id_seq(cid) for cid in circ_by_path.values()), default=0)
+    for c in circulars:
+        rp = c["filepath"].replace("\\", "/")
+        existing_id = circ_by_path.get(rp) or circ_by_hash.get(c.get("_hash", ""))
+        if existing_id and existing_id not in used_circ_ids:
+            c["id"] = existing_id
+            used_circ_ids.add(existing_id)
         else:
-            c_code = "CIRC"
-        c["id"] = f"CIRC-{c_code}-{idx:03d}"
+            c["id"] = ""
+
+    for c in circulars:
+        if not c["id"]:
+            dept_s = c["department"]
+            if "Bendahari" in dept_s:
+                c_code = "BEN"
+            elif "RMC" in dept_s:
+                c_code = "RMC"
+            elif "JUU" in dept_s:
+                c_code = "JUU"
+            elif "Global ACE" in dept_s:
+                c_code = "ACE"
+            elif "CoPED" in dept_s:
+                c_code = "CPD"
+            else:
+                c_code = "CIRC"
+            max_circ_seq += 1
+            c["id"] = f"CIRC-{c_code}-{max_circ_seq:03d}"
+            used_circ_ids.add(c["id"])
+        c.pop("_hash", None)
 
     # Sort Forms: Original PTJs first, then Global ACE / CoPED so existing FORM-*-001..074 IDs never shift
     def form_sort_key(f):
@@ -1205,19 +1323,34 @@ def process_all_documents(use_ocr=True, force_ocr=False):
 
     forms.sort(key=form_sort_key)
 
-    for idx, f in enumerate(forms, 1):
-        dept_s = f["department"]
-        if "Bendahari" in dept_s:
-            f_code = "BEN"
-        elif "RMC" in dept_s:
-            f_code = "RMC"
-        elif "Global ACE" in dept_s:
-            f_code = "ACE"
-        elif "CoPED" in dept_s:
-            f_code = "CPD"
+    used_form_ids = set()
+    max_form_seq = max((_extract_id_seq(fid) for fid in form_by_path.values()), default=0)
+    for f in forms:
+        rp = f["filepath"].replace("\\", "/")
+        existing_id = form_by_path.get(rp) or form_by_hash.get(f.get("_hash", ""))
+        if existing_id and existing_id not in used_form_ids:
+            f["id"] = existing_id
+            used_form_ids.add(existing_id)
         else:
-            f_code = "FORM"
-        f["id"] = f"FORM-{f_code}-{idx:03d}"
+            f["id"] = ""
+
+    for f in forms:
+        if not f["id"]:
+            dept_s = f["department"]
+            if "Bendahari" in dept_s:
+                f_code = "BEN"
+            elif "RMC" in dept_s:
+                f_code = "RMC"
+            elif "Global ACE" in dept_s:
+                f_code = "ACE"
+            elif "CoPED" in dept_s:
+                f_code = "CPD"
+            else:
+                f_code = "FORM"
+            max_form_seq += 1
+            f["id"] = f"FORM-{f_code}-{max_form_seq:03d}"
+            used_form_ids.add(f["id"])
+        f.pop("_hash", None)
 
     return circulars, forms, duplicates
 
@@ -1232,7 +1365,11 @@ def run_sorter(clean=True, no_ocr=False, force_ocr=False, output=DEFAULT_EXCEL_O
         if cleaned_count > 0:
             print(f"[+] Cleaned {cleaned_count} Windows artifact (:Zone.Identifier / desktop.ini) files.")
 
-    circulars, forms, duplicates = process_all_documents(use_ocr=not no_ocr, force_ocr=force_ocr)
+    circulars, forms, duplicates = process_all_documents(
+        use_ocr=not no_ocr,
+        force_ocr=force_ocr,
+        existing_excel=output,
+    )
 
     print("\n[+] Processing Summary:")
     print(f"    - Unique Circulars: {len(circulars)}")

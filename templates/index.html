@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LLM UUM — UUM Guide &amp; Official Forms</title>
+  <title>UUM Guide &amp; Official Forms | Universiti Utara Malaysia</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <a href="#centerPane" class="skip-link">Skip to workspace</a>
   <div class="app-layout">
     <div class="sidebar-backdrop hidden" id="sidebarBackdrop" aria-hidden="true"></div>
 
@@ -19,8 +20,11 @@
             <span class="brand-subtitle">Universiti Utara Malaysia</span>
           </div>
         </div>
-        <button type="button" class="btn-sidebar-collapse" id="btnCollapseSidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
-          <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        <button type="button" class="btn-sidebar-collapse" id="btnCollapseSidebar" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="leftSidebar">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <button type="button" class="btn-mobile-drawer-close" id="btnCloseMobileSidebar" title="Close navigation menu" aria-label="Close navigation menu">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
@@ -30,7 +34,7 @@
       </button>
 
       <nav class="sidebar-nav" aria-label="Workspace Views">
-        <button type="button" class="nav-item active" id="navSearch" data-view="search" title="Ask UUM">
+        <button type="button" class="nav-item active" id="navSearch" data-view="search" title="Ask UUM" aria-current="page">
           <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <span class="nav-label">Ask UUM</span>
         </button>
@@ -50,6 +54,10 @@
         <div class="sidebar-section-header">
           <span>Recents</span>
           <button type="button" class="btn-link-xs" id="btnClearThreads" title="Clear unpinned recent chats">Clear unpinned</button>
+        </div>
+        <div class="guest-session-notice" id="guestRecentsNotice">
+          <span>Temporary session</span>
+          <a href="/login">Sign in to save</a>
         </div>
         <div class="threads-list" id="threadsList"></div>
       </div>
@@ -81,8 +89,8 @@
     <main class="center-pane" id="centerPane">
       <header class="center-header">
         <div class="header-left">
-          <button type="button" class="btn-mobile-menu" id="btnMobileMenu" title="Open navigation" aria-label="Open navigation">
-            <svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button type="button" class="btn-mobile-menu" id="btnMobileMenu" title="Open navigation" aria-label="Open navigation" aria-expanded="false" aria-controls="leftSidebar">
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div class="thread-title-wrap">
             <h1 class="thread-title" id="currentThreadTitle">UUM Guide &amp; Forms</h1>
@@ -102,20 +110,41 @@
             <svg class="icon-svg" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span id="btnCopyLabel">Copy Answer</span>
           </button>
+          <a href="/welcome" class="header-util-link" id="linkOverview" title="Workspace overview">Overview</a>
+          <div class="header-auth-slot" id="headerAuthSlot">
+            <a href="/login" class="btn-header-signin" id="linkSignIn">Sign in</a>
+          </div>
         </div>
       </header>
 
       <!-- VIEW A: ASK UUM THREAD -->
       <section class="center-view" id="viewSearch">
-        <div class="thread-scroll-area" id="threadScrollArea">
+        <div class="thread-scroll-area is-welcome" id="threadScrollArea">
           <!-- Hero Welcome State -->
           <div class="welcome-hero" id="welcomeHero">
-            <div class="hero-badge">Universiti Utara Malaysia &bull; Official Guide &amp; Forms</div>
-            <h2 class="hero-heading">Find UUM Procedures, Circulars &amp; Official Forms</h2>
-            <p class="hero-subtext">
-              Ask in English or Bahasa Melayu to get clear step-by-step procedures, exact page citations, and ready-to-download forms from <span id="heroDocCount">official</span> UUM documents.
-            </p>
-            <div class="hero-starters-stack" id="heroStartersGrid"></div>
+            <div class="welcome-hero-head">
+              <div class="hero-badge">Universiti Utara Malaysia &middot; Official Procedural Index</div>
+              <h2 class="hero-heading">Find UUM procedures, circulars, and official forms</h2>
+              <p class="hero-subtext">
+                Ask in English or Bahasa Melayu for cited step-by-step procedures, exact page references, and fillable official forms across <span id="heroDocCount">{{TOTAL_DOCS}}</span> UUM documents.
+              </p>
+              <div class="hero-quick-strip" aria-label="Quick workspace links">
+                <button type="button" class="hero-quick-chip" id="btnQuickCatalog">
+                  <span>Browse <strong id="quickJumpDocCount">{{TOTAL_DOCS}}</strong> Documents</span>
+                </button>
+                <button type="button" class="hero-quick-chip" id="btnQuickGrantForm">
+                  <span>Form Studio</span>
+                  <span class="welcome-quick-code">FORM-RMC-073</span>
+                </button>
+                <a href="/welcome" class="hero-quick-chip">
+                  <span>Workspace Overview</span>
+                </a>
+              </div>
+            </div>
+            <div class="welcome-starters-section">
+              <div class="welcome-starters-label">Common UUM procedures</div>
+              <div class="hero-starters-stack" id="heroStartersGrid"></div>
+            </div>
           </div>
 
           <!-- Conversation Turns Container -->
@@ -160,7 +189,7 @@
                 </button>
 
                 <!-- Active Documents Toggle Pill -->
-                <button type="button" class="prompt-pill-btn active" id="btnActiveToggle" title="Toggle active documents only vs historical/superseded">
+                <button type="button" class="prompt-pill-btn active" id="btnActiveToggle" title="Toggle active documents only vs historical/superseded" aria-pressed="true">
                   <span class="active-dot"></span>
                   <span id="activeToggleLabel">Active Docs Only</span>
                 </button>
@@ -185,6 +214,7 @@
             <p>Browse official UUM circulars, academic handbooks, and downloadable forms. Click any item to preview or download.</p>
           </div>
           <div class="catalog-filters">
+            <label for="catSearchInput" class="visually-hidden">Search documents and forms</label>
             <input type="search" id="catSearchInput" class="input-control" placeholder="Search title, code, school, or keyword (e.g., RMC 008, PG001, Grant, Minor)..." />
             <select id="catTypeSelect" class="select-control" aria-label="Filter by Document Type">
               <option value="all" id="optTypeAll">All Types</option>
@@ -220,16 +250,23 @@
           <div class="catalog-header saved-header-row">
             <div>
               <h2>Saved Chats, Documents &amp; Forms</h2>
-              <p>Pinned conversations, bookmarked circulars, and saved form drafts stored locally in your browser.</p>
+              <p id="savedHeaderDesc">Pinned conversations, bookmarked circulars, and form drafts.</p>
             </div>
-            <button type="button" class="btn-clear-drafts" id="btnClearAllDrafts" title="Delete all locally saved form drafts">Clear drafts</button>
+            <button type="button" class="btn-clear-drafts" id="btnClearAllDrafts" title="Delete all saved form drafts">Clear drafts</button>
+          </div>
+          <div class="guest-banner-inline" id="guestSavedNotice">
+            <span>Guest mode: saved chats and form drafts are temporary in this browser.</span>
+            <a href="/login">Sign in to save across devices</a>
           </div>
           <div class="saved-subsection">
             <h3 class="saved-subsection-title">Saved Chats</h3>
             <div class="catalog-list" id="savedChatsList"></div>
           </div>
           <div class="saved-subsection hidden" id="savedDraftsSection">
-            <h3 class="saved-subsection-title">In-Progress Form Drafts</h3>
+            <div class="saved-subsection-header">
+              <h3 class="saved-subsection-title">In-progress form drafts</h3>
+              <span class="draft-storage-note">7-day local storage</span>
+            </div>
             <div class="catalog-list" id="savedDraftsList"></div>
           </div>
           <div class="saved-subsection">
@@ -267,6 +304,10 @@
               </a>
             </div>
           </div>
+          <div class="guest-banner-inline guest-form-notice" id="guestFormNotice">
+            <span>Temporary session draft: sign in to keep this proposal synced across devices (guest edits merge automatically).</span>
+            <a href="/login">Sign in to save</a>
+          </div>
           <div class="form-studio-body" id="formStudioBody"></div>
         </div>
       </section>
@@ -282,19 +323,26 @@
         aria-label="Resize sources and document panel"
         title="Drag left to enlarge document viewer (double-click to reset)"
       ></div>
+      <div class="mobile-inspector-bar" id="mobileInspectorBar">
+        <button type="button" class="btn-mobile-back-answer" id="btnMobileBackAnswer" aria-label="Back to answer">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Back to Answer</span>
+        </button>
+        <span class="mobile-inspector-code" id="mobileInspectorCode">Sources &amp; Inspector</span>
+      </div>
       <div class="right-pane-header">
         <div class="right-tabs" role="tablist">
-          <button type="button" class="right-tab active" id="tabBtnRefs" role="tab" aria-selected="true">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <button type="button" class="right-tab active" id="tabBtnRefs" role="tab" aria-selected="true" aria-controls="panelRefs">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
             <span>Sources</span>
             <span class="tab-pill" id="refsCountPill">0</span>
           </button>
-          <button type="button" class="right-tab" id="tabBtnViewer" role="tab" aria-selected="false">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          <button type="button" class="right-tab" id="tabBtnViewer" role="tab" aria-selected="false" aria-controls="panelViewer">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
             <span>Viewer</span>
           </button>
-          <button type="button" class="right-tab" id="tabBtnBuilder" role="tab" aria-selected="false">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <button type="button" class="right-tab" id="tabBtnBuilder" role="tab" aria-selected="false" aria-controls="panelBuilder">
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             <span>Checklist</span>
           </button>
         </div>
@@ -306,7 +354,7 @@
       </div>
 
       <!-- RIGHT TAB 1: SOURCE CARDS -->
-      <div class="right-tab-panel" id="panelRefs">
+      <div class="right-tab-panel" id="panelRefs" role="tabpanel" aria-labelledby="tabBtnRefs">
         <div class="refs-sub-bar">
           <span class="results-meta" id="rightMetaLabel">0 Sources Cited</span>
         </div>
@@ -321,7 +369,7 @@
       </div>
 
       <!-- RIGHT TAB 2: LIVE PDF & DOCUMENT INSPECTOR -->
-      <div class="right-tab-panel hidden" id="panelViewer">
+      <div class="right-tab-panel hidden" id="panelViewer" role="tabpanel" aria-labelledby="tabBtnViewer">
         <div class="viewer-toolbar" id="viewerToolbar">
           <button type="button" class="btn-back-refs" id="btnBackToRefs">
             <svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
@@ -345,7 +393,7 @@
       </div>
 
       <!-- RIGHT TAB 3: SUBMISSION CHECKLIST & OPTIONAL OFFICIAL .DOCX HELPER -->
-      <div class="right-tab-panel hidden" id="panelBuilder">
+      <div class="right-tab-panel hidden" id="panelBuilder" role="tabpanel" aria-labelledby="tabBtnBuilder">
         <div class="viewer-toolbar" id="builderToolbar">
           <div class="viewer-doc-info">
             <div class="viewer-doc-title" id="builderDocTitle">Submission Checklist &amp; Official Form</div>

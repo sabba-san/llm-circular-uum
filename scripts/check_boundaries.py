@@ -121,17 +121,21 @@ def check_js_syntax():
         node = nvm_node if os.path.isfile(nvm_node) and os.access(nvm_node, os.X_OK) else None
     if not node:
         return []
-    js_file = os.path.join(ROOT_DIR, "static", "app.js")
-    proc = subprocess.run([node, "--check", js_file], capture_output=True, text=True, timeout=10)
-    if proc.returncode != 0:
-        msg = (proc.stderr or proc.stdout).strip().splitlines()[0] if (proc.stderr or proc.stdout).strip() else "syntax error"
-        return [f"B006 static/app.js: JavaScript syntax error ({msg}). Fix syntax before restarting Docker."]
-    return []
+    errors = []
+    for rel_js in ("static/app.js", "static/auth.js"):
+        js_file = os.path.join(ROOT_DIR, rel_js)
+        if not os.path.isfile(js_file):
+            continue
+        proc = subprocess.run([node, "--check", js_file], capture_output=True, text=True, timeout=10)
+        if proc.returncode != 0:
+            msg = (proc.stderr or proc.stdout).strip().splitlines()[0] if (proc.stderr or proc.stdout).strip() else "syntax error"
+            errors.append(f"B006 {rel_js}: JavaScript syntax error ({msg}). Fix syntax before restarting Docker.")
+    return errors
 
 
 def check_js_ts_anti_slop():
     errors = []
-    targets = ["static/app.js", "tests/bombadil/llm_uum.spec.ts"]
+    targets = ["static/app.js", "static/auth.js", "tests/bombadil/llm_uum.spec.ts"]
     filter_map_re = re.compile(r"\.(?:filter|map)\s*\([^;]*?\)\s*\.(?:map|filter)\s*\(", re.DOTALL)
     typeof_re = re.compile(r"\btypeof\s+([A-Za-z0-9_$.]+)\s*([!=]==?)\s*(['\"][A-Za-z]+['\"])")
     widening_re = re.compile(r"\b(?:let|const|var)\s+[A-Za-z0-9_$]+\s*:\s*unknown\[\]\s*=\s*\[\s*\]")

@@ -94,6 +94,8 @@ def read_excel_tracker(excel_path):
     return circulars, forms
 
 _PASSWORD_TOKEN_RE = re.compile(r"(?i)(password\s*[:=]\s*)(\S+)")
+_OCR_RM_ZERO_RE = re.compile(r"\bRM[Oo](\.\d{1,2})\b")
+_OCR_MUTAI_RE = re.compile(r"\bmutai\s+(\d{1,2}\s+[A-Za-z]+\s+20\d{2})\b", re.IGNORECASE)
 OCR_CACHE_FILE = os.path.join(ROOT_DIR, "data", ".ocr_page_cache.json")
 _OCR_PAGE_CACHE: dict[str, str] | None = None
 _OCR_CACHE_DIRTY = False
@@ -130,8 +132,138 @@ def _save_ocr_page_cache() -> None:
 
 
 def sanitize_ocr_text(text: str) -> str:
-    """Redact literal credential tokens after 'Password:' before storing OCR chunks in the KB."""
-    return _PASSWORD_TOKEN_RE.sub(r"\1[REDACTED]", text or "")
+    """Redact literal credential tokens after 'Password:' and fix RM0/RMO and 'mutai' OCR confusions."""
+    cleaned = _PASSWORD_TOKEN_RE.sub(r"\1[REDACTED]", text or "")
+    cleaned = _OCR_RM_ZERO_RE.sub(r"RM0\1", cleaned)
+    return _OCR_MUTAI_RE.sub(r"mulai \1", cleaned)
+
+
+def _is_tabular_rate_circular(filepath: str) -> bool:
+    """Detect structured multi-page rate-table circulars (e.g. PB 10/2026 WP1.4) needing full layout extraction."""
+    low = os.path.basename(filepath or "").lower()
+    return any(tok in low for tok in ("pb10-2026", "pb 10-2026", "wp1.4", "wp 1.4"))
+
+
+_SECTION_HEADING_RE = re.compile(
+    r"^(?:\d+\.\d+(?:\.\d+)?\s*(?:\|\s*)?[A-Za-z]|\d+\.\s*(?:\|\s*)?[A-Z]{4,}|LAMPIRAN\s+[A-E]\b)",
+    re.IGNORECASE,
+)
+_PURE_NUMERIC_COLS_RE = re.compile(r"^\d[\d.,]*(?:\s*\|\s*\d[\d.,]*)+$")
+
+
+def _normalize_wrapped_table_lines(lines: list[str]) -> list[str]:
+    """Structurally merge multi-line vertically centered PDF table cells without hardcoding values."""
+    merged: list[str] = []
+    idx = 0
+    total = len(lines)
+    while idx < total:
+        cur = lines[idx]
+        # Pattern A: 2-line value cell ('Sebenar' above grade row + '(Room Type)' below grade row)
+        if (
+            cur == "Sebenar"
+            and idx + 2 < total
+            and lines[idx + 2].startswith("(")
+            and lines[idx + 2].endswith(")")
+            and "|" not in lines[idx + 1]
+        ):
+            merged.append(f"{lines[idx + 1]} | {cur} {lines[idx + 2]}")
+            idx += 3
+            continue
+
+        # Pattern B: 2-line grade label ('Utama/Khas | A' -> '115 | 165' -> 'dan ke atas')
+        if (
+            idx + 2 < total
+            and _PURE_NUMERIC_COLS_RE.match(lines[idx + 1])
+            and lines[idx + 2].lower().startswith("dan ")
+            and not _PURE_NUMERIC_COLS_RE.match(cur)
+        ):
+            label = f"{cur.replace(' | ', ' ')} {lines[idx + 2]}".strip()
+            merged.append(f"{label} | {lines[idx + 1]}")
+            idx += 3
+            continue
+
+        merged.append(cur)
+        idx += 1
+    return merged
+
+
+def _chunk_layout_pdf_page(
+    layout_text: str,
+    page_num: int,
+    max_chars: int = 1500,
+    carry_heading: str = "",
+) -> tuple[list[dict], str]:
+    """Chunk a single pdftotext -layout page, splitting on numbered section headings and carrying active headings."""
+    raw_clean: list[str] = []
+    for raw in (layout_text or "").splitlines():
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        row = re.sub(r" {2,}", " | ", stripped)
+        low_row = row.lower()
+        if low_row in ("pekeliling perbendaharaan malaysia | wp1.4", "pekeliling perbendaharaan malaysia", "wp1.4"):
+            continue
+        if re.match(r"^\d+/\d+$", row) or re.match(r"^[ivx]+$", low_row):
+            continue
+        raw_clean.append(row)
+
+    clean_lines = _normalize_wrapped_table_lines(raw_clean)
+    if not clean_lines:
+        return [], carry_heading
+
+    active_sec = carry_heading
+    first_is_sec = bool(_SECTION_HEADING_RE.match(clean_lines[0])) and len(clean_lines[0]) <= 100
+    if first_is_sec:
+        active_sec = clean_lines[0][:90]
+        heading = active_sec
+    elif active_sec:
+        heading = active_sec
+    else:
+        heading = clean_lines[0][:90]
+
+    chunks: list[dict] = []
+    curr_lines: list[str] = []
+    if active_sec and not first_is_sec:
+        curr_lines.append(f"[Sambungan {active_sec}]")
+    curr_len = sum(len(x) + 1 for x in curr_lines)
+
+    for line in clean_lines:
+        is_new_sec = bool(_SECTION_HEADING_RE.match(line)) and len(line) <= 100
+        if is_new_sec:
+            active_sec = line[:90]
+            if curr_lines and curr_len > 120:
+                chunks.append({
+                    "page": page_num,
+                    "heading": heading,
+                    "text": "\n".join(curr_lines)[: max_chars + 200],
+                })
+                heading = active_sec
+                curr_lines = [line]
+                curr_len = len(line) + 1
+                continue
+            heading = active_sec
+
+        if curr_lines and curr_len + len(line) + 1 > max_chars:
+            chunks.append({
+                "page": page_num,
+                "heading": heading,
+                "text": "\n".join(curr_lines)[: max_chars + 200],
+            })
+            curr_lines = [heading, line] if line != heading else [line]
+            curr_len = sum(len(x) + 1 for x in curr_lines)
+        else:
+            curr_lines.append(line)
+            curr_len += len(line) + 1
+
+    if curr_lines:
+        body = "\n".join(curr_lines).strip()
+        if len(body) > 25:
+            chunks.append({
+                "page": page_num,
+                "heading": heading,
+                "text": body[: max_chars + 200],
+            })
+    return chunks, active_sec
 
 
 def _ocr_single_pdf_page(filepath: str, page_num: int) -> str:
@@ -186,9 +318,17 @@ def chunk_document(filepath, cache_meta=None):
             info = res.stdout.decode("utf-8", errors="ignore")
             m = re.search(r"Pages:\s+(\d+)", info)
             num_pages = int(m.group(1)) if m else 1
+            tabular_mode = _is_tabular_rate_circular(filepath)
+            max_page_limit = 101 if tabular_mode else 21
+            carry_heading = ""
+            lampiran_a_pairs: list[str] = []
 
-            for p in range(1, min(num_pages + 1, 21)):
-                res_p = subprocess.run(["pdftotext", "-f", str(p), "-l", str(p), filepath, "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
+            for p in range(1, min(num_pages + 1, max_page_limit)):
+                # Skip repetitive blank fill-in form grid pages on WP1.4 while keeping Lampiran D (p.58) & E (p.65) title pages
+                if tabular_mode and ((59 <= p <= 64) or (66 <= p <= 73)):
+                    continue
+                cmd = ["pdftotext", "-layout", "-f", str(p), "-l", str(p), filepath, "-"] if tabular_mode else ["pdftotext", "-f", str(p), "-l", str(p), filepath, "-"]
+                res_p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
                 txt = res_p.stdout.decode("utf-8", errors="ignore").strip()
                 is_ocr = False
                 if len(txt) < 40:
@@ -204,14 +344,19 @@ def chunk_document(filepath, cache_meta=None):
                             raw_paras = [txt]
                         curr_paras: list[str] = []
                         curr_len = 0
+                        ocr_limit = 2200 if tabular_mode else 1100
                         first_ln = raw_paras[0].split("\n")[0].strip()
-                        heading = first_ln[:80] if first_ln else f"Scanned Page {p}"
+                        heading = (
+                            "Pekeliling Bendahari Bil. 10/2026 — Ringkasan Kadar Baharu WP1.4"
+                            if (tabular_mode and p == 1)
+                            else (first_ln[:80] if first_ln else f"Scanned Page {p}")
+                        )
                         for para in raw_paras:
-                            if curr_paras and curr_len + len(para) > 1100:
+                            if curr_paras and curr_len + len(para) > ocr_limit:
                                 chunks.append({
                                     "page": p,
                                     "heading": heading,
-                                    "text": "\n\n".join(curr_paras)[:1200],
+                                    "text": "\n\n".join(curr_paras)[: ocr_limit + 100],
                                 })
                                 curr_paras = []
                                 curr_len = 0
@@ -221,8 +366,17 @@ def chunk_document(filepath, cache_meta=None):
                             chunks.append({
                                 "page": p,
                                 "heading": heading,
-                                "text": "\n\n".join(curr_paras)[:1200],
+                                "text": "\n\n".join(curr_paras)[: ocr_limit + 100],
                             })
+                elif tabular_mode and len(txt) > 25:
+                    page_chunks, carry_heading = _chunk_layout_pdf_page(txt, p, carry_heading=carry_heading)
+                    for pc in page_chunks:
+                        if "LAMPIRAN A" in pc["heading"].upper() and "SISTEM SARAAN" in pc["text"].upper():
+                            for ln in pc["text"].splitlines():
+                                m_gr = re.match(r"^(\d{2}(?:/\d{2})?\*{0,2}|19/20 dan ke bawah)\s*\|\s*(\d{1,2})$", ln.strip())
+                                if m_gr:
+                                    lampiran_a_pairs.append(f"SSM {m_gr.group(1)} = SSPA {m_gr.group(2)}")
+                    chunks.extend(page_chunks)
                 elif len(txt) > 40:
                     paragraphs = [para.strip() for para in txt.split("\n\n") if len(para.strip()) > 30]
                     if not paragraphs:
@@ -235,6 +389,11 @@ def chunk_document(filepath, cache_meta=None):
                             "heading": heading,
                             "text": para[:1200]
                         })
+            if tabular_mode and lampiran_a_pairs:
+                grade_ref_note = "[Kesetaraan Gred Lampiran A: " + "; ".join(lampiran_a_pairs) + "]"
+                for chk in chunks:
+                    if "9 dan 10" in chk["text"] or "9 hingga 10" in chk["text"]:
+                        chk["text"] = f"{chk['text']}\n{grade_ref_note}"
         except (subprocess.SubprocessError, OSError) as exc:
             logger.debug(f"PDF chunking failed on {filepath}: {exc}")
 
@@ -362,11 +521,37 @@ def run_ingestion(force_reembed=False):
             heading = chk["heading"]
             page = chk["page"]
             text = chk["text"]
+            chunk_status = c["status"]
+
+            # Append supersession record to Page 1 of Active circulars so queries on replaced refs match p.1
+            if chk_idx == 1 and chunk_status == "Active" and (c.get("supersedes") or "").strip():
+                text = f"{text}\n[Rekod Pembatalan / Menggantikan: {c['supersedes'].strip()}]"
+
+            # Isolate PB 2/2025 (CIRC-BEN-095): keep cover & MOF abolition notice (pp. 1-6) Active, supersede 2024 WP1.4 extract (pp. 7+)
+            if "pekeliling-bendahari-_bil2-mansuh-tambang-gantian" in rel_path.lower() and page >= 7:
+                chunk_status = "Superseded"
 
             # Clause-level form mapping
             chunk_forms = c["required_forms"]
             combined_clause = (heading + " " + text).lower()
-            if "gra" in combined_clause or "pembantu penyelidik" in combined_clause:
+            if _is_tabular_rate_circular(rel_path):
+                is_overseas_sec = (
+                    (27 <= page <= 35)
+                    or page == 44
+                    or (page == 45 and "13.2" in text and "14." not in text)
+                    or (54 <= page <= 57)
+                    or page >= 65
+                )
+                if "17.1" in text and "17.2" in text:
+                    chunk_forms = (
+                        "Lampiran D (Borang Tuntutan Elaun Perjalanan Dalam Negeri WP1.4 — Semenanjung, Sabah, Sarawak & WP Labuan), "
+                        "Lampiran E (Borang Tuntutan Elaun Perjalanan Luar Negeri WP1.4 — luar Malaysia sahaja)"
+                    )
+                elif is_overseas_sec:
+                    chunk_forms = "Lampiran E (Borang Tuntutan Elaun Perjalanan Luar Negeri WP1.4 — luar Malaysia sahaja)"
+                else:
+                    chunk_forms = "Lampiran D (Borang Tuntutan Elaun Perjalanan Dalam Negeri WP1.4 — Semenanjung, Sabah, Sarawak & WP Labuan)"
+            elif re.search(r"\bgra\b", combined_clause) or "pembantu penyelidik" in combined_clause:
                 chunk_forms = "Borang RMC 008 (Borang Permohonan RA dan GRA)"
             elif "pendaftaran projek" in combined_clause or ("raiis" in combined_clause and "perundingan" not in combined_clause):
                 chunk_forms = "Borang RMC 001 (Pendaftaran Projek RaIIS)"
@@ -376,7 +561,7 @@ def run_ingestion(force_reembed=False):
                 "circular_id": c["id"],
                 "circular_ref_no": c["ref_no"],
                 "department": c["department"],
-                "status": c["status"],
+                "status": chunk_status,
                 "section_heading": heading,
                 "page_number": page,
                 "chunk_text": text,
@@ -394,13 +579,18 @@ def run_ingestion(force_reembed=False):
 
         chunks = chunk_document(full_path, cache_meta=cache.get(full_path))
         form_label = f"{f['form_code']} - {f['form_title']}"
+        form_status = (
+            "Superseded"
+            if "superseded" in f"{f.get('notes', '')} {f.get('related_circular', '')}".lower()
+            else "Active"
+        )
         for chk_idx, chk in enumerate(chunks, 1):
             chunks_to_insert.append({
                 "chunk_id": f"CHK-{f['id']}-{chk_idx:03d}",
                 "circular_id": f["id"],
                 "circular_ref_no": f["form_code"],
                 "department": f["department"],
-                "status": "Active",
+                "status": form_status,
                 "section_heading": chk["heading"],
                 "page_number": chk["page"],
                 "chunk_text": chk["text"],

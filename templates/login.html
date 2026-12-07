@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in | UUM Guide &amp; Official Forms</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="page-standalone">
+  <a href="#authMain" class="skip-link">Skip to sign in form</a>
+  <div class="standalone-shell">
+    <header class="standalone-header">
+      <a href="/" class="standalone-brand">
+        <span class="standalone-brand-mark" aria-hidden="true">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <span class="standalone-brand-text">
+          <span class="standalone-brand-title">UUM Guide &amp; Forms</span>
+          <span class="standalone-brand-sub">Universiti Utara Malaysia</span>
+        </span>
+      </a>
+
+      <nav class="standalone-nav" aria-label="Utility">
+        <a href="/welcome" class="standalone-nav-link">Overview</a>
+        <button type="button" class="btn-standalone-theme" id="btnStandaloneTheme" aria-label="Toggle color theme">
+          <span id="standaloneThemeLabel">Dark</span>
+        </button>
+        <a href="/" class="standalone-nav-link">Continue as guest</a>
+      </nav>
+    </header>
+
+    <main id="authMain" class="auth-page-main">
+      <div class="auth-container">
+        <div class="auth-header">
+          <span class="hero-badge">Account Sync &middot; Optional</span>
+          <h1 class="auth-title">Sign in to your workspace</h1>
+          <p class="auth-subtitle">
+            Save your recent chats, bookmarked circulars, and official .docx form drafts securely across devices. Any guest drafts in this browser merge automatically when you sign in.
+          </p>
+        </div>
+
+        <form id="loginForm" class="auth-card" method="post" action="/api/auth/login" novalidate>
+          <input type="hidden" name="csrf_token" id="csrfTokenInput" value="{{CSRF_TOKEN}}" />
+
+          <div id="authFormError" class="auth-error-banner hidden" role="alert"></div>
+
+          <div class="auth-field">
+            <label for="loginEmail" class="auth-label">Email address</label>
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              class="auth-input"
+              autocomplete="username"
+              placeholder="ahmad.faiz@uum.edu.my"
+              required
+              aria-describedby="loginEmailError"
+            />
+            <p id="loginEmailError" class="auth-field-error hidden" aria-live="polite"></p>
+          </div>
+
+          <div class="auth-field">
+            <label for="loginPassword" class="auth-label">Password</label>
+            <div class="auth-password-wrap">
+              <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                class="auth-input auth-input-password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+                aria-describedby="loginPasswordError"
+              />
+              <button
+                type="button"
+                class="btn-password-toggle"
+                id="toggleLoginPassword"
+                aria-label="Show password"
+                aria-pressed="false"
+                data-password-target="loginPassword"
+              >
+                <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <p id="loginPasswordError" class="auth-field-error hidden" aria-live="polite"></p>
+          </div>
+
+          <label class="auth-checkbox-row">
+            <input type="checkbox" name="remember_me" id="loginRemember" value="1" />
+            <span>Keep me signed in for 30 days on this device</span>
+          </label>
+
+          <button type="submit" id="btnAuthSubmit" class="btn-standalone-primary btn-auth-submit">
+            <span>Sign in</span>
+          </button>
+        </form>
+
+        <p class="auth-switch-row">
+          <span>New to UUM Guide &amp; Forms?</span>
+          <a href="/register">Create an account</a>
+        </p>
+        <p class="auth-guest-row">
+          <a href="/">Continue without signing in (guest mode)</a>
+        </p>
+      </div>
+    </main>
+
+    <footer class="standalone-footer">
+      <div class="standalone-footer-meta">
+        <span class="cat-doc-code">{{TOTAL_DOCS}} official documents indexed</span>
+        <span>Sintok, Kedah &middot; Universiti Utara Malaysia</span>
+      </div>
+      <div class="standalone-footer-links">
+        <a href="/welcome">Overview</a>
+        <a href="/">Workspace</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/auth.js"></script>
+</body>
+</html>

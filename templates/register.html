@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account | UUM Guide &amp; Official Forms</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="page-standalone">
+  <a href="#authMain" class="skip-link">Skip to registration form</a>
+  <div class="standalone-shell">
+    <header class="standalone-header">
+      <a href="/" class="standalone-brand">
+        <span class="standalone-brand-mark" aria-hidden="true">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <span class="standalone-brand-text">
+          <span class="standalone-brand-title">UUM Guide &amp; Forms</span>
+          <span class="standalone-brand-sub">Universiti Utara Malaysia</span>
+        </span>
+      </a>
+
+      <nav class="standalone-nav" aria-label="Utility">
+        <a href="/welcome" class="standalone-nav-link">Overview</a>
+        <button type="button" class="btn-standalone-theme" id="btnStandaloneTheme" aria-label="Toggle color theme">
+          <span id="standaloneThemeLabel">Dark</span>
+        </button>
+        <a href="/" class="standalone-nav-link">Continue as guest</a>
+      </nav>
+    </header>
+
+    <main id="authMain" class="auth-page-main">
+      <div class="auth-container auth-container-wide">
+        <div class="auth-header">
+          <span class="hero-badge">Free Account &middot; Cross-Device Sync</span>
+          <h1 class="auth-title">Create your account</h1>
+          <p class="auth-subtitle">
+            Store your saved citations, pinned chats, and official .docx form drafts securely instead of browser-only temporary storage.
+          </p>
+        </div>
+
+        <form id="registerForm" class="auth-card" method="post" action="/api/auth/register" novalidate>
+          <input type="hidden" name="csrf_token" id="csrfTokenInput" value="{{CSRF_TOKEN}}" />
+
+          <div id="authFormError" class="auth-error-banner hidden" role="alert"></div>
+
+          <div class="auth-field">
+            <label for="regFullName" class="auth-label">Full name</label>
+            <input
+              id="regFullName"
+              name="full_name"
+              type="text"
+              class="auth-input"
+              autocomplete="name"
+              placeholder="Assoc. Prof. Dr. Ahmad Faiz bin Hassan"
+              required
+              aria-describedby="regFullNameError"
+            />
+            <p id="regFullNameError" class="auth-field-error hidden" aria-live="polite"></p>
+          </div>
+
+          <div class="auth-field">
+            <label for="regEmail" class="auth-label">Email address</label>
+            <input
+              id="regEmail"
+              name="email"
+              type="email"
+              class="auth-input"
+              autocomplete="email"
+              placeholder="ahmad.faiz@uum.edu.my"
+              required
+              aria-describedby="regEmailError"
+            />
+            <p id="regEmailError" class="auth-field-error hidden" aria-live="polite"></p>
+          </div>
+
+          <div class="auth-grid-2">
+            <div class="auth-field">
+              <label for="regRole" class="auth-label">Role</label>
+              <select id="regRole" name="role" class="auth-input" required>
+                <option value="student">Student</option>
+                <option value="lecturer">Academic Staff / Lecturer</option>
+                <option value="staff">Administrative / PTJ Staff</option>
+                <option value="other">Other / External</option>
+              </select>
+            </div>
+
+            <div class="auth-field">
+              <label for="regStaffId" class="auth-label">Staff or Matric No. (optional)</label>
+              <input
+                id="regStaffId"
+                name="staff_matric_no"
+                type="text"
+                class="auth-input auth-input-mono"
+                placeholder="No.Per. 4821 or 291042"
+              />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="regPtj" class="auth-label">College or PTJ</label>
+            <select id="regPtj" name="ptj_code" class="auth-input">
+              <option value="All">All UUM</option>
+              <option value="CAS">UUM CAS (Arts &amp; Sciences)</option>
+              <option value="COB">UUM COB (Business)</option>
+              <option value="COLGIS">UUM COLGIS (Law, Gov &amp; International Studies)</option>
+              <option value="HEA">HEA / CUIC (Academic Affairs)</option>
+              <option value="RMC">Research Management Centre (RMC)</option>
+              <option value="Bendahari">Jabatan Bendahari</option>
+              <option value="ICC">Innovation &amp; Commercialization (ICC)</option>
+              <option value="JUU">Jabatan Undang-Undang (JUU)</option>
+              <option value="CoPED">CoPED &amp; Global ACE (SOC)</option>
+            </select>
+          </div>
+
+          <div class="auth-field">
+            <label for="regPassword" class="auth-label">Password</label>
+            <div class="auth-password-wrap">
+              <input
+                id="regPassword"
+                name="password"
+                type="password"
+                class="auth-input auth-input-password"
+                autocomplete="new-password"
+                placeholder="Create a strong password"
+                minlength="12"
+                maxlength="128"
+                required
+                aria-describedby="regPasswordHint regPasswordError"
+              />
+              <button
+                type="button"
+                class="btn-password-toggle"
+                id="toggleRegPassword"
+                aria-label="Show password"
+                aria-pressed="false"
+                data-password-target="regPassword"
+              >
+                <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <p id="regPasswordHint" class="auth-field-hint">Minimum 12 characters. Any letters, numbers, or symbols are allowed.</p>
+            <p id="regPasswordError" class="auth-field-error hidden" aria-live="polite"></p>
+          </div>
+
+          <p class="auth-pdpa-notice">
+            Privacy notice (Malaysia PDPA): Your name, email, optional Staff or Matric number, and saved workspace drafts are stored only to provide cross-device sync and are never shared externally.
+          </p>
+
+          <button type="submit" id="btnAuthSubmit" class="btn-standalone-primary btn-auth-submit">
+            <span>Create account</span>
+          </button>
+        </form>
+
+        <p class="auth-switch-row">
+          <span>Already have an account?</span>
+          <a href="/login">Sign in</a>
+        </p>
+        <p class="auth-guest-row">
+          <a href="/">Continue without signing in (guest mode)</a>
+        </p>
+      </div>
+    </main>
+
+    <footer class="standalone-footer">
+      <div class="standalone-footer-meta">
+        <span class="cat-doc-code">{{TOTAL_DOCS}} official documents indexed</span>
+        <span>Sintok, Kedah &middot; Universiti Utara Malaysia</span>
+      </div>
+      <div class="standalone-footer-links">
+        <a href="/welcome">Overview</a>
+        <a href="/">Workspace</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/auth.js"></script>
+</body>
+</html>

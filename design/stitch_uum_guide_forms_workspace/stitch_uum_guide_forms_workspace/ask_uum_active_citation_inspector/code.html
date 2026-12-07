@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask UUM — Active Citation &amp; Inspector</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#223F99',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#002780',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDFA0',
+        'light-on-secondary-container': '#402D00',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F4F2FB',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface': '#1A1B21',
+        'light-on-surface-variant': '#444652',
+        'light-outline': '#757683',
+        'light-outline-variant': '#C5C5D4',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#15803D',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#B45309',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#223F99',
+        'dark-on-primary-container': '#E3E1EA',
+        'dark-secondary': '#F6BE39',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#5C4300',
+        'dark-on-secondary-container': '#FFDFA0',
+        'dark-surface': '#121319',
+        'dark-surface-container-low': '#1A1B21',
+        'dark-surface-container': '#1E1F25',
+        'dark-on-surface': '#E3E1EA',
+        'dark-on-surface-variant': '#C5C5D4',
+        'dark-outline': '#8E909D',
+        'dark-outline-variant': '#444652',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#121319',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#DCFCE7',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#121319',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pane-transition': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pane-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pane-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-[248px_1fr_440px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT NAVIGATION RAIL (248px, minimalist) -->
+    <aside class="bg-light-surface-container-low/60 border-r border-light-outline-variant flex flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-xl p-lg">
+        <!-- Brand Block -->
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">UUM Guide &amp; Forms</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Universiti Utara Malaysia</span>
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Collapse sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Primary Action: New Question -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-9 px-md py-sm rounded-lg bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95 transition-opacity duration-state-change">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span data-design-text-token="label-md">New Question</span>
+        </button>
+
+        <!-- Workspace Navigation -->
+        <nav aria-label="Workspace views" class="flex flex-col gap-xs">
+          <a href="#" class="flex items-center justify-between px-md py-sm rounded-md bg-light-primary-container text-light-on-primary-container">
+            <span class="flex items-center gap-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Ask UUM</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-md py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Documents &amp; Forms</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">142</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-md py-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+              </svg>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Saved</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">4</span>
+          </a>
+        </nav>
+
+        <!-- Recents Thread List -->
+        <div class="flex flex-col gap-sm pt-md border-t border-light-outline-variant">
+          <div class="flex items-center justify-between px-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Recents</span>
+            <button type="button" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+              <span data-design-text-token="label-sm">Clear</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <a href="#" class="px-sm py-xs rounded-md bg-light-surface-container text-light-on-surface truncate">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">UUM internal research grant</span>
+            </a>
+            <a href="#" class="px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface truncate">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Syarat cuti belajar staf akademik</span>
+            </a>
+            <a href="#" class="px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface truncate">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">COB minor declaration deadline</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Footer -->
+      <div class="p-lg border-t border-light-outline-variant flex flex-col gap-sm">
+        <div class="flex items-center gap-xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">142 docs indexed</span>
+        </div>
+        <div class="grid grid-cols-2 p-xs rounded-md bg-light-surface-container gap-xs">
+          <button type="button" class="px-sm py-xs rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm text-center">
+            <span data-design-text-token="label-sm">Light</span>
+          </button>
+          <button type="button" class="px-sm py-xs rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm text-center">
+            <span data-design-text-token="label-sm">Dark</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER WORKSPACE (1fr) -->
+    <main class="bg-light-surface flex flex-col justify-between min-h-[1024px] border-r border-light-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Sticky 48px Header Bar -->
+      <header class="h-12 px-xl bg-light-surface border-b border-light-outline-variant flex items-center justify-between gap-md sticky top-0 z-10">
+        <div class="flex items-center gap-sm min-w-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">UUM internal research grant</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container shrink-0">RMC</span>
+        </div>
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-sm">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+            </svg>
+            <span data-design-text-token="label-sm">Bookmark</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-sm">
+            <span data-design-text-token="label-sm">Sources</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">4</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Copy</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Conversation Thread -->
+      <div class="flex-1 px-xl py-2xl max-w-prose w-full mx-auto flex flex-col gap-2xl">
+        <!-- User Query Turn (borderless tonal bubble) -->
+        <div class="flex justify-end">
+          <div class="px-lg py-md rounded-lg bg-light-surface-container-low max-w-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+              How do I apply for the UUM internal research grant (Geran Penyelidikan Dalaman) and which official forms are required?
+            </p>
+          </div>
+        </div>
+
+        <!-- Assistant Answer Turn -->
+        <article class="flex flex-col gap-xl">
+          <!-- Quiet Verification Trace Line -->
+          <div class="flex items-center gap-sm text-light-on-surface-variant">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-success shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">
+              4 official documents checked · Scope: RMC · Active Docs Only
+            </span>
+          </div>
+
+          <!-- Numbered Procedural Steps -->
+          <div class="flex flex-col gap-lg">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              To apply for the UUM Internal Research Grant under the Research Management Centre (RMC), full-time academic staff must follow these verified steps:
+            </p>
+
+            <ol class="flex flex-col gap-lg list-decimal pl-lg">
+              <li class="font-body text-body-md text-light-on-surface">
+                <span data-design-text-token="body-md" class="font-semibold">Verify Principal Investigator eligibility:</span>
+                <span data-design-text-token="body-md"> Confirm active academic appointment at UUM (minimum 2 years remaining service) and ensure no overdue final reports from previous RMC grants.</span>
+                <button type="button" class="inline-flex items-center px-sm py-0.5 ml-xs rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums hover:underline">
+                  <span data-design-text-token="mono-sm">CIRC-RMC-008 · p. 4</span>
+                </button>
+              </li>
+              <li class="font-body text-body-md text-light-on-surface">
+                <span data-design-text-token="body-md" class="font-semibold">Prepare the official application package:</span>
+                <span data-design-text-token="body-md"> Complete the main grant application form alongside the research concept note and itemized vote budget (ceiling RM 35,000.00).</span>
+                <button type="button" class="inline-flex items-center px-sm py-0.5 ml-xs rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums hover:underline">
+                  <span data-design-text-token="mono-sm">FORM-RMC-073 · p. 2</span>
+                </button>
+              </li>
+              <li class="font-body text-body-md text-light-on-surface">
+                <span data-design-text-token="body-md" class="font-semibold">Obtain Dean &amp; School endorsement:</span>
+                <span data-design-text-token="body-md"> Route Section F through your School Dean (e.g., School of Computing, UUM CAS) at least 14 working days before the cycle closing date.</span>
+                <button type="button" class="inline-flex items-center px-sm py-0.5 ml-xs rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums hover:underline">
+                  <span data-design-text-token="mono-sm">CIRC-RMC-008 · p. 6</span>
+                </button>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Linked Official Form Row (clean hairline) -->
+          <div class="flex items-center justify-between gap-md py-md border-y border-light-outline-variant">
+            <div class="flex items-center gap-md min-w-0">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-primary-container text-light-on-primary-container shrink-0">FORM-RMC-073</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Research Grant Application Form (.docx)</span>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <button type="button" class="px-md py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">
+                <span data-design-text-token="label-md">Preview</span>
+              </button>
+              <button type="button" class="px-md py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">
+                <span data-design-text-token="label-md">Fill &amp; Checklist</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Follow-up Query Pills -->
+          <div class="flex flex-wrap items-center gap-sm">
+            <button type="button" class="px-md py-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-body text-body-sm">
+              <span data-design-text-token="body-sm">What budget votes are eligible under V11000?</span>
+            </button>
+            <button type="button" class="px-md py-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface font-body text-body-sm">
+              <span data-design-text-token="body-sm">Can a co-researcher be from UUM COB?</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Floating Composer Dock -->
+      <div class="px-xl pb-xl pt-sm w-full max-w-prose mx-auto">
+        <div class="rounded-lg bg-light-surface-container border border-light-outline-variant p-md flex flex-col gap-sm">
+          <textarea rows="1" placeholder="Ask a follow-up in English or Bahasa Melayu..." class="w-full resize-none border-0 bg-transparent p-xs text-light-on-surface placeholder:text-light-outline font-body text-body-md focus:ring-0 focus:outline-none"></textarea>
+          <div class="flex items-center justify-between gap-sm pt-xs">
+            <div class="flex items-center gap-sm">
+              <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+                <span data-design-text-token="label-sm">RMC</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+              <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Active Docs</span>
+              </button>
+            </div>
+            <button type="button" aria-label="Ask UUM" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-primary text-light-on-primary hover:opacity-95">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR PANE (440px, clean) -->
+    <aside class="bg-light-surface-container flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Top 48px Tab Bar -->
+      <div class="h-12 px-md border-b border-light-outline-variant flex items-center justify-between gap-sm">
+        <div role="tablist" aria-label="Inspector views" class="inline-flex items-center gap-xs">
+          <button role="tab" aria-selected="false" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Sources</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">4</span>
+          </button>
+          <button role="tab" aria-selected="true" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+            <span data-design-text-token="label-sm">Viewer</span>
+          </button>
+          <button role="tab" aria-selected="false" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm">Checklist</span>
+          </button>
+        </div>
+        <button type="button" aria-label="Close inspector" class="inline-flex items-center justify-center w-8 h-8 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Compact Document Toolbar -->
+      <div class="px-lg py-sm border-b border-light-outline-variant flex items-center justify-between gap-sm">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface truncate">CIRC-RMC-008 · p. 4 of 12</span>
+        <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md text-light-primary hover:bg-light-primary-container font-label text-label-sm shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line>
+          </svg>
+          <span data-design-text-token="label-sm">Download PDF</span>
+        </button>
+      </div>
+
+      <!-- PDF Document Canvas -->
+      <div class="flex-1 bg-light-surface-container-low/60 p-lg overflow-y-auto">
+        <div class="bg-light-surface-container rounded-lg p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">PEKELILING PENYELIDIKAN UUM BIL. 08/2025</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Page 4</span>
+          </div>
+          <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">
+            3.2 Syarat Kelayakan Ketua Penyelidik (Principal Investigator)
+          </h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Permohonan Geran Penyelidikan Dalaman Universiti Utara Malaysia adalah terbuka kepada semua staf akademik tetap yang berkhidmat secara aktif di Pusat Pengajian (CAS, COB, COLGIS).
+          </p>
+          <div class="p-md rounded-md bg-light-primary-container">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">
+              Pemohon hendaklah mempunyai baki tempoh perkhidmatan sekurang-kurangnya dua (2) tahun dari tarikh mula projek dan tiada laporan akhir geran RMC terdahulu yang tertunggak.
+            </p>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            Siling peruntukan maksimum bagi kategori Sains Sosial dan Pengkomputeran ialah RM 35,000.00 bagi tempoh pelaksanaan sehingga 24 bulan menggunakan borang rasmi FORM-RMC-073.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+
+</body></html>

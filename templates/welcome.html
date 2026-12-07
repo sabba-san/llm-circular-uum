@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overview | UUM Guide &amp; Official Forms</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="page-standalone">
+  <a href="#welcomeMain" class="skip-link">Skip to main content</a>
+  <div class="standalone-shell">
+    <header class="standalone-header">
+      <a href="/" class="standalone-brand">
+        <span class="standalone-brand-mark" aria-hidden="true">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <span class="standalone-brand-text">
+          <span class="standalone-brand-title">UUM Guide &amp; Forms</span>
+          <span class="standalone-brand-sub">Universiti Utara Malaysia</span>
+        </span>
+      </a>
+
+      <nav class="standalone-nav" aria-label="Primary">
+        <a href="/?view=catalog" class="standalone-nav-link">Documents &amp; Forms</a>
+        <a href="/?form=FORM-RMC-073" class="standalone-nav-link">Form Studio</a>
+        <a href="/login" class="standalone-nav-link">Sign in</a>
+        <button type="button" class="btn-standalone-theme" id="btnStandaloneTheme" aria-label="Toggle color theme" title="Toggle light or dark theme">
+          <span id="standaloneThemeLabel">Dark</span>
+        </button>
+        <a href="/" class="btn-standalone-primary">Open Workspace</a>
+      </nav>
+    </header>
+
+    <main id="welcomeMain" class="welcome-page-main">
+      <section class="welcome-hero-split">
+        <div class="welcome-hero-copy">
+          <div class="hero-badge">Universiti Utara Malaysia &middot; {{TOTAL_DOCS}} official documents</div>
+          <h1 class="welcome-page-h1">Ask university procedures. Verify the exact circular.</h1>
+          <p class="welcome-page-sub">
+            A bilingual English and Bahasa Melayu workspace for UUM students, lecturers, and PTJ staff, combining page-cited answers with fillable official .docx forms.
+          </p>
+          <div class="welcome-cta-row">
+            <a href="/" class="btn-standalone-primary btn-standalone-lg">
+              <span>Open Ask UUM</span>
+              <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a href="/register" class="btn-standalone-secondary btn-standalone-lg">Create free account</a>
+          </div>
+        </div>
+
+        <article class="welcome-sample-card" aria-label="Sample verified citation">
+          <div class="welcome-sample-head">
+            <span class="cat-doc-code">Sample verified citation</span>
+            <span class="cat-status-pill">Active circular</span>
+          </div>
+          <p class="welcome-sample-question">How do I apply for the UUM internal research grant?</p>
+          <p class="welcome-sample-answer">
+            Full-time academic staff require at least 2 years remaining service and Dean endorsement 14 working days before the closing date.
+          </p>
+          <div class="welcome-sample-foot">
+            <div class="welcome-sample-links">
+              <a href="/?q=How+do+I+apply+for+a+UUM+research+grant+and+which+official+form+is+required%3F" class="cite-pill">CIRC-RMC-008 &middot; p. 4</a>
+              <a href="/?form=FORM-RMC-073" class="cite-pill">FORM-RMC-073</a>
+            </div>
+            <span class="welcome-sample-figure">Ceiling RM 35,000.00</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="welcome-capabilities" aria-labelledby="capHeading">
+        <div class="welcome-cap-head">
+          <h2 id="capHeading" class="welcome-cap-title">Built for UUM academic and administrative workflows</h2>
+          <span class="scenario-lang-tag">EN / BM</span>
+        </div>
+
+        <div class="welcome-cap-grid">
+          <div class="welcome-cap-item">
+            <div class="welcome-cap-row">
+              <h3>Bilingual cited answers</h3>
+              <span class="cat-doc-code">Ask UUM</span>
+            </div>
+            <p>Ask procedural questions in English or Bahasa Melayu with inline circular codes and exact PDF page references.</p>
+          </div>
+          <div class="welcome-cap-item">
+            <div class="welcome-cap-row">
+              <h3>Official .docx form studio</h3>
+              <span class="cat-doc-code">FORM-RMC-073</span>
+            </div>
+            <p>Pre-fill grant applications with UUM Experts lookup, Q1-Q4 milestone Gantt grids, and university OpenXML tables intact.</p>
+          </div>
+          <div class="welcome-cap-item">
+            <div class="welcome-cap-row">
+              <h3>Side-by-side PDF inspector</h3>
+              <span class="cat-doc-code">Viewer</span>
+            </div>
+            <p>Inspect ranked excerpts and open the exact PDF page beside your answer before downloading or citing.</p>
+          </div>
+          <div class="welcome-cap-item">
+            <div class="welcome-cap-row">
+              <h3>College and PTJ scope filtering</h3>
+              <span class="cat-doc-code">{{TOTAL_DOCS}} docs</span>
+            </div>
+            <p>Filter across RMC, Jabatan Bendahari, HEA, UUM CAS, UUM COB, UUM COLGIS, ICC, JUU, and CoPED with active status tags.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="standalone-footer">
+      <div class="standalone-footer-meta">
+        <span class="cat-doc-code">{{TOTAL_DOCS}} official documents indexed</span>
+        <span>Procedural reference index. Verify signed PTJ circulars before official submission.</span>
+      </div>
+      <div class="standalone-footer-links">
+        <a href="/login">Sign in</a>
+        <a href="/register">Create account</a>
+        <a href="/">Continue as guest</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/auth.js"></script>
+</body>
+</html>

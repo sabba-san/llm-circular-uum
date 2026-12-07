@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Register — UUM Guide &amp; Forms</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#223F99',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#002780',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDFA0',
+        'light-on-secondary-container': '#402D00',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F4F2FB',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface': '#1A1B21',
+        'light-on-surface-variant': '#444652',
+        'light-outline': '#757683',
+        'light-outline-variant': '#C5C5D4',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#15803D',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#B45309',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#223F99',
+        'dark-on-primary-container': '#E3E1EA',
+        'dark-secondary': '#F6BE39',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#5C4300',
+        'dark-on-secondary-container': '#FFDFA0',
+        'dark-surface': '#121319',
+        'dark-surface-container-low': '#1A1B21',
+        'dark-surface-container': '#1E1F25',
+        'dark-on-surface': '#E3E1EA',
+        'dark-on-surface-variant': '#C5C5D4',
+        'dark-outline': '#8E909D',
+        'dark-outline-variant': '#444652',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#121319',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#DCFCE7',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#121319',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pane-transition': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pane-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pane-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header -->
+    <header class="h-12 px-lg border-b border-light-outline-variant bg-light-surface flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-light-primary text-light-on-primary">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">UUM Guide &amp; Forms</span>
+      </div>
+      <div class="flex items-center gap-xs p-xs rounded-md bg-light-surface-container-low">
+        <button type="button" class="px-sm py-0.5 rounded bg-light-surface-container text-light-on-surface font-mono text-mono-sm">
+          <span data-design-text-token="mono-sm">EN</span>
+        </button>
+        <button type="button" class="px-sm py-0.5 rounded text-light-on-surface-variant font-mono text-mono-sm">
+          <span data-design-text-token="mono-sm">BM</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Registration Content -->
+    <main class="flex-1 flex flex-col justify-center px-lg py-xl gap-xl">
+      <div class="flex flex-col gap-sm">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">New UUM Account</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface text-balance">
+          Create your account
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+          Register with your UUM email to save citations and pre-fill official .docx forms.
+        </p>
+      </div>
+
+      <form id="mobile-register-form" class="bg-light-surface-container border border-light-outline-variant rounded-lg p-lg flex flex-col gap-md" novalidate>
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Full Name</span>
+          <input type="text" name="fullName" autocomplete="name" placeholder="Assoc. Prof. Dr. Ahmad Faiz bin Hassan" class="w-full min-h-[44px] px-md py-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface placeholder:text-light-outline font-body text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">UUM Institutional Email</span>
+          <input type="email" name="email" autocomplete="email" placeholder="ahmad.faiz@uum.edu.my" class="w-full min-h-[44px] px-md py-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface placeholder:text-light-outline font-body text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Role</span>
+          <select name="role" class="w-full min-h-[44px] px-md py-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            <option value="lecturer">Academic Staff</option>
+            <option value="student">Student</option>
+            <option value="admin">Admin / PTJ Staff</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Staff / Matric No.</span>
+          <input type="text" name="staffId" placeholder="No.Per. 4821" class="w-full min-h-[44px] px-md py-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface placeholder:text-light-outline font-mono text-mono-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">College or PTJ</span>
+          <select name="ptj" class="w-full min-h-[44px] px-md py-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface font-body text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            <option value="cas">UUM CAS — College of Arts &amp; Sciences</option>
+            <option value="cob">UUM COB — College of Business</option>
+            <option value="colgis">UUM COLGIS — Law, Gov &amp; Int. Studies</option>
+            <option value="rmc">RMC — Research Management Centre</option>
+            <option value="bendahari">Jabatan Bendahari</option>
+            <option value="hea">HEA — Academic Affairs Department</option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-xs">
+          <label for="mobile-register-password" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Password</label>
+          <div class="relative flex items-center">
+            <input id="mobile-register-password" type="password" name="password" autocomplete="new-password" placeholder="Create a password" aria-describedby="mobile-register-password-hint" class="w-full min-h-[44px] pl-md pr-2xl py-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface placeholder:text-light-outline font-body text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            <button type="button" id="toggle-mobile-register-password" aria-label="Show password" class="absolute right-xs inline-flex items-center justify-center w-10 h-10 rounded text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <span id="mobile-register-password-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Minimum 8 characters with letters and numbers</span>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-lg py-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span data-design-text-token="label-lg">Create Account</span>
+        </button>
+      </form>
+
+      <p class="text-center font-body text-body-sm text-light-on-surface-variant">
+        <span data-design-text-token="body-sm">Already have an account?</span>
+        <a href="../auth-login-mobile/AuthLoginMobile.html" data-design-text-token="label-md" class="font-label text-label-md text-light-primary hover:underline ml-xs">Sign in</a>
+      </p>
+    </main>
+
+    <footer class="px-lg py-md border-t border-light-outline-variant flex items-center justify-between gap-sm">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">142 docs</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Universiti Utara Malaysia</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('toggle-mobile-register-password');
+      var passwordInput = document.getElementById('mobile-register-password');
+      if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function () {
+          var isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

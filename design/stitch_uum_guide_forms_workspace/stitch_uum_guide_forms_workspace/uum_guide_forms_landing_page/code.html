@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UUM Guide &amp; Forms — Landing Page</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#223F99',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#002780',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDFA0',
+        'light-on-secondary-container': '#402D00',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F4F2FB',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface': '#1A1B21',
+        'light-on-surface-variant': '#444652',
+        'light-outline': '#757683',
+        'light-outline-variant': '#C5C5D4',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#15803D',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#B45309',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#223F99',
+        'dark-on-primary-container': '#E3E1EA',
+        'dark-secondary': '#F6BE39',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#5C4300',
+        'dark-on-secondary-container': '#FFDFA0',
+        'dark-surface': '#121319',
+        'dark-surface-container-low': '#1A1B21',
+        'dark-surface-container': '#1E1F25',
+        'dark-on-surface': '#E3E1EA',
+        'dark-on-surface-variant': '#C5C5D4',
+        'dark-outline': '#8E909D',
+        'dark-outline-variant': '#444652',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#121319',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#DCFCE7',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#121319',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pane-transition': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pane-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pane-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="h-14 px-2xl border-b border-light-outline-variant bg-light-surface flex items-center justify-between gap-lg sticky top-0 z-10">
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-light-primary text-light-on-primary">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">UUM Guide &amp; Forms</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hidden sm:inline">Universiti Utara Malaysia</span>
+      </div>
+
+      <nav aria-label="Primary" class="flex items-center gap-lg">
+        <a href="../documents-catalog-dark/DocumentsCatalogDark-copy-f8ed70.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Circulars</a>
+        <a href="../form-studio-rmc-073/FormStudioRmc073-copy-465d8c.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Form Studio</a>
+        <a href="../auth-login-desktop/AuthLoginDesktop.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Sign In</a>
+        <a href="../ask-uum-welcome-desktop/AskUumWelcomeDesktop-copy-e98d2b.html" class="inline-flex items-center justify-center gap-xs min-h-[36px] px-md py-xs rounded bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">
+          <span data-design-text-token="label-md">Open Workspace</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Main Editorial Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-2xl py-3xl flex flex-col gap-3xl">
+
+      <!-- Asymmetric Hero: Editorial Copy + Live Workspace Snippet -->
+      <section class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-2xl items-center">
+        <div class="flex flex-col gap-xl">
+          <div class="flex flex-col gap-md">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Universiti Utara Malaysia · 142 Official Documents</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+              Ask university procedures. Verify the exact circular.
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+              A bilingual English and Bahasa Melayu research workspace for UUM students, lecturers, and PTJ staff—combining page-cited answers with fillable official .docx forms.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-md">
+            <a href="../ask-uum-welcome-desktop/AskUumWelcomeDesktop-copy-e98d2b.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-lg py-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95">
+              <span data-design-text-token="label-lg">Start Asking UUM</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="../documents-catalog-dark/DocumentsCatalogDark-copy-f8ed70.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-lg py-sm rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+              <span data-design-text-token="label-lg">Browse 142 Documents</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Restraint Workspace Preview Card -->
+        <div class="bg-light-surface-container border border-light-outline-variant rounded-lg p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm pb-md border-b border-light-outline-variant">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Sample Verified Citation</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-0.5 rounded bg-light-success-container text-light-on-success-container">Active circular</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              “How do I apply for the UUM internal research grant?”
+            </p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+              Full-time academic staff require at least 2 years remaining service and Dean endorsement 14 working days before closing.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-light-outline-variant">
+            <div class="flex items-center gap-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-primary-container text-light-on-primary-container">CIRC-RMC-008 · p. 4</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container">FORM-RMC-073</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">Ceiling RM 35,000.00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Capabilities: Asymmetric 2-Column Hairline List -->
+      <section class="flex flex-col gap-lg pt-xl border-t border-light-outline-variant">
+        <div class="flex items-baseline justify-between gap-md">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Built for UUM academic and administrative workflows</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">EN / BM</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-2xl">
+          <div class="flex flex-col divide-y divide-light-outline-variant border-t border-light-outline-variant">
+            <div class="py-lg flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Bilingual Cited Answers</h3>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Ask UUM</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Ask procedural questions in English or Bahasa Melayu with inline circular codes and exact PDF page references.
+              </p>
+            </div>
+            <div class="py-lg flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Side-by-Side PDF Inspector</h3>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Viewer</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Inspect ranked source excerpts and highlighted circular pages directly beside your answer before downloading.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col divide-y divide-light-outline-variant border-t border-light-outline-variant">
+            <div class="py-lg flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Official .docx Form Studio</h3>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">FORM-RMC-073</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Pre-fill grant applications with UUM Experts lookup, editable budget tables, and original university formatting intact.
+              </p>
+            </div>
+            <div class="py-lg flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">College &amp; PTJ Scope Filtering</h3>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">142 Docs</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                Filter across RMC, Jabatan Bendahari, HEA, UUM CAS, UUM COB, and UUM COLGIS with active vs. historical status tags.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Institutional Footer -->
+    <footer class="px-2xl py-lg border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">142 official documents indexed</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Universiti Utara Malaysia · Sintok, Kedah</span>
+      </div>
+      <div class="flex items-center gap-lg">
+        <a href="../auth-login-desktop/AuthLoginDesktop.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">Sign In</a>
+        <a href="../auth-register-desktop/AuthRegisterDesktop.html" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary hover:underline">Create Account</a>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

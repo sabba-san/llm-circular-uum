@@ -14,13 +14,29 @@ import base64
 import os
 import mimetypes
 import threading
-from urllib.parse import quote, unquote
+from typing import Any
+from urllib.parse import parse_qs, quote, unquote
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
-from starlette.responses import JSONResponse, FileResponse, HTMLResponse, Response
+from starlette.middleware import Middleware
+from starlette.responses import JSONResponse, FileResponse, HTMLResponse, RedirectResponse, Response
 from starlette.routing import Route, Mount
 from starlette.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from src.ai_provider import load_env, find_root_dir
+from src.auth import (
+    AuthError,
+    AuthRateLimiter,
+    authenticate_user,
+    create_session,
+    generate_csrf_token,
+    get_user_workspace_state,
+    register_user,
+    resolve_session,
+    revoke_all_user_sessions,
+    sync_user_workspace_state,
+    verify_csrf_tokens,
+)
 from src.db import get_sqlite_path, get_kb_health_stats
 from src.form_generator import (
     autofill_form_fields,
@@ -41,7 +57,15 @@ ROOT_DIR = os.path.realpath(find_root_dir())
 ALLOWED_DOCS_DIR = os.path.realpath(os.path.join(ROOT_DIR, "circular_forms"))
 SQLITE_DB = get_sqlite_path()
 TEMPLATE_PATH = os.path.join(ROOT_DIR, "templates", "index.html")
+WELCOME_TEMPLATE_PATH = os.path.join(ROOT_DIR, "templates", "welcome.html")
+LOGIN_TEMPLATE_PATH = os.path.join(ROOT_DIR, "templates", "login.html")
+REGISTER_TEMPLATE_PATH = os.path.join(ROOT_DIR, "templates", "register.html")
 STATIC_DIR = os.path.join(ROOT_DIR, "static")
+
+_auth_rate_limiter = AuthRateLimiter()
+_CSRF_COOKIE_NAME = "uum_csrf"
+_SESSION_COOKIE_HTTP = "uum_session"
+_SESSION_COOKIE_HTTPS = "__Host-uum_session"
 
 os.makedirs(STATIC_DIR, exist_ok=True)
 os.makedirs(os.path.dirname(TEMPLATE_PATH), exist_ok=True)
@@ -95,18 +119,362 @@ def get_word_mcp_client():
     return _word_mcp_client
 
 
+def _is_https_request(request) -> bool:
+    if os.environ.get("UUM_COOKIE_SECURE", "").strip() == "1":
+        return True
+    proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    if proto == "https":
+        return True
+    return str(request.url.scheme).lower() == "https"
+
+
+def _session_cookie_name(is_https: bool) -> str:
+    return _SESSION_COOKIE_HTTPS if is_https else _SESSION_COOKIE_HTTP
+
+
+def _get_session_token_from_request(request) -> str:
+    return (
+        request.cookies.get(_SESSION_COOKIE_HTTPS)
+        or request.cookies.get(_SESSION_COOKIE_HTTP)
+        or ""
+    )
+
+
+def _client_ip(request) -> str:
+    forwarded = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    if forwarded:
+        return forwarded
+    if request.client and request.client.host:
+        return str(request.client.host)
+    return "127.0.0.1"
+
+
+def _ensure_csrf_token(request) -> tuple[str, bool]:
+    existing = (request.cookies.get(_CSRF_COOKIE_NAME) or "").strip()
+    if existing and len(existing) >= 16:
+        return existing, False
+    return generate_csrf_token(), True
+
+
+def _set_csrf_cookie(response: Response, csrf_token: str, is_https: bool) -> None:
+    response.set_cookie(
+        key=_CSRF_COOKIE_NAME,
+        value=csrf_token,
+        httponly=False,
+        secure=is_https,
+        samesite="lax",
+        path="/",
+        max_age=7 * 24 * 60 * 60,
+    )
+
+
+def _set_session_cookie(response: Response, raw_token: str, max_age: int, is_https: bool) -> None:
+    response.set_cookie(
+        key=_session_cookie_name(is_https),
+        value=raw_token,
+        httponly=True,
+        secure=is_https,
+        samesite="lax",
+        path="/",
+        max_age=max_age,
+    )
+
+
+def _clear_session_cookies(response: Response, is_https: bool) -> None:
+    for cname in (_SESSION_COOKIE_HTTP, _SESSION_COOKIE_HTTPS):
+        response.delete_cookie(key=cname, path="/")
+    if is_https:
+        response.set_cookie(
+            key=_SESSION_COOKIE_HTTPS,
+            value="",
+            httponly=True,
+            secure=True,
+            samesite="lax",
+            path="/",
+            max_age=0,
+        )
+
+
+async def _parse_auth_payload(request) -> tuple[dict[str, Any], bool]:
+    """Parse JSON or application/x-www-form-urlencoded auth body cleanly without python-multipart."""
+    content_type = (request.headers.get("content-type") or "").lower()
+    raw_body = await request.body()
+    if "application/json" in content_type:
+        try:
+            parsed = await request.json()
+            return (parsed if isinstance(parsed, dict) else {}), True
+        except (ValueError, TypeError):
+            return {}, True
+    form_text = raw_body.decode("utf-8", errors="replace")
+    qs = parse_qs(form_text, keep_blank_values=True)
+    flat: dict[str, Any] = {k: (v[0] if v else "") for k, v in qs.items()}
+    return flat, False
+
+
+def _live_doc_count_str() -> str:
+    health = get_kb_health_stats(SQLITE_DB)
+    total = int(health.get("documents", {}).get("total", 0) or 0)
+    return str(total) if total > 0 else "official"
+
+
 async def homepage(request):
-    """Serve the 3-pane LLM UUM SPA shell."""
+    """Serve the 3-pane LLM UUM SPA shell with live indexed document count."""
     if not os.path.exists(TEMPLATE_PATH):
         return HTMLResponse("<h1>Template not found</h1>", status_code=500)
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
         html_content = f.read()
+    total_docs_str = await run_in_threadpool(_live_doc_count_str)
+    html_content = html_content.replace("{{TOTAL_DOCS}}", total_docs_str)
     headers = {
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "SAMEORIGIN",
         "Referrer-Policy": "strict-origin-when-cross-origin",
     }
     return HTMLResponse(html_content, headers=headers)
+
+
+async def welcome_page(request):
+    """Serve the responsive workspace overview page with live indexed document counts."""
+    if not os.path.exists(WELCOME_TEMPLATE_PATH):
+        return HTMLResponse("<h1>Welcome template not found</h1>", status_code=500)
+    with open(WELCOME_TEMPLATE_PATH, "r", encoding="utf-8") as f:
+        html_content = f.read()
+    total_docs_str = await run_in_threadpool(_live_doc_count_str)
+    html_content = html_content.replace("{{TOTAL_DOCS}}", total_docs_str)
+    csrf_token, needs_cookie = _ensure_csrf_token(request)
+    resp = HTMLResponse(html_content)
+    if needs_cookie:
+        _set_csrf_cookie(resp, csrf_token, _is_https_request(request))
+    return resp
+
+
+async def _serve_auth_template(request, template_path: str):
+    if not os.path.exists(template_path):
+        return HTMLResponse("<h1>Auth template not found</h1>", status_code=500)
+    with open(template_path, "r", encoding="utf-8") as f:
+        html_content = f.read()
+    csrf_token, _ = _ensure_csrf_token(request)
+    total_docs_str = await run_in_threadpool(_live_doc_count_str)
+    html_content = html_content.replace("{{CSRF_TOKEN}}", csrf_token).replace("{{TOTAL_DOCS}}", total_docs_str)
+    resp = HTMLResponse(html_content, headers={"Cache-Control": "no-store"})
+    _set_csrf_cookie(resp, csrf_token, _is_https_request(request))
+    return resp
+
+
+async def login_page(request):
+    """Serve the responsive Sign In page."""
+    return await _serve_auth_template(request, LOGIN_TEMPLATE_PATH)
+
+
+async def register_page(request):
+    """Serve the responsive Create Account page."""
+    return await _serve_auth_template(request, REGISTER_TEMPLATE_PATH)
+
+
+async def api_auth_me(request):
+    """Return current session status. Always returns HTTP 200 (never 401) for clean guest browsing."""
+    raw_token = _get_session_token_from_request(request)
+    user = await run_in_threadpool(resolve_session, raw_token) if raw_token else None
+    csrf_token, needs_cookie = _ensure_csrf_token(request)
+    resp = JSONResponse(
+        {
+            "authenticated": user is not None,
+            "user": user,
+            "csrf_token": csrf_token,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+    if needs_cookie:
+        _set_csrf_cookie(resp, csrf_token, _is_https_request(request))
+    return resp
+
+
+async def api_auth_register(request):
+    """Register a public student/lecturer/staff/other account and start an HttpOnly session."""
+    body, is_json = await _parse_auth_payload(request)
+    cookie_csrf = request.cookies.get(_CSRF_COOKIE_NAME) or ""
+    submitted_csrf = request.headers.get("x-csrf-token") or str(body.get("csrf_token") or "")
+    if not verify_csrf_tokens(cookie_csrf, submitted_csrf):
+        return JSONResponse(
+            {"error": "Invalid or missing CSRF token. Refresh the page and try again."},
+            status_code=403,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    client_ip = _client_ip(request)
+    allowed, retry_after = _auth_rate_limiter.check_and_record("register", client_ip, max_attempts=5, window_seconds=900)
+    if not allowed:
+        return JSONResponse(
+            {"error": "Too many registration attempts. Please try again later."},
+            status_code=429,
+            headers={"Retry-After": str(retry_after), "Cache-Control": "no-store"},
+        )
+
+    try:
+        user = await run_in_threadpool(
+            register_user,
+            str(body.get("email") or ""),
+            str(body.get("password") or ""),
+            str(body.get("full_name") or ""),
+            str(body.get("role") or "student"),
+            str(body.get("staff_matric_no") or ""),
+            str(body.get("ptj_code") or "All"),
+        )
+        raw_token, ttl = await run_in_threadpool(create_session, user["id"], False)
+    except AuthError as exc:
+        return JSONResponse(
+            {"error": exc.message, "field": exc.field},
+            status_code=exc.status_code,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    is_https = _is_https_request(request)
+    new_csrf = generate_csrf_token()
+    resp: Response
+    if is_json:
+        resp = JSONResponse(
+            {"authenticated": True, "user": user, "csrf_token": new_csrf},
+            status_code=201,
+            headers={"Cache-Control": "no-store"},
+        )
+    else:
+        resp = RedirectResponse(url="/", status_code=303, headers={"Cache-Control": "no-store"})
+    _set_session_cookie(resp, raw_token, ttl, is_https)
+    _set_csrf_cookie(resp, new_csrf, is_https)
+    return resp
+
+
+async def api_auth_login(request):
+    """Authenticate an existing account via scrypt and issue a hardened HttpOnly session cookie."""
+    body, is_json = await _parse_auth_payload(request)
+    cookie_csrf = request.cookies.get(_CSRF_COOKIE_NAME) or ""
+    submitted_csrf = request.headers.get("x-csrf-token") or str(body.get("csrf_token") or "")
+    if not verify_csrf_tokens(cookie_csrf, submitted_csrf):
+        return JSONResponse(
+            {"error": "Invalid or missing CSRF token. Refresh the page and try again."},
+            status_code=403,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    email = str(body.get("email") or "").strip().lower()
+    rate_key = f"{_client_ip(request)}:{email[:64]}"
+    allowed, retry_after = _auth_rate_limiter.check_and_record("login", rate_key, max_attempts=10, window_seconds=900)
+    if not allowed:
+        return JSONResponse(
+            {"error": "Too many sign-in attempts. Please wait and try again."},
+            status_code=429,
+            headers={"Retry-After": str(retry_after), "Cache-Control": "no-store"},
+        )
+
+    remember_raw = body.get("remember_me")
+    remember_me = remember_raw is True or str(remember_raw or "").strip().lower() in ("1", "true", "on", "yes")
+
+    try:
+        user = await run_in_threadpool(authenticate_user, email, str(body.get("password") or ""))
+        raw_token, ttl = await run_in_threadpool(create_session, user["id"], remember_me)
+    except AuthError as exc:
+        return JSONResponse(
+            {"error": exc.message, "field": exc.field},
+            status_code=exc.status_code,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    is_https = _is_https_request(request)
+    new_csrf = generate_csrf_token()
+    resp: Response
+    if is_json:
+        resp = JSONResponse(
+            {"authenticated": True, "user": user, "csrf_token": new_csrf},
+            status_code=200,
+            headers={"Cache-Control": "no-store"},
+        )
+    else:
+        resp = RedirectResponse(url="/", status_code=303, headers={"Cache-Control": "no-store"})
+    _set_session_cookie(resp, raw_token, ttl, is_https)
+    _set_csrf_cookie(resp, new_csrf, is_https)
+    return resp
+
+
+async def api_auth_logout(request):
+    """Revoke all active sessions for the signed-in user and clear session cookies."""
+    cookie_csrf = request.cookies.get(_CSRF_COOKIE_NAME) or ""
+    submitted_csrf = request.headers.get("x-csrf-token") or ""
+    if not verify_csrf_tokens(cookie_csrf, submitted_csrf):
+        return JSONResponse(
+            {"error": "Invalid or missing CSRF token."},
+            status_code=403,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    raw_token = _get_session_token_from_request(request)
+    if raw_token:
+        user = await run_in_threadpool(resolve_session, raw_token)
+        if user is not None:
+            await run_in_threadpool(revoke_all_user_sessions, user["id"])
+
+    is_https = _is_https_request(request)
+    resp = JSONResponse({"authenticated": False}, headers={"Cache-Control": "no-store"})
+    _clear_session_cookies(resp, is_https)
+    return resp
+
+
+async def api_user_state(request):
+    """Return owner-scoped synced threads, bookmarks, and form drafts for the active session."""
+    raw_token = _get_session_token_from_request(request)
+    user = await run_in_threadpool(resolve_session, raw_token) if raw_token else None
+    if user is None:
+        return JSONResponse(
+            {"error": "Sign in required."},
+            status_code=401,
+            headers={"Cache-Control": "no-store"},
+        )
+    data = await run_in_threadpool(get_user_workspace_state, user["id"])
+    return JSONResponse(data, headers={"Cache-Control": "no-store"})
+
+
+async def api_user_sync(request):
+    """Persist owner-scoped threads, bookmarks, and form drafts for the authenticated user."""
+    cookie_csrf = request.cookies.get(_CSRF_COOKIE_NAME) or ""
+    submitted_csrf = request.headers.get("x-csrf-token") or ""
+    if not verify_csrf_tokens(cookie_csrf, submitted_csrf):
+        return JSONResponse(
+            {"error": "Invalid or missing CSRF token."},
+            status_code=403,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    raw_token = _get_session_token_from_request(request)
+    user = await run_in_threadpool(resolve_session, raw_token) if raw_token else None
+    if user is None:
+        return JSONResponse(
+            {"error": "Sign in required."},
+            status_code=401,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return JSONResponse(
+            {"error": "Invalid JSON body."},
+            status_code=400,
+            headers={"Cache-Control": "no-store"},
+        )
+    if not isinstance(body, dict):
+        return JSONResponse(
+            {"error": "JSON object expected."},
+            status_code=400,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    updated = await run_in_threadpool(
+        sync_user_workspace_state,
+        user["id"],
+        body.get("threads"),
+        body.get("saved_items"),
+        body.get("form_drafts"),
+    )
+    return JSONResponse(updated, headers={"Cache-Control": "no-store"})
 
 
 async def api_catalog(request):
@@ -538,7 +906,16 @@ async def health_check(request):
 
 routes = [
     Route("/", endpoint=homepage, methods=["GET"]),
+    Route("/welcome", endpoint=welcome_page, methods=["GET"]),
+    Route("/login", endpoint=login_page, methods=["GET"]),
+    Route("/register", endpoint=register_page, methods=["GET"]),
     Route("/health", endpoint=health_check, methods=["GET"]),
+    Route("/api/auth/me", endpoint=api_auth_me, methods=["GET"]),
+    Route("/api/auth/register", endpoint=api_auth_register, methods=["POST"]),
+    Route("/api/auth/login", endpoint=api_auth_login, methods=["POST"]),
+    Route("/api/auth/logout", endpoint=api_auth_logout, methods=["POST"]),
+    Route("/api/user/state", endpoint=api_user_state, methods=["GET"]),
+    Route("/api/user/sync", endpoint=api_user_sync, methods=["PUT"]),
     Route("/api/catalog", endpoint=api_catalog, methods=["GET"]),
     Route("/api/ask", endpoint=api_ask, methods=["POST"]),
     Route("/api/doc/{doc_id}", endpoint=api_doc_preview, methods=["GET"]),
@@ -557,7 +934,63 @@ routes = [
     Mount("/static", app=StaticFiles(directory=STATIC_DIR), name="static"),
 ]
 
-app = Starlette(debug=False, routes=routes)
+# TODO(security): Public zero-login workspace by design for this pass; add auth/CSRF/rate-limiting
+# middleware when user accounts are introduced in a dedicated follow-up pass.
+# style-src allows 'unsafe-inline' solely for dynamic pane-resizer inline style updates in static/app.js.
+_APP_CSP = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; "
+    "font-src 'self'; "
+    "frame-src 'self' blob:; "
+    "frame-ancestors 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'"
+)
+_PREVIEW_CSP = "frame-ancestors 'self'"
+
+
+class SecurityHeadersMiddleware:
+    """Attach baseline CSP, anti-clickjacking, and MIME-sniffing protection headers."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        path = str(scope.get("path") or "")
+        is_doc_file = path.startswith("/api/document/") or path.startswith("/api/file/")
+        csp_val = _PREVIEW_CSP if is_doc_file else _APP_CSP
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                raw_headers = list(message.get("headers") or [])
+                existing = {k.lower() for k, _ in raw_headers}
+                defaults = [
+                    (b"x-content-type-options", b"nosniff"),
+                    (b"x-frame-options", b"SAMEORIGIN"),
+                    (b"referrer-policy", b"strict-origin-when-cross-origin"),
+                    (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+                    (b"content-security-policy", csp_val.encode("ascii")),
+                ]
+                for key, val in defaults:
+                    if key not in existing:
+                        raw_headers.append((key, val))
+                message["headers"] = raw_headers
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+app = Starlette(
+    debug=False,
+    routes=routes,
+    middleware=[Middleware(SecurityHeadersMiddleware)],
+)
 
 if __name__ == "__main__":
     import uvicorn

@@ -420,4 +420,139 @@ def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
     assert "<script>" not in malicious_doc.text
 
 
+def test_design_tokens_fonts_accessibility_and_security_headers():
+    """Verify vendored Geist WOFF2 fonts, zero external CDNs, a11y landmarks, and strict CSP headers."""
+    client = TestClient(web_app.app)
+
+    home = client.get("/")
+    assert home.status_code == 200
+    assert 'class="skip-link"' in home.text
+    assert 'id="btnCloseMobileSidebar"' in home.text
+    assert 'id="btnMobileBackAnswer"' in home.text
+    assert "cdn.tailwindcss.com" not in home.text
+    assert "fonts.googleapis.com" not in home.text
+
+    csp = home.headers.get("content-security-policy", "")
+    assert "script-src 'self'" in csp
+    assert "font-src 'self'" in csp
+    assert "frame-ancestors 'self'" in csp
+    assert home.headers.get("x-content-type-options") == "nosniff"
+    assert home.headers.get("x-frame-options") == "SAMEORIGIN"
+
+    for font_path in ("/static/fonts/Geist-Variable.woff2", "/static/fonts/GeistMono-Variable.woff2"):
+        f_resp = client.get(font_path)
+        assert f_resp.status_code == 200
+        assert f_resp.content[:4] == b"wOF2"
+
+    pdf_resp = client.get("/api/document/CDOC-CAS-001/preview")
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.headers.get("x-frame-options") == "SAMEORIGIN"
+    assert "frame-ancestors 'self'" in pdf_resp.headers.get("content-security-policy", "")
+    assert "object-src 'none'" not in pdf_resp.headers.get("content-security-policy", "")
+
+
+def test_welcome_login_register_routes_and_dynamic_doc_count():
+    """Verify /welcome, /login, /register, and dynamic corpus count on / with zero external CDNs or admin role."""
+    client = TestClient(web_app.app)
+
+    home = client.get("/")
+    assert home.status_code == 200
+    assert "{{TOTAL_DOCS}}" not in home.text
+    assert 'id="quickJumpDocCount"' in home.text
+    assert 'id="headerAuthSlot"' in home.text
+
+    welcome = client.get("/welcome")
+    assert welcome.status_code == 200
+    assert "{{TOTAL_DOCS}}" not in welcome.text
+    assert "142 official documents" not in welcome.text
+    assert "cdn.tailwindcss.com" not in welcome.text
+    assert "script-src 'self'" in welcome.headers.get("content-security-policy", "")
+
+    login = client.get("/login")
+    assert login.status_code == 200
+    assert 'method="post"' in login.text
+    assert 'action="/api/auth/login"' in login.text
+    assert 'src="/static/auth.js"' in login.text
+    assert login.headers.get("cache-control") == "no-store"
+
+    reg = client.get("/register")
+    assert reg.status_code == 200
+    assert 'method="post"' in reg.text
+    assert 'action="/api/auth/register"' in reg.text
+    assert 'value="admin"' not in reg.text
+    assert 'value="student"' in reg.text
+    assert 'value="lecturer"' in reg.text
+    assert 'value="staff"' in reg.text
+    assert 'value="other"' in reg.text
+    assert "PDPA" in reg.text
+    assert reg.headers.get("cache-control") == "no-store"
+
+
+def test_frontend_citation_pill_codes_and_nested_ordered_lists():
+    """Verify static/app.js renders concise PB circular codes in pills and preserves <ol> numbering across nested bullets."""
+    import os
+    import shutil
+    import subprocess
+
+    node = shutil.which("node") or "/home/abbas/.nvm/versions/node/v26.1.0/bin/node"
+    assert os.path.isfile(node), "Node runtime required for frontend markdown/pill test"
+
+    js_probe = r"""
+const fs = require("fs");
+const src = fs.readFileSync("static/app.js", "utf8");
+function extractFn(name) {
+  const start = src.indexOf(`function ${name}(`);
+  if (start < 0) throw new Error(`Missing ${name}`);
+  let depth = 0, i = start, started = false;
+  while (i < src.length) {
+    if (src[i] === "{") { depth++; started = true; }
+    else if (src[i] === "}") { depth--; if (started && depth === 0) return src.slice(start, i + 1); }
+    i++;
+  }
+  throw new Error(`Unclosed ${name}`);
+}
+const ICONS = { doc: "<svg></svg>" };
+eval([
+  "function escapeHtml(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}",
+  "function compactList(arr, fn){const o=[];for(const x of arr){const v=fn(x);if(v)o.push(v);}return o;}",
+  extractFn("formatFriendlySourceLabel"),
+  extractFn("buildCitePillHtml"),
+  extractFn("replaceCitationsInHtml"),
+  extractFn("formatInlineMarkdown"),
+  extractFn("isTableSeparatorLine"),
+  extractFn("splitTableCells"),
+  extractFn("renderLLMUUMMarkdown"),
+].join("\n"));
+
+const sources = [
+  { doc_id: "CIRC-BEN-018", circular_ref_no: "PEKELILING BENDAHARI BIL. 10/2026", title: "WP1.4", page_number: 19 },
+  { doc_id: "CIRC-BEN-095", circular_ref_no: "PEKELILING BENDAHARI BIL. 2/2025", title: "Tambang Gantian", page_number: 1 },
+];
+const md = [
+  "1. **Elaun Perjalanan:** [Source 1, p. 19]",
+  "   - 500 km pertama: RM500.00",
+  "   - 420 km baki: RM378.00",
+  "",
+  "2. **Elaun Lojing:** [Source 2]",
+  "   - 2 malam x RM100 = RM200.00",
+  "3. **Jumlah:** RM1,078.00",
+].join("\n");
+
+const html = renderLLMUUMMarkdown(md, sources, "ms");
+if (!html.includes("PB 10/2026 · p.19")) throw new Error("Missing PB 10/2026 pill: " + html);
+if (!html.includes("PB 2/2025 · p.1")) throw new Error("Missing PB 2/2025 pill: " + html);
+const olCount = (html.match(/<ol\b/g) || []).length;
+if (olCount !== 1) throw new Error(`Expected 1 <ol>, got ${olCount}: ` + html);
+const ulCount = (html.match(/<ul\b/g) || []).length;
+if (ulCount !== 2) throw new Error(`Expected 2 nested <ul>, got ${ulCount}: ` + html);
+console.log("UI_MARKDOWN_OK");
+"""
+    proc = subprocess.run([node, "-e", js_probe], capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 0, f"Node UI probe failed: {proc.stderr or proc.stdout}"
+    assert "UI_MARKDOWN_OK" in proc.stdout
+
+
+
+
+
 

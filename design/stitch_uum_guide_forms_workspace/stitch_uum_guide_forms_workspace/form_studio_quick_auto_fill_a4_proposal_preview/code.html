@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Studio — Quick Auto-Fill &amp; A4 Proposal Preview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#223F99',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#002780',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDFA0',
+        'light-on-secondary-container': '#402D00',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F4F2FB',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface': '#1A1B21',
+        'light-on-surface-variant': '#444652',
+        'light-outline': '#757683',
+        'light-outline-variant': '#C5C5D4',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#15803D',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#B45309',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#223F99',
+        'dark-on-primary-container': '#E3E1EA',
+        'dark-secondary': '#F6BE39',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#5C4300',
+        'dark-on-secondary-container': '#FFDFA0',
+        'dark-surface': '#121319',
+        'dark-surface-container-low': '#1A1B21',
+        'dark-surface-container': '#1E1F25',
+        'dark-on-surface': '#E3E1EA',
+        'dark-on-surface-variant': '#C5C5D4',
+        'dark-outline': '#8E909D',
+        'dark-outline-variant': '#444652',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#121319',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#DCFCE7',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#121319',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pane-transition': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pane-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pane-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-[1fr_480px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT / CENTER FORM STUDIO: QUICK AUTO-FILL & EDITABLE TABLES -->
+    <main class="bg-light-surface flex flex-col min-h-[1024px] min-w-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- 48px Sticky Topbar -->
+      <header class="h-12 px-xl bg-light-surface border-b border-light-outline-variant flex items-center justify-between gap-md sticky top-0 z-10">
+        <div class="flex items-center gap-sm min-w-0">
+          <button type="button" class="inline-flex items-center gap-xs text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7"></path>
+            </svg>
+            <span data-design-text-token="label-md">Back</span>
+          </button>
+          <span class="text-light-outline-variant">/</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container shrink-0">FORM-RMC-073</span>
+        </div>
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" class="px-md py-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">
+            <span data-design-text-token="label-sm">Download .docx</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 p-xl max-w-3xl w-full mx-auto flex flex-col gap-xl">
+        <!-- Expanded Quick Auto-Fill Panel (Upload PDF/CV + Notes Textarea) -->
+        <section class="bg-light-surface-container border border-light-outline-variant rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex flex-col">
+              <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Quick Auto-Fill</h1>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Extract PI details, co-researchers, and budget votes from your CV or notes.</span>
+            </div>
+            <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-sm shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line>
+              </svg>
+              <span data-design-text-token="label-sm">Upload PDF/CV</span>
+            </button>
+          </div>
+          <textarea rows="3" placeholder="Paste CV summary, abstract, or project notes to pre-fill FORM-RMC-073..." class="w-full rounded bg-light-surface border border-light-outline-variant p-md text-light-on-surface placeholder:text-light-outline font-body text-body-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">Project: AI-assisted Circular Retrieval for UUM PTJs. Duration: 18 months. Co-researcher: Dr. Siti Nurhaliza (No.Per. 5109, UUM COB). Budget: V11000 RM 18,000, V29000 RM 4,500.</textarea>
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">cv_ahmad_faiz_2025.pdf attached</span>
+            <button type="button" class="px-md py-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">
+              <span data-design-text-token="label-sm">Auto-Fill Fields</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Editable Co-Researchers Table (+ Add, ID->, Remove x) -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Section B · Co-Researchers</h2>
+            <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded border border-light-outline-variant bg-light-surface-container text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low">
+              <span data-design-text-token="label-sm">+ Add Row</span>
+            </button>
+          </div>
+          <div class="border border-light-outline-variant rounded-lg overflow-hidden bg-light-surface-container">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th data-design-text-token="label-sm" class="px-md py-sm font-label text-label-sm text-light-on-surface-variant">Staff ID</th>
+                  <th data-design-text-token="label-sm" class="px-md py-sm font-label text-label-sm text-light-on-surface-variant">Name</th>
+                  <th data-design-text-token="label-sm" class="px-md py-sm font-label text-label-sm text-light-on-surface-variant">School</th>
+                  <th class="px-md py-sm w-10"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-md py-sm">
+                    <div class="flex items-center gap-xs">
+                      <input type="text" value="5109" class="w-20 px-sm py-xs rounded border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+                      <button type="button" title="Lookup UUM Experts" class="px-xs py-xs rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm">
+                        <span data-design-text-token="mono-sm">ID-&gt;</span>
+                      </button>
+                    </div>
+                  </td>
+                  <td class="px-md py-sm">
+                    <input type="text" value="Dr. Siti Nurhaliza binti Yusof" class="w-full px-sm py-xs rounded border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+                  </td>
+                  <td class="px-md py-sm">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">UUM COB</span>
+                  </td>
+                  <td class="px-md py-sm text-right">
+                    <button type="button" aria-label="Remove row" class="text-light-on-surface-variant hover:text-light-warning font-mono text-mono-sm">
+                      <span data-design-text-token="mono-sm">x</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Editable Budget Table (+ Add, Remove x) -->
+        <section class="flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Section D · Budget Votes</h2>
+            <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded border border-light-outline-variant bg-light-surface-container text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low">
+              <span data-design-text-token="label-sm">+ Add Vote</span>
+            </button>
+          </div>
+          <div class="border border-light-outline-variant rounded-lg overflow-hidden bg-light-surface-container">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th data-design-text-token="label-sm" class="px-md py-sm font-label text-label-sm text-light-on-surface-variant">Vote</th>
+                  <th data-design-text-token="label-sm" class="px-md py-sm font-label text-label-sm text-light-on-surface-variant">Description</th>
+                  <th data-design-text-token="label-sm" class="px-md py-sm font-label text-label-sm text-light-on-surface-variant text-right">Amount (RM)</th>
+                  <th class="px-md py-sm w-10"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">V11000</span></td>
+                  <td class="px-md py-sm font-body text-body-sm text-light-on-surface"><span data-design-text-token="body-sm">Graduate Research Assistant (18 months)</span></td>
+                  <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-right text-light-on-surface"><span data-design-text-token="mono-sm">18,000.00</span></td>
+                  <td class="px-md py-sm text-right">
+                    <button type="button" aria-label="Remove vote" class="text-light-on-surface-variant hover:text-light-warning font-mono text-mono-sm"><span data-design-text-token="mono-sm">x</span></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-md py-sm font-mono text-mono-sm text-light-on-surface"><span data-design-text-token="mono-sm">V29000</span></td>
+                  <td class="px-md py-sm font-body text-body-sm text-light-on-surface"><span data-design-text-token="body-sm">Research Consumables &amp; Printing</span></td>
+                  <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-right text-light-on-surface"><span data-design-text-token="mono-sm">4,500.00</span></td>
+                  <td class="px-md py-sm text-right">
+                    <button type="button" aria-label="Remove vote" class="text-light-on-surface-variant hover:text-light-warning font-mono text-mono-sm"><span data-design-text-token="mono-sm">x</span></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- RIGHT PANE: IN-PAGE PREVIEW PROPOSAL (A4 SHEET / WORD XML VIEW) -->
+    <aside class="bg-light-surface-container-low border-l border-light-outline-variant flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-12 px-lg bg-light-surface-container border-b border-light-outline-variant flex items-center justify-between gap-sm">
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Preview Proposal</span>
+        <div class="flex items-center gap-xs p-0.5 rounded-md bg-light-surface-container-low">
+          <button type="button" class="px-sm py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+            <span data-design-text-token="label-sm">A4 Sheet</span>
+          </button>
+          <button type="button" class="px-sm py-0.5 rounded text-light-on-surface-variant font-label text-label-sm">
+            <span data-design-text-token="label-sm">Word XML</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- A4 Document Sheet Frame -->
+      <div class="flex-1 p-lg">
+        <div class="bg-light-surface-container border border-light-outline-variant rounded-lg p-xl flex flex-col gap-lg">
+          <div class="border-b border-light-outline-variant pb-md flex flex-col gap-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">UNIVERSITI UTARA MALAYSIA · RMC</span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">BORANG PERMOHONAN GERAN PENYELIDIKAN (FORM-RMC-073)</h2>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="flex justify-between gap-md py-xs border-b border-light-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Principal Investigator</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-right">Assoc. Prof. Dr. Ahmad Faiz</span>
+            </div>
+            <div class="flex justify-between gap-md py-xs border-b border-light-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Staff ID / School</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface text-right">No.Per. 4821 · UUM CAS</span>
+            </div>
+            <div class="flex justify-between gap-md py-xs border-b border-light-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Co-Researcher</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-right">Dr. Siti Nurhaliza (5109)</span>
+            </div>
+            <div class="flex justify-between gap-md py-xs border-b border-light-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Requested Total</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-primary text-right">RM 22,500.00</span>
+            </div>
+          </div>
+
+          <div class="p-md rounded bg-light-surface-container-low flex items-center justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Official .docx tables</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-0.5 rounded bg-light-success-container text-light-on-success-container">Format preserved</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+
+</body></html>

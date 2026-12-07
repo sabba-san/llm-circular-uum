@@ -38,7 +38,21 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "appointment": ["lantikan", "permohonan", "syarat", "vot"],
     "claim": ["tuntutan", "kadar", "bayaran"],
     "claims": ["tuntutan", "kadar", "bayaran"],
-    "travel": ["perjalanan", "perbatuan", "elaun", "tambang"],
+    "travel": ["perjalanan", "perbatuan", "elaun", "tambang", "wp1.4", "lojing"],
+    "mileage": ["perbatuan", "perjalanan", "kenderaan", "kereta", "motosikal", "wp1.4"],
+    "perbatuan": ["mileage", "perjalanan", "kenderaan", "kereta", "motosikal", "wp1.4"],
+    "lodging": ["lojing", "penginapan", "hotel", "wp1.4"],
+    "lojing": ["lodging", "penginapan", "hotel", "wp1.4"],
+    "hotel": ["penginapan", "sewa", "bayaran", "lojing", "wp1.4"],
+    "penginapan": ["hotel", "lodging", "lojing", "sewa", "bayaran", "wp1.4"],
+    "ceiling": ["maksimum", "kadar", "penginapan"],
+    "peninsular": ["semenanjung", "malaysia"],
+    "appendix": ["lampiran", "borang"],
+    "appendices": ["lampiran", "borang"],
+    "sspa": ["sspa", "ssm", "gred", "kesetaraan", "wp1.4"],
+    "ssm": ["ssm", "sspa", "gred", "kesetaraan", "wp1.4"],
+    "wp1": ["wp1.4", "pekeliling", "perjalanan", "elaun"],
+    "pb10": ["10/2026", "wp1.4", "bendahari", "perjalanan"],
     "speaker": ["penceramah", "saguhati", "pensyarah"],
     "external": ["luar", "swasta", "agensi"],
     "honorarium": ["saguhati", "kadar", "bayaran", "penceramah", "pensyarah"],
@@ -283,13 +297,17 @@ def expand_query_tokens(query):
 
 
 def _extract_reference_codes(query):
-    """Extract exact circular/form reference patterns such as '9/2026', '15/2015', 'RMC 008', 'ICC009'."""
+    """Extract exact circular/form reference patterns such as '9/2026', '15/2015', 'RMC 008', 'ICC009', 'WP1.4'."""
     refs = []
     for m in re.finditer(r"\b(?!20\d{2}/20\d{2}\b)\d{1,2}/\d{4}\b", query):
         refs.append(m.group(0).lower())
     for m in re.finditer(r"\b(?:rmc|icc|kew\.pa|ben)\s*-?\s*\d{2,3}\b", query.lower()):
         code = re.sub(r"\s+", " ", m.group(0)).strip()
         refs.append(code)
+    if re.search(r"\bwp\s*1\.4\b", query.lower()):
+        refs.append("wp1.4")
+    if re.search(r"\bpb\s*10(?:/2026|-2026)?\b", query.lower()):
+        refs.append("10/2026")
     return list(dict.fromkeys(refs))
 
 
@@ -397,6 +415,32 @@ def _is_system_about_query(query: str) -> bool:
     if _SYSTEM_DOMAIN_BLOCK_RE.search(cleaned):
         return False
     return bool(_SYSTEM_IDENTITY_RE.search(cleaned))
+
+
+_TRAVEL_ALLOWANCE_QUERY_RE = re.compile(
+    r"(?:\bperjalanan\b|\bperbatuan\b|\bmileage\b|\blojing\b|\blodging\b|"
+    r"\bsewa\s+(?:penginapan|hotel)\b|\bhotel\s+(?:ceiling|rate|rates|allowance)\b|"
+    r"\belaun\s+(?:makan|harian|perjalanan|lojing)\b|\bmeal\s+allowance\b|"
+    r"\btravel\s+(?:allowance|claim|claims|rate|rates)\b|\btambang\s+gantian\b|"
+    r"\bwp\s*1\.4\b|\bpb\s*10(?:/2026|-2026)?\b|\b10/2026\b|"
+    r"\bofficial\s+(?:trip|duty|travel)\b|\bbertugas\s+rasmi\b|\btugas\s+rasmi\b)",
+    re.IGNORECASE,
+)
+_NON_TRAVEL_POLICY_EXCLUSION_RE = re.compile(
+    r"(?:\bjamuan\b|\bkeraian\b|\brefreshment\b|\brefreshments\b|"
+    r"\bkegiatan\s+pelajar\b|\bstudent\s+activities\b|"
+    r"\bpenceramah\b|\bfasilitator\b|\bspeaker\b|\bspeakers\b|"
+    r"\bvot\s*21000\b|\bvote\s*21000\b)",
+    re.IGNORECASE,
+)
+
+
+def _is_travel_allowance_query(query: str) -> bool:
+    """Return True strictly for official travel/mileage/lodging/hotel/meal/WP1.4 queries (excluding jamuan/speaker/grant-vote queries)."""
+    q = (query or "").strip()
+    if not q or _NON_TRAVEL_POLICY_EXCLUSION_RE.search(q):
+        return False
+    return bool(_TRAVEL_ALLOWANCE_QUERY_RE.search(q))
 
 
 def _is_junk_chunk(chunk_text: str) -> bool:
@@ -807,7 +851,7 @@ class UUMAssistant:
         q_vec = self.ai.get_embedding(query)
         expanded_tokens = expand_query_tokens(query)
         ref_codes = _extract_reference_codes(query)
-        fts_tokens = [tok.replace('"', "") for tok in expanded_tokens[:16] if tok.replace('"', "")]
+        fts_tokens = [tok.replace('"', "") for tok in expanded_tokens[:28] if tok.replace('"', "")]
         fts_query = " OR ".join(f'"{tok}"' for tok in fts_tokens) if fts_tokens else ""
         candidates: dict[str, dict[str, Any]] = {}
 
@@ -1042,6 +1086,151 @@ class UUMAssistant:
                                 candidates[cid] = item
                             candidates[cid]["exact_ref_hit"] = True
 
+                        # Supersession redirect: only when ref genuinely matches a Superseded circular or an Active circular's supersedes column
+                        if filter_active:
+                            sup_hit = cur.execute(
+                                """
+                                SELECT 1 FROM circulars
+                                WHERE (status = 'Superseded' AND lower(COALESCE(ref_no, '')) LIKE ?)
+                                   OR (status = 'Active' AND lower(COALESCE(supersedes, '')) LIKE ?)
+                                LIMIT 1;
+                                """,
+                                (like_pat, like_pat),
+                            ).fetchone()
+                            if sup_hit:
+                                cur.execute(
+                                    """
+                                    SELECT dc.chunk_id, dc.circular_id, dc.circular_ref_no, dc.department, dc.status,
+                                           dc.section_heading, dc.page_number, dc.chunk_text, dc.required_forms,
+                                           dc.doc_type, dc.college, dc.school, dc.academic_level, dc.academic_session
+                                    FROM document_chunks dc
+                                    JOIN circulars ci ON dc.circular_id = ci.id
+                                    WHERE ci.status = 'Active'
+                                      AND dc.status = 'Active'
+                                      AND lower(COALESCE(ci.supersedes, '')) LIKE ?
+                                      AND dc.page_number <= 2
+                                    ORDER BY dc.page_number ASC, dc.chunk_id ASC
+                                    LIMIT 4;
+                                    """,
+                                    (like_pat,),
+                                )
+                                for r in cur.fetchall():
+                                    cid = r["chunk_id"]
+                                    item = {
+                                        "chunk_id": cid,
+                                        "circular_id": r["circular_id"],
+                                        "circular_ref_no": r["circular_ref_no"],
+                                        "department": r["department"],
+                                        "status": r["status"],
+                                        "section_heading": r["section_heading"],
+                                        "page_number": r["page_number"],
+                                        "chunk_text": r["chunk_text"],
+                                        "required_forms": r["required_forms"],
+                                        "doc_type": r["doc_type"],
+                                        "college": r["college"],
+                                        "school": r["school"],
+                                        "academic_level": r["academic_level"],
+                                        "academic_session": r["academic_session"],
+                                    }
+                                    if not self._match_Scope(item, scope):
+                                        continue
+                                    if cid not in candidates:
+                                        item["bm25_score"] = 1.0
+                                        item["vec_score"] = _cached_sim(cid)
+                                        candidates[cid] = item
+                                    candidates[cid]["exact_ref_hit"] = True
+
+        is_travel_query = _is_travel_allowance_query(query)
+        if is_travel_query and sqlite_con is not None and self._match_Scope({"department": "Jabatan Bendahari", "doc_type": "circular"}, scope):
+            q_low = query.lower()
+            sec_pats: list[str] = []
+            if any(k in q_low for k in ("lojing", "lodging")):
+                sec_pats.append("%6.1.4%")
+            if any(k in q_low for k in ("perbatuan", "mileage", "kereta", "motosikal", "km")):
+                sec_pats.append("%6.1.5%")
+            if any(k in q_low for k in ("hotel", "penginapan")):
+                sec_pats.append("%6.1.3%")
+            if any(k in q_low for k in ("elaun makan", "meal allowance", "makan")):
+                sec_pats.append("%6.1.1%")
+            if any(k in q_low for k in ("appendices", "appendix", "lampiran", "borang", "form", "forms")):
+                sec_pats.append("%17.%")
+            need_summary_p1 = (
+                not sec_pats
+                or any(k in q_low for k in ("latest", "terkini", "rates", "kadar", "travel allowance", "travel claim"))
+            )
+            if not sec_pats:
+                sec_pats.extend(["%6.1.1%", "%6.1.4%"])
+            if sec_pats or need_summary_p1:
+                cur = sqlite_con.cursor()
+                if need_summary_p1:
+                    cur.execute(
+                        """
+                        SELECT chunk_id, circular_id, circular_ref_no, department, status, section_heading, page_number, chunk_text, required_forms,
+                               doc_type, college, school, academic_level, academic_session
+                        FROM document_chunks
+                        WHERE circular_id = 'CIRC-BEN-018' AND status = 'Active' AND page_number = 1
+                        ORDER BY chunk_id ASC
+                        LIMIT 1;
+                        """
+                    )
+                    for r in cur.fetchall():
+                        cid = r["chunk_id"]
+                        if cid not in candidates:
+                            candidates[cid] = {
+                                "chunk_id": cid,
+                                "circular_id": r["circular_id"],
+                                "circular_ref_no": r["circular_ref_no"],
+                                "department": r["department"],
+                                "status": r["status"],
+                                "section_heading": r["section_heading"],
+                                "page_number": r["page_number"],
+                                "chunk_text": r["chunk_text"],
+                                "required_forms": r["required_forms"],
+                                "doc_type": r["doc_type"],
+                                "college": r["college"],
+                                "school": r["school"],
+                                "academic_level": r["academic_level"],
+                                "academic_session": r["academic_session"],
+                                "bm25_score": 1.0,
+                                "vec_score": _cached_sim(cid),
+                            }
+                        candidates[cid]["travel_section_hit"] = True
+                for spat in sec_pats:
+                    cur.execute(
+                        """
+                        SELECT chunk_id, circular_id, circular_ref_no, department, status, section_heading, page_number, chunk_text, required_forms,
+                               doc_type, college, school, academic_level, academic_session
+                        FROM document_chunks
+                        WHERE circular_id = 'CIRC-BEN-018' AND status = 'Active'
+                          AND page_number >= 7
+                          AND lower(COALESCE(section_heading, '')) LIKE ?
+                        ORDER BY page_number ASC, chunk_id ASC
+                        LIMIT 2;
+                        """,
+                        (spat,),
+                    )
+                    for r in cur.fetchall():
+                        cid = r["chunk_id"]
+                        if cid not in candidates:
+                            candidates[cid] = {
+                                "chunk_id": cid,
+                                "circular_id": r["circular_id"],
+                                "circular_ref_no": r["circular_ref_no"],
+                                "department": r["department"],
+                                "status": r["status"],
+                                "section_heading": r["section_heading"],
+                                "page_number": r["page_number"],
+                                "chunk_text": r["chunk_text"],
+                                "required_forms": r["required_forms"],
+                                "doc_type": r["doc_type"],
+                                "college": r["college"],
+                                "school": r["school"],
+                                "academic_level": r["academic_level"],
+                                "academic_session": r["academic_session"],
+                                "bm25_score": 1.0,
+                                "vec_score": _cached_sim(cid),
+                            }
+                        candidates[cid]["travel_section_hit"] = True
         asks_for_form = bool(re.search(r"\b(which form|what form|borang apa|apakah borang|senarai borang)\b", query.lower()))
         asks_how_to = bool(re.search(r"\b(how to|how do|apply|get a|proses|prosedur|cara|langkah)\b", query.lower()))
         target_schools = _extract_school_targets(query)
@@ -1094,11 +1283,21 @@ class UUMAssistant:
                 if any(tok in sess_hay for tok in target_sessions):
                     raw_score += 0.12
 
+            if is_travel_query and c.get("circular_id") == "CIRC-BEN-018":
+                raw_score += 0.12
+                if c.get("travel_section_hit"):
+                    raw_score += 0.55
+
             # Mildly deprioritize ultra-short notice/title-banner chunks on circulars/handbooks
-            # so substantive body chunks of the same document win the per-doc diversity slots.
-            chunk_len = len((c.get("chunk_text") or "").strip())
+            # (preserving concise structured rate tables containing ' | ' or 'kadar'/'elaun'/'rm')
+            chunk_text_str = (c.get("chunk_text") or "").strip()
+            chunk_len = len(chunk_text_str)
+            is_concise_rate_table = " | " in chunk_text_str and any(
+                tok in chunk_text_str.lower() for tok in ("kadar", "elaun", "gred", "rm")
+            )
             if (
                 chunk_len < 140
+                and not is_concise_rate_table
                 and c.get("doc_type") not in ("admin_form", "college_form")
                 and not c.get("exact_ref_hit")
             ):
@@ -1130,7 +1329,8 @@ class UUMAssistant:
                 overflow.append(c)
                 continue
             doc_key = c.get("circular_id") or c.get("chunk_id") or ""
-            if doc_counts.get(doc_key, 0) < max_per_doc:
+            doc_cap = 4 if (is_travel_query and doc_key == "CIRC-BEN-018") else max_per_doc
+            if doc_counts.get(doc_key, 0) < doc_cap:
                 selected.append(c)
                 doc_counts[doc_key] = doc_counts.get(doc_key, 0) + 1
                 if len(selected) >= top_k:

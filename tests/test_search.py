@@ -410,3 +410,78 @@ def test_system_about_and_greeting_queries_return_bilingual_overview(monkeypatch
     assert _is_system_about_query("hi how to apply for RMC 008?") is False
     assert _is_system_about_query("what is 2+2") is False
 
+
+def test_pb10_2026_travel_calculation_retrieval_excludes_superseded(monkeypatch):
+    """BM and EN travel queries WITHOUT 'PB 10/2026' rank CIRC-BEN-018 #1, exclude old rates, and route superseded circular questions to p.1-2."""
+    assistant = _make_offline_assistant(monkeypatch)
+    superseded_ids = {
+        "CIRC-BEN-030",
+        "CIRC-BEN-050",
+        "CIRC-BEN-069",
+        "CIRC-BEN-097",
+        "CIRC-BEN-100",
+        "CIRC-BEN-101",
+        "FORM-BEN-050",
+        "FORM-BEN-051",
+        "FORM-RMC-067",
+    }
+
+    # 1. BM car mileage calculation query WITHOUT mentioning 'PB 10/2026' or 'WP1.4'
+    q1_res = assistant.hybrid_search(
+        "Saya staf UUM yang memandu kereta sendiri dari Sintok ke Kuala Lumpur dan balik sejauh 920 km untuk tugas rasmi. Kira jumlah elaun perjalanan kenderaan mengikut Pekeliling Bendahari terkini langkah demi langkah.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert len(q1_res) > 0
+    assert q1_res[0]["doc_id"] == "CIRC-BEN-018"
+    assert any(r["doc_id"] == "CIRC-BEN-018" and r["page_number"] in (1, 19) for r in q1_res)
+    assert all(r["doc_id"] not in superseded_ids for r in q1_res)
+    assert all(not (r["doc_id"] == "CIRC-BEN-095" and r["page_number"] >= 7) for r in q1_res)
+
+    # 2. BM multi-component calculation (meal + lodging + mileage) WITHOUT 'PB 10/2026'
+    q4_res = assistant.hybrid_search(
+        "Saya pensyarah Gred 9 SSPA (Gred 41 SSM) bertugas rasmi di Pulau Pinang selama 3 hari 2 malam, menginap di rumah saudara (lojing) dan memandu kereta sendiri sejauh 280 km pergi balik. Kira anggaran tuntutan elaun makan, elaun lojing, dan perbatuan.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q4_res[0]["doc_id"] == "CIRC-BEN-018"
+    q4_pb10_pages = {r["page_number"] for r in q4_res if r["doc_id"] == "CIRC-BEN-018"}
+    assert len(q4_pb10_pages & {1, 13, 18, 19}) >= 2
+    assert all(r["doc_id"] not in superseded_ids for r in q4_res)
+
+    # 3. EN comparison query for Sabah/Sarawak vs Peninsular Malaysia (must retrieve p.13, p.16, p.18 and no Lampiran E on domestic chunks)
+    q5_res = assistant.hybrid_search(
+        "Compare the meal allowance, hotel ceiling, and lodging allowance for a Grade 41/44 (SSPA Grade 9/10) UUM officer travelling on official duty to Sabah or Sarawak versus Peninsular Malaysia",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q5_res[0]["doc_id"] == "CIRC-BEN-018"
+    q5_pb10_pages = {r["page_number"] for r in q5_res if r["doc_id"] == "CIRC-BEN-018"}
+    assert {13, 16, 18}.issubset(q5_pb10_pages)
+    assert all(r["doc_id"] not in superseded_ids for r in q5_res)
+
+    # 4. Supersession query asking whether PB 3/2023 and PB 8/2024 are still applicable -> retrieves CIRC-BEN-018 p.1 & p.2
+    q6_res = assistant.hybrid_search(
+        "Adakah Pekeliling Bendahari Bil. 3/2023 dan Bil. 8/2024 masih terpakai untuk tuntutan perjalanan staf UUM? Bilakah tarikh kuat kuasa pekeliling baharu dan apakah ringkasan perubahan kadarnya?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q6_res[0]["doc_id"] == "CIRC-BEN-018"
+    q6_pb10_pages = {r["page_number"] for r in q6_res if r["doc_id"] == "CIRC-BEN-018"}
+    assert {1, 2}.issubset(q6_pb10_pages)
+
+    # 5. Ambiguous KL trip query must NOT retrieve abolished PB 2/2020 Tambang Gantian RM225/RM450 rates
+    q8_res = assistant.hybrid_search(
+        "How much travel allowance can I claim for a 3-day official trip to Kuala Lumpur?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q8_res[0]["doc_id"] == "CIRC-BEN-018"
+    assert all(r["doc_id"] not in superseded_ids for r in q8_res)
+    assert all("225" not in (r.get("chunk_text") or "") for r in q8_res)
+
