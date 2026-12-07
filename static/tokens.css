@@ -1,0 +1,159 @@
+/* ==========================================================================
+   UUM Guide & Forms — design tokens (redesign brief §2.1)
+   Single source of truth for colour, type, radius and motion.
+   Light is the default; dark is driven by [data-theme="dark"] on <html>.
+   Load before styles.css on every page.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/static/fonts/PlusJakartaSans-Variable-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/IBMPlexSans-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/IBMPlexSans-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/static/fonts/IBMPlexSans-600-latin.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/static/fonts/IBMPlexMono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/static/fonts/IBMPlexMono-500-latin.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --primary: #223F99;
+  --on-primary: #FFFFFF;
+  --primary-container: #DCE1FF;
+  --on-primary-container: #002780;
+  --secondary-container: #FFDFA0; /* UUM Crest Gold */
+  --on-secondary-container: #402D00;
+  --surface: #FAF8FF;
+  --surface-low: #F4F2FB;
+  --surface-container: #FFFFFF;
+  --on-surface: #1A1B21;
+  --on-surface-variant: #444652;
+  --outline: #757683;
+  --outline-variant: #C5C5D4;
+  --success: #15803D;
+  --success-container: #DCFCE7;
+  --warning: #B45309;
+  --warning-container: #FEF3C7;
+  --danger: #B3261E;
+  --danger-container: #FCE8E6;
+  --toast-bg: #1A1B21;
+  --toast-fg: #E3E1EA;
+  --toast-action: #B6C4FF;
+  --gold-bar: #E0A800;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  --ease-state: 120ms ease-out;
+  --ease-pane: 220ms cubic-bezier(0.2, 0, 0, 1);
+
+  --font-head: "Plus Jakarta Sans", "IBM Plex Sans", system-ui, sans-serif;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --focus-ring: 2px solid var(--primary);
+  --focus-offset: 2px;
+  --hit-min: 36px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #B6C4FF;
+  --on-primary: #002780;
+  --primary-container: #223F99;
+  --on-primary-container: #E3E1EA;
+  --secondary-container: #5C4300;
+  --on-secondary-container: #FFDFA0;
+  --surface: #121319;
+  --surface-low: #1A1B21;
+  --surface-container: #1E1F25;
+  --on-surface: #E3E1EA;
+  --on-surface-variant: #C5C5D4;
+  --outline: #8E909D;
+  --outline-variant: #444652;
+  --success: #4ADE80;
+  --success-container: #14532D;
+  --warning: #FBBF24;
+  --warning-container: #451A03;
+  --danger: #F2B8B5;
+  --danger-container: #601410;
+  --toast-bg: #E3E1EA;
+  --toast-fg: #1A1B21;
+  --toast-action: #223F99;
+  --gold-bar: #FFDFA0;
+}
+
+/* Touch targets: 44px below 768px (WCAG 2.5.8, critique C10) */
+@media (max-width: 767.98px), (pointer: coarse) {
+  :root { --hit-min: 44px; }
+}
+
+/* Typography roles (brief §2.1) */
+h1, h2, h3, .font-head {
+  font-family: var(--font-head);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+code, kbd, .mono, .doc-code, .page-ref, .staff-id, .rm-amount {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Global visible focus ring on every control (critique C11) */
+:where(a, button, input, select, textarea, summary, [tabindex], [role="button"], [role="tab"], [role="menuitem"]):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

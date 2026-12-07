@@ -2,6 +2,9 @@
 
 Using this file with Google Stitch (`labs.google/stitch`): upload or paste this document as your project `DESIGN.md` reference, then run the screen prompts in Section 10 to redesign each view with consistent tokens, layout rules, and UUM domain data.
 
+
+> **Superseded tokens (2026-12 redesign):** colours, type and radius are now defined in [`static/tokens.css`](static/tokens.css) and follow the redesign canvas: primary `#223F99` (dark `#B6C4FF`), UUM Crest Gold container `#FFDFA0`, surfaces `#FAF8FF` / `#121319`, headlines in **Plus Jakarta Sans 600** (`-0.015em`), UI text in **IBM Plex Sans**, codes / page refs / staff IDs / RM figures in **IBM Plex Mono 500** with tabular numbers. Where Sections 3–4 below disagree with `tokens.css`, `tokens.css` wins. Hairlines only: no shadows, blur or glassmorphism.
+
 ---
 
 ## 1. Product overview

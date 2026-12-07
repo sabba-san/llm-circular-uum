@@ -421,7 +421,7 @@ def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
 
 
 def test_design_tokens_fonts_accessibility_and_security_headers():
-    """Verify vendored Geist WOFF2 fonts, zero external CDNs, a11y landmarks, and strict CSP headers."""
+    """Verify vendored Plus Jakarta Sans / IBM Plex WOFF2 fonts, tokens.css, zero external CDNs, a11y landmarks, and strict CSP headers."""
     client = TestClient(web_app.app)
 
     home = client.get("/")
@@ -439,7 +439,18 @@ def test_design_tokens_fonts_accessibility_and_security_headers():
     assert home.headers.get("x-content-type-options") == "nosniff"
     assert home.headers.get("x-frame-options") == "SAMEORIGIN"
 
-    for font_path in ("/static/fonts/Geist-Variable.woff2", "/static/fonts/GeistMono-Variable.woff2"):
+    assert '<link rel="stylesheet" href="/static/tokens.css" />' in home.text
+    tokens = client.get("/static/tokens.css")
+    assert tokens.status_code == 200
+    assert "--primary: #223F99" in tokens.text
+    assert '[data-theme="dark"]' in tokens.text
+
+    for font_path in (
+        "/static/fonts/PlusJakartaSans-Variable-latin.woff2",
+        "/static/fonts/IBMPlexSans-400-latin.woff2",
+        "/static/fonts/IBMPlexSans-600-latin.woff2",
+        "/static/fonts/IBMPlexMono-500-latin.woff2",
+    ):
         f_resp = client.get(font_path)
         assert f_resp.status_code == 200
         assert f_resp.content[:4] == b"wOF2"
