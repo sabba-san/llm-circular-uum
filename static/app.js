@@ -302,7 +302,9 @@
   const state = {
     activeScope: "All",
     filterActive: true,
-    activeTheme: localStorage.getItem("uum_theme") || "dark",
+    activeTheme:
+      localStorage.getItem("uum_theme") ||
+      (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
     activeView: "search", // 'search', 'catalog', 'saved'
     threads: normalizeStoredThreads(safeReadStorage("uum_threads", [])),
     activeThreadId: null,
@@ -345,8 +347,6 @@
     btnNewThread: document.getElementById("btnNewThread"),
     btnClearThreads: document.getElementById("btnClearThreads"),
     threadsList: document.getElementById("threadsList"),
-    sidebarDemoSection: document.getElementById("sidebarDemoSection"),
-    sidebarDemoList: document.getElementById("sidebarDemoList"),
     kbStatsFooter: document.getElementById("kbStatsFooter"),
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
@@ -354,8 +354,8 @@
     quickJumpDocCount: document.getElementById("quickJumpDocCount"),
     btnQuickCatalog: document.getElementById("btnQuickCatalog"),
     btnQuickGrantForm: document.getElementById("btnQuickGrantForm"),
-    headerAuthSlot: document.getElementById("headerAuthSlot"),
-    guestRecentsNotice: document.getElementById("guestRecentsNotice"),
+    accountBlock: document.getElementById("accountBlock"),
+    langButtons: Array.from(document.querySelectorAll("[data-lang-val]")),
     guestSavedNotice: document.getElementById("guestSavedNotice"),
     guestFormNotice: document.getElementById("guestFormNotice"),
     savedHeaderDesc: document.getElementById("savedHeaderDesc"),
@@ -772,7 +772,7 @@
 
   function updateGuestNoticesVisibility() {
     const isSignedIn = Boolean(state.authUser);
-    for (const el of [dom.guestRecentsNotice, dom.guestSavedNotice, dom.guestFormNotice]) {
+    for (const el of [dom.guestSavedNotice, dom.guestFormNotice]) {
       if (el) el.classList.toggle("hidden", isSignedIn);
     }
     if (dom.savedHeaderDesc) {
@@ -782,46 +782,84 @@
     }
   }
 
+  // Rail account block (brief §3.8 / critique C13): unambiguous signed-in vs guest state.
   function renderHeaderAuthUI() {
     updateGuestNoticesVisibility();
-    if (!dom.headerAuthSlot) return;
-    dom.headerAuthSlot.replaceChildren();
+    if (!dom.accountBlock) return;
+    dom.accountBlock.replaceChildren();
+    const user = state.authUser;
 
-    if (!state.authUser) {
-      const signInLink = document.createElement("a");
-      signInLink.href = "/login";
-      signInLink.className = "btn-header-signin";
-      signInLink.id = "linkSignIn";
-      signInLink.textContent = "Sign in";
-      dom.headerAuthSlot.appendChild(signInLink);
-      return;
-    }
-
-    const chip = document.createElement("div");
-    chip.className = "header-user-pill";
-    chip.title = `${state.authUser.full_name} (${state.authUser.email_masked || ""})`;
-
+    const identity = document.createElement("div");
+    identity.className = "account-identity";
     const avatar = document.createElement("span");
-    avatar.className = "header-user-avatar";
+    avatar.className = "account-avatar";
     avatar.setAttribute("aria-hidden", "true");
-    avatar.textContent = computeUserInitials(state.authUser.full_name);
+    const textCol = document.createElement("div");
+    textCol.className = "account-text";
+    const nameEl = document.createElement("span");
+    nameEl.className = "account-name";
+    const metaEl = document.createElement("span");
+    metaEl.className = "account-meta";
+    textCol.append(nameEl, metaEl);
+    identity.append(avatar, textCol);
 
-    const nameSpan = document.createElement("span");
-    nameSpan.className = "header-user-name";
-    nameSpan.textContent = state.authUser.full_name || "Account";
+    const actions = document.createElement("div");
+    actions.className = "account-actions";
 
-    chip.appendChild(avatar);
-    chip.appendChild(nameSpan);
+    if (!user) {
+      dom.accountBlock.classList.add("is-guest");
+      avatar.textContent = "G";
+      nameEl.textContent = tr("account.guest");
+      metaEl.textContent = tr("account.guestHint");
+      const signIn = document.createElement("a");
+      signIn.href = "/login";
+      signIn.className = "account-btn account-btn-primary";
+      signIn.id = "linkSignIn";
+      signIn.textContent = tr("account.signIn");
+      const register = document.createElement("a");
+      register.href = "/register";
+      register.className = "account-btn";
+      register.textContent = tr("account.register");
+      actions.append(signIn, register);
+    } else {
+      dom.accountBlock.classList.remove("is-guest");
+      avatar.textContent = computeUserInitials(user.full_name);
+      nameEl.textContent = user.full_name || tr("account.account");
+      const idLabel = user.role === "student" ? tr("account.matricNo") : tr("account.staffNo");
+      if (user.staff_matric_no) {
+        metaEl.textContent = `${idLabel} `;
+        const idEl = document.createElement("span");
+        idEl.className = "mono staff-id";
+        idEl.textContent = user.staff_matric_no;
+        metaEl.appendChild(idEl);
+      } else {
+        metaEl.textContent = user.email_masked || "";
+      }
+      identity.title = `${user.full_name} (${user.email_masked || ""})`;
+      const signOutBtn = document.createElement("button");
+      signOutBtn.type = "button";
+      signOutBtn.className = "account-btn";
+      signOutBtn.id = "btnHeaderSignOut";
+      signOutBtn.textContent = tr("account.signOut");
+      signOutBtn.addEventListener("click", handleSignOut);
+      actions.appendChild(signOutBtn);
+    }
+    dom.accountBlock.append(identity, actions);
+  }
 
-    const signOutBtn = document.createElement("button");
-    signOutBtn.type = "button";
-    signOutBtn.className = "btn-header-signout";
-    signOutBtn.id = "btnHeaderSignOut";
-    signOutBtn.textContent = "Sign out";
-    signOutBtn.addEventListener("click", handleSignOut);
+  function renderKbStatus() {
+    if (!dom.kbStatsFooter) return;
+    const total = state.catalogStats.total_documents || state.catalogItems.length;
+    dom.kbStatsFooter.textContent = total ? tr("rail.indexed", { n: total }) : tr("rail.loadingIndex");
+  }
 
-    dom.headerAuthSlot.appendChild(chip);
-    dom.headerAuthSlot.appendChild(signOutBtn);
+  function applyLanguageButtons() {
+    const lang = window.UUMi18n ? window.UUMi18n.lang : "en";
+    for (const btn of dom.langButtons) {
+      const on = btn.dataset.langVal === lang;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
   }
 
   function handleSignOut() {
@@ -978,6 +1016,8 @@
     if (dom.themeDarkBtn && dom.themeLightBtn) {
       dom.themeDarkBtn.classList.toggle("active", theme === "dark");
       dom.themeLightBtn.classList.toggle("active", theme !== "dark");
+      dom.themeDarkBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      dom.themeLightBtn.setAttribute("aria-pressed", theme !== "dark" ? "true" : "false");
     }
   }
 
@@ -1422,27 +1462,6 @@
       pill.addEventListener("click", () => triggerSearch(bm.query, bm.scope, { persistScope: false }));
       dom.heroStartersGrid.appendChild(pill);
     }
-  }
-
-  function renderSidebarDemoQuestions() {
-    if (!dom.sidebarDemoList) return;
-    dom.sidebarDemoList.replaceChildren();
-
-    STARTERS.forEach((bm) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "demo-question-btn";
-      btn.title = bm.query;
-      btn.innerHTML = `
-        <span class="demo-question-scope">${escapeHtml(bm.scope)}</span>
-        <span class="demo-question-text">${escapeHtml(bm.title)}</span>
-      `;
-      btn.addEventListener("click", () => {
-        closeMobileSidebar();
-        triggerSearch(bm.query, bm.scope, { persistScope: false });
-      });
-      dom.sidebarDemoList.appendChild(btn);
-    });
   }
 
   // ==================== Sources Panel Controller ====================
@@ -4906,9 +4925,7 @@
         if (dom.badgeTotalDocs) dom.badgeTotalDocs.textContent = total;
         if (dom.heroDocCount) dom.heroDocCount.textContent = String(total);
         if (dom.quickJumpDocCount) dom.quickJumpDocCount.textContent = String(total);
-        if (dom.kbStatsFooter) {
-          dom.kbStatsFooter.textContent = `LLM UUM · ${total} official documents indexed`;
-        }
+        renderKbStatus();
         updateCatalogTypeCounts();
         renderCatalogItems();
       })
@@ -5935,7 +5952,7 @@
     if (!state.threads || state.threads.length === 0) {
       const empty = document.createElement("div");
       empty.className = "threads-empty";
-      empty.textContent = "No recent chats yet";
+      empty.textContent = tr("rail.noRecents");
       dom.threadsList.appendChild(empty);
       return;
     }
@@ -6029,6 +6046,19 @@
   function bindEvents() {
     if (dom.themeLightBtn) dom.themeLightBtn.addEventListener("click", () => applyTheme("light"));
     if (dom.themeDarkBtn) dom.themeDarkBtn.addEventListener("click", () => applyTheme("dark"));
+    for (const btn of dom.langButtons) {
+      btn.addEventListener("click", () => {
+        if (window.UUMi18n) window.UUMi18n.setLang(btn.dataset.langVal);
+      });
+    }
+    if (window.UUMi18n) {
+      window.UUMi18n.onChange(() => {
+        applyLanguageButtons();
+        renderHeaderAuthUI();
+        renderKbStatus();
+        renderThreadHistory();
+      });
+    }
 
     if (dom.navSearch) dom.navSearch.addEventListener("click", () => switchView("search"));
     if (dom.navCatalog) dom.navCatalog.addEventListener("click", () => switchView("catalog"));
@@ -6383,11 +6413,9 @@
       applyRightPaneWidth(state.rightPaneWidth, false);
     }
     initRightPaneResizer();
-    if (dom.sidebarDemoSection && window.innerHeight < 760) {
-      dom.sidebarDemoSection.open = false;
-    }
     renderWelcomeStarters();
-    renderSidebarDemoQuestions();
+    applyLanguageButtons();
+    renderKbStatus();
     renderThreadHistory();
     renderSavedChatsList();
     renderSavedList();

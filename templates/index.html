@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,67 +21,65 @@
             <span class="brand-subtitle">Universiti Utara Malaysia</span>
           </div>
         </div>
-        <button type="button" class="btn-sidebar-collapse" id="btnCollapseSidebar" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="leftSidebar">
+        <button type="button" class="btn-sidebar-collapse" id="btnCollapseSidebar" title="Collapse sidebar" aria-label="Collapse sidebar" data-i18n-attr="title:rail.collapse;aria-label:rail.collapse" aria-expanded="true" aria-controls="leftSidebar">
           <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
-        <button type="button" class="btn-mobile-drawer-close" id="btnCloseMobileSidebar" title="Close navigation menu" aria-label="Close navigation menu">
+        <button type="button" class="btn-mobile-drawer-close" id="btnCloseMobileSidebar" title="Close navigation menu" aria-label="Close navigation menu" data-i18n-attr="title:rail.closeMenu;aria-label:rail.closeMenu">
           <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <button type="button" class="btn-new-thread" id="btnNewThread" title="New Thread">
-        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>New Question</span>
+      <button type="button" class="btn-new-thread" id="btnNewThread">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span data-i18n="rail.newQuestion">New Question</span>
       </button>
 
-      <nav class="sidebar-nav" aria-label="Workspace Views">
-        <button type="button" class="nav-item active" id="navSearch" data-view="search" title="Ask UUM" aria-current="page">
+      <nav class="sidebar-nav" aria-label="Workspace views" data-i18n-attr="aria-label:rail.navLabel">
+        <button type="button" class="nav-item active" id="navSearch" data-view="search" aria-current="page">
           <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="nav-label">Ask UUM</span>
+          <span class="nav-label" data-i18n="nav.ask">Ask UUM</span>
         </button>
-        <button type="button" class="nav-item" id="navCatalog" data-view="catalog" title="Documents &amp; Forms">
+        <button type="button" class="nav-item" id="navCatalog" data-view="catalog">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span class="nav-label">Documents &amp; Forms</span>
+          <span class="nav-label" data-i18n="nav.docs">Documents &amp; Forms</span>
           <span class="nav-badge" id="badgeTotalDocs">...</span>
         </button>
-        <button type="button" class="nav-item" id="navSaved" data-view="saved" title="Saved">
+        <button type="button" class="nav-item" id="navSaved" data-view="saved">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <span class="nav-label">Saved</span>
+          <span class="nav-label" data-i18n="nav.saved">Saved</span>
           <span class="nav-badge" id="badgeSavedCount">0</span>
         </button>
       </nav>
 
       <div class="sidebar-section sidebar-threads-section">
         <div class="sidebar-section-header">
-          <span>Recents</span>
-          <button type="button" class="btn-link-xs" id="btnClearThreads" title="Clear unpinned recent chats">Clear unpinned</button>
-        </div>
-        <div class="guest-session-notice" id="guestRecentsNotice">
-          <span>Temporary session</span>
-          <a href="/login">Sign in to save</a>
+          <span data-i18n="rail.recents">Recents</span>
+          <button type="button" class="btn-link-xs" id="btnClearThreads" aria-label="Clear unpinned recent chats" title="Clear unpinned recent chats" data-i18n="rail.clear" data-i18n-attr="title:rail.clearLabel;aria-label:rail.clearLabel">Clear</button>
         </div>
         <div class="threads-list" id="threadsList"></div>
       </div>
 
-      <details open class="sidebar-demo-section" id="sidebarDemoSection">
-        <summary class="sidebar-demo-summary">
-          <span>Demo Questions</span>
-          <svg class="sidebar-demo-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-        </summary>
-        <div class="sidebar-demo-list" id="sidebarDemoList"></div>
-      </details>
-
       <div class="sidebar-footer">
-        <div class="kb-stats-Line" id="kbStatsFooter">LLM UUM &middot; Loading index...</div>
-        <div class="theme-switcher" role="group" aria-label="Theme Selection">
-          <button type="button" class="theme-btn" id="btnThemeLight" data-theme-val="light" title="Light theme">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            <span>Light</span>
-          </button>
-          <button type="button" class="theme-btn active" id="btnThemeDark" data-theme-val="dark" title="Dark theme">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <span>Dark</span>
-          </button>
+        <div class="account-block" id="accountBlock"></div>
+        <div class="kb-status">
+          <span class="kb-dot" aria-hidden="true"></span>
+          <span class="kb-stats-Line mono" id="kbStatsFooter">…</span>
+        </div>
+        <div class="rail-switches">
+          <div class="theme-switcher" role="group" aria-label="Theme" data-i18n-attr="aria-label:theme.group">
+            <button type="button" class="theme-btn" id="btnThemeLight" data-theme-val="light" aria-pressed="true">
+              <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <span data-i18n="theme.light">Light</span>
+            </button>
+            <button type="button" class="theme-btn" id="btnThemeDark" data-theme-val="dark" aria-pressed="false">
+              <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span data-i18n="theme.dark">Dark</span>
+            </button>
+          </div>
+          <div class="theme-switcher lang-switcher" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.group">
+            <button type="button" class="theme-btn" data-lang-val="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <button type="button" class="theme-btn" data-lang-val="ms" lang="ms" aria-label="Bahasa Melayu" aria-pressed="false">BM</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -90,7 +88,7 @@
     <main class="center-pane" id="centerPane">
       <header class="center-header">
         <div class="header-left">
-          <button type="button" class="btn-mobile-menu" id="btnMobileMenu" title="Open navigation" aria-label="Open navigation" aria-expanded="false" aria-controls="leftSidebar">
+          <button type="button" class="btn-mobile-menu" id="btnMobileMenu" title="Open navigation" aria-label="Open navigation" data-i18n-attr="title:rail.openMenu;aria-label:rail.openMenu" aria-expanded="false" aria-controls="leftSidebar">
             <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div class="thread-title-wrap">
@@ -99,7 +97,7 @@
           <span class="scope-indicator hidden" id="activeScopeBadge">All UUM</span>
         </div>
         <div class="header-right">
-          <button type="button" class="btn-header-ghost hidden" id="btnSaveThread" title="Save cited documents to Saved">
+          <button type="button" class="btn-header-ghost hidden" id="btnSaveThread" title="Save cited documents to Saved" aria-label="Save cited documents to Saved">
             <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </button>
           <button type="button" class="btn-header-pill hidden" id="btnToggleRightPane" title="Toggle Sources Panel">
@@ -107,10 +105,6 @@
             <span>Sources</span>
             <span class="header-badge-count" id="headerRefsCount">0</span>
           </button>
-          <a href="/welcome" class="header-util-link" id="linkOverview" title="Workspace overview">Overview</a>
-          <div class="header-auth-slot" id="headerAuthSlot">
-            <a href="/login" class="btn-header-signin" id="linkSignIn">Sign in</a>
-          </div>
         </div>
       </header>
 

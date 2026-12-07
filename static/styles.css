@@ -50,7 +50,9 @@
   --shadow-lg: none;
 
   --radius-full: 9999px;
+}
 
+:root {
   --sidebar-w: 248px;
   --right-pane-w: 440px;
   --header-h: 48px;
@@ -853,11 +855,144 @@ html[data-theme="dark"] .demo-question-scope {
   gap: 10px;
 }
 
-.kb-stats-Line {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  line-height: 1.4;
+.kb-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 0 4px;
+}
+
+.kb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--success);
+  flex: none;
+}
+
+.kb-stats-Line {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+}
+
+.rail-switches {
+  display: flex;
+  gap: 6px;
+}
+
+.rail-switches .theme-switcher {
+  flex: 1 1 auto;
+}
+
+.rail-switches .lang-switcher {
+  flex: 0 0 auto;
+}
+
+.lang-switcher .theme-btn {
+  font-family: var(--font-mono);
+  min-width: 36px;
+}
+
+.theme-btn {
+  min-height: 30px;
+}
+
+/* Account block (brief §3.8, critique C13) */
+.account-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius);
+  background-color: var(--surface-container);
+}
+
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.account-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.account-block.is-guest .account-avatar {
+  background-color: var(--surface-low);
+  color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant);
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-meta {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  line-height: 1.35;
+}
+
+.account-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.account-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min);
+  padding: 0 6px;
+  white-space: nowrap;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color var(--ease-state);
+}
+
+.account-btn:hover {
+  background-color: var(--surface-low);
+}
+
+.account-btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.account-btn-primary:hover {
+  background-color: var(--on-primary-container);
+  color: var(--on-primary);
 }
 
 .theme-switcher {
@@ -3968,7 +4103,6 @@ html[data-theme="dark"] .autopredict-menu {
 /* ==================== Responsive Breakpoints ==================== */
 @media (max-width: 1180px) {
   :root {
-    --sidebar-w: 210px;
     --right-pane-w: 360px;
   }
 }
@@ -3988,8 +4122,9 @@ html[data-theme="dark"] .autopredict-menu {
     left: 0;
     bottom: 0;
     z-index: 60;
-    width: 268px;
-    min-width: 268px;
+    width: 296px;
+    min-width: 296px;
+    max-width: 85vw;
     transform: translateX(-100%);
   }
 
@@ -3998,8 +4133,9 @@ html[data-theme="dark"] .autopredict-menu {
   }
 
   .sidebar.collapsed {
-    width: 268px;
-    min-width: 268px;
+    width: 296px;
+    min-width: 296px;
+    max-width: 85vw;
     transform: translateX(-100%);
   }
 

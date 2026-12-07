@@ -398,13 +398,14 @@ def test_uum_experts_search_and_profile_endpoints(monkeypatch):
 
 
 def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
-    """Verify homepage renders Form Workspace / Demo Questions / Saved Chats containers and /api/doc rejects malicious IDs."""
+    """Verify homepage renders Form Workspace / Saved Chats containers and /api/doc rejects malicious IDs."""
     client = TestClient(web_app.app)
 
     home = client.get("/")
     assert home.status_code == 200
     assert 'id="viewFormStudio"' in home.text
-    assert 'id="sidebarDemoList"' in home.text
+    # Redesign §2.2: the rail no longer carries demo questions (starters live on the Ask UUM welcome).
+    assert 'id="sidebarDemoList"' not in home.text
     assert 'id="savedChatsList"' in home.text
 
     deeplink = client.get("/?form=FORM-RMC-073")
@@ -470,7 +471,10 @@ def test_welcome_login_register_routes_and_dynamic_doc_count():
     assert home.status_code == 200
     assert "{{TOTAL_DOCS}}" not in home.text
     assert 'id="quickJumpDocCount"' in home.text
-    assert 'id="headerAuthSlot"' in home.text
+    # Brief §3.8 / C13: auth lives in the rail account block, with EN/BM and theme switches beside it.
+    assert 'id="accountBlock"' in home.text
+    assert 'data-lang-val="ms"' in home.text and 'data-lang-val="en"' in home.text
+    assert "LLM UUM" not in home.text
 
     welcome = client.get("/welcome")
     assert welcome.status_code == 200
