@@ -567,3 +567,28 @@ console.log("UI_MARKDOWN_OK");
 
 
 
+
+
+def test_shared_undo_toast_and_copy_with_undo_assets():
+    """Brief §2.3: shared undo toast + Copy with Undo are served locally and wired into the workspace shell."""
+    client = TestClient(web_app.app)
+
+    home = client.get("/")
+    assert home.status_code == 200
+    html = home.text
+    assert html.index('src="/static/i18n.js"') < html.index('src="/static/toast.js"') < html.index('src="/static/app.js"')
+    assert 'id="toastContainer" role="status" aria-live="polite"' in html
+    # C1: the header text "Copy Answer" button is replaced by the per-answer action bar copy.
+    assert 'id="btnCopyThread"' not in html
+
+    toast_js = client.get("/static/toast.js")
+    assert toast_js.status_code == 200
+    src = toast_js.text
+    assert "navigator.clipboard.readText" in src  # previous clipboard captured before writing
+    assert "DEFAULT_MS = 6000" in src and "UNDONE_MS = 2500" in src
+    assert "isTextField(document.activeElement)" in src  # Ctrl/Cmd+Z ignored inside text fields
+
+    i18n_js = client.get("/static/i18n.js")
+    assert i18n_js.status_code == 200
+    assert '"copy.answer": "Answer copied with citations"' in i18n_js.text
+    assert '"copy.undone": "Salinan dibatalkan · papan keratan dipulihkan"' in i18n_js.text

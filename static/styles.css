@@ -37,8 +37,8 @@
   --status-amber: var(--warning);
   --status-amber-bg: var(--warning-container);
 
-  --accent-gold: var(--warning);
-  --accent-gold-subtle: var(--warning-container);
+  --accent-gold: var(--on-secondary-container);
+  --accent-gold-subtle: var(--secondary-container);
   --accent-green: var(--success);
   --accent-green-subtle: var(--success-container);
   --accent-blue: var(--primary);
@@ -1322,7 +1322,8 @@ html[data-theme="light"] .stacked-scenario-pill:hover {
 
 .turn-user {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
 .turn-user-bubble {
@@ -1584,30 +1585,47 @@ html[data-theme="dark"] code.inline-code {
 
 /* Clickable Inline Citation Pills (IBM Plex Mono, brief §2.2) */
 .cite-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background-color: var(--primary-subtle);
-  color: var(--primary);
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  padding: 1px 7px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
   margin: 0 2px;
   vertical-align: baseline;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+  transition: background-color var(--ease-state), color var(--ease-state), border-color var(--ease-state);
   line-height: 1.35;
+}
+
+/* Brief §2.2 / C10: hit area ≥32px desktop, ≥44px touch, without changing the visual pill */
+.cite-pill::after {
+  content: "";
+  position: absolute;
+  inset-inline: -2px;
+  inset-block: -7px;
+}
+
+@media (max-width: 767.98px), (pointer: coarse) {
+  .cite-pill::after { inset-block: -13px; inset-inline: -4px; }
 }
 
 .cite-pill:hover {
   background-color: var(--primary);
-  color: var(--text-inverse);
+  color: var(--on-primary);
   border-color: var(--primary);
-  transform: translateY(-1px);
+}
+
+.cite-pill.is-superseded {
+  background-color: var(--warning-container);
+  color: var(--warning);
 }
 
 /* Linked Official Forms Strip (1px border-y hairline split) */
@@ -1888,29 +1906,228 @@ html[data-theme="dark"] .scope-clear-pill {
   z-index: 54;
 }
 
-/* Toast Notifications */
+/* Toast Notifications — shared undo toast (brief §2.3) */
 .toast-container {
   position: fixed;
-  bottom: 22px;
-  right: 22px;
+  bottom: 128px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 120;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
   pointer-events: none;
+  width: min(480px, calc(100vw - 24px));
 }
 
-.toast-msg {
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--primary);
-  padding: 9px 14px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  font-size: 12.5px;
+.toast-lane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 6px 6px 14px;
+  background-color: var(--toast-bg);
+  color: var(--toast-fg);
+  border-radius: var(--radius);
+  font-size: 13px;
   font-weight: 500;
-  animation: popoverFadeIn 0.16s ease-out;
+  overflow: hidden;
+  pointer-events: auto;
+  animation: toastIn var(--ease-pane) both;
+}
+
+.toast-info {
+  padding-right: 14px;
+}
+
+.toast-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke: var(--toast-action);
+  stroke-width: 1.75;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-right: 6px;
+}
+
+.toast-kbd {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--toast-fg) 60%, transparent);
+  padding-right: 4px;
+}
+
+@media (pointer: coarse) {
+  .toast-kbd { display: none; }
+}
+
+.toast-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 8px;
+}
+
+.toast-undo,
+.toast-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  border-radius: var(--radius-md);
+  color: var(--toast-action);
+  font-weight: 600;
+  transition: background-color var(--ease-state);
+}
+
+.toast-undo {
+  padding: 0 12px;
+}
+
+.toast-close {
+  width: 32px;
+  color: var(--toast-fg);
+}
+
+.toast-undo:hover,
+.toast-close:hover {
+  background-color: color-mix(in srgb, var(--toast-fg) 12%, transparent);
+}
+
+.toast-undo:focus-visible,
+.toast-close:focus-visible {
+  outline: 2px solid var(--toast-action);
+  outline-offset: 0;
+}
+
+.toast-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background-color: var(--gold-bar);
+  transform-origin: left center;
+  animation: toastCountdown var(--toast-duration, 6000ms) linear forwards;
+}
+
+.toast-info .toast-timer { display: none; }
+.toast.is-paused .toast-timer { animation-play-state: paused; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toastCountdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer { animation: none; display: none; }
+  .toast { animation: none; }
+}
+
+@media (max-width: 767.98px) {
+  .toast-container { bottom: calc(136px + env(safe-area-inset-bottom)); }
+  .toast-undo, .toast-close { min-height: 44px; }
+  .toast-close { width: 44px; }
+}
+
+.clipboard-shim {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  opacity: 0;
+}
+
+/* Icon button (brief §2.2): 36px desktop, 44px touch, aria-label required */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-min);
+  height: var(--hit-min);
+  border-radius: var(--radius);
+  color: var(--on-surface-variant);
+  transition: background-color var(--ease-state), color var(--ease-state);
+}
+
+.icon-btn:hover {
+  background-color: var(--surface-low);
+  color: var(--on-surface);
+}
+
+.icon-btn[aria-pressed="true"] {
+  color: var(--primary);
+  background-color: var(--primary-container);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Copy → green tick while the undo toast is visible */
+.icon-btn .icon-done { display: none; }
+.icon-btn.is-copied { color: var(--success); }
+.icon-btn.is-copied .icon-idle { display: none; }
+.icon-btn.is-copied .icon-done { display: inline-block; }
+
+/* Status tag (brief §2.2): success = Active circular, warning = Historical / Superseded only */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status-tag.is-active {
+  background-color: var(--success-container);
+  color: var(--success);
+}
+
+.status-tag.is-historical,
+.status-tag.is-superseded {
+  background-color: var(--warning-container);
+  color: var(--warning);
+}
+
+/* Turn action rows (user: Copy/Edit · assistant: action bar) */
+.turn-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.turn-user .turn-actions {
+  justify-content: flex-end;
 }
 
 .form-chip-btn:hover {
@@ -3911,11 +4128,6 @@ html[data-theme="dark"] .autopredict-menu {
     white-space: nowrap;
   }
 
-  .toast-container {
-    left: 12px;
-    right: 12px;
-    bottom: 14px;
-  }
 }
 
 /* ==================== UUM Experts Grant Form Lookup & Co-Researcher Picker ==================== */

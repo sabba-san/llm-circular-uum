@@ -375,8 +375,6 @@
     formStudioBody: document.getElementById("formStudioBody"),
     currentThreadTitle: document.getElementById("currentThreadTitle"),
     activeScopeBadge: document.getElementById("activeScopeBadge"),
-    btnCopyThread: document.getElementById("btnCopyThread"),
-    btnCopyLabel: document.getElementById("btnCopyLabel"),
     btnSaveThread: document.getElementById("btnSaveThread"),
     btnToggleRightPane: document.getElementById("btnToggleRightPane"),
     headerRefsCount: document.getElementById("headerRefsCount"),
@@ -575,14 +573,102 @@
   }
 
   function showToast(message) {
-    if (!dom.toastContainer || !message) return;
-    const toast = document.createElement("div");
-    toast.className = "toast-msg";
-    toast.textContent = message;
-    dom.toastContainer.appendChild(toast);
-    setTimeout(() => {
-      toast.remove();
-    }, 2400);
+    if (!message || !window.UUMToast) return;
+    window.UUMToast.info(message);
+  }
+
+  // Undoable action (brief §2.3): one shared toast, no confirm dialogs.
+  function showUndoToast(message, onUndo, undoneMessage) {
+    if (!window.UUMToast) return;
+    window.UUMToast.show({ message, onUndo, undoneMessage });
+  }
+
+  function tr(key, vars) {
+    return window.UUMi18n ? window.UUMi18n.t(key, vars) : key;
+  }
+
+  const COPY_ICON_HTML =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+    '<svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function buildCopyButton(labelKey) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "icon-btn btn-turn-copy";
+    btn.setAttribute("aria-label", tr(labelKey));
+    btn.title = tr(labelKey);
+    btn.insertAdjacentHTML("beforeend", COPY_ICON_HTML);
+    return btn;
+  }
+
+  // Replace citation pills with plain "(PB 10/2026 · p. 18)" text and read the rendered text.
+  function proseNodeToPlainText(node, isMs) {
+    const pageWord = isMs ? "M/S" : "p.";
+    const clone = node.cloneNode(true);
+    clone.querySelectorAll(".cite-pill").forEach((pill) => {
+      const label = pill.dataset.label || pill.textContent.trim();
+      const page = pill.dataset.page;
+      const text = page ? ` (${label} · ${pageWord} ${page})` : ` (${label})`;
+      pill.replaceWith(document.createTextNode(text));
+    });
+    clone.querySelectorAll("button, svg, .stream-caret").forEach((el) => el.remove());
+    const host = document.createElement("div");
+    host.className = "clipboard-shim";
+    host.appendChild(clone);
+    document.body.appendChild(host);
+    const text = host.innerText;
+    host.remove();
+    return text.replace(/[ \t]+\(/g, " (").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function buildAnswerCopyText(assistantTurn, sources, isMs) {
+    // The streaming reveal blanks text nodes until they are shown: finish it first.
+    if (state.activeStreamFinish) state.activeStreamFinish();
+    const prose = assistantTurn.querySelector(".llm-prose");
+    if (!prose) return "";
+    const body = proseNodeToPlainText(prose, isMs);
+    const cited = new Map();
+    prose.querySelectorAll(".cite-pill").forEach((pill) => {
+      const idx = parseInt(pill.dataset.srcIdx, 10);
+      if (!Number.isNaN(idx) && sources[idx] && !cited.has(idx)) cited.set(idx, sources[idx]);
+    });
+    if (cited.size === 0) return body;
+    const pageWord = isMs ? "M/S" : "p.";
+    const lines = [];
+    cited.forEach((src, idx) => {
+      const ref = src.circular_ref_no || src.doc_id || "";
+      const title = src.title || ref;
+      const page = src.page_number ? `, ${pageWord} ${src.page_number}` : "";
+      lines.push(`[${idx + 1}] ${title}${ref && ref !== title ? ` — ${ref}` : ""}${page}`);
+    });
+    return `${body}\n\n${isMs ? "Sumber" : "Sources"}:\n${lines.join("\n")}`;
+  }
+
+  if (window.UUMToast) {
+    window.UUMToast.registerManualCopy(".turn-assistant .llm-prose", (selection) => {
+      const range = selection.getRangeAt(0);
+      const holder = document.createElement("div");
+      holder.appendChild(range.cloneContents());
+      const turn = range.commonAncestorContainer.parentElement
+        ? range.commonAncestorContainer.parentElement.closest(".turn-assistant")
+        : null;
+      return proseNodeToPlainText(holder, Boolean(turn && turn.dataset.lang === "ms"));
+    });
+  }
+
+  function fillUserTurn(userTurn, queryText) {
+    userTurn.replaceChildren();
+    const bubble = document.createElement("div");
+    bubble.className = "turn-user-bubble";
+    bubble.textContent = queryText;
+    const actions = document.createElement("div");
+    actions.className = "turn-actions";
+    const copyBtn = buildCopyButton("copy.questionLabel");
+    copyBtn.addEventListener("click", () => {
+      window.UUMToast.copyWithUndo({ text: queryText, message: tr("copy.question"), button: copyBtn });
+    });
+    actions.appendChild(copyBtn);
+    userTurn.append(bubble, actions);
   }
 
   function createIconNode(svgMarkup) {
@@ -924,7 +1010,6 @@
     }
 
     if (dom.btnSaveThread) dom.btnSaveThread.classList.toggle("hidden", !(onSearch && hasSources));
-    if (dom.btnCopyThread) dom.btnCopyThread.classList.toggle("hidden", !(onSearch && hasTurns));
     if (dom.btnToggleRightPane) {
       const showSourcesBtn = (onSearch && hasSources) || Boolean(state.currentDocInViewer);
       dom.btnToggleRightPane.classList.toggle("hidden", !showSourcesBtn);
@@ -988,7 +1073,7 @@
     const shortLabel = formatFriendlySourceLabel(src, srcIdx);
     const pillText = page ? `${shortLabel} · p.${page}` : shortLabel;
     const titleTooltip = escapeHtml(`${docName} (Page ${page}) — Click to inspect`);
-    return `<button type="button" class="cite-pill" data-src-idx="${srcIdx}" data-page="${escapeHtml(String(page))}" title="${titleTooltip}">${ICONS.doc}<span>${escapeHtml(pillText)}</span></button>`;
+    return `<button type="button" class="cite-pill${src.status === "Superseded" ? " is-superseded" : ""}" data-src-idx="${srcIdx}" data-page="${escapeHtml(String(page))}" data-label="${escapeHtml(shortLabel)}" title="${titleTooltip}">${ICONS.doc}<span>${escapeHtml(pillText)}</span></button>`;
   }
 
   function replaceCitationsInHtml(html, sources) {
@@ -1739,6 +1824,11 @@
   }
 
   function clearAllFormDrafts() {
+    const draftsBefore = { ...(state.formDraftByDoc || {}) };
+    if (Object.keys(draftsBefore).length === 0) {
+      showToast("No saved form drafts to clear");
+      return;
+    }
     state.formDraftByDoc = {};
     if (state.authUser) {
       scheduleServerUserSync();
@@ -1751,7 +1841,14 @@
     if (state.currentFormDoc && state.currentFormSchema) {
       renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
     }
-    showToast("Cleared all saved form drafts");
+    showUndoToast("Cleared all saved form drafts", () => {
+      state.formDraftByDoc = draftsBefore;
+      persistFormDrafts();
+      renderSavedDraftsList();
+      if (state.currentFormDoc && state.currentFormSchema) {
+        renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
+      }
+    }, "Form drafts restored");
   }
 
   function persistLastSession() {
@@ -4635,10 +4732,15 @@
 
   function deleteSingleFormDraft(docId) {
     if (!docId || !state.formDraftByDoc || !state.formDraftByDoc[docId]) return;
+    const removed = state.formDraftByDoc[docId];
     delete state.formDraftByDoc[docId];
     persistFormDrafts();
     renderSavedDraftsList();
-    showToast(`Deleted saved draft for ${docId}`);
+    showUndoToast(`Deleted saved draft for ${docId}`, () => {
+      state.formDraftByDoc[docId] = removed;
+      persistFormDrafts();
+      renderSavedDraftsList();
+    }, "Draft restored");
   }
 
   function renderSavedDraftsList() {
@@ -5026,7 +5128,7 @@
 
     const userTurn = document.createElement("div");
     userTurn.className = "turn-user";
-    userTurn.innerHTML = `<div class="turn-user-bubble">${escapeHtml(queryText)}</div>`;
+    fillUserTurn(userTurn, queryText);
     dom.turnsContainer.appendChild(userTurn);
 
     const totalDocs = state.catalogStats.total_documents || state.catalogItems.length || "official";
@@ -5529,6 +5631,24 @@
       ${formsHtml}
       ${followUpsHtml}
     `;
+    assistantTurn.dataset.lang = lang;
+
+    if (assistantTurn.querySelector(".llm-prose")) {
+      const actionBar = document.createElement("div");
+      actionBar.className = "turn-actions turn-assistant-actions";
+      actionBar.setAttribute("role", "toolbar");
+      actionBar.setAttribute("aria-label", isMs ? "Tindakan jawapan" : "Answer actions");
+      const copyBtn = buildCopyButton("copy.answerLabel");
+      copyBtn.addEventListener("click", () => {
+        window.UUMToast.copyWithUndo({
+          text: buildAnswerCopyText(assistantTurn, sources, isMs),
+          message: tr("copy.answer"),
+          button: copyBtn,
+        });
+      });
+      actionBar.appendChild(copyBtn);
+      assistantTurn.appendChild(actionBar);
+    }
 
     // Bind inline citation pills strictly to THIS turn's sources (multi-turn safe!)
     assistantTurn.querySelectorAll(".cite-pill").forEach((pill) => {
@@ -5746,7 +5866,7 @@
       const isLast = idx === th.turns.length - 1;
       const userTurn = document.createElement("div");
       userTurn.className = "turn-user";
-      userTurn.innerHTML = `<div class="turn-user-bubble">${escapeHtml(turn.query)}</div>`;
+      fillUserTurn(userTurn, turn.query);
       dom.turnsContainer.appendChild(userTurn);
 
       const assistantTurn = document.createElement("div");
@@ -6052,6 +6172,8 @@
           if (t && t.pinned) pinnedOnly.push(t);
         }
         const removedCount = state.threads.length - pinnedOnly.length;
+        const threadsBefore = state.threads.slice();
+        const activeBefore = state.threads.find((t) => t.id === state.activeThreadId) || null;
         state.threads = pinnedOnly;
         if (state.activeThreadId && !state.threads.some((t) => t.id === state.activeThreadId)) {
           state.activeThreadId = null;
@@ -6068,7 +6190,12 @@
         persistLastSession();
         if (removedCount > 0) {
           const keptMsg = pinnedOnly.length > 0 ? ` (${pinnedOnly.length} pinned kept)` : "";
-          showToast(`Cleared ${removedCount} unpinned chat${removedCount === 1 ? "" : "s"}${keptMsg}`);
+          showUndoToast(`Cleared ${removedCount} unpinned chat${removedCount === 1 ? "" : "s"}${keptMsg}`, () => {
+            state.threads = threadsBefore;
+            persistThreads();
+            if (activeBefore && !state.activeThreadId) restoreSavedThread(activeBefore);
+            persistLastSession();
+          }, "Recent chats restored");
         } else {
           showToast("No unpinned chats to clear");
         }
@@ -6120,21 +6247,6 @@
         }
         dom.btnSaveThread.style.color = "var(--accent-gold)";
         setTimeout(() => (dom.btnSaveThread.style.color = ""), 1500);
-      });
-    }
-
-    if (dom.btnCopyThread) {
-      dom.btnCopyThread.addEventListener("click", () => {
-        const lastAssistant = dom.turnsContainer.querySelector(".turn-assistant:last-child .llm-prose");
-        if (lastAssistant && navigator.clipboard) {
-          navigator.clipboard.writeText(lastAssistant.innerText).then(() => {
-            if (dom.btnCopyLabel) dom.btnCopyLabel.textContent = "Copied!";
-            showToast("Answer copied to clipboard");
-            setTimeout(() => {
-              if (dom.btnCopyLabel) dom.btnCopyLabel.textContent = "Copy Answer";
-            }, 2000);
-          }).catch(() => {});
-        }
       });
     }
 
