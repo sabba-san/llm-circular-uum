@@ -365,6 +365,7 @@ def test_reconcile_citation_pages_drops_only_pages_that_contradict_the_chunk():
 
 def test_failed_live_embedding_is_reported_not_faked(monkeypatch):
     """With a Gemini key, a failed embedding must never be replaced by a hash pseudo-vector."""
+    monkeypatch.delenv("EMBEDDING_PROVIDER", raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", "test_key")
     provider = AIProvider()
 
@@ -378,6 +379,7 @@ def test_failed_live_embedding_is_reported_not_faked(monkeypatch):
 
 
 def test_needs_embedding_flags_missing_zero_and_hash_vectors(monkeypatch):
+    monkeypatch.delenv("EMBEDDING_PROVIDER", raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", "test_key")
     live = AIProvider()
     text = "PB 10/2026: 6.1.5\nMileage RM0.70/km"

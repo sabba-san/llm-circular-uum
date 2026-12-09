@@ -14,6 +14,7 @@ def _disable_llm_keys(monkeypatch):
     ast.ai.gemini_key = ""
     ast.ai.groq_key = ""
     ast.ai.openrouter_key = ""
+    ast.ai.embedding_provider = "gemini"  # no key -> offline vectors, even if .env selects ollama
 
 
 def test_health_endpoint():
