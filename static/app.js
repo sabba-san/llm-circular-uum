@@ -5230,6 +5230,7 @@
         const codeBadge = document.createElement("span");
         codeBadge.className = "cat-doc-code";
         codeBadge.textContent = item.code || item.circular_ref_no || item.doc_id || "UUM";
+        codeBadge.title = codeBadge.textContent;
 
         const left = document.createElement("div");
         left.className = "cat-item-left";
@@ -6695,13 +6696,7 @@
       syncScopeControls();
     }
 
-    if (session.activeThreadId) {
-      const found = state.threads.find((t) => t.id === session.activeThreadId);
-      if (found) {
-        restoreSavedThread(found);
-      }
-    }
-
+    // Opening the site starts on a fresh question; earlier chats stay one click away in Recents.
     if (session.activeView === "catalog") {
       switchView("catalog");
     } else if (session.activeView === "saved") {

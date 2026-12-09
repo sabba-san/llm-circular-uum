@@ -186,8 +186,16 @@ button {
 .sidebar.collapsed .sidebar-threads-section,
 .sidebar.collapsed .sidebar-demo-section,
 .sidebar.collapsed .kb-stats-Line,
+.sidebar.collapsed .kb-status,
+.sidebar.collapsed .account-block,
+.sidebar.collapsed .lang-switcher,
 .sidebar.collapsed .theme-btn span {
   display: none !important;
+}
+
+.sidebar.collapsed .rail-switches {
+  flex-direction: column;
+  align-items: center;
 }
 
 .sidebar.collapsed .sidebar-brand {
@@ -1253,13 +1261,6 @@ html[data-theme="dark"] .header-badge-count {
 .stacked-scenario-pill:hover {
   background-color: var(--surface-sunken);
   border-color: var(--input-border);
-}
-
-/* Staggered 2-column starters (J2.1): the second column sits lower */
-@media (min-width: 901px) {
-  .hero-starters-stack > .stacked-scenario-pill:nth-child(even) {
-    transform: translateY(20px);
-  }
 }
 
 
@@ -5641,12 +5642,16 @@ button:active:not(:disabled) {
 
 .cat-doc-code {
   flex-shrink: 0;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--primary);
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  color: var(--on-primary-container);
   background-color: var(--primary-container);
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
 }
 
 .cat-status-pill {
