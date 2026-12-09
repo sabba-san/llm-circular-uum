@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J3.2 Mobile inspector sheet (Back to Answer)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-navy': '#14285C',
+        'light-primary': '#223F99',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#002780',
+        'light-secondary': '#B8862B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDFA0',
+        'light-on-secondary-container': '#402D00',
+        'light-evidence-border': '#B8862B',
+        'light-surface': '#F7F8FA',
+        'light-surface-container-low': '#EEF1F5',
+        'light-sunken': '#E9ECF1',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface': '#171B26',
+        'light-on-surface-variant': '#4B5263',
+        'light-outline': '#7A8194',
+        'light-outline-variant': '#D7DBE3',
+        'light-success': '#166534',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#166534',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#92400E',
+        'light-danger': '#B3261E',
+        'light-danger-container': '#FCE8E6',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#223F99',
+        'dark-on-primary-container': '#E6E8EC',
+        'dark-secondary': '#F6BE39',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#5C4300',
+        'dark-on-secondary-container': '#FFDFA0',
+        'dark-surface': '#121417',
+        'dark-surface-container-low': '#181B20',
+        'dark-surface-container': '#1D2026',
+        'dark-on-surface': '#E6E8EC',
+        'dark-on-surface-variant': '#B4BAC5',
+        'dark-outline': '#6E7685',
+        'dark-outline-variant': '#343A44',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#121417',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#4ADE80',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#121417',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FBBF24',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['17px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pane-transition': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pane-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pane-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Height Mobile Inspector Sheet Header with "Back to Answer" -->
+    <header class="px-md py-xs bg-light-surface-container border-b border-light-outline-variant flex items-center justify-between gap-sm sticky top-0 z-10">
+      <button type="button" onclick="window.location.href=&#39;../ask-uum-citation/AskUumCitation-copy-2ef571.html&#39;" class="min-h-11 inline-flex items-center gap-xs px-sm rounded-md text-light-primary font-label text-label-md">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+        <span data-design-text-token="label-md">Back to Answer</span>
+      </button>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">CIRC-RMC-008 · p. 4</span>
+      <button type="button" class="min-h-11 inline-flex items-center gap-xs px-sm rounded-md text-light-primary font-label text-label-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line>
+        </svg>
+        <span data-design-text-token="label-sm">PDF</span>
+      </button>
+    </header>
+
+    <!-- Sheet Tabs (Sources / Viewer / Checklist) -->
+    <div class="px-lg py-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center gap-xs">
+      <button type="button" class="px-md py-xs rounded-md text-light-on-surface-variant font-label text-label-sm">Sources 4</button>
+      <button type="button" class="px-md py-xs rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Viewer</button>
+      <button type="button" class="px-md py-xs rounded-md text-light-on-surface-variant font-label text-label-sm">Checklist</button>
+    </div>
+
+    <!-- Full-Height Reading Sheet -->
+    <main class="flex-1 bg-light-surface-container p-lg flex flex-col gap-lg">
+      <div class="flex items-center justify-between border-b border-light-outline-variant pb-sm">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant">PEKELILING PENYELIDIKAN UUM BIL. 08/2025</span>
+        <span class="font-mono text-mono-sm text-light-primary">Page 4 of 12</span>
+      </div>
+
+      <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-navy">
+        3.2 Syarat Kelayakan Ketua Penyelidik (Principal Investigator)
+      </h2>
+
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+        Permohonan Geran Penyelidikan Dalaman Universiti Utara Malaysia adalah terbuka kepada semua staf akademik tetap yang berkhidmat secara aktif di Pusat Pengajian (CAS, COB, COLGIS).
+      </p>
+
+      <!-- Cited Evidence Highlight (Gold ONLY on cited evidence) -->
+      <div class="p-md rounded-md bg-light-secondary-container border border-light-evidence-border flex flex-col gap-xs">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container">Cited Passage</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-secondary-container">
+          Pemohon hendaklah mempunyai baki tempoh perkhidmatan sekurang-kurangnya dua (2) tahun dari tarikh mula projek dan tiada laporan akhir geran RMC terdahulu yang tertunggak.
+        </p>
+      </div>
+
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+        Permohonan bagi kategori Sains Sosial dan Pengkomputeran hendaklah menyertakan pecahan vot perbelanjaan bagi tempoh pelaksanaan sehingga 24 bulan menggunakan borang rasmi FORM-RMC-073.
+      </p>
+    </main>
+
+  </div>
+
+
+</body></html>
