@@ -1,5 +1,7 @@
 """Baseline Starlette TestClient tests for web_app.py API and file serving routes."""
 
+import re
+
 from starlette.testclient import TestClient
 import web_app
 
@@ -428,7 +430,7 @@ def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
 
 
 def test_design_tokens_fonts_accessibility_and_security_headers():
-    """Verify vendored Plus Jakarta Sans / IBM Plex WOFF2 fonts, tokens.css, zero external CDNs, a11y landmarks, and strict CSP headers."""
+    """Verify vendored IBM Plex WOFF2 fonts, v2 tokens.css, no raw hex in styles.css, zero external CDNs, a11y landmarks, and strict CSP headers."""
     client = TestClient(web_app.app)
 
     home = client.get("/")
@@ -451,9 +453,15 @@ def test_design_tokens_fonts_accessibility_and_security_headers():
     assert tokens.status_code == 200
     assert "--primary: #223F99" in tokens.text
     assert '[data-theme="dark"]' in tokens.text
+    assert "--evidence:" in tokens.text and "--sheet-bg:" in tokens.text
+    assert "Jakarta" not in tokens.text
+
+    # Colours live in tokens.css only; check property values so ID selectors like #d1 don't count.
+    styles = client.get("/static/styles.css").text
+    raw_hex = re.findall(r":[^;{}]*#[0-9A-Fa-f]{3,8}\b", styles)
+    assert raw_hex == []
 
     for font_path in (
-        "/static/fonts/PlusJakartaSans-Variable-latin.woff2",
         "/static/fonts/IBMPlexSans-400-latin.woff2",
         "/static/fonts/IBMPlexSans-600-latin.woff2",
         "/static/fonts/IBMPlexMono-500-latin.woff2",

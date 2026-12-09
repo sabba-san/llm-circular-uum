@@ -6415,7 +6415,7 @@
         } else {
           showToast("All cited sources are already in Saved");
         }
-        dom.btnSaveThread.style.color = "var(--accent-gold)";
+        dom.btnSaveThread.style.color = "var(--primary)";
         setTimeout(() => (dom.btnSaveThread.style.color = ""), 1500);
       });
     }

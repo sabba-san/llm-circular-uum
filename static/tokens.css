@@ -1,17 +1,9 @@
 /* ==========================================================================
-   UUM Guide & Forms — design tokens (redesign brief §2.1)
-   Single source of truth for colour, type, radius and motion.
-   Light is the default; dark is driven by [data-theme="dark"] on <html>.
-   Load before styles.css on every page.
+   UUM Guide & Forms — design tokens v2 ("institutional")
+   Single source of truth for colour, type, radius and motion; styles.css uses
+   these variables only. Light is the default; dark is [data-theme="dark"] on <html>.
+   Visual reference: design/stitch_v2/ (tokens-v2.css is the source these values came from).
    ========================================================================== */
-
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("/static/fonts/PlusJakartaSans-Variable-latin.woff2") format("woff2");
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
-}
 
 @font-face {
   font-family: "IBM Plex Sans";
@@ -56,94 +48,173 @@
 :root {
   color-scheme: light;
 
-  --primary: #223F99;
-  --on-primary: #FFFFFF;
-  --primary-container: #DCE1FF;
-  --on-primary-container: #002780;
-  --secondary-container: #FFDFA0; /* UUM Crest Gold */
-  --on-secondary-container: #402D00;
-  --surface: #FAF8FF;
-  --surface-low: #F4F2FB;
-  --surface-container: #FFFFFF;
-  --on-surface: #1A1B21;
-  --on-surface-variant: #444652;
-  --outline: #757683;
-  --outline-variant: #C5C5D4;
-  --success: #15803D;
-  --success-container: #DCFCE7;
-  --warning: #B45309;
-  --warning-container: #FEF3C7;
-  --danger: #B3261E;
-  --danger-container: #FCE8E6;
-  --toast-bg: #1A1B21;
-  --toast-fg: #E3E1EA;
-  --toast-action: #B6C4FF;
-  --gold-bar: #E0A800;
+  /* ---- Brand (from the UUM logo: dark blue, yellow, white) ---- */
+  --brand-navy: #14285C;              /* 13.3:1 on surface — brand block, page titles */
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius: 8px;
+  /* ---- Primary ---- */
+  --primary: #223F99;                 /* 8.8:1 on surface — buttons, links, focus */
+  --on-primary: #FFFFFF;              /* 9.4:1 */
+  --primary-container: #DCE1FF;       /* active nav, citation pills, user bubble, avatar */
+  --on-primary-container: #002780;    /* 10.2:1 */
+
+  /* ---- Evidence gold (one meaning only: "this is the cited source") ---- */
+  --evidence: #FFDFA0;                /* highlight in Viewer, active citation pill */
+  --on-evidence: #402D00;             /* 10.2:1 */
+  --evidence-border: #B8862B;         /* 3.2:1 on white — keeps the chip edge visible */
+
+  /* ---- Surfaces (neutral cool grey) ---- */
+  --surface: #F7F8FA;                 /* page */
+  --surface-low: #EEF1F5;             /* left rail */
+  --surface-container: #FFFFFF;       /* cards, inputs, composer, inspector */
+  --surface-sunken: #E9ECF1;          /* code blocks, table headers, hover rows */
+
+  /* ---- Text ---- */
+  --text: #171B26;                    /* 16.2:1 on surface */
+  --text-muted: #4B5263;              /* 7.4:1 on surface, 6.9:1 on rail */
+
+  /* ---- Lines ---- */
+  --hairline: #D7DBE3;                /* dividers and card edges only */
+  --input-border: #7A8194;            /* 3.9:1 on white — inputs, composer, selects (WCAG 1.4.11) */
+  --outline: #7A8194;
+
+  /* ---- Status ---- */
+  --success: #166534;  --success-container: #DCFCE7;   /* 6.5:1 — "Active circular" */
+  --warning: #92400E;  --warning-container: #FEF3C7;   /* 6.4:1 — "Limited mode", superseded */
+  --danger:  #B3261E;  --danger-container:  #FCE8E6;   /* 5.6:1 */
+
+  /* ---- Toast (inverse) ---- */
+  --toast-bg: #171B26;
+  --toast-text: #E6E8EC;
+  --toast-action: #B6C4FF;
+
+  /* ---- Typography ---- */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --font-headline: var(--font-sans);
+
+  --text-body: 15px;      --leading-body: 24px;
+  --text-small: 13px;     --leading-small: 20px;
+  --text-caption: 12px;   --leading-caption: 16px;
+  --text-h3: 17px;        --leading-h3: 24px;
+  --text-h2: 20px;        --leading-h2: 28px;
+  --text-h1: 28px;        --leading-h1: 36px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --tracking-headline: -0.01em;
+  --answer-measure: 65ch;
+  /* Mono is only for things a user can verify or copy:
+     document codes, page refs (p. 4, M/S 18), staff IDs, RM amounts.
+     Nav counts use --font-sans with tabular-nums. */
+
+  /* ---- Radius ---- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
   --radius-lg: 12px;
 
-  --ease-state: 120ms ease-out;
-  --ease-pane: 220ms cubic-bezier(0.2, 0, 0, 1);
+  /* ---- Motion ---- */
+  --ease-state: ease-out;
+  --dur-state: 120ms;
+  --ease-pane: cubic-bezier(.2, 0, 0, 1);
+  --dur-pane: 220ms;
 
-  --font-head: "Plus Jakarta Sans", "IBM Plex Sans", system-ui, sans-serif;
-  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
+  /* ---- Focus & hit targets ---- */
   --focus-ring: 2px solid var(--primary);
   --focus-offset: 2px;
   --hit-min: 36px;
+  --hit-min-touch: 44px;
+
+  /* ---- Layout ---- */
+  --rail-w: 248px;
+  --drawer-w: 296px;
+  --content-max: 760px;
+  --composer-max: 712px;
+  --inspector-min: 380px;
+  --inspector-max: 440px;
+  --header-h: 48px;
+
+  /* ---- App additions ---- */
+  --radius-full: 9999px;
+  --scrim: rgb(23 27 38 / 0.5);       /* drawer and modal backdrops */
+
+  /* ---- Paper (proposal preview / print): never themed, so Dark mode prints black on white ---- */
+  --sheet-bg: #FFFFFF;
+  --sheet-ink: #171B26;
+  --sheet-muted: #4B5263;
+  --sheet-rule: #D7DBE3;
+  --sheet-fill: #EEF1F5;
+  --sheet-accent: #14285C;
+  --sheet-accent-fill: #DCE1FF;
 }
 
+/* ---------------------------- Dark ---------------------------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --primary: #B6C4FF;
+  --brand-navy: #DCE1FF;              /* 13.4:1 on rail */
+
+  --primary: #B6C4FF;                 /* 10.8:1 on surface */
   --on-primary: #002780;
   --primary-container: #223F99;
-  --on-primary-container: #E3E1EA;
-  --secondary-container: #5C4300;
-  --on-secondary-container: #FFDFA0;
-  --surface: #121319;
-  --surface-low: #1A1B21;
-  --surface-container: #1E1F25;
-  --on-surface: #E3E1EA;
-  --on-surface-variant: #C5C5D4;
-  --outline: #8E909D;
-  --outline-variant: #444652;
-  --success: #4ADE80;
-  --success-container: #14532D;
-  --warning: #FBBF24;
-  --warning-container: #451A03;
-  --danger: #F2B8B5;
-  --danger-container: #601410;
-  --toast-bg: #E3E1EA;
-  --toast-fg: #1A1B21;
+  --on-primary-container: #E6E8EC;    /* 7.7:1 */
+
+  --evidence: #5C4300;
+  --on-evidence: #FFDFA0;             /* 7.2:1 */
+  --evidence-border: #B8862B;         /* 5.0:1 on container */
+
+  --surface: #121417;
+  --surface-low: #181B20;
+  --surface-container: #1D2026;
+  --surface-sunken: #252932;
+
+  --text: #E6E8EC;                    /* 15.0:1 */
+  --text-muted: #B4BAC5;              /* 8.4:1 on container */
+
+  --hairline: #343A44;
+  --input-border: #6E7685;            /* 3.6:1 on container */
+  --outline: #6E7685;
+
+  --success: #4ADE80;  --success-container: #14532D;   /* 5.2:1 */
+  --warning: #FBBF24;  --warning-container: #451A03;   /* 9.0:1 */
+  --danger:  #F2B8B5;  --danger-container:  #601410;   /* 7.7:1 */
+
+  --toast-bg: #E6E8EC;
+  --toast-text: #171B26;
   --toast-action: #223F99;
-  --gold-bar: #FFDFA0;
+
+  --scrim: rgb(0 0 0 / 0.6);
 }
 
-/* Touch targets: 44px below 768px (WCAG 2.5.8, critique C10) */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-state: 0ms; --dur-pane: 0ms; }
+}
+
+/* Touch targets: 44px below 768px (WCAG 2.5.8) */
 @media (max-width: 767.98px), (pointer: coarse) {
-  :root { --hit-min: 44px; }
+  :root { --hit-min: var(--hit-min-touch); }
 }
 
-/* Typography roles (brief §2.1) */
+html, body { font-family: var(--font-sans); color: var(--text); background-color: var(--surface); }
+
 h1, h2, h3, .font-head {
-  font-family: var(--font-head);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-family: var(--font-headline);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-headline);
 }
 
+/* Mono only for what a user can verify or copy: codes, page refs, staff IDs, RM amounts */
 code, kbd, .mono, .doc-code, .page-ref, .staff-id, .rm-amount {
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
 }
 
-/* Global visible focus ring on every control (critique C11) */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-color: var(--input-border);
+}
+
 :where(a, button, input, select, textarea, summary, [tabindex], [role="button"], [role="tab"], [role="menuitem"]):focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
