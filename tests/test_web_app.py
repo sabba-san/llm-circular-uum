@@ -592,6 +592,13 @@ def test_shared_undo_toast_and_copy_with_undo_assets():
     assert "DEFAULT_MS = 6000" in src and "UNDONE_MS = 2500" in src
     assert "isTextField(document.activeElement)" in src  # Ctrl/Cmd+Z ignored inside text fields
 
+    # The turn request module is a classic same-origin script (CSP script-src 'self') loaded before app.js.
+    assert html.index('src="/static/toast.js"') < html.index('src="/static/turn-request.js"') < html.index('src="/static/app.js"')
+    turn_js = client.get("/static/turn-request.js")
+    assert turn_js.status_code == 200
+    assert "root.UUMTurnRequest = { startTurn, isCommittable" in turn_js.text
+    assert "import " not in turn_js.text and "eval(" not in turn_js.text
+
     i18n_js = client.get("/static/i18n.js")
     assert i18n_js.status_code == 200
     assert '"copy.answer": "Answer copied with citations"' in i18n_js.text

@@ -321,6 +321,7 @@
     formChecklists: safeReadObjectStorage("uum_form_checklists", {}),
     activeCardIndex: null,
     isSubmitting: false,
+    pendingTurn: null,
     lastQuery: "",
     autoPredictItems: [],
     autoPredictIdx: -1,
@@ -5186,21 +5187,26 @@
     recordPendingTurnInThread(queryText, targetScope);
     const requestStartedAt = performance.now();
 
-    fetch("/api/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const turnRequest = window.UUMTurnRequest;
+    const turn = turnRequest.startTurn(
+      {
         query: queryText,
         scope: targetScope,
-        filter_active: state.filterActive,
-        previous_query: state.lastQuery || "",
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return res.json();
-      })
-      .then((data) => {
+        filterActive: state.filterActive,
+        previousQuery: state.lastQuery || "",
+        threadId: state.activeThreadId,
+      },
+      { fetchImpl: window.fetch.bind(window) },
+    );
+    state.pendingTurn = turn;
+
+    turn.promise.then((result) => {
+      // A turn the user cancelled (New Question, another thread) must never touch state.
+      if (state.pendingTurn !== turn) return;
+      state.pendingTurn = null;
+
+      if (turnRequest.isCommittable(turn, result, state.activeThreadId)) {
+        const data = result.data;
         const elapsedMs = performance.now() - requestStartedAt;
         const minThinkMs = 550;
         const waitMs = elapsedMs < minThinkMs ? Math.round(minThinkMs - elapsedMs) : 0;
@@ -5223,30 +5229,58 @@
         } else {
           finishRender();
         }
-      })
-      .catch(() => {
-        state.isSubmitting = false;
-        dom.btnSubmitQuery.disabled = false;
-        assistantTurn.innerHTML = `
-          <div class="turn-assistant-meta">
-            <span class="assistant-identity">${ICONS.warning}<span>Connection Error</span></span>
-          </div>
-          <div class="llm-prose">
-            <p>Unable to reach the UUM document service right now. Please try again in a moment.</p>
-          </div>
-          <div class="recovery-actions">
-            <button type="button" class="btn-recovery btn-retry-query">Retry Question</button>
-          </div>
-        `;
-        const retryBtn = assistantTurn.querySelector(".btn-retry-query");
-        if (retryBtn) {
-          retryBtn.addEventListener("click", () => {
-            userTurn.remove();
-            assistantTurn.remove();
-            triggerSearch(queryText, targetScope, { persistScope });
-          });
-        }
-      });
+        return;
+      }
+
+      state.isSubmitting = false;
+      dom.btnSubmitQuery.disabled = false;
+      if (result.status === "ok" || result.status === "cancelled") return;
+      assistantTurn.innerHTML = `
+        <div class="turn-assistant-meta">
+          <span class="assistant-identity">${ICONS.warning}<span>Connection Error</span></span>
+        </div>
+        <div class="llm-prose">
+          <p>Unable to reach the UUM document service right now. Please try again in a moment.</p>
+        </div>
+        <div class="recovery-actions">
+          <button type="button" class="btn-recovery btn-retry-query">Retry Question</button>
+        </div>
+      `;
+      const retryBtn = assistantTurn.querySelector(".btn-retry-query");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          userTurn.remove();
+          assistantTurn.remove();
+          triggerSearch(queryText, targetScope, { persistScope });
+        });
+      }
+    });
+  }
+
+  function cancelPendingTurn() {
+    if (!state.pendingTurn) return;
+    state.pendingTurn.cancel();
+    state.pendingTurn = null;
+    state.isSubmitting = false;
+    dom.btnSubmitQuery.disabled = false;
+  }
+
+  function startNewConversation() {
+    cancelPendingTurn();
+    state.activeThreadId = null;
+    state.activeThreadTitle = "UUM Guide & Forms";
+    state.lastQuery = "";
+    state.activeScope = "All";
+    dom.turnsContainer.replaceChildren();
+    if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
+    if (dom.queryInput) dom.queryInput.value = "";
+    resetViewerPlaceholder();
+    renderReferenceCards([]);
+    switchRightTab("refs");
+    if (dom.rightPane) dom.rightPane.classList.add("collapsed");
+    syncScopeControls();
+    renderThreadHistory();
+    switchView("search");
   }
 
   function renderLinkedFormsChips(forms, isMs) {
@@ -5866,6 +5900,7 @@
     if (!th || !Array.isArray(th.turns) || th.turns.length === 0) return;
     hideAutoPredict();
     closeMobileSidebar();
+    cancelPendingTurn();
 
     state.activeThreadId = th.id;
     state.activeThreadTitle = th.title || th.turns[0].query.slice(0, 50);
@@ -5929,6 +5964,7 @@
     if (idx < 0) return;
     state.threads.splice(idx, 1);
     if (state.activeThreadId === threadId) {
+      cancelPendingTurn();
       state.activeThreadId = null;
       state.activeThreadTitle = "UUM Guide & Forms";
       state.lastQuery = "";
@@ -6174,22 +6210,7 @@
     }
 
     if (dom.btnNewThread) {
-      dom.btnNewThread.addEventListener("click", () => {
-        state.activeThreadId = null;
-        state.activeThreadTitle = "UUM Guide & Forms";
-        state.lastQuery = "";
-        state.activeScope = "All";
-        dom.turnsContainer.replaceChildren();
-        if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
-        if (dom.queryInput) dom.queryInput.value = "";
-        resetViewerPlaceholder();
-        renderReferenceCards([]);
-        switchRightTab("refs");
-        if (dom.rightPane) dom.rightPane.classList.add("collapsed");
-        syncScopeControls();
-        renderThreadHistory();
-        switchView("search");
-      });
+      dom.btnNewThread.addEventListener("click", startNewConversation);
     }
 
     if (dom.btnClearThreads) {
@@ -6203,6 +6224,7 @@
         const activeBefore = state.threads.find((t) => t.id === state.activeThreadId) || null;
         state.threads = pinnedOnly;
         if (state.activeThreadId && !state.threads.some((t) => t.id === state.activeThreadId)) {
+          cancelPendingTurn();
           state.activeThreadId = null;
           state.activeThreadTitle = "UUM Guide & Forms";
           state.lastQuery = "";
