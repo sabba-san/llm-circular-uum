@@ -4,6 +4,7 @@ from unittest.mock import MagicMock
 import requests
 from src.ai_provider import (
     AIProvider,
+    OFFLINE_PROVIDER_NAME,
     _rank_gemini_models,
     _rank_groq_models,
     extract_cited_source_indices,
@@ -451,3 +452,37 @@ def test_forced_reembed_refuses_to_start_when_embeddings_are_down(monkeypatch):
     import pytest
     with pytest.raises(RuntimeError, match="bge-m3"):
         provider.require_working_embeddings()
+
+
+def test_ollama_answers_locally_and_never_falls_back_to_cloud(monkeypatch):
+    """With AI_PRIMARY_PROVIDER=ollama, document text must not reach Gemini/Groq, even on failure."""
+    monkeypatch.setenv("AI_PRIMARY_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_CHAT_MODEL", "llama3.1")
+    monkeypatch.setenv("OLLAMA_URL", "http://ollama.test:11434")
+    monkeypatch.setenv("GEMINI_API_KEY", "gem_test")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
+    provider = AIProvider()
+    chunk = [{"circular_ref_no": "PB 10/2026", "chunk_text": "500 km pertama RM1.00/km.", "page_number": 19}]
+    calls = []
+
+    def fake_post(url, json=None, timeout=None, **kw):
+        calls.append(url)
+        res = MagicMock(status_code=200)
+        res.json.return_value = {"message": {"content": "**Key Takeaway:** RM1.00 per km for the first 500 km [Source 1]."}}
+        return res
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    answer, label = provider.generate_chat_response("What is the mileage rate?", chunk)
+    assert label == "Ollama (llama3.1)"
+    assert "[Source 1]" in answer
+    assert calls == ["http://ollama.test:11434/api/chat"]
+
+    def down(url, **kw):
+        calls.append(url)
+        raise requests.ConnectionError("ollama down")
+
+    calls.clear()
+    monkeypatch.setattr(requests, "post", down)
+    _answer, label = provider.generate_chat_response("What is the mileage rate?", chunk)
+    assert label == OFFLINE_PROVIDER_NAME
+    assert all("ollama.test" in url for url in calls)

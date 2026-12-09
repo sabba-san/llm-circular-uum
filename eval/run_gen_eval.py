@@ -94,6 +94,9 @@ def parse_provider_info(provider_raw: str) -> tuple[str, str, bool]:
         m = re.search(r"\(([^)]+)\)", raw)
         model = m.group(1) if m else "groq-chat"
         return "groq", model, True
+    if "ollama" in low:
+        m = re.search(r"\(([^)]+)\)", raw)
+        return "ollama", (m.group(1) if m else "ollama"), False
     if "openrouter" in low:
         m = re.search(r"\(([^)]+)\)", raw)
         model = m.group(1) if m else "openrouter"

@@ -391,6 +391,9 @@ class AIProvider:
         self.embedding_provider = os.environ.get("EMBEDDING_PROVIDER", "gemini").strip().lower()
         self.ollama_url = os.environ.get("OLLAMA_URL", "http://localhost:11434").strip().rstrip("/")
         self.ollama_embed_model = os.environ.get("OLLAMA_EMBED_MODEL", "nomic-embed-text").strip()
+        self.ollama_chat_model = os.environ.get("OLLAMA_CHAT_MODEL", "llama3.1").strip()
+        self.ollama_num_ctx = int(os.environ.get("OLLAMA_NUM_CTX", "8192"))
+        self.ollama_timeout = float(os.environ.get("OLLAMA_TIMEOUT", "120"))
 
     def _live_embeddings(self) -> bool:
         return self.embedding_provider == "ollama" or bool(self.gemini_key)
@@ -723,6 +726,13 @@ class AIProvider:
         )
         full_prompt = f"{sys_instruction}\n\n{user_prompt}"
 
+        # Internal mode: answer locally; on failure use the offline engine, never a cloud API.
+        if self.primary_provider == "ollama":
+            res_text = self._call_ollama(sys_instruction, user_prompt)
+            if res_text:
+                return res_text, f"Ollama ({self.ollama_chat_model})"
+            return self._extractive_fallback(user_query, retrieved_chunks)
+
         # Explicit Groq-first mode via AI_PRIMARY_PROVIDER=groq
         if self.primary_provider == "groq" and self.groq_key:
             res_text, model_used = self._call_groq(sys_instruction, user_prompt)
@@ -865,6 +875,32 @@ class AIProvider:
             except Exception as e:
                 logger.warning(f"Groq call to {model} failed: {e}")
         return None, ""
+
+    def _call_ollama(self, system_prompt, user_content):
+        """Answer with the local Ollama chat model. Returns None on failure."""
+        payload: dict[str, Any] = {
+            "model": self.ollama_chat_model,
+            "stream": False,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_content},
+            ],
+            # The default context window would silently truncate the ~5k-token prompt.
+            "options": {"num_ctx": self.ollama_num_ctx, "temperature": 0.2},
+        }
+        try:
+            res = requests.post(f"{self.ollama_url}/api/chat", json=payload, timeout=self.ollama_timeout)
+            if res.status_code == 200:
+                content = (res.json().get("message") or {}).get("content") or ""
+                cleaned = normalize_citation_tags(_strip_reasoning_tags(content))
+                if len(cleaned) >= 40:
+                    return cleaned
+                logger.warning(f"Ollama ({self.ollama_chat_model}) returned empty/short output.")
+            else:
+                logger.warning(f"Ollama chat returned status {res.status_code}: {res.text[:120]}")
+        except requests.RequestException as e:
+            logger.warning(f"Ollama chat failed: {e}")
+        return None
 
     def _call_openrouter(self, system_prompt, user_content):
         try:
