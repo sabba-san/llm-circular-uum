@@ -168,6 +168,97 @@
     };
   }
 
+  const ANSWER_STATUSES = ["answered", "abstained", "clarify", "offline", "system"];
+
+  function compactCitation(c) {
+    if (!isPlainRecord(c) || !Number.isInteger(c.n) || !Number.isInteger(c.source_index)) return null;
+    return { n: c.n, source_index: c.source_index, page: Number.isInteger(c.page) ? c.page : null };
+  }
+
+  // The structured answer fields from /api/ask; {} for turns saved before they existed.
+  function compactAnswerContract(resp) {
+    if (!isPlainRecord(resp) || !ANSWER_STATUSES.includes(resp.status)) return {};
+    const citations = [];
+    for (const c of Array.isArray(resp.citations) ? resp.citations : []) {
+      const clean = compactCitation(c);
+      if (clean) citations.push(clean);
+    }
+    return {
+      status: resp.status,
+      citations,
+      cited_count: Number.isInteger(resp.cited_count) ? resp.cited_count : 0,
+      checked_count: Number.isInteger(resp.checked_count) ? resp.checked_count : 0,
+      degraded: Boolean(resp.degraded),
+    };
+  }
+
+  // What the UI needs to know about an answer: which sources it actually cites.
+  function summarizeAnswer(data) {
+    const sources = Array.isArray(data.sources) ? data.sources : [];
+    if (data.status === "system" || data.is_system_info || data.provider === "System Guide") {
+      return { status: "system", citedIndexes: [], citedCount: 0, checkedCount: 0, degraded: false };
+    }
+    if (!ANSWER_STATUSES.includes(data.status)) {
+      // Turns saved before the answer contract: every returned source was presented as cited.
+      const all = sources.map((_src, idx) => idx);
+      return {
+        status: sources.length > 0 ? "answered" : "abstained",
+        citedIndexes: all,
+        citedCount: all.length,
+        checkedCount: sources.length,
+        degraded: false,
+      };
+    }
+    const citedIndexes = [];
+    for (const c of Array.isArray(data.citations) ? data.citations : []) {
+      if (c && sources[c.source_index] && !citedIndexes.includes(c.source_index)) citedIndexes.push(c.source_index);
+    }
+    return {
+      status: data.status,
+      citedIndexes,
+      citedCount: citedIndexes.length,
+      checkedCount: Number.isInteger(data.checked_count) ? data.checked_count : sources.length,
+      degraded: Boolean(data.degraded),
+    };
+  }
+
+  function answerSourcesLabel(summary, isMs) {
+    const checked = summary.checkedCount;
+    if (summary.status === "abstained") {
+      return isMs ? `${checked} disemak · tiada yang berkaitan` : `${checked} checked · none cover this`;
+    }
+    if (summary.status === "clarify" || summary.citedCount === 0) {
+      return isMs ? `${checked} dokumen rasmi disemak` : `${checked} official documents checked`;
+    }
+    return isMs
+      ? `${summary.citedCount} dipetik · ${checked} disemak`
+      : `${summary.citedCount} cited · ${checked} checked`;
+  }
+
+  function describeTurnError(result, isMs) {
+    if (result.status === "timeout") {
+      return {
+        title: isMs ? "Jawapan Mengambil Masa Terlalu Lama" : "Answer Timed Out",
+        message: isMs
+          ? "Jawapan mengambil masa terlalu lama. Sila cuba lagi sebentar."
+          : "The answer is taking too long. Please try again in a moment.",
+      };
+    }
+    if (result.status === "http_error") {
+      const detail = result.error || (isMs ? `Ralat pelayan (${result.httpStatus}).` : `Server error (${result.httpStatus}).`);
+      return {
+        title: isMs ? "Ralat Perkhidmatan Dokumen" : "Document Service Error",
+        message: isMs ? `${detail} Sila cuba lagi.` : `${detail} Please try again.`,
+      };
+    }
+    return {
+      title: isMs ? "Ralat Sambungan" : "Connection Error",
+      message: isMs
+        ? "Tidak dapat menghubungi perkhidmatan dokumen UUM sekarang. Sila cuba lagi sebentar."
+        : "Unable to reach the UUM document service right now. Please try again in a moment.",
+    };
+  }
+
   function normalizeStoredThreads(rawList) {
     const normalized = [];
     for (const entry of rawList) {
@@ -192,6 +283,7 @@
                 ? resp.follow_up_questions.slice(0, 3)
                 : [],
               scope: String(resp.scope || t.scope || "All"),
+              ...compactAnswerContract(resp),
             },
           };
         });
@@ -314,6 +406,7 @@
     catalogStats: {},
     catalogVisibleLimit: CATALOG_PAGE_SIZE,
     currentSources: [],
+    currentCitedIndexes: null,
     currentDocInViewer: null,
     currentFormDoc: null,
     currentFormSchema: null,
@@ -1466,12 +1559,19 @@
   }
 
   // ==================== Sources Panel Controller ====================
-  function renderReferenceCards(sources) {
+  // citedIndexes: indexes of sources the answer actually cites; null shows every source as cited.
+  function renderReferenceCards(sources, citedIndexes = null) {
     state.currentSources = sources || [];
-    const count = state.currentSources.length;
-    if (dom.refsCountPill) dom.refsCountPill.textContent = count;
-    if (dom.headerRefsCount) dom.headerRefsCount.textContent = count;
-    if (dom.rightMetaLabel) dom.rightMetaLabel.textContent = `${count} Sources Cited`;
+    state.currentCitedIndexes = citedIndexes;
+    const checkedCount = state.currentSources.length;
+    const citedCount = citedIndexes ? citedIndexes.length : checkedCount;
+    if (dom.refsCountPill) dom.refsCountPill.textContent = citedCount;
+    if (dom.headerRefsCount) dom.headerRefsCount.textContent = citedCount;
+    if (dom.rightMetaLabel) {
+      dom.rightMetaLabel.textContent = citedIndexes
+        ? `${citedCount} cited · ${checkedCount} checked`
+        : `${checkedCount} Sources Cited`;
+    }
     syncHeaderUI();
 
     if (!dom.refsCardsList) return;
@@ -1483,61 +1583,82 @@
     }
     if (dom.refsEmptyState) dom.refsEmptyState.classList.add("hidden");
 
+    const alsoChecked = [];
     sources.forEach((src, idx) => {
-      const card = document.createElement("article");
-      card.className = "ref-card";
-      card.id = `refCard_${idx}`;
-
-      const itemKey = src.chunk_id || src.doc_id;
-      const isSaved = state.savedItems.some((s) => (s.chunk_id || s.doc_id) === itemKey);
-      const fmtClass = (src.file_format || "PDF").toLowerCase();
-
-      card.innerHTML = `
-        <div class="ref-card-header">
-          <div class="ref-badge-num">${idx + 1}</div>
-          <div class="ref-title-box">
-            <h4 class="ref-title">${escapeHtml(src.title || src.circular_ref_no)}</h4>
-            <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || "Official Clause")}</div>
-          </div>
-          <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${isSaved ? "Remove Bookmark" : "Save"}">
-            ${isSaved ? ICONS.starFilled : ICONS.starOutline}
-          </button>
-        </div>
-
-        <div class="ref-quote-box">
-          "${escapeHtml(src.chunk_text ? src.chunk_text.slice(0, 240) : "")}..."
-        </div>
-
-        <div class="ref-card-footer">
-          <div class="ref-footer-left">
-            <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(src.file_format || "PDF")}</span>
-            <span class="ref-pill-tag">Page ${escapeHtml(String(src.page_number || 1))}</span>
-            ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">Form Attached</span>` : ""}
-          </div>
-          <button type="button" class="btn-inspect-doc" data-idx="${idx}">
-            <span>Inspect &rarr;</span>
-          </button>
-        </div>
-      `;
-
-      card.querySelector(".ref-save-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleSaveItem(src);
-        renderReferenceCards(state.currentSources);
-      });
-
-      card.querySelector(".btn-inspect-doc").addEventListener("click", () => {
-        openDocumentInInspector(src, idx, true);
-      });
-
-      dom.refsCardsList.appendChild(card);
+      const card = buildReferenceCard(src, idx);
+      if (citedIndexes && !citedIndexes.includes(idx)) {
+        alsoChecked.push(card);
+      } else {
+        dom.refsCardsList.appendChild(card);
+      }
     });
+
+    if (alsoChecked.length > 0) {
+      const details = document.createElement("details");
+      details.className = "refs-also-checked";
+      const summary = document.createElement("summary");
+      summary.textContent = `Also checked, not cited (${alsoChecked.length})`;
+      details.appendChild(summary);
+      for (const card of alsoChecked) details.appendChild(card);
+      dom.refsCardsList.appendChild(details);
+    }
+  }
+
+  function buildReferenceCard(src, idx) {
+    const card = document.createElement("article");
+    card.className = "ref-card";
+    card.id = `refCard_${idx}`;
+
+    const itemKey = src.chunk_id || src.doc_id;
+    const isSaved = state.savedItems.some((s) => (s.chunk_id || s.doc_id) === itemKey);
+    const fmtClass = (src.file_format || "PDF").toLowerCase();
+
+    card.innerHTML = `
+      <div class="ref-card-header">
+        <div class="ref-badge-num">${idx + 1}</div>
+        <div class="ref-title-box">
+          <h4 class="ref-title">${escapeHtml(src.title || src.circular_ref_no)}</h4>
+          <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || "Official Clause")}</div>
+        </div>
+        <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${isSaved ? "Remove Bookmark" : "Save"}">
+          ${isSaved ? ICONS.starFilled : ICONS.starOutline}
+        </button>
+      </div>
+
+      <div class="ref-quote-box">
+        "${escapeHtml(src.chunk_text ? src.chunk_text.slice(0, 240) : "")}..."
+      </div>
+
+      <div class="ref-card-footer">
+        <div class="ref-footer-left">
+          <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(src.file_format || "PDF")}</span>
+          <span class="ref-pill-tag">Page ${escapeHtml(String(src.page_number || 1))}</span>
+          ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">Form Attached</span>` : ""}
+        </div>
+        <button type="button" class="btn-inspect-doc" data-idx="${idx}">
+          <span>Inspect &rarr;</span>
+        </button>
+      </div>
+    `;
+
+    card.querySelector(".ref-save-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSaveItem(src);
+      renderReferenceCards(state.currentSources, state.currentCitedIndexes);
+    });
+
+    card.querySelector(".btn-inspect-doc").addEventListener("click", () => {
+      openDocumentInInspector(src, idx, true);
+    });
+    return card;
   }
 
   function highlightReferenceCard(srcIdx) {
     document.querySelectorAll(".ref-card").forEach((c) => c.classList.remove("active-target"));
     const targetCard = document.getElementById(`refCard_${srcIdx}`);
     if (targetCard) {
+      const collapsedGroup = targetCard.closest("details");
+      if (collapsedGroup) collapsedGroup.open = true;
       targetCard.classList.add("active-target");
       targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -5235,15 +5356,17 @@
       state.isSubmitting = false;
       dom.btnSubmitQuery.disabled = false;
       if (result.status === "ok" || result.status === "cancelled") return;
+      const isMs = isMalayText(queryText);
+      const failure = describeTurnError(result, isMs);
       assistantTurn.innerHTML = `
         <div class="turn-assistant-meta">
-          <span class="assistant-identity">${ICONS.warning}<span>Connection Error</span></span>
+          <span class="assistant-identity">${ICONS.warning}<span>${escapeHtml(failure.title)}</span></span>
         </div>
         <div class="llm-prose">
-          <p>Unable to reach the UUM document service right now. Please try again in a moment.</p>
+          <p>${escapeHtml(failure.message)}</p>
         </div>
         <div class="recovery-actions">
-          <button type="button" class="btn-recovery btn-retry-query">Retry Question</button>
+          <button type="button" class="btn-recovery btn-retry-query">${isMs ? "Cuba Semula" : "Retry Question"}</button>
         </div>
       `;
       const retryBtn = assistantTurn.querySelector(".btn-retry-query");
@@ -5628,15 +5751,17 @@
     const lang = isMs ? "ms" : "en";
     const answerHtml = renderLLMUUMMarkdown(data.answer, sources, lang);
     const formsHtml = renderLinkedFormsChips(linkedForms, isMs);
+    const summary = summarizeAnswer(data);
     const recoveryHtml =
-      sources.length === 0 && !data.is_system_info && data.provider !== "System Guide"
-        ? renderZeroResultRecovery(targetScope, queryText, isMs)
-        : "";
+      summary.status === "abstained" ? renderZeroResultRecovery(targetScope, queryText, isMs) : "";
     const followUpsHtml = renderFollowUpQuestions(data.follow_up_questions, isMs);
 
-    const checkedLabel = isMs
-      ? `${sources.length} dokumen rasmi disemak`
-      : `${sources.length} official documents checked`;
+    const checkedLabel = answerSourcesLabel(summary, isMs);
+    const degradedBadgeHtml = summary.degraded
+      ? `<span class="assistant-engine-badge is-degraded">${escapeHtml(
+          isMs ? "Mod terhad: petikan sahaja" : "Limited mode: excerpts only"
+        )}</span>`
+      : "";
     const scopeLabel = targetScope === "All" ? "All UUM" : targetScope;
     const docsFilterLabel = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
 
@@ -5661,7 +5786,7 @@
               <svg class="icon-svg-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
               <span>${escapeHtml(scopeLabel)} &bull; ${escapeHtml(docsFilterLabel)}</span>
             </div>
-            <span class="rag-step-count">${sources.length} sources</span>
+            <span class="rag-step-count">${summary.checkedCount} ${isMs ? "disemak" : "checked"}</span>
           </div>
         </div>
       </details>
@@ -5672,6 +5797,7 @@
       <div class="turn-assistant-meta">
         <span class="assistant-identity">${ICONS.academic}<span>UUM Guide</span></span>
         ${sources.length > 0 ? `<span class="assistant-engine-badge">${escapeHtml(checkedLabel)}</span>` : ""}
+        ${degradedBadgeHtml}
       </div>
       ${traceHtml}
       ${answerHtml}
@@ -5704,7 +5830,7 @@
         const idx = parseInt(pill.dataset.srcIdx, 10);
         const page = parseInt(pill.dataset.page, 10) || 1;
         if (sources[idx]) {
-          renderReferenceCards(sources);
+          renderReferenceCards(sources, summary.citedIndexes);
           openDocumentInInspector({ ...sources[idx], page_number: page }, idx, true, true);
         }
       });
@@ -5756,10 +5882,15 @@
     });
 
     if (opts.updateSourcesPanel !== false) {
-      renderReferenceCards(sources);
-      if (sources.length > 0) {
+      renderReferenceCards(sources, summary.citedIndexes);
+      // Only preview a document the answer actually relies on; never for "not covered" or clarifying turns.
+      if (summary.citedIndexes.length > 0) {
+        const firstCited = summary.citedIndexes[0];
         const shouldAutoOpen = Boolean(opts.autoOpenDesktop) && isDesktopViewport();
-        openDocumentInInspector(sources[0], 0, false, shouldAutoOpen);
+        openDocumentInInspector(sources[firstCited], firstCited, false, shouldAutoOpen);
+        switchRightTab("refs");
+      } else if (sources.length > 0) {
+        resetViewerPlaceholder();
         switchRightTab("refs");
       }
     }
@@ -5852,6 +5983,7 @@
         linked_forms: compactList(resData.linked_forms, compactForm),
         follow_up_questions: Array.isArray(resData.follow_up_questions) ? resData.follow_up_questions.slice(0, 3) : [],
         scope: resData.scope || scope || "All",
+        ...compactAnswerContract(resData),
       },
     };
 

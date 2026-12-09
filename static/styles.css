@@ -1631,6 +1631,12 @@ html[data-theme="dark"] .rag-step-badge {
   border-radius: var(--radius-full);
 }
 
+/* Offline extractive answers: tell users why the answer looks different */
+.assistant-engine-badge.is-degraded {
+  color: var(--warning);
+  background-color: var(--warning-container);
+}
+
 /* LLM UUM Prose Content Typography */
 .llm-prose,
 .consensus-prose {
@@ -2726,6 +2732,29 @@ html[data-theme="dark"] .right-tab.active .tab-pill {
   flex-direction: column;
   gap: 10px;
   padding: 12px;
+}
+
+/* Sources the answer checked but did not cite, collapsed under the cited ones */
+.refs-also-checked {
+  margin-top: 8px;
+}
+
+.refs-also-checked > summary {
+  cursor: pointer;
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.refs-also-checked > summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.refs-also-checked .ref-card {
+  opacity: 0.85;
 }
 
 .ref-card {
