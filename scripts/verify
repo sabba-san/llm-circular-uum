@@ -114,6 +114,21 @@ def step_pytest():
     return proc.returncode == 0, summary, out
 
 
+def step_js_tests():
+    node = find_node()
+    if not node:
+        return False, "node not installed", "Install Node.js to run tests/js"
+    proc = subprocess.run(
+        [node, "--test", "tests/js/*.test.mjs"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    out = (proc.stdout + "\n" + proc.stderr).strip()
+    counts = [line.strip("ℹ ").strip() for line in out.splitlines() if line.startswith(("ℹ pass", "ℹ fail"))]
+    return proc.returncode == 0, ", ".join(counts), out
+
+
 def step_smoke():
     try:
         import logging
@@ -294,6 +309,7 @@ def main():
         ("types", step_types),
         ("boundaries", step_boundaries),
         ("pytest", step_pytest),
+        ("js-tests", step_js_tests),
         ("smoke", step_smoke),
     ]
     if args.eval:

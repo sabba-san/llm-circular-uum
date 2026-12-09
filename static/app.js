@@ -1556,6 +1556,16 @@
       dom.rightPane.classList.remove("collapsed");
     }
 
+    renderViewerHeader(docMeta);
+    syncHeaderUI();
+
+    if (switchTab) {
+      switchRightTab("viewer");
+    }
+  }
+
+  function renderViewerHeader(docMeta) {
+    const docId = docMeta.doc_id || docMeta.circular_id;
     const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
     const fmt = (docMeta.file_format || "PDF").toUpperCase();
     const page = docMeta.page_number || 1;
@@ -1567,12 +1577,6 @@
     if (dom.mobileInspectorCode) {
       const codeRef = docMeta.code || docMeta.circular_ref_no || docId || "Document";
       dom.mobileInspectorCode.textContent = `${codeRef} · p.${page}`;
-    }
-
-    syncHeaderUI();
-
-    if (switchTab) {
-      switchRightTab("viewer");
     }
   }
 
@@ -1586,14 +1590,7 @@
     const page = docMeta.page_number || 1;
     const isInlineViewable = fmt === "PDF" || fmt === "PNG" || fmt === "JPG" || fmt === "JPEG";
 
-    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = title;
-    if (dom.viewerDocSub) {
-      dom.viewerDocSub.textContent = `${docMeta.department || docMeta.college || "UUM"} • Format: ${fmt} • Page ${page}`;
-    }
-    if (dom.mobileInspectorCode) {
-      const codeRef = docMeta.code || docMeta.circular_ref_no || docId || "Document";
-      dom.mobileInspectorCode.textContent = `${codeRef} · p.${page}`;
-    }
+    renderViewerHeader(docMeta);
     if (dom.viewerActions) dom.viewerActions.replaceChildren();
 
     // 0. 1-Click Widen / Restore Document Panel button (desktop only)
