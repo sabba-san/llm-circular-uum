@@ -122,29 +122,26 @@
         <div class="thread-scroll-area is-welcome" id="threadScrollArea">
           <!-- Hero Welcome State -->
           <div class="welcome-hero" id="welcomeHero">
-            <div class="welcome-hero-head">
-              <div class="hero-badge">Universiti Utara Malaysia &middot; Official Procedural Index</div>
-              <h2 class="hero-heading">Find UUM procedures, circulars, and official forms</h2>
-              <p class="hero-subtext">
-                Ask in English or Bahasa Melayu for cited step-by-step procedures, exact page references, and fillable official forms across <span id="heroDocCount">{{TOTAL_DOCS}}</span> UUM documents.
-              </p>
-              <div class="hero-quick-strip" aria-label="Quick workspace links">
-                <button type="button" class="hero-quick-chip" id="btnQuickCatalog">
-                  <span>Browse <strong id="quickJumpDocCount">{{TOTAL_DOCS}}</strong> Documents</span>
+            <div class="guest-banner hidden" id="guestBanner" role="region" aria-label="Guest mode" data-i18n-attr="aria-label:guest.region">
+              <p class="guest-banner-text" data-i18n="guest.banner">Browsing as guest. Chats, drafts and bookmarks stay on this device only. Sign in to sync them.</p>
+              <div class="guest-banner-actions">
+                <a href="/register" class="account-btn" data-i18n="account.register">Create account</a>
+                <a href="/login" class="account-btn account-btn-primary" data-i18n="account.signIn">Sign in</a>
+                <button type="button" class="btn-guest-dismiss" id="btnGuestBannerDismiss" aria-label="Dismiss" data-i18n-attr="aria-label:guest.dismiss">
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
-                <button type="button" class="hero-quick-chip" id="btnQuickGrantForm">
-                  <span>Form Studio</span>
-                  <span class="welcome-quick-code">FORM-RMC-073</span>
-                </button>
-                <a href="/welcome" class="hero-quick-chip">
-                  <span>Workspace Overview</span>
-                </a>
               </div>
             </div>
-            <div class="welcome-starters-section">
-              <div class="welcome-starters-label">Common UUM procedures</div>
-              <div class="hero-starters-stack" id="heroStartersGrid"></div>
+            <div class="welcome-hero-head">
+              <div class="hero-badge" data-i18n="welcome.tag">Universiti Utara Malaysia</div>
+              <h2 class="hero-heading" data-i18n="welcome.heading">Find UUM procedures, circulars, and official forms</h2>
+              <p class="hero-subtext">
+                <span data-i18n="welcome.subPre">Ask in English or Bahasa Melayu for cited answers and fillable .docx forms across</span>
+                <span id="heroDocCount">{{TOTAL_DOCS}}</span>
+                <span data-i18n="welcome.subPost">official documents.</span>
+              </p>
             </div>
+            <div class="hero-starters-stack" id="heroStartersGrid" role="list" aria-label="Starter questions" data-i18n-attr="aria-label:welcome.starters"></div>
           </div>
 
           <!-- Conversation Turns Container -->
@@ -154,13 +151,17 @@
         <!-- Floating Bottom Composer Dock -->
         <div class="prompt-dock">
           <form class="prompt-box" id="searchForm">
-            <div class="autopredict-menu hidden" id="autoPredictMenu" role="listbox" aria-label="Suggested queries"></div>
+            <div class="autopredict-menu hidden" id="autoPredictMenu" role="listbox" aria-label="Suggested questions" data-i18n-attr="aria-label:suggest.label"></div>
             <div class="prompt-input-row">
               <label for="queryInput" class="visually-hidden">Search query</label>
               <textarea
                 id="queryInput"
                 class="prompt-textarea"
                 rows="1"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="autoPredictMenu"
+                aria-expanded="false"
                 placeholder="Ask how to apply for a grant, claim travel, register a minor, or find a form... (press / to focus)"
                 aria-label="Search query"
               ></textarea>

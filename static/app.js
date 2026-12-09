@@ -21,11 +21,15 @@
     { id: "CoPED", label: "CoPED & Global ACE (SOC)" },
   ];
 
+  const GUEST_BANNER_KEY = "uum_guest_banner_dismissed";
+  // The first starters fill the welcome screen; the rest become the rail Demo Questions.
+  const WELCOME_STARTER_COUNT = 4;
+
   const STARTERS = [
     {
       role: "Lecturer / Researcher",
       title: "How to Apply for a UUM Research Grant",
-      summary: "FORM-RMC-073 eligibility, RM 35,000 ceiling, and Dean endorsement steps.",
+      summary: "FORM-RMC-073 eligibility, budget and Dean endorsement steps.",
       scope: "RMC",
       query: "How do I apply for a UUM research grant and which official form is required?",
     },
@@ -446,9 +450,8 @@
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
     heroDocCount: document.getElementById("heroDocCount"),
-    quickJumpDocCount: document.getElementById("quickJumpDocCount"),
-    btnQuickCatalog: document.getElementById("btnQuickCatalog"),
-    btnQuickGrantForm: document.getElementById("btnQuickGrantForm"),
+    guestBanner: document.getElementById("guestBanner"),
+    btnGuestBannerDismiss: document.getElementById("btnGuestBannerDismiss"),
     accountBlock: document.getElementById("accountBlock"),
     langButtons: Array.from(document.querySelectorAll("[data-lang-val]")),
     guestSavedNotice: document.getElementById("guestSavedNotice"),
@@ -865,11 +868,20 @@
     return letters.length > 0 ? letters.join("") : "UU";
   }
 
+  function isGuestBannerDismissed() {
+    try {
+      return localStorage.getItem(GUEST_BANNER_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
   function updateGuestNoticesVisibility() {
     const isSignedIn = Boolean(state.authUser);
     for (const el of [dom.guestSavedNotice, dom.guestFormNotice]) {
       if (el) el.classList.toggle("hidden", isSignedIn);
     }
+    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed());
     if (dom.savedHeaderDesc) {
       dom.savedHeaderDesc.textContent = isSignedIn
         ? "Pinned conversations, bookmarked circulars, and form drafts synced to your account."
@@ -955,7 +967,7 @@
   function renderSidebarDemoQuestions() {
     if (!dom.sidebarDemoList) return;
     dom.sidebarDemoList.replaceChildren();
-    for (const bm of STARTERS.slice(0, 4)) {
+    for (const bm of STARTERS.slice(WELCOME_STARTER_COUNT)) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "demo-question-btn";
@@ -1531,10 +1543,11 @@
     if (!dom.heroStartersGrid) return;
     dom.heroStartersGrid.replaceChildren();
 
-    for (const bm of STARTERS) {
+    for (const bm of STARTERS.slice(0, WELCOME_STARTER_COUNT)) {
       const pill = document.createElement("button");
       pill.type = "button";
       pill.className = "stacked-scenario-pill";
+      pill.setAttribute("role", "listitem");
       pill.title = bm.query;
 
       const topRow = document.createElement("div");
@@ -1554,31 +1567,14 @@
       metaRow.appendChild(scopeTag);
       metaRow.appendChild(langTag);
 
-      const arrow = document.createElement("div");
-      arrow.className = "scenario-arrow-circle";
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.appendChild(
-        createIconNode(
-          '<svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>'
-        )
-      );
-
       topRow.appendChild(metaRow);
-      topRow.appendChild(arrow);
 
       const titleSpan = document.createElement("span");
       titleSpan.className = "scenario-title-text";
       titleSpan.textContent = bm.title;
 
-      pill.appendChild(topRow);
       pill.appendChild(titleSpan);
-
-      if (bm.summary) {
-        const sumSpan = document.createElement("span");
-        sumSpan.className = "scenario-summary-text";
-        sumSpan.textContent = bm.summary;
-        pill.appendChild(sumSpan);
-      }
+      pill.appendChild(topRow);
 
       // Starter uses its domain scope for this query without locking future typed queries
       pill.addEventListener("click", () => triggerSearch(bm.query, bm.scope, { persistScope: false }));
@@ -5071,7 +5067,6 @@
         const total = state.catalogStats.total_documents || state.catalogItems.length;
         if (dom.badgeTotalDocs) dom.badgeTotalDocs.textContent = total;
         if (dom.heroDocCount) dom.heroDocCount.textContent = String(total);
-        if (dom.quickJumpDocCount) dom.quickJumpDocCount.textContent = String(total);
         renderKbStatus();
         updateCatalogTypeCounts();
         renderCatalogItems();
@@ -5313,9 +5308,15 @@
     const dotSpan = document.createElement("span");
     dotSpan.className = "spinner-inline";
     engBadge.appendChild(dotSpan);
-    engBadge.appendChild(document.createTextNode(` Checking ${totalDocs} official documents...`));
+    engBadge.appendChild(document.createTextNode(` ${tr("checking.docs", { n: totalDocs })}`));
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn-cancel-turn";
+    cancelBtn.textContent = tr("checking.cancel");
+    cancelBtn.setAttribute("aria-label", tr("checking.cancelLabel"));
     metaRow.appendChild(idSpan);
     metaRow.appendChild(engBadge);
+    metaRow.appendChild(cancelBtn);
 
     const skelWrap = document.createElement("div");
     skelWrap.className = "answer-skeleton-wrap";
@@ -5347,6 +5348,12 @@
       { fetchImpl: window.fetch.bind(window) },
     );
     state.pendingTurn = turn;
+
+    cancelBtn.addEventListener("click", () => {
+      if (state.pendingTurn !== turn) return;
+      cancelPendingTurn();
+      showCancelledTurn(userTurn, assistantTurn, queryText, targetScope, persistScope);
+    });
 
     turn.promise.then((result) => {
       // A turn the user cancelled (New Question, another thread) must never touch state.
@@ -5393,6 +5400,29 @@
         });
       }
     });
+  }
+
+  // The user stopped a pending question: keep it visible with a way to ask again.
+  function showCancelledTurn(userTurn, assistantTurn, queryText, targetScope, persistScope) {
+    assistantTurn.replaceChildren();
+    assistantTurn.classList.add("is-cancelled");
+    const note = document.createElement("p");
+    note.className = "turn-cancelled-note";
+    note.textContent = tr("checking.cancelled");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn-recovery btn-retry-query";
+    retry.textContent = tr("checking.retry");
+    retry.addEventListener("click", () => {
+      userTurn.remove();
+      assistantTurn.remove();
+      triggerSearch(queryText, targetScope, { persistScope });
+    });
+    const actions = document.createElement("div");
+    actions.className = "recovery-actions";
+    actions.appendChild(retry);
+    assistantTurn.append(note, actions);
+    if (dom.queryInput) dom.queryInput.focus();
   }
 
   function cancelPendingTurn() {
@@ -5510,6 +5540,22 @@
       dom.autoPredictMenu.classList.add("hidden");
       dom.autoPredictMenu.replaceChildren();
     }
+    if (dom.queryInput) {
+      dom.queryInput.setAttribute("aria-expanded", "false");
+      dom.queryInput.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  // Bold the part of a suggestion the user already typed, when it starts with it.
+  function appendTypedPrefix(container, text, typed) {
+    const t = (typed || "").trim();
+    if (t && text.toLowerCase().startsWith(t.toLowerCase())) {
+      const strong = document.createElement("strong");
+      strong.textContent = text.slice(0, t.length);
+      container.append(strong, document.createTextNode(text.slice(t.length)));
+    } else {
+      container.textContent = text;
+    }
   }
 
   function inferScopeBadge(item) {
@@ -5526,7 +5572,7 @@
 
   function buildAutoPredictSuggestions(rawInput) {
     const q = (rawInput || "").trim();
-    if (q.length < 2 || q.length > 90) return [];
+    if (q.length < 3 || q.length > 90) return [];
     const qLower = q.toLowerCase();
     const tokens = qLower.split(/\s+/).filter((t) => t.length >= 2);
     if (tokens.length === 0) return [];
@@ -5585,19 +5631,38 @@
     if (!dom.autoPredictMenu) return;
     dom.autoPredictMenu.replaceChildren();
     if (!state.autoPredictItems || state.autoPredictItems.length === 0) {
-      dom.autoPredictMenu.classList.add("hidden");
+      hideAutoPredict();
       return;
     }
 
+    const head = document.createElement("div");
+    head.className = "autopredict-head";
+    head.setAttribute("aria-hidden", "true");
+    const headLabel = document.createElement("span");
+    headLabel.textContent = tr("suggest.head");
+    const headCount = document.createElement("span");
+    const matchCount = state.autoPredictItems.length;
+    headCount.textContent = matchCount === 1 ? tr("suggest.countOne") : tr("suggest.count", { n: matchCount });
+    head.append(headLabel, headCount);
+    dom.autoPredictMenu.appendChild(head);
+
+    const typed = dom.queryInput ? dom.queryInput.value : "";
     state.autoPredictItems.forEach((item, idx) => {
+      const isActive = idx === state.autoPredictIdx;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "autopredict-item" + (idx === state.autoPredictIdx ? " active" : "");
+      btn.tabIndex = -1;
+      btn.id = `autopredict-opt-${idx}`;
+      btn.className = "autopredict-item" + (isActive ? " active" : "");
       btn.setAttribute("role", "option");
-      btn.innerHTML = `
-        <span class="autopredict-query">${escapeHtml(item.query)}</span>
-        <span class="autopredict-scope">${escapeHtml(item.tag || item.scope)}</span>
-      `;
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      const queryEl = document.createElement("span");
+      queryEl.className = "autopredict-query";
+      appendTypedPrefix(queryEl, item.query, typed);
+      const scopeEl = document.createElement("span");
+      scopeEl.className = "autopredict-scope";
+      scopeEl.textContent = item.tag || item.scope;
+      btn.append(queryEl, scopeEl);
       btn.addEventListener("mousedown", (e) => {
         e.preventDefault();
         hideAutoPredict();
@@ -5607,6 +5672,14 @@
     });
 
     dom.autoPredictMenu.classList.remove("hidden");
+    if (dom.queryInput) {
+      dom.queryInput.setAttribute("aria-expanded", "true");
+      if (state.autoPredictIdx >= 0) {
+        dom.queryInput.setAttribute("aria-activedescendant", `autopredict-opt-${state.autoPredictIdx}`);
+      } else {
+        dom.queryInput.removeAttribute("aria-activedescendant");
+      }
+    }
   }
 
   function updateAutoPredict() {
@@ -6246,8 +6319,17 @@
     if (dom.navSearch) dom.navSearch.addEventListener("click", () => switchView("search"));
     if (dom.navCatalog) dom.navCatalog.addEventListener("click", () => switchView("catalog"));
     if (dom.navSaved) dom.navSaved.addEventListener("click", () => switchView("saved"));
-    if (dom.btnQuickCatalog) dom.btnQuickCatalog.addEventListener("click", () => switchView("catalog"));
-    if (dom.btnQuickGrantForm) dom.btnQuickGrantForm.addEventListener("click", () => openFormByDocId("FORM-RMC-073"));
+    if (dom.btnGuestBannerDismiss) {
+      dom.btnGuestBannerDismiss.addEventListener("click", () => {
+        try {
+          localStorage.setItem(GUEST_BANNER_KEY, "1");
+        } catch (_) {
+          // Storage unavailable: the banner just hides for this page view.
+        }
+        dom.guestBanner.classList.add("hidden");
+        if (dom.queryInput) dom.queryInput.focus();
+      });
+    }
 
     if (dom.btnMobileMenu) dom.btnMobileMenu.addEventListener("click", toggleMobileSidebar);
     if (dom.btnCloseMobileSidebar) dom.btnCloseMobileSidebar.addEventListener("click", () => closeMobileSidebar(true));
@@ -6491,15 +6573,6 @@
           e.preventDefault();
           state.autoPredictIdx = (state.autoPredictIdx - 1 + state.autoPredictItems.length) % state.autoPredictItems.length;
           renderAutoPredict();
-          return;
-        }
-        if (hasSuggestions && e.key === "Tab") {
-          const picked = state.autoPredictItems[state.autoPredictIdx >= 0 ? state.autoPredictIdx : 0];
-          if (picked) {
-            e.preventDefault();
-            dom.queryInput.value = picked.query;
-            hideAutoPredict();
-          }
           return;
         }
         if (hasSuggestions && e.key === "Escape") {

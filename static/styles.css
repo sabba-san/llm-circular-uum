@@ -1157,7 +1157,6 @@ html[data-theme="dark"] .header-badge-count {
 .thread-scroll-area.is-welcome {
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 
@@ -1175,72 +1174,35 @@ html[data-theme="dark"] .header-badge-count {
 }
 
 .hero-badge {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--primary);
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .hero-heading {
-  font-size: clamp(1.6rem, 2.5vw, 2.05rem);
-  font-weight: 600;
-  color: var(--text);
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+  font-weight: var(--weight-semibold);
+  color: var(--brand-navy);
+  letter-spacing: var(--tracking-headline);
   text-wrap: balance;
   max-width: 26ch;
 }
 
 .hero-subtext {
-  font-size: 14.5px;
+  font-size: var(--text-body);
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: var(--leading-body);
   max-width: 62ch;
   text-wrap: pretty;
 }
 
-.hero-quick-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 2px;
-}
 
-.hero-quick-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 4px 11px;
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-container);
-  border: 1px solid var(--hairline);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
-}
 
-.hero-quick-chip strong {
-  color: var(--text);
-  font-weight: 600;
-}
 
-.hero-quick-chip:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background-color: var(--primary-container);
-}
 
 .welcome-hero-head {
   display: flex;
@@ -1250,29 +1212,8 @@ html[data-theme="dark"] .header-badge-count {
   width: 100%;
 }
 
-.welcome-starters-section {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-}
 
-.welcome-starters-label {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
 
-.welcome-quick-code {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--primary);
-  background-color: var(--primary-container);
-  padding: 1px 6px;
-  border-radius: 4px;
-}
 
 .guest-form-notice {
   margin: 10px 18px 0 18px;
@@ -1294,16 +1235,17 @@ html[data-theme="dark"] .header-badge-count {
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  min-height: 88px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background-color: var(--surface-container);
   border: 1px solid var(--hairline);
   color: var(--text);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+  transition: border-color var(--dur-state) var(--ease-state), background-color var(--dur-state) var(--ease-state);
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -1311,74 +1253,22 @@ html[data-theme="dark"] .header-badge-count {
   text-align: left;
 }
 
-html[data-theme="light"] .stacked-scenario-pill {
-  background-color: var(--surface-container);
-  border-color: var(--hairline);
-}
 
 .stacked-scenario-pill:hover {
-  background-color: var(--surface-container);
-  border-color: var(--primary);
-  transform: translateY(-1px);
+  background-color: var(--surface-sunken);
+  border-color: var(--input-border);
 }
 
-html[data-theme="light"] .stacked-scenario-pill:hover {
-  background-color: var(--surface-container);
-  border-color: var(--primary);
+/* Staggered 2-column starters (J2.1): the second column sits lower */
+@media (min-width: 901px) {
+  .hero-starters-stack > .stacked-scenario-pill:nth-child(even) {
+    transform: translateY(20px);
+  }
 }
 
-.scenario-pill-left {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  flex: 1;
-  min-width: 0;
-}
 
-.scenario-role-tag {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background-color: var(--primary-container);
-  color: var(--primary);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 
-.scenario-title-text {
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.38;
-  min-width: 0;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  word-break: break-word;
-}
 
-.scenario-arrow-circle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  border-radius: var(--radius-xs);
-  background-color: var(--surface-low);
-  color: var(--text-muted);
-  transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
-}
-
-.stacked-scenario-pill:hover .scenario-arrow-circle {
-  background-color: var(--primary-container);
-  color: var(--primary);
-  transform: translate(1px, -1px);
-}
 
 /* ==================== Synthesis Turns & Citations ==================== */
 .turns-container {
@@ -1562,6 +1452,27 @@ html[data-theme="dark"] .rag-step-badge {
   background-color: var(--surface-low);
   padding: 2px 7px;
   border-radius: var(--radius-full);
+}
+
+.btn-cancel-turn {
+  margin-left: auto;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-container);
+  color: var(--text);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+
+.btn-cancel-turn:hover {
+  background-color: var(--surface-sunken);
+}
+
+.turn-cancelled-note {
+  color: var(--text-muted);
+  font-size: var(--text-small);
 }
 
 /* Offline extractive answers: tell users why the answer looks different */
@@ -3998,7 +3909,7 @@ html[data-theme="dark"] .builder-subsec-count.has-values {
   right: 0;
   background-color: var(--surface-container);
   border: 1px solid var(--input-border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 6px;
   z-index: 40;
   max-height: 260px;
@@ -4019,16 +3930,34 @@ html[data-theme="dark"] .autopredict-menu {
   text-align: left;
   background: transparent;
   border: none;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
+  min-height: var(--hit-min);
   padding: 8px 10px;
-  font-size: 13px;
-  color: var(--text);
+  font-size: var(--text-small);
+  color: var(--text-muted);
   cursor: pointer;
 }
 
 .autopredict-item:hover,
 .autopredict-item.active {
-  background-color: var(--primary-container);
+  background-color: var(--surface-sunken);
+}
+
+.autopredict-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 4px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.autopredict-query strong {
+  font-weight: var(--weight-semibold);
+  color: var(--text);
 }
 
 .autopredict-query {
@@ -4039,12 +3968,12 @@ html[data-theme="dark"] .autopredict-menu {
 }
 
 .autopredict-scope {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
   color: var(--text-muted);
-  background-color: var(--surface-low);
-  border-radius: 6px;
-  padding: 2px 7px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xs);
+  padding: 1px 6px;
   flex-shrink: 0;
 }
 
@@ -5687,8 +5616,7 @@ button:active:not(:disabled) {
 /* Monospace only for what a user can verify or copy: codes, expiry dates, RM amounts */
 .cat-doc-code,
 .draft-expiry-badge,
-.budget-subtotal-pill,
-.scenario-lang-tag {
+.budget-subtotal-pill {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -5714,44 +5642,24 @@ button:active:not(:disabled) {
   margin-bottom: 0;
 }
 
-.scenario-role-tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--primary);
-  background-color: var(--primary-container);
-  padding: 2px 7px;
-  border-radius: 4px;
-}
-
+.scenario-role-tag,
 .scenario-lang-tag {
-  font-size: 10.5px;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: var(--weight-medium);
   color: var(--text-muted);
   border: 1px solid var(--hairline);
-  padding: 1px 5px;
-  border-radius: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
 }
 
 .scenario-title-text {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.38;
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  line-height: 22px;
   color: var(--text);
 }
 
-.scenario-summary-text {
-  font-size: 12.5px;
-  font-weight: 400;
-  line-height: 1.45;
-  color: var(--text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 
 /* Answer skeleton shimmer while verifying UUM documents */
 .answer-skeleton-wrap {
@@ -6958,3 +6866,51 @@ body.page-standalone {
 
 
 
+
+/* ==================== Guest banner (J1.4) ==================== */
+.guest-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  width: 100%;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-container);
+  margin-bottom: 12px;
+}
+
+.guest-banner-text {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--text-muted);
+}
+
+.guest-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guest-banner-actions .account-btn {
+  flex: 0 0 auto;
+  padding: 0 12px;
+}
+
+.btn-guest-dismiss {
+  width: var(--hit-min);
+  height: var(--hit-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.btn-guest-dismiss:hover {
+  background-color: var(--surface-sunken);
+  color: var(--text);
+}

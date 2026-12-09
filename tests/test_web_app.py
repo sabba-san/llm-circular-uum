@@ -485,7 +485,7 @@ def test_welcome_login_register_routes_and_dynamic_doc_count():
     home = client.get("/")
     assert home.status_code == 200
     assert "{{TOTAL_DOCS}}" not in home.text
-    assert 'id="quickJumpDocCount"' in home.text
+    assert 'id="heroDocCount"' in home.text
     # Brief §3.8 / C13: auth lives in the rail account block, with EN/BM and theme switches beside it.
     assert 'id="accountBlock"' in home.text
     assert 'data-lang-val="ms"' in home.text and 'data-lang-val="en"' in home.text
