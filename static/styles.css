@@ -4882,8 +4882,7 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   ::view-transition-new(main-workspace),
   .view-slide-in-right,
   .view-slide-in-left,
-  .typing-cursor,
-  .stream-revealed {
+  .typing-cursor {
     animation: none !important;
   }
 }
@@ -4916,25 +4915,6 @@ html[data-theme="dark"] .typing-cursor {
 .cite-pill.stream-hidden-pill {
   opacity: 0;
   pointer-events: none;
-}
-
-.stream-deferred {
-  display: none !important;
-}
-
-.stream-revealed {
-  animation: streamFadeIn 0.25s ease-out both;
-}
-
-@keyframes streamFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* ==================== Unified Single Proposal Document Preview & Print ==================== */

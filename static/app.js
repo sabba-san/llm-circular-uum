@@ -5306,7 +5306,6 @@
     state.isSubmitting = true;
     dom.btnSubmitQuery.disabled = true;
     recordPendingTurnInThread(queryText, targetScope);
-    const requestStartedAt = performance.now();
 
     const turnRequest = window.UUMTurnRequest;
     const turn = turnRequest.startTurn(
@@ -5328,28 +5327,16 @@
 
       if (turnRequest.isCommittable(turn, result, state.activeThreadId)) {
         const data = result.data;
-        const elapsedMs = performance.now() - requestStartedAt;
-        const minThinkMs = 550;
-        const waitMs = elapsedMs < minThinkMs ? Math.round(minThinkMs - elapsedMs) : 0;
         state.lastQuery = queryText;
         saveTurnToThreadHistory(queryText, targetScope, data);
-
-        const finishRender = () => {
-          state.isSubmitting = false;
-          dom.btnSubmitQuery.disabled = false;
-          if (!assistantTurn.isConnected) return;
-          renderAssistantTurn(assistantTurn, queryText, targetScope, data, {
-            autoOpenDesktop: true,
-            animateReveal: true,
-          });
-          dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
-        };
-
-        if (waitMs > 0) {
-          setTimeout(finishRender, waitMs);
-        } else {
-          finishRender();
-        }
+        state.isSubmitting = false;
+        dom.btnSubmitQuery.disabled = false;
+        if (!assistantTurn.isConnected) return;
+        renderAssistantTurn(assistantTurn, queryText, targetScope, data, {
+          autoOpenDesktop: true,
+          animateReveal: true,
+        });
+        dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
         return;
       }
 
@@ -5601,6 +5588,13 @@
     renderAutoPredict();
   }
 
+  const REVEAL_MAX_SECONDS = 1.2;
+
+  // Typing-reveal speed: readable for short answers, never longer than REVEAL_MAX_SECONDS overall.
+  function revealCharsPerSecond(totalChars) {
+    return Math.max(85, totalChars / REVEAL_MAX_SECONDS);
+  }
+
   function animateAssistantReveal(assistantTurn) {
     const prefersReduced =
       Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5631,11 +5625,9 @@
 
     if (segments.length === 0 || totalChars < 12) return;
 
-    // Collect inline citation pills and hide them until the reveal passes their surrounding text
+    // Collect inline citation pills and hide them until the reveal passes their surrounding text.
+    // Form chips, follow-ups and recovery actions are shown straight away.
     const pills = Array.from(proseEl.querySelectorAll(".cite-pill"));
-    const deferredBlocks = Array.from(
-      assistantTurn.querySelectorAll(".action-forms-bar, .followup-section, .recovery-actions")
-    );
 
     for (const seg of segments) {
       seg.node.nodeValue = "";
@@ -5643,16 +5635,12 @@
     for (const pill of pills) {
       pill.classList.add("stream-hidden-pill");
     }
-    for (const blk of deferredBlocks) {
-      blk.classList.add("stream-deferred");
-    }
 
     const cursorEl = document.createElement("span");
     cursorEl.className = "typing-cursor";
     cursorEl.setAttribute("aria-hidden", "true");
 
-    // Balanced pacing: ~85 chars/sec for normal answers, gently scaling up so long answers stay <= ~7.5s
-    const charsPerSecond = Math.max(85, Math.min(240, totalChars / 7.5));
+    const charsPerSecond = revealCharsPerSecond(totalChars);
     const startTs = performance.now();
     let rafId = 0;
     let finished = false;
@@ -5678,10 +5666,8 @@
       for (const pill of pills) {
         pill.classList.remove("stream-hidden-pill");
       }
-      for (const blk of deferredBlocks) {
-        blk.classList.remove("stream-deferred");
-        blk.classList.add("stream-revealed");
-      }
+      document.removeEventListener("keydown", finishImmediately, true);
+      document.removeEventListener("pointerdown", finishImmediately, true);
       if (cursorEl.parentNode) cursorEl.remove();
       if (state.activeStreamFinish === finishImmediately) {
         state.activeStreamFinish = null;
@@ -5689,6 +5675,9 @@
     };
 
     state.activeStreamFinish = finishImmediately;
+    // Any key press or click shows the whole answer at once.
+    document.addEventListener("keydown", finishImmediately, true);
+    document.addEventListener("pointerdown", finishImmediately, true);
 
     const tick = (nowTs) => {
       if (finished || !assistantTurn.isConnected) {
