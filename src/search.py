@@ -854,6 +854,7 @@ class UUMAssistant:
         fts_tokens = [tok.replace('"', "") for tok in expanded_tokens[:28] if tok.replace('"', "")]
         fts_query = " OR ".join(f'"{tok}"' for tok in fts_tokens) if fts_tokens else ""
         candidates: dict[str, dict[str, Any]] = {}
+        sqlite_con: sqlite3.Connection | None = None
 
         if self.use_postgres and self.pg_con is not None:
             with self.pg_con.cursor() as cur:

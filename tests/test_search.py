@@ -485,3 +485,39 @@ def test_pb10_2026_travel_calculation_retrieval_excludes_superseded(monkeypatch)
     assert all(r["doc_id"] not in superseded_ids for r in q8_res)
     assert all("225" not in (r.get("chunk_text") or "") for r in q8_res)
 
+
+
+class _EmptyPostgresCursor:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, *args, **kwargs):
+        return None
+
+    def fetchall(self):
+        return []
+
+
+class _EmptyPostgresConnection:
+    def cursor(self):
+        return _EmptyPostgresCursor()
+
+
+class _StubEmbedder:
+    def get_embedding(self, query):
+        return [0.1] * 768
+
+
+def test_postgres_travel_query_does_not_reference_sqlite_connection():
+    """A travel-allowance query on the PostgreSQL backend must not touch the SQLite-only connection."""
+    assistant = object.__new__(UUMAssistant)
+    assistant.use_postgres = True
+    assistant.pg_con = _EmptyPostgresConnection()
+    assistant.sqlite_con = None
+    assistant.ai = _StubEmbedder()
+    assistant._ensure_fresh_sqlite = lambda: None
+
+    assert assistant.hybrid_search("mileage claim for official travel") == []
