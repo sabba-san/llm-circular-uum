@@ -17,6 +17,7 @@ def _make_offline_assistant(monkeypatch):
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "gemini_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "groq_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "openrouter_key", "")
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "embedding_provider", "gemini")  # no key -> offline vectors
     return _SHARED_ASSISTANT
 
 
@@ -450,6 +451,28 @@ def test_pb10_2026_travel_calculation_retrieval_excludes_superseded(monkeypatch)
     q4_pb10_pages = {r["page_number"] for r in q4_res if r["doc_id"] == "CIRC-BEN-018"}
     assert len(q4_pb10_pages & {1, 13, 18, 19}) >= 2
     assert all(r["doc_id"] not in superseded_ids for r in q4_res)
+
+    # 2b. EN versions of both calculation queries (gates for RM878.00 and RM615.00 answers)
+    en_920 = assistant.hybrid_search(
+        "I am UUM staff driving my own car from Sintok to Kuala Lumpur and back, 920 km in total, for official duty. Calculate my vehicle mileage allowance step by step under the latest Bursar circular.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert en_920[0]["doc_id"] == "CIRC-BEN-018"
+    assert any(r["doc_id"] == "CIRC-BEN-018" and r["page_number"] == 19 for r in en_920)
+    assert all(r["doc_id"] not in superseded_ids for r in en_920)
+
+    en_penang = assistant.hybrid_search(
+        "I am a Grade 41 SSM (SSPA Grade 9) lecturer on official duty in Penang for 3 days 2 nights, staying with relatives (lodging allowance) and driving my own car 280 km return. Estimate my meal allowance, lodging allowance and mileage claim.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert en_penang[0]["doc_id"] == "CIRC-BEN-018"
+    en_penang_pages = {r["page_number"] for r in en_penang if r["doc_id"] == "CIRC-BEN-018"}
+    assert len(en_penang_pages & {13, 18, 19}) >= 2
+    assert all(r["doc_id"] not in superseded_ids for r in en_penang)
 
     # 3. EN comparison query for Sabah/Sarawak vs Peninsular Malaysia (must retrieve p.13, p.16, p.18 and no Lampiran E on domestic chunks)
     q5_res = assistant.hybrid_search(

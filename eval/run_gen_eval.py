@@ -211,6 +211,13 @@ def run_deterministic_checks(
     else:
         behavior_match = False
 
+    # Calculation cases: the exact RM total must appear (e.g. "RM878.00", "RM 878", "RM878.00").
+    total_match = True
+    if case.get("expected_total") is not None:
+        amount = f"{float(case['expected_total']):.2f}".removesuffix(".00")
+        total_match = bool(re.search(rf"RM\s?{re.escape(amount)}(?:\.00)?(?!\.?\d)", answer.replace(",", "")))
+        behavior_match = behavior_match and total_match
+
     no_offline_fallback = provider_used not in ("extractive_fallback", "none")
 
     return {
@@ -223,6 +230,7 @@ def run_deterministic_checks(
         "has_abstain_signal": has_abstain_signal,
         "fabricated_workflow_on_abstain": fabricated_workflow_on_abstain,
         "has_clarify_signal": has_clarify_signal,
+        "total_match": total_match,
         "no_offline_fallback": no_offline_fallback,
     }
 
