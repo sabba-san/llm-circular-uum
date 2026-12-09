@@ -321,3 +321,23 @@ def test_extract_citations_pairs_sources_with_pages():
         {"n": 1, "source_index": 0, "page": 2},
     ]
     assert extract_cited_source_indices(text, max_source=4) == [2, 1, 3, 4]
+
+
+def test_reconcile_citation_pages_drops_only_pages_that_contradict_the_chunk():
+    from src.ai_provider import reconcile_citation_pages
+
+    chunks = [
+        {"page_number": "4"},  # stored as a string: must still match an int citation
+        {"page_number": 3},
+        {"page_number": None},  # unknown page: nothing to check against, keep the cited page
+        {},
+    ]
+    text = (
+        "A [Source 1, p. 4]. B [Source 2, p. 9]. C [Source 2, p. 3]. "
+        "D [Source 3, p. 7]. E [Source 4, p. 2]. F [Source 5, p. 1]. G [Source 2, page 9]."
+    )
+    assert reconcile_citation_pages(text, chunks) == (
+        "A [Source 1, p. 4]. B [Source 2]. C [Source 2, p. 3]. "
+        "D [Source 3, p. 7]. E [Source 4, p. 2]. F [Source 5, p. 1]. G [Source 2]."
+    )
+    assert reconcile_citation_pages("", chunks) == ""

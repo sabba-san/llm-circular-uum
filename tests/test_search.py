@@ -618,3 +618,15 @@ def test_empty_retrieval_and_system_answers_carry_status(monkeypatch):
     about = assistant.ask("hello", filter_active=True, scope="All", top_k=6)
     assert about["status"] == "system"
     assert (about["cited_count"], about["checked_count"]) == (0, 0)
+
+
+def test_cited_page_that_contradicts_the_chunk_is_dropped_from_text_and_citations(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** GRA allowance applies [Source 2, p. 9] and needs 120 credits [Source 1, p. 1]."
+    )
+    assert res["citations"] == [
+        {"n": 2, "source_index": 1, "page": None},
+        {"n": 1, "source_index": 0, "page": 1},
+    ]
+    assert "[Source 2]" in res["answer"] and "p. 9" not in res["answer"]
+    assert "[Source 1, p. 1]" in res["answer"]

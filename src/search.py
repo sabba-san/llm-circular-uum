@@ -22,6 +22,8 @@ from src.ai_provider import (
     is_abstention_response,
     is_english_query,
     load_env,
+    page_as_int,
+    reconcile_citation_pages,
 )
 from src.db import get_sqlite_path
 
@@ -443,12 +445,6 @@ def _is_travel_allowance_query(query: str) -> bool:
     if not q or _NON_TRAVEL_POLICY_EXCLUSION_RE.search(q):
         return False
     return bool(_TRAVEL_ALLOWANCE_QUERY_RE.search(q))
-
-
-def _page_or_none(value: Any) -> int | None:
-    """Return a page number as int, or None when it is missing or not numeric."""
-    text = str(value).strip() if value is not None else ""
-    return int(text) if text.isdigit() else None
 
 
 def _classify_answer(provider_name: str, response_text: str, cited_indices: list[int]) -> str:
@@ -1591,13 +1587,14 @@ class UUMAssistant:
             }
 
         response_text, provider_name = self.ai.generate_chat_response(query, retrieved)
+        response_text = reconcile_citation_pages(response_text, retrieved)
 
         # Restrict linked_forms and follow_up_questions to actually cited sources (and suppress on abstention)
         citations: list[Citation]
         if provider_name == OFFLINE_PROVIDER_NAME:
             # The offline engine shows a verbatim excerpt of every retrieved chunk.
             citations = [
-                {"n": i, "source_index": i - 1, "page": _page_or_none(chk.get("page_number"))}
+                {"n": i, "source_index": i - 1, "page": page_as_int(chk.get("page_number"))}
                 for i, chk in enumerate(retrieved, 1)
             ]
         else:

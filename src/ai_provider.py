@@ -226,6 +226,36 @@ def extract_citations(text: str, max_source: int | None = None) -> list[Citation
     return citations
 
 
+def page_as_int(value: Any) -> int | None:
+    """Return a page number as int ("4" and 4 both give 4), or None when missing or not numeric."""
+    text = str(value).strip() if value is not None else ""
+    return int(text) if text.isdigit() else None
+
+
+_CANONICAL_PAGED_CITATION_RE = re.compile(r"\[Source (\d+), p\. (\d+)\]")
+
+
+def reconcile_citation_pages(text: str, chunks: list[dict[str, Any]]) -> str:
+    """Drop a cited page that contradicts the cited chunk's own page_number.
+
+    "[Source 2, p. 9]" becomes "[Source 2]" when source 2 is on page 3, so the UI falls back to the
+    chunk's real page. Pages are kept when they match, or when the chunk's page is unknown.
+    """
+    if not text:
+        return ""
+
+    def _check(match: re.Match[str]) -> str:
+        n, cited_page = int(match.group(1)), int(match.group(2))
+        if not 1 <= n <= len(chunks):
+            return match.group(0)
+        chunk_page = page_as_int(chunks[n - 1].get("page_number"))
+        if chunk_page is None or chunk_page == cited_page:
+            return match.group(0)
+        return f"[Source {n}]"
+
+    return _CANONICAL_PAGED_CITATION_RE.sub(_check, normalize_citation_tags(text))
+
+
 def extract_cited_source_indices(text: str, max_source: int | None = None) -> list[int]:
     """Extract unique 1-based source indices cited in [Source N] / [Sources 1, 3] / 【Source N†Page M】 brackets."""
     return list(dict.fromkeys(c["n"] for c in extract_citations(text, max_source=max_source)))
