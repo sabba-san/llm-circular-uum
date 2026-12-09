@@ -270,7 +270,10 @@ def run_college_ingestion(force_reembed=False):
     )
 
     persisted_chunk_ids: set[str] = set()
-    new_chunks = [ch for ch in chunks_to_insert if text_hash(ch["chunk_text"]) not in existing_embeddings]
+    new_chunks = [
+        ch for ch in chunks_to_insert
+        if ai.needs_embedding(existing_embeddings.get(text_hash(ch["chunk_text"])), ch["embed_input"])
+    ]
     if new_chunks:
         print(f"[*] Found {len(new_chunks)} new/unembedded chunks out of {total_chunks} total college chunks. Generating embeddings...")
         batch_size = 50

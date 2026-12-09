@@ -460,14 +460,19 @@ class AIProvider:
         return models[:3]
 
     def get_embedding(self, text):
-        """Generate 768-dimensional vector embedding using Google Gemini or fallback."""
+        """Return a 768-dim Gemini embedding.
+
+        Without a Gemini key (offline dev) returns a deterministic hash pseudo-vector.
+        With a key, returns None when every live call fails, so callers can drop the
+        semantic signal instead of ranking on noise.
+        """
         text = text.strip()
         if not text:
             return [0.0] * 768
 
         # 1. Try Gemini embedding models
         if self.gemini_key:
-            for model in ["gemini-embedding-001", "text-embedding-004"]:
+            for model in ["gemini-embedding-001"]:
                 try:
                     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:embedContent?key={self.gemini_key}"
                     payload: dict[str, Any] = {
@@ -483,8 +488,10 @@ class AIProvider:
                             return values
                 except Exception as e:
                     logger.debug(f"Gemini embedding model {model} failed: {e}")
+            logger.warning("Live Gemini embedding failed; semantic search disabled for this query.")
+            return None
 
-        # Fallback: Deterministic semantic pseudo-vector for local offline development
+        # Offline dev mode only: deterministic pseudo-vector
         return self._generate_fallback_vector(text, dim=768)
 
     def batch_get_embeddings(self, texts, batch_size=50, delay=4.2):
@@ -535,14 +542,24 @@ class AIProvider:
                     time.sleep(3)
 
             if not success:
-                logger.warning(f"Using fallback vectors for batch {b_idx + 1}")
-                for t in batch:
-                    all_embeddings.append(self._generate_fallback_vector(t, dim=768))
+                # Zero vectors score 0 in search and are re-embedded by the next ingestion run.
+                logger.warning(f"Embedding failed for batch {b_idx + 1}; storing zero vectors to retry next run")
+                for _ in batch:
+                    all_embeddings.append([0.0] * 768)
 
             if delay > 0 and b_idx + 1 < total_batches:
                 time.sleep(delay)
 
         return all_embeddings
+
+    def needs_embedding(self, cached, embed_input):
+        """True when a cached vector is missing, all-zero, or (with a live key) a hash pseudo-vector."""
+        if not cached or not any(cached):
+            return True
+        if not self.gemini_key:
+            return False
+        fake = self._generate_fallback_vector(embed_input, dim=len(cached))
+        return all(abs(a - b) < 1e-6 for a, b in zip(cached, fake, strict=True))
 
     def _generate_fallback_vector(self, text, dim=768):
         """Creates a normalized pseudo-hash vector for offline development when no API key is present."""

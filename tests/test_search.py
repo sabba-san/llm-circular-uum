@@ -648,3 +648,34 @@ def test_previous_answer_reaches_the_model_only_for_genuine_follow_ups(monkeypat
     assistant.ask("How many credit hours do I need to graduate?", previous_query=prev_q, previous_answer=prev_a)
 
     assert seen == [(prev_q, prev_a), None]
+
+
+class _RecordingPostgresConnection:
+    def __init__(self):
+        self.sql = []
+
+    def cursor(self):
+        conn = self
+
+        class _Cur(_EmptyPostgresCursor):
+            def execute(self, sql, *args, **kwargs):
+                conn.sql.append(sql)
+
+        return _Cur()
+
+
+class _FailedEmbedder:
+    def get_embedding(self, query):
+        return None
+
+
+def test_postgres_search_skips_vector_query_when_query_embedding_failed():
+    assistant = object.__new__(UUMAssistant)
+    assistant.use_postgres = True
+    assistant.pg_con = _RecordingPostgresConnection()
+    assistant.sqlite_con = None
+    assistant.ai = _FailedEmbedder()
+    assistant._ensure_fresh_sqlite = lambda: None
+
+    assert assistant.hybrid_search("GRA allowance") == []
+    assert not any("<=>" in sql for sql in assistant.pg_con.sql)

@@ -361,3 +361,33 @@ def test_reconcile_citation_pages_drops_only_pages_that_contradict_the_chunk():
         "D [Source 3, p. 7]. E [Source 4, p. 2]. F [Source 5, p. 1]. G [Source 2]."
     )
     assert reconcile_citation_pages("", chunks) == ""
+
+
+def test_failed_live_embedding_is_reported_not_faked(monkeypatch):
+    """With a Gemini key, a failed embedding must never be replaced by a hash pseudo-vector."""
+    monkeypatch.setenv("GEMINI_API_KEY", "test_key")
+    provider = AIProvider()
+
+    def failing_post(*args, **kwargs):
+        raise requests.ConnectionError("offline")
+
+    monkeypatch.setattr(requests, "post", failing_post)
+    monkeypatch.setattr("src.ai_provider.time.sleep", lambda *_: None)
+    assert provider.get_embedding("mileage rate") is None
+    assert provider.batch_get_embeddings(["a", "b"], delay=0) == [[0.0] * 768, [0.0] * 768]
+
+
+def test_needs_embedding_flags_missing_zero_and_hash_vectors(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test_key")
+    live = AIProvider()
+    text = "PB 10/2026: 6.1.5\nMileage RM0.70/km"
+    fake = live._generate_fallback_vector(text)
+    assert live.needs_embedding(None, text)
+    assert live.needs_embedding([0.0] * 768, text)
+    assert live.needs_embedding(fake, text)
+    assert not live.needs_embedding([0.02] * 768, text)
+
+    monkeypatch.delenv("GEMINI_API_KEY")
+    offline = AIProvider()
+    offline.gemini_key = ""
+    assert not offline.needs_embedding(fake, text)  # offline dev mode stores hash vectors on purpose

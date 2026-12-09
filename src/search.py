@@ -910,8 +910,10 @@ class UUMAssistant:
                     if self._match_Scope(item, scope):
                         candidates[row[0]] = item
 
-                # 2. Vector Cosine Search
-                cur.execute("""
+                # 2. Vector Cosine Search (skipped when the query embedding failed: keyword-only)
+                vec_rows = []
+                if q_vec:
+                    cur.execute("""
                     SELECT chunk_id, circular_id, circular_ref_no, department, status, section_heading, page_number, chunk_text, required_forms,
                            doc_type, college, school, academic_level, academic_session,
                            1 - (embedding <=> %s::vector) AS sim_score
@@ -919,7 +921,8 @@ class UUMAssistant:
                     WHERE (%s = FALSE OR status = 'Active')
                     ORDER BY embedding <=> %s::vector ASC LIMIT 40;
                 """, (q_vec, filter_active, q_vec))
-                for row in cur.fetchall():
+                    vec_rows = cur.fetchall()
+                for row in vec_rows:
                     if _is_junk_chunk(row[7]):
                         continue
                     cid = row[0]
