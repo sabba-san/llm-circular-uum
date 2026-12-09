@@ -473,6 +473,7 @@
     formStudioBody: document.getElementById("formStudioBody"),
     currentThreadTitle: document.getElementById("currentThreadTitle"),
     activeScopeBadge: document.getElementById("activeScopeBadge"),
+    activeDocsBadge: document.getElementById("activeDocsBadge"),
     btnSaveThread: document.getElementById("btnSaveThread"),
     btnToggleRightPane: document.getElementById("btnToggleRightPane"),
     headerRefsCount: document.getElementById("headerRefsCount"),
@@ -688,6 +689,33 @@
   const COPY_ICON_HTML =
     '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
     '<svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  const ICON_THUMB_UP =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zm0 0l4-8a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/></svg>';
+  const ICON_THUMB_DOWN =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13V4h3v9h-3zm0 0l-4 8a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.7 4H17"/></svg>';
+  const ICON_REGENERATE =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>';
+  const ICON_SHARE =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>' +
+    '<svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function buildIconButton(labelKey, iconHtml) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "icon-btn";
+    btn.setAttribute("aria-label", tr(labelKey));
+    btn.title = tr(labelKey);
+    btn.insertAdjacentHTML("beforeend", iconHtml);
+    return btn;
+  }
+
+  // A public link that re-asks the question, never a private thread id.
+  function buildShareLink(queryText, scope) {
+    const params = new URLSearchParams({ q: queryText });
+    if (scope && scope !== "All") params.set("scope", scope);
+    return `${window.location.origin}/?${params.toString()}`;
+  }
 
   function buildCopyButton(labelKey) {
     const btn = document.createElement("button");
@@ -1180,7 +1208,22 @@
     if (dom.activeScopeBadge) {
       const showScope = onSearch && (hasTurns || state.activeScope !== "All");
       dom.activeScopeBadge.classList.toggle("hidden", !showScope);
-      dom.activeScopeBadge.textContent = state.activeScope === "All" ? "All UUM" : state.activeScope;
+      dom.activeScopeBadge.textContent = state.activeScope === "All" ? tr("scope.all") : state.activeScope;
+    }
+
+    // "Active documents" only when every source the answer cites is current (none superseded or historical).
+    if (dom.activeDocsBadge) {
+      const citedIdx = state.currentCitedIndexes || state.currentSources.map((_, i) => i);
+      let citedCount = 0;
+      let allActive = true;
+      for (const i of citedIdx) {
+        const src = state.currentSources[i];
+        if (!src) continue;
+        citedCount += 1;
+        if (src.status === "Superseded" || src.status === "Historical") allActive = false;
+      }
+      allActive = allActive && citedCount > 0;
+      dom.activeDocsBadge.classList.toggle("hidden", !(onSearch && hasTurns && allActive));
     }
 
     if (dom.btnSaveThread) dom.btnSaveThread.classList.toggle("hidden", !(onSearch && hasSources));
@@ -1689,10 +1732,28 @@
   }
 
   // ==================== Document Inspector Viewer Controller ====================
+  // Gold marks the one citation whose source is open in the Viewer; defaults to the latest answer.
+  function markActiveCitation(srcIdx, turnEl) {
+    if (!dom.turnsContainer) return;
+    dom.turnsContainer.querySelectorAll(".cite-pill.is-active").forEach((pill) => {
+      pill.classList.remove("is-active");
+      pill.removeAttribute("aria-current");
+    });
+    const turns = dom.turnsContainer.querySelectorAll(".turn-assistant");
+    const target = turnEl || turns[turns.length - 1];
+    if (srcIdx === null || srcIdx === undefined || !target) return;
+    target.querySelectorAll(`.cite-pill[data-src-idx="${Number(srcIdx)}"]`).forEach((pill) => {
+      pill.classList.add("is-active");
+      pill.setAttribute("aria-current", "true");
+    });
+  }
+
   function openDocumentInInspector(docMeta, cardIdx = null, switchTab = true, forceOpenPane = true) {
     if (!docMeta) return;
     state.currentDocInViewer = docMeta;
     state.activeCardIndex = cardIdx;
+    // Gold only when the Viewer is actually shown (phones load the first source without opening the sheet).
+    markActiveCitation(forceOpenPane ? cardIdx : null);
 
     if (cardIdx !== null) {
       highlightReferenceCard(cardIdx);
@@ -5451,32 +5512,25 @@
     switchView("search");
   }
 
-  function renderLinkedFormsChips(forms, isMs) {
+  function renderLinkedFormsChips(forms) {
     if (!forms || forms.length === 0) return "";
-    const header = isMs ? "Borang Rasmi & Templat Tindakan:" : "Official Forms & Downloadable Templates:";
-    const checklistLabel = isMs ? "Senarai Semak" : "Checklist";
-    const downloadLabel = isMs ? "Muat Turun" : "Download";
     const chips = forms
       .map((f) => {
-        const displayTitle = f.title || f.code || "Official Form";
+        const code = f.code || f.circular_ref_no || f.doc_id;
+        const displayTitle = f.title || code || "Official Form";
         const fmt = (f.file_format || "PDF").toUpperCase();
-        const fmtClass = fmt.toLowerCase();
         const dlUrl = `/api/document/${encodeURIComponent(f.doc_id)}/download`;
         return `
           <div class="form-chip-card">
-            <button type="button" class="form-chip-preview" data-form-id="${escapeHtml(f.doc_id)}" title="${escapeHtml(displayTitle)} — Preview">
-              <span class="form-chip-icon">${ICONS.doc}</span>
-              <span class="form-chip-title">${escapeHtml(displayTitle)}</span>
-              <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(fmt)}</span>
-            </button>
-            <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}" title="${escapeHtml(checklistLabel)} — ${escapeHtml(displayTitle)}">
-              ${ICONS.checklist}
-              <span>${escapeHtml(checklistLabel)}</span>
-            </button>
-            <a href="${dlUrl}" class="form-chip-download" download title="${escapeHtml(downloadLabel)} ${escapeHtml(displayTitle)}">
-              ${ICONS.download}
-              <span>${escapeHtml(downloadLabel)}</span>
-            </a>
+            <div class="form-chip-text">
+              <span class="form-chip-code mono">${escapeHtml(code)}</span>
+              <span class="form-chip-title">${escapeHtml(displayTitle)} (.${escapeHtml(fmt.toLowerCase())})</span>
+            </div>
+            <div class="form-chip-actions">
+              <a href="${dlUrl}" class="form-chip-download icon-btn" download aria-label="${escapeHtml(tr("forms.download"))}: ${escapeHtml(displayTitle)}" title="${escapeHtml(tr("forms.download"))}">${ICONS.download}</a>
+              <button type="button" class="form-chip-preview" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.preview"))}</button>
+              <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.fill"))}</button>
+            </div>
           </div>
         `;
       })
@@ -5484,7 +5538,7 @@
 
     return `
       <div class="action-forms-bar">
-        <div class="action-forms-header">${header}</div>
+        <div class="action-forms-header">${escapeHtml(tr("forms.linked"))}</div>
         <div class="forms-chips-grid">${chips}</div>
       </div>
     `;
@@ -5510,14 +5564,12 @@
     return `<div class="recovery-actions">${buttons.join("")}</div>`;
   }
 
-  function renderFollowUpQuestions(followUps, isMs) {
+  function renderFollowUpQuestions(followUps) {
     if (!followUps || followUps.length === 0) return "";
-    const header = isMs ? "Cadangan Soalan Susulan:" : "Suggested Follow-Up Questions:";
     const items = followUps
       .map(
         (q) => `
         <button type="button" class="followup-btn" data-query="${escapeHtml(q)}">
-          <span class="followup-arrow">&crarr;</span>
           <span>${escapeHtml(q)}</span>
         </button>
       `
@@ -5526,7 +5578,7 @@
 
     return `
       <div class="followup-section">
-        <div class="followup-label">${header}</div>
+        <div class="followup-label">${escapeHtml(tr("followups.label"))}</div>
         <div class="followup-list">${items}</div>
       </div>
     `;
@@ -5840,11 +5892,11 @@
     const isMs = isMalayText(queryText, data.language);
     const lang = isMs ? "ms" : "en";
     const answerHtml = renderLLMUUMMarkdown(data.answer, sources, lang);
-    const formsHtml = renderLinkedFormsChips(linkedForms, isMs);
+    const formsHtml = renderLinkedFormsChips(linkedForms);
     const summary = summarizeAnswer(data);
     const recoveryHtml =
       summary.status === "abstained" ? renderZeroResultRecovery(targetScope, queryText, isMs) : "";
-    const followUpsHtml = renderFollowUpQuestions(data.follow_up_questions, isMs);
+    const followUpsHtml = renderFollowUpQuestions(data.follow_up_questions);
 
     const checkedLabel = answerSourcesLabel(summary, isMs);
     const degradedBadgeHtml = summary.degraded
@@ -5901,7 +5953,7 @@
       const actionBar = document.createElement("div");
       actionBar.className = "turn-actions turn-assistant-actions";
       actionBar.setAttribute("role", "toolbar");
-      actionBar.setAttribute("aria-label", isMs ? "Tindakan jawapan" : "Answer actions");
+      actionBar.setAttribute("aria-label", tr("answer.actions"));
       const copyBtn = buildCopyButton("copy.answerLabel");
       copyBtn.addEventListener("click", () => {
         window.UUMToast.copyWithUndo({
@@ -5910,7 +5962,28 @@
           button: copyBtn,
         });
       });
-      actionBar.appendChild(copyBtn);
+
+      // shortcut: ratings are visual only, upgrade when POST /api/feedback exists (Batch 2, Step 18).
+      const upBtn = buildIconButton("answer.good", ICON_THUMB_UP);
+      const downBtn = buildIconButton("answer.bad", ICON_THUMB_DOWN);
+      for (const [btn, other] of [[upBtn, downBtn], [downBtn, upBtn]]) {
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", () => {
+          const on = btn.getAttribute("aria-pressed") !== "true";
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) other.setAttribute("aria-pressed", "false");
+        });
+      }
+
+      const regenBtn = buildIconButton("answer.regenerate", ICON_REGENERATE);
+      regenBtn.addEventListener("click", () => triggerSearch(queryText, targetScope, { persistScope: false }));
+
+      const shareBtn = buildIconButton("answer.share", ICON_SHARE);
+      shareBtn.addEventListener("click", () => {
+        window.UUMToast.copyWithUndo({ text: buildShareLink(queryText, targetScope), message: tr("answer.shared"), button: shareBtn });
+      });
+
+      actionBar.append(copyBtn, upBtn, downBtn, regenBtn, shareBtn);
       assistantTurn.appendChild(actionBar);
     }
 
@@ -5922,6 +5995,7 @@
         if (sources[idx]) {
           renderReferenceCards(sources, summary.citedIndexes);
           openDocumentInInspector({ ...sources[idx], page_number: page }, idx, true, true);
+          markActiveCitation(idx, assistantTurn);
         }
       });
     });
@@ -6675,7 +6749,9 @@
       switchView(initialViewParam);
     } else if (initialQueryParam && initialQueryParam.trim()) {
       switchView("search");
-      triggerSearch(initialQueryParam.trim(), "All", { persistScope: false });
+      const scopeParam = urlParams.get("scope");
+      const sharedScope = SCOPES.some((s) => s.id === scopeParam) ? scopeParam : "All";
+      triggerSearch(initialQueryParam.trim(), sharedScope, { persistScope: false });
     } else {
       restoreLastSession();
     }

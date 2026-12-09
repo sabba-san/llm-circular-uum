@@ -1033,19 +1033,15 @@ html[data-theme="dark"] .demo-question-scope {
 }
 
 .scope-indicator {
-  background-color: var(--primary-container);
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 600;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--input-border);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: var(--weight-semibold);
   padding: 2px 8px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-xs);
   white-space: nowrap;
-}
-
-html[data-theme="dark"] .scope-indicator {
-  background-color: var(--primary-container);
-  color: var(--primary);
-  border: 1px solid var(--primary-container);
 }
 
 .btn-header-ghost {
@@ -1287,20 +1283,13 @@ html[data-theme="dark"] .header-badge-count {
 }
 
 .turn-user-bubble {
-  background-color: var(--primary);
-  color: var(--on-primary);
-  padding: 10px 14px;
-  border-radius: 14px 14px 2px 14px;
-  font-size: 13.5px;
-  font-weight: 500;
-  max-width: 82%;
-  line-height: 1.45;
-}
-
-html[data-theme="dark"] .turn-user-bubble {
   background-color: var(--primary-container);
   color: var(--on-primary-container);
-  border: 1px solid var(--primary-container);
+  padding: 12px 16px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  max-width: 78%;
 }
 
 .turn-assistant {
@@ -1603,9 +1592,13 @@ html[data-theme="dark"] code.inline-code {
 }
 
 .cite-pill:hover {
-  background-color: var(--primary);
-  color: var(--on-primary);
   border-color: var(--primary);
+}
+
+.cite-pill.is-active {
+  background-color: var(--evidence);
+  color: var(--on-evidence);
+  border-color: var(--evidence-border);
 }
 
 .cite-pill.is-superseded {
@@ -1626,19 +1619,20 @@ html[data-theme="dark"] code.inline-code {
   margin-top: 14px;
 }
 
-.action-forms-header {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  text-transform: none;
+.action-forms-header,
+.followup-label {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
-  letter-spacing: 0;
 }
 
 .forms-chips-grid {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .form-chip-btn {
@@ -1656,93 +1650,16 @@ html[data-theme="dark"] code.inline-code {
   max-width: 100%;
 }
 
-.form-chip-card {
-  display: inline-flex;
-  align-items: stretch;
-  background-color: var(--surface-container);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  max-width: 100%;
-  transition: border-color 0.12s ease, transform 0.12s ease;
-}
 
-.form-chip-card:hover {
-  border-color: var(--input-border);
-  transform: translateY(-1px);
-}
 
-.form-chip-preview {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text);
-  min-width: 0;
-}
 
-.form-chip-preview:hover {
-  background-color: var(--surface-sunken);
-}
 
-.form-chip-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 260px;
-}
 
-.form-chip-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border-left: 1px solid var(--hairline);
-  background-color: var(--success-container);
-  color: var(--success);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
 
-.form-chip-download:hover {
-  background-color: var(--success);
-  color: var(--on-primary);
-}
 
-.form-chip-fill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border-left: 1px solid var(--hairline);
-  background-color: var(--primary-container);
-  color: var(--primary);
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
 
-html[data-theme="dark"] .form-chip-fill {
-  background-color: var(--primary-container);
-  color: var(--primary);
-}
 
-.form-chip-fill:hover {
-  background-color: var(--primary);
-  color: var(--on-primary);
-}
 
-html[data-theme="dark"] .form-chip-fill:hover {
-  background-color: var(--primary);
-  color: var(--on-primary);
-}
 
 /* Markdown Tables */
 .table-scroll {
@@ -3870,37 +3787,12 @@ html[data-theme="dark"] .builder-subsec-count.has-values {
 
 .followup-list {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.followup-btn {
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  width: 100%;
-  text-align: left;
-  background-color: var(--surface-container);
-  border: 1px solid var(--hairline);
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 13px;
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
 }
 
-.followup-btn:hover {
-  border-color: var(--primary, var(--primary));
-  background-color: var(--surface-sunken, var(--primary-container));
-  transform: translateX(2px);
-}
 
-.followup-arrow {
-  color: var(--primary, var(--primary));
-  font-weight: 700;
-  flex-shrink: 0;
-}
+
 
 .autopredict-menu {
   position: absolute;
@@ -4033,6 +3925,11 @@ html[data-theme="dark"] .autopredict-menu {
 
   .thread-title {
     max-width: 180px;
+  }
+
+  /* No room for the status chip beside the title on phones; the scope chip stays */
+  #activeDocsBadge {
+    display: none;
   }
 
   .right-pane {
@@ -6913,4 +6810,97 @@ body.page-standalone {
 .btn-guest-dismiss:hover {
   background-color: var(--surface-sunken);
   color: var(--text);
+}
+
+/* ==================== Linked official forms + follow-ups (J2.5) ==================== */
+.form-chip-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-container);
+}
+
+.form-chip-text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.form-chip-code {
+  font-size: var(--text-small);
+  color: var(--on-primary-container);
+}
+
+.form-chip-title {
+  font-size: var(--text-small);
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.form-chip-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-chip-preview,
+.form-chip-fill {
+  min-height: var(--hit-min);
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.form-chip-preview {
+  border: 1px solid var(--input-border);
+  background-color: var(--surface-container);
+  color: var(--text);
+}
+
+.form-chip-preview:hover {
+  background-color: var(--surface-sunken);
+}
+
+.form-chip-fill {
+  border: 1px solid var(--primary);
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.form-chip-fill:hover {
+  background-color: var(--on-primary-container);
+  border-color: var(--on-primary-container);
+}
+
+.followup-label {
+  margin-bottom: 8px;
+}
+
+
+.followup-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-min);
+  text-align: left;
+  background-color: var(--surface-container);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-full);
+  padding: 6px 14px;
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--text);
+  transition: background-color var(--dur-state) var(--ease-state);
+}
+
+.followup-btn:hover {
+  background-color: var(--surface-sunken);
 }

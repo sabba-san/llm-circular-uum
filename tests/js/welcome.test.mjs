@@ -40,3 +40,11 @@ test("typing suggestions start at 3 characters", () => {
   assert.deepEqual(buildAutoPredictSuggestions("gr"), []);
   assert.equal(buildAutoPredictSuggestions("gra")[0].query, starter.query);
 });
+
+test("Share builds a public /?q= link and keeps a real scope only", () => {
+  const { buildShareLink } = loadAppFunctions(["buildShareLink"], {
+    window: { location: { origin: "https://uum.example" } },
+  });
+  assert.equal(buildShareLink("Syarat cuti & elaun?", "All"), "https://uum.example/?q=Syarat+cuti+%26+elaun%3F");
+  assert.equal(buildShareLink("Grant", "RMC"), "https://uum.example/?q=Grant&scope=RMC");
+});
