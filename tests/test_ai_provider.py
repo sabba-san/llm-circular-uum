@@ -307,3 +307,17 @@ def test_openrouter_provider_label_names_the_model_actually_called(monkeypatch):
 
     assert requested_models == [requested_models[0]]
     assert provider_label == f"OpenRouter ({requested_models[0]})"
+
+
+def test_extract_citations_pairs_sources_with_pages():
+    from src.ai_provider import extract_citations
+
+    text = "Rate [Source 2, p. 4]. Again [Source 2, p. 4] and [Source 1]. Range [Sources 3-4]. Bad [Source 9]. 【Source 1†Page 2】"
+    assert extract_citations(text, max_source=4) == [
+        {"n": 2, "source_index": 1, "page": 4},
+        {"n": 1, "source_index": 0, "page": None},
+        {"n": 3, "source_index": 2, "page": None},
+        {"n": 4, "source_index": 3, "page": None},
+        {"n": 1, "source_index": 0, "page": 2},
+    ]
+    assert extract_cited_source_indices(text, max_source=4) == [2, 1, 3, 4]

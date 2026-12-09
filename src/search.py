@@ -14,8 +14,10 @@ import threading
 from typing import Any
 import numpy as np
 from src.ai_provider import (
+    OFFLINE_PROVIDER_NAME,
     AIProvider,
-    extract_cited_source_indices,
+    Citation,
+    extract_citations,
     find_root_dir,
     is_abstention_response,
     is_english_query,
@@ -441,6 +443,27 @@ def _is_travel_allowance_query(query: str) -> bool:
     if not q or _NON_TRAVEL_POLICY_EXCLUSION_RE.search(q):
         return False
     return bool(_TRAVEL_ALLOWANCE_QUERY_RE.search(q))
+
+
+def _page_or_none(value: Any) -> int | None:
+    """Return a page number as int, or None when it is missing or not numeric."""
+    text = str(value).strip() if value is not None else ""
+    return int(text) if text.isdigit() else None
+
+
+def _classify_answer(provider_name: str, response_text: str, cited_indices: list[int]) -> str:
+    """Classify a generated answer as answered | abstained | clarify | offline.
+
+    A clarifying question (prompt rule: ask when programme/cohort/role is missing) carries no
+    citations and no abstention phrase; it must not be shown to users as "not covered".
+    """
+    if provider_name == OFFLINE_PROVIDER_NAME:
+        return "offline"
+    if is_abstention_response(response_text, cited_indices=cited_indices):
+        return "abstained"
+    if not cited_indices:
+        return "clarify" if "?" in response_text else "abstained"
+    return "answered"
 
 
 def _is_junk_chunk(chunk_text: str) -> bool:
@@ -1521,6 +1544,11 @@ class UUMAssistant:
             "answer": answer,
             "provider": "System Guide",
             "is_system_info": True,
+            "status": "system",
+            "citations": [],
+            "cited_count": 0,
+            "checked_count": 0,
+            "degraded": False,
             "sources": [],
             "linked_forms": [],
             "follow_up_questions": follow_ups,
@@ -1549,6 +1577,11 @@ class UUMAssistant:
             return {
                 "answer": msg,
                 "provider": "None",
+                "status": "abstained",
+                "citations": [],
+                "cited_count": 0,
+                "checked_count": 0,
+                "degraded": False,
                 "sources": [],
                 "linked_forms": [],
                 "follow_up_questions": [],
@@ -1560,13 +1593,21 @@ class UUMAssistant:
         response_text, provider_name = self.ai.generate_chat_response(query, retrieved)
 
         # Restrict linked_forms and follow_up_questions to actually cited sources (and suppress on abstention)
-        if provider_name == "Offline Extractive Engine":
-            effective_sources = retrieved
-            abstained = False
+        citations: list[Citation]
+        if provider_name == OFFLINE_PROVIDER_NAME:
+            # The offline engine shows a verbatim excerpt of every retrieved chunk.
+            citations = [
+                {"n": i, "source_index": i - 1, "page": _page_or_none(chk.get("page_number"))}
+                for i, chk in enumerate(retrieved, 1)
+            ]
         else:
-            cited_indices = extract_cited_source_indices(response_text, max_source=len(retrieved))
-            abstained = is_abstention_response(response_text, cited_indices=cited_indices) or not cited_indices
-            effective_sources = [] if abstained else [retrieved[idx - 1] for idx in cited_indices]
+            citations = extract_citations(response_text, max_source=len(retrieved))
+        cited_indices = list(dict.fromkeys(c["n"] for c in citations))
+        status = _classify_answer(provider_name, response_text, cited_indices)
+        abstained = status in ("abstained", "clarify")
+        effective_sources = [] if abstained else [retrieved[idx - 1] for idx in cited_indices]
+        if abstained:
+            citations = []
 
         all_forms = []
         seen_fids = set()
@@ -1577,7 +1618,7 @@ class UUMAssistant:
 
             # Explicit LLM citations already passed a relevance judgment; only the offline
             # engine (which cites everything it retrieved) needs the score floor.
-            apply_score_floor = provider_name == "Offline Extractive Engine"
+            apply_score_floor = provider_name == OFFLINE_PROVIDER_NAME
             for s in effective_sources:
                 score = float(s.get("combined_score", 0.0))
                 is_form_doc = s.get("doc_type") in ("admin_form", "college_form")
@@ -1601,6 +1642,11 @@ class UUMAssistant:
         return {
             "answer": response_text,
             "provider": provider_name,
+            "status": status,
+            "citations": citations,
+            "cited_count": len(effective_sources),
+            "checked_count": len(retrieved),
+            "degraded": status == "offline",
             "sources": retrieved,
             "linked_forms": all_forms,
             "follow_up_questions": follow_ups,

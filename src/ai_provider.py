@@ -12,13 +12,14 @@ import re
 import time
 import logging
 import threading
-from typing import Any
+from typing import Any, TypedDict
 import requests
 
 logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(message)s")
 logger = logging.getLogger("AIProvider")
 
 OPENROUTER_MODEL = "google/gemini-2.0-flash-exp:free"
+OFFLINE_PROVIDER_NAME = "Offline Extractive Engine"
 
 def find_root_dir():
     """Find repository root directory containing circular_forms or .git."""
@@ -173,33 +174,61 @@ _ABSTENTION_PHRASES = (
 )
 
 
-def extract_cited_source_indices(text: str, max_source: int | None = None) -> list[int]:
-    """Extract unique 1-based source indices cited in [Source N] / [Sources 1, 3] / 【Source N†Page M】 brackets."""
+class Citation(TypedDict):
+    """One cited (source, page) pair; source_index is 0-based into the retrieved sources."""
+
+    n: int
+    source_index: int
+    page: int | None
+
+
+_CITATION_PAGE_RE = re.compile(r"\b(?:pages?|p\.?|muka\s*surat)\s*(\d+)", re.IGNORECASE)
+
+
+def _bracket_source_numbers(bracket: str) -> list[int]:
+    """Source numbers named in one citation bracket, in order, without duplicates."""
+    numbers: list[int] = []
+    for m in _SOURCE_RANGE_RE.finditer(bracket):
+        start, end = int(m.group(1)), int(m.group(2))
+        if 1 <= start <= end and (end - start) <= 20:
+            numbers.extend(range(start, end + 1))
+    for m in _SOURCE_LIST_RE.finditer(bracket):
+        for num_str in _SOURCE_SEP_RE.split(m.group(1)):
+            num_str = num_str.strip()
+            if num_str.isdigit():
+                numbers.append(int(num_str))
+    return list(dict.fromkeys(numbers))
+
+
+def extract_citations(text: str, max_source: int | None = None) -> list[Citation]:
+    """Parse [Source N] / [Source N, p. M] / [Sources 1, 3] / 【Source N†Page M】 citations.
+
+    Returns one {"n", "source_index", "page"} entry per distinct (source, page) pair, in order of
+    first appearance. `source_index` is 0-based; `page` is set only when a bracket names exactly one
+    source and a page, otherwise None.
+    """
     if not text:
         return []
     normalized = normalize_citation_tags(text)
-    found: list[int] = []
-    seen: set[int] = set()
-
-    def _add(n: int) -> None:
-        if n < 1 or (max_source is not None and n > max_source):
-            return
-        if n not in seen:
-            seen.add(n)
-            found.append(n)
-
+    citations: list[Citation] = []
+    seen: set[tuple[int, int | None]] = set()
     for bracket in _SOURCE_BRACKET_RE.findall(normalized):
-        for m in _SOURCE_RANGE_RE.finditer(bracket):
-            start, end = int(m.group(1)), int(m.group(2))
-            if 1 <= start <= end and (end - start) <= 20:
-                for n in range(start, end + 1):
-                    _add(n)
-        for m in _SOURCE_LIST_RE.finditer(bracket):
-            for num_str in _SOURCE_SEP_RE.split(m.group(1)):
-                num_str = num_str.strip()
-                if num_str.isdigit():
-                    _add(int(num_str))
-    return found
+        numbers = [
+            n for n in _bracket_source_numbers(bracket) if n >= 1 and (max_source is None or n <= max_source)
+        ]
+        page_match = _CITATION_PAGE_RE.search(bracket)
+        page = int(page_match.group(1)) if page_match and len(numbers) == 1 else None
+        for n in numbers:
+            if (n, page) in seen:
+                continue
+            seen.add((n, page))
+            citations.append({"n": n, "source_index": n - 1, "page": page})
+    return citations
+
+
+def extract_cited_source_indices(text: str, max_source: int | None = None) -> list[int]:
+    """Extract unique 1-based source indices cited in [Source N] / [Sources 1, 3] / 【Source N†Page M】 brackets."""
+    return list(dict.fromkeys(c["n"] for c in extract_citations(text, max_source=max_source)))
 
 
 def is_abstention_response(text: str, cited_indices: list[int] | None = None) -> bool:
@@ -794,5 +823,5 @@ class AIProvider:
                 lines.append(f"- **Petikan Pekeliling**: *\"{text[:250]}...\"*")
                 lines.append("")
 
-        return "\n".join(lines), "Offline Extractive Engine"
+        return "\n".join(lines), OFFLINE_PROVIDER_NAME
 

@@ -521,3 +521,100 @@ def test_postgres_travel_query_does_not_reference_sqlite_connection():
     assistant._ensure_fresh_sqlite = lambda: None
 
     assert assistant.hybrid_search("mileage claim for official travel") == []
+
+
+def _two_fake_chunks():
+    return [
+        {
+            "doc_id": "CDOC-CAS-028",
+            "circular_id": "CDOC-CAS-028",
+            "circular_ref_no": "SOC handbooks 26 27",
+            "title": "SOC handbooks 26 27",
+            "department": "UUM CAS",
+            "doc_type": "college_doc",
+            "page_number": 1,
+            "section_heading": "CREDIT HOURS",
+            "chunk_text": "Minimum 120 credit hours.",
+            "required_forms": "-",
+            "combined_score": 0.92,
+            "linked_forms": [],
+        },
+        {
+            "doc_id": "CIRC-RMC-170",
+            "circular_id": "CIRC-RMC-170",
+            "circular_ref_no": "Garis Panduan Satreps Fy2026",
+            "title": "Garis Panduan Satreps Fy2026",
+            "department": "RMC",
+            "doc_type": "circular",
+            "page_number": 3,
+            "section_heading": "Vot 11000",
+            "chunk_text": "GRA allowance.",
+            "required_forms": "-",
+            "combined_score": 0.88,
+            "linked_forms": [],
+        },
+    ]
+
+
+def _ask_with_stub_answer(monkeypatch, answer_text, provider="Google Gemini (gemini-2.5-flash)"):
+    assistant = _make_offline_assistant(monkeypatch)
+    monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: _two_fake_chunks())
+    monkeypatch.setattr(assistant.ai, "generate_chat_response", lambda q, chunks: (answer_text, provider))
+    return assistant.ask("How many credit hours do I need to graduate?", filter_active=True, scope="All", top_k=6)
+
+
+def test_abstained_answer_reports_status_and_zero_cited_sources(monkeypatch):
+    """An 'I don't know' answer must say so, so the UI never presents checked chunks as citations."""
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** No official UUM document in the database covers that topic."
+    )
+    assert res["status"] == "abstained"
+    assert res["citations"] == []
+    assert res["cited_count"] == 0
+    assert res["checked_count"] == 2
+    assert len(res["sources"]) == 2  # positions kept for [Source N] mapping and n8n compatibility
+    assert res["degraded"] is False
+
+
+def test_grounded_answer_lists_citations_with_pages(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch,
+        "**Key Takeaway:** GRA allowance applies [Source 2, p. 3]. You need 120 credit hours [Source 1] [Source 2, p. 3].",
+    )
+    assert res["status"] == "answered"
+    assert res["citations"] == [
+        {"n": 2, "source_index": 1, "page": 3},
+        {"n": 1, "source_index": 0, "page": None},
+    ]
+    assert res["cited_count"] == 2
+    assert res["checked_count"] == 2
+
+
+def test_clarifying_question_is_not_reported_as_abstention(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** Which programme and intake cohort are you enrolled in?"
+    )
+    assert res["status"] == "clarify"
+    assert res["cited_count"] == 0
+    assert res["follow_up_questions"] == []
+
+
+def test_offline_engine_answer_is_flagged_degraded(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** Excerpts [Source 1] [Source 2].", provider="Offline Extractive Engine"
+    )
+    assert res["status"] == "offline"
+    assert res["degraded"] is True
+    assert res["checked_count"] == 2
+
+
+def test_empty_retrieval_and_system_answers_carry_status(monkeypatch):
+    assistant = _make_offline_assistant(monkeypatch)
+    monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: [])
+    empty = assistant.ask("zzqx nonexistent topic", filter_active=True, scope="All", top_k=6)
+    assert empty["status"] == "abstained"
+    assert (empty["cited_count"], empty["checked_count"], empty["citations"]) == (0, 0, [])
+
+    about = assistant.ask("hello", filter_active=True, scope="All", top_k=6)
+    assert about["status"] == "system"
+    assert (about["cited_count"], about["checked_count"]) == (0, 0)

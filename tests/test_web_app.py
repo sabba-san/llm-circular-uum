@@ -64,6 +64,12 @@ def test_ask_endpoint_offline(monkeypatch):
     assert len(data["sources"]) > 0
     assert len(data["answer"]) > 0
     assert 1 <= len(data.get("follow_up_questions", [])) <= 3
+    # Structured answer contract: the UI renders status/citations instead of re-parsing the text.
+    assert data["status"] == "offline"
+    assert data["degraded"] is True
+    assert data["checked_count"] == len(data["sources"])
+    assert data["cited_count"] == len(data["citations"]) == len(data["sources"])
+    assert all(c["source_index"] == c["n"] - 1 for c in data["citations"])
 
 
 def test_document_preview_and_file_spaces_and_unicode():
