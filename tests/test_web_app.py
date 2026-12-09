@@ -412,8 +412,9 @@ def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
     home = client.get("/")
     assert home.status_code == 200
     assert 'id="viewFormStudio"' in home.text
-    # Redesign §2.2: the rail no longer carries demo questions (starters live on the Ask UUM welcome).
-    assert 'id="sidebarDemoList"' not in home.text
+    # Stitch v2 (J2.1): the rail carries a collapsible Demo Questions list built from the welcome starters.
+    assert 'id="sidebarDemoSection"' in home.text
+    assert 'id="sidebarDemoList"' in home.text
     assert 'id="savedChatsList"' in home.text
 
     deeplink = client.get("/?form=FORM-RMC-073")

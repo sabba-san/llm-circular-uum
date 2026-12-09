@@ -442,6 +442,7 @@
     btnClearThreads: document.getElementById("btnClearThreads"),
     threadsList: document.getElementById("threadsList"),
     kbStatsFooter: document.getElementById("kbStatsFooter"),
+    sidebarDemoList: document.getElementById("sidebarDemoList"),
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
     heroDocCount: document.getElementById("heroDocCount"),
@@ -879,6 +880,7 @@
   // Rail account block (brief §3.8 / critique C13): unambiguous signed-in vs guest state.
   function renderHeaderAuthUI() {
     updateGuestNoticesVisibility();
+    renderKbStatus();
     if (!dom.accountBlock) return;
     dom.accountBlock.replaceChildren();
     const user = state.authUser;
@@ -944,7 +946,33 @@
   function renderKbStatus() {
     if (!dom.kbStatsFooter) return;
     const total = state.catalogStats.total_documents || state.catalogItems.length;
-    dom.kbStatsFooter.textContent = total ? tr("rail.indexed", { n: total }) : tr("rail.loadingIndex");
+    // "synced" only when an account actually holds the data; guests keep it in this browser.
+    const key = state.authUser ? "rail.synced" : "rail.local";
+    dom.kbStatsFooter.textContent = total ? tr(key, { n: total }) : tr("rail.loadingIndex");
+  }
+
+  // Rail Demo Questions reuse the welcome STARTERS so there is one curated list.
+  function renderSidebarDemoQuestions() {
+    if (!dom.sidebarDemoList) return;
+    dom.sidebarDemoList.replaceChildren();
+    for (const bm of STARTERS.slice(0, 4)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "demo-question-btn";
+      btn.setAttribute("aria-label", tr("rail.demoAsk", { q: bm.query }));
+      const scope = document.createElement("span");
+      scope.className = "demo-question-scope";
+      scope.textContent = `${bm.scope} · ${isMalayText(bm.query) ? "BM" : "EN"}`;
+      const text = document.createElement("span");
+      text.className = "demo-question-text";
+      text.textContent = bm.title;
+      btn.append(scope, text);
+      btn.addEventListener("click", () => {
+        closeMobileSidebar();
+        triggerSearch(bm.query, bm.scope, { persistScope: false });
+      });
+      dom.sidebarDemoList.appendChild(btn);
+    }
   }
 
   function applyLanguageButtons() {
@@ -6210,6 +6238,7 @@
         applyLanguageButtons();
         renderHeaderAuthUI();
         renderKbStatus();
+        renderSidebarDemoQuestions();
         renderThreadHistory();
       });
     }
@@ -6554,6 +6583,7 @@
     }
     initRightPaneResizer();
     renderWelcomeStarters();
+    renderSidebarDemoQuestions();
     applyLanguageButtons();
     renderKbStatus();
     renderThreadHistory();

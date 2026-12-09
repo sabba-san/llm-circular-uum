@@ -264,7 +264,14 @@ button {
 .brand-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-crest {
+  width: 28px;
+  height: auto;
+  flex: none;
 }
 
 .btn-sidebar-collapse {
@@ -290,14 +297,15 @@ button {
 }
 
 .brand-title {
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--text);
-  letter-spacing: -0.015em;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-body);
+  line-height: 20px;
+  color: var(--brand-navy);
+  letter-spacing: var(--tracking-headline);
 }
 
 .brand-subtitle {
-  font-size: 11.5px;
+  font-size: var(--text-caption);
   color: var(--text-muted);
   letter-spacing: 0;
 }
@@ -362,12 +370,9 @@ button {
 }
 
 .nav-badge {
-  background-color: var(--surface-low);
+  background-color: transparent;
   color: var(--text-muted);
-  font-size: 10.5px;
   padding: 2px 6px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
 }
 
 /* Stacked Research Scenarios into one single expandable title */
@@ -4066,8 +4071,8 @@ html[data-theme="dark"] .autopredict-menu {
     left: 0;
     bottom: 0;
     z-index: 60;
-    width: 296px;
-    min-width: 296px;
+    width: var(--drawer-w);
+    min-width: var(--drawer-w);
     max-width: 85vw;
     transform: translateX(-100%);
   }
@@ -4077,8 +4082,8 @@ html[data-theme="dark"] .autopredict-menu {
   }
 
   .sidebar.collapsed {
-    width: 296px;
-    min-width: 296px;
+    width: var(--drawer-w);
+    min-width: var(--drawer-w);
     max-width: 85vw;
     transform: translateX(-100%);
   }
@@ -5669,12 +5674,17 @@ button:active:not(:disabled) {
   transform: translateY(-1px);
 }
 
-/* Monospace tabular numerals for badges, counts, and financial/doc identifiers */
+/* Counts use sans with tabular numerals */
 .nav-badge,
 .tab-pill,
 .header-badge-count,
 .catalog-count-bar,
-.kb-stats-Line,
+.kb-stats-Line {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monospace only for what a user can verify or copy: codes, expiry dates, RM amounts */
 .cat-doc-code,
 .draft-expiry-badge,
 .budget-subtotal-pill,
@@ -5684,8 +5694,8 @@ button:active:not(:disabled) {
 }
 
 .nav-badge {
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
 }
 
 /* Starter card inner layout & consistent tag casing */
