@@ -1460,11 +1460,6 @@ html[data-theme="dark"] .rag-step-badge {
   background-color: var(--surface-sunken);
 }
 
-.turn-cancelled-note {
-  color: var(--text-muted);
-  font-size: var(--text-small);
-}
-
 /* Offline extractive answers: tell users why the answer looks different */
 .assistant-engine-badge.is-degraded {
   color: var(--warning);
@@ -1712,25 +1707,30 @@ html[data-theme="dark"] code.inline-code {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 12.5px;
-  font-weight: 600;
-  background-color: var(--primary-container);
-  color: var(--primary);
-  border: 1px solid var(--primary-container);
-  transition: all 0.12s ease;
-}
-
-html[data-theme="dark"] .btn-recovery {
-  color: var(--primary);
-  border-color: var(--primary-container);
+  min-height: var(--hit-min);
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  background-color: var(--surface-container);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+  transition: background-color var(--dur-state) var(--ease-state);
 }
 
 .btn-recovery:hover {
+  background-color: var(--surface-sunken);
+}
+
+.btn-recovery.is-primary {
   background-color: var(--primary);
-  color: var(--on-primary);
   border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-recovery.is-primary:hover {
+  background-color: var(--on-primary-container);
+  border-color: var(--on-primary-container);
 }
 
 /* Removable Scope Clear Pill */
@@ -6908,4 +6908,50 @@ body.page-standalone {
 
 .followup-btn:hover {
   background-color: var(--surface-sunken);
+}
+
+/* ==================== Answer outcomes (J2: not covered, clarify, limited, error) ==================== */
+.outcome-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--hairline);
+  border-left-width: 3px;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-container);
+}
+
+.outcome-card.is-neutral { border-left-color: var(--input-border); }
+.outcome-card.is-info { border-left-color: var(--primary); }
+.outcome-card.is-warning { border-left-color: var(--warning); background-color: var(--warning-container); }
+.outcome-card.is-danger { border-left-color: var(--danger); }
+
+.outcome-title {
+  margin: 0;
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  color: var(--text);
+}
+
+.outcome-card.is-warning .outcome-title { color: var(--warning); }
+.outcome-card.is-danger .outcome-title { color: var(--danger); }
+
+.outcome-body,
+.outcome-body p {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--text);
+}
+
+.outcome-body p { margin: 0; }
+
+.outcome-hint {
+  margin-top: 4px;
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+
+.outcome-card .recovery-actions {
+  margin-top: 4px;
 }

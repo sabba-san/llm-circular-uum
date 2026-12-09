@@ -5442,49 +5442,47 @@
       if (result.status === "ok" || result.status === "cancelled") return;
       const isMs = isMalayText(queryText);
       const failure = describeTurnError(result, isMs);
-      assistantTurn.innerHTML = `
-        <div class="turn-assistant-meta">
-          <span class="assistant-identity">${ICONS.warning}<span>${escapeHtml(failure.title)}</span></span>
-        </div>
-        <div class="llm-prose">
-          <p>${escapeHtml(failure.message)}</p>
-        </div>
-        <div class="recovery-actions">
-          <button type="button" class="btn-recovery btn-retry-query">${isMs ? "Cuba Semula" : "Retry Question"}</button>
-        </div>
-      `;
-      const retryBtn = assistantTurn.querySelector(".btn-retry-query");
-      if (retryBtn) {
-        retryBtn.addEventListener("click", () => {
-          userTurn.remove();
-          assistantTurn.remove();
-          triggerSearch(queryText, targetScope, { persistScope });
-        });
-      }
+      assistantTurn.innerHTML = outcomeCardHtml(
+        "danger",
+        failure.title,
+        `<p>${escapeHtml(failure.message)}</p>`,
+        `<button type="button" class="btn-recovery is-primary btn-retry-query">${escapeHtml(tr("outcome.retry"))}</button>` +
+          `<button type="button" class="btn-recovery btn-edit-query">${escapeHtml(tr("outcome.edit"))}</button>`
+      );
+      assistantTurn.querySelector(".btn-retry-query").addEventListener("click", () => {
+        userTurn.remove();
+        assistantTurn.remove();
+        triggerSearch(queryText, targetScope, { persistScope });
+      });
+      assistantTurn.querySelector(".btn-edit-query").addEventListener("click", () => editQuestionInComposer(queryText));
     });
   }
 
   // The user stopped a pending question: keep it visible with a way to ask again.
   function showCancelledTurn(userTurn, assistantTurn, queryText, targetScope, persistScope) {
-    assistantTurn.replaceChildren();
     assistantTurn.classList.add("is-cancelled");
-    const note = document.createElement("p");
-    note.className = "turn-cancelled-note";
-    note.textContent = tr("checking.cancelled");
-    const retry = document.createElement("button");
-    retry.type = "button";
-    retry.className = "btn-recovery btn-retry-query";
-    retry.textContent = tr("checking.retry");
-    retry.addEventListener("click", () => {
+    assistantTurn.innerHTML = outcomeCardHtml(
+      "neutral",
+      tr("outcome.cancelledTitle"),
+      `<p>${escapeHtml(tr("checking.cancelled"))}</p>`,
+      `<button type="button" class="btn-recovery is-primary btn-retry-query">${escapeHtml(tr("checking.retry"))}</button>` +
+        `<button type="button" class="btn-recovery btn-edit-query">${escapeHtml(tr("outcome.edit"))}</button>`
+    );
+    assistantTurn.querySelector(".btn-retry-query").addEventListener("click", () => {
       userTurn.remove();
       assistantTurn.remove();
       triggerSearch(queryText, targetScope, { persistScope });
     });
-    const actions = document.createElement("div");
-    actions.className = "recovery-actions";
-    actions.appendChild(retry);
-    assistantTurn.append(note, actions);
+    assistantTurn.querySelector(".btn-edit-query").addEventListener("click", () => editQuestionInComposer(queryText));
     if (dom.queryInput) dom.queryInput.focus();
+  }
+
+  // Put a question back in the composer so the user can change it and ask again.
+  function editQuestionInComposer(queryText) {
+    if (!dom.queryInput) return;
+    dom.queryInput.value = queryText;
+    dom.queryInput.focus();
+    dom.queryInput.setSelectionRange(queryText.length, queryText.length);
   }
 
   function cancelPendingTurn() {
@@ -5545,24 +5543,29 @@
     `;
   }
 
-  function renderZeroResultRecovery(targetScope, queryText, isMs) {
+  // One card shape for every answer that is not a plain cited answer (J2 outcomes).
+  function outcomeCardHtml(tone, title, bodyHtml, actionsHtml) {
+    return `
+      <section class="outcome-card is-${tone}"${tone === "danger" ? ' role="alert"' : ""}>
+        <h3 class="outcome-title">${escapeHtml(title)}</h3>
+        ${bodyHtml ? `<div class="outcome-body">${bodyHtml}</div>` : ""}
+        ${actionsHtml ? `<div class="recovery-actions">${actionsHtml}</div>` : ""}
+      </section>
+    `;
+  }
+
+  function recoveryButtonHtml(mode, label, primary) {
+    return `<button type="button" class="btn-recovery${primary ? " is-primary" : ""}" data-recover="${mode}">${escapeHtml(label)}</button>`;
+  }
+
+  // Always offers a way forward: widen the scope, include old documents, or browse the catalog.
+  function renderNotCoveredCard(answerHtml, targetScope) {
     const buttons = [];
-    if (targetScope && targetScope !== "All") {
-      buttons.push(
-        `<button type="button" class="btn-recovery" data-recover="all">${
-          isMs ? "Cari di Semua UUM (All UUM)" : "Search across All UUM"
-        }</button>`
-      );
-    }
-    if (state.filterActive) {
-      buttons.push(
-        `<button type="button" class="btn-recovery" data-recover="historical">${
-          isMs ? "Sertakan Pekeliling Arkib / Terdahulu" : "Include Historical Circulars"
-        }</button>`
-      );
-    }
-    if (buttons.length === 0) return "";
-    return `<div class="recovery-actions">${buttons.join("")}</div>`;
+    if (targetScope && targetScope !== "All") buttons.push(recoveryButtonHtml("all", tr("outcome.searchAll"), true));
+    if (state.filterActive) buttons.push(recoveryButtonHtml("historical", tr("outcome.includeHistorical"), buttons.length === 0));
+    const total = state.catalogStats.total_documents || state.catalogItems.length;
+    buttons.push(recoveryButtonHtml("browse", total ? tr("outcome.browse", { n: total }) : tr("nav.docs"), buttons.length === 0));
+    return outcomeCardHtml("neutral", tr("outcome.notCoveredTitle"), answerHtml, buttons.join(""));
   }
 
   function renderFollowUpQuestions(followUps) {
@@ -5895,15 +5898,28 @@
     const answerHtml = renderLLMUUMMarkdown(data.answer, sources, lang);
     const formsHtml = renderLinkedFormsChips(linkedForms);
     const summary = summarizeAnswer(data);
-    const recoveryHtml =
-      summary.status === "abstained" ? renderZeroResultRecovery(targetScope, queryText, isMs) : "";
     const followUpsHtml = renderFollowUpQuestions(data.follow_up_questions);
 
+    let bodyHtml = answerHtml;
+    if (summary.status === "abstained") {
+      bodyHtml = renderNotCoveredCard(answerHtml, targetScope);
+    } else if (summary.status === "clarify") {
+      bodyHtml = outcomeCardHtml(
+        "info",
+        tr("outcome.clarifyTitle"),
+        `${answerHtml}<p class="outcome-hint">${escapeHtml(tr("outcome.clarifyHint"))}</p>`,
+        ""
+      );
+    }
+
     const checkedLabel = answerSourcesLabel(summary, isMs);
-    const degradedBadgeHtml = summary.degraded
-      ? `<span class="assistant-engine-badge is-degraded">${escapeHtml(
-          isMs ? "Mod terhad: petikan sahaja" : "Limited mode: excerpts only"
-        )}</span>`
+    const limitedHtml = summary.degraded
+      ? outcomeCardHtml(
+          "warning",
+          tr("outcome.limitedTitle"),
+          `<p>${escapeHtml(tr("outcome.limitedBody"))}</p>`,
+          recoveryButtonHtml("again", tr("outcome.tryAgain"), false)
+        )
       : "";
     const scopeLabel = targetScope === "All" ? "All UUM" : targetScope;
     const docsFilterLabel = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
@@ -5940,11 +5956,10 @@
       <div class="turn-assistant-meta">
         <span class="assistant-identity">${ICONS.academic}<span>UUM Guide</span></span>
         ${sources.length > 0 ? `<span class="assistant-engine-badge">${escapeHtml(checkedLabel)}</span>` : ""}
-        ${degradedBadgeHtml}
       </div>
+      ${limitedHtml}
       ${traceHtml}
-      ${answerHtml}
-      ${recoveryHtml}
+      ${bodyHtml}
       ${formsHtml}
       ${followUpsHtml}
     `;
@@ -6037,6 +6052,10 @@
           state.activeScope = "All";
           syncScopeControls();
           triggerSearch(queryText, "All", { persistScope: true });
+        } else if (mode === "browse") {
+          switchView("catalog");
+        } else if (mode === "again") {
+          triggerSearch(queryText, targetScope, { persistScope: false });
         } else if (mode === "historical") {
           state.filterActive = false;
           if (dom.btnActiveToggle) dom.btnActiveToggle.classList.remove("active");
@@ -6220,17 +6239,12 @@
       dom.turnsContainer.appendChild(assistantTurn);
 
       if (turn.interrupted) {
-        assistantTurn.innerHTML = `
-          <div class="turn-assistant-meta">
-            <span class="assistant-identity">${ICONS.warning}<span>Response Interrupted</span></span>
-          </div>
-          <div class="llm-prose">
-            <p>This question was interrupted before the answer finished loading.</p>
-          </div>
-          <div class="recovery-actions">
-            <button type="button" class="btn-recovery btn-retry-interrupted">Retry Question</button>
-          </div>
-        `;
+        assistantTurn.innerHTML = outcomeCardHtml(
+          "warning",
+          tr("outcome.interruptedTitle"),
+          `<p>${escapeHtml(tr("outcome.interruptedBody"))}</p>`,
+          `<button type="button" class="btn-recovery is-primary btn-retry-interrupted">${escapeHtml(tr("outcome.retry"))}</button>`
+        );
         const retryBtn = assistantTurn.querySelector(".btn-retry-interrupted");
         if (retryBtn) {
           retryBtn.addEventListener("click", () => {
