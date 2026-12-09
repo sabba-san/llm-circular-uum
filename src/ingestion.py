@@ -435,6 +435,8 @@ def chunk_document(filepath, cache_meta=None):
 
 def run_ingestion(force_reembed=False):
     ai = AIProvider()
+    if force_reembed:
+        ai.require_working_embeddings()
     circulars, forms = read_excel_tracker(EXCEL_FILE)
     logger.info(f"Loaded {len(circulars)} circulars and {len(forms)} forms from {EXCEL_FILE}")
 

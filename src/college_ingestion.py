@@ -123,6 +123,8 @@ def load_tracker_data(excel_path):
 
 def run_college_ingestion(force_reembed=False):
     ai = AIProvider()
+    if force_reembed:
+        ai.require_working_embeddings()
     docs, forms = load_tracker_data(EXCEL_FILE)
     logger.info(f"Loaded {len(docs)} college docs and {len(forms)} college forms from {EXCEL_FILE}")
 

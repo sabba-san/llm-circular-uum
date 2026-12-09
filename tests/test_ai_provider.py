@@ -437,3 +437,17 @@ def test_ollama_failure_is_reported_not_faked(monkeypatch):
     assert provider.get_embedding("kadar perbatuan") is None
     assert provider.batch_get_embeddings(["a"], delay=0) == [[0.0] * 768]
     assert provider.needs_embedding(provider._generate_fallback_vector("x"), "x")
+
+
+def test_forced_reembed_refuses_to_start_when_embeddings_are_down(monkeypatch):
+    """A forced re-embed must not wipe real vectors when the embedding model is unreachable."""
+    provider = _ollama_provider(monkeypatch, "bge-m3")
+
+    def missing_model(*args, **kwargs):
+        res = MagicMock(status_code=404, text='{"error":"model \\"bge-m3\\" not found"}')
+        return res
+
+    monkeypatch.setattr(requests, "post", missing_model)
+    import pytest
+    with pytest.raises(RuntimeError, match="bge-m3"):
+        provider.require_working_embeddings()

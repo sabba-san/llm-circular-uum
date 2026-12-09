@@ -587,6 +587,15 @@ class AIProvider:
 
         return all_embeddings
 
+    def require_working_embeddings(self):
+        """Raise before a forced re-embed if the configured embedding model cannot embed one probe text."""
+        if self.get_embedding("UUM embedding probe") is None:
+            model = self.ollama_embed_model if self.embedding_provider == "ollama" else "gemini-embedding-001"
+            raise RuntimeError(
+                f"Embedding model {model} ({self.embedding_provider}) is unavailable; "
+                "refusing to --force-reembed and overwrite existing vectors."
+            )
+
     def needs_embedding(self, cached, embed_input):
         """True when a cached vector is missing, all-zero, or (with a live key) a hash pseudo-vector."""
         if not cached or not any(cached):
