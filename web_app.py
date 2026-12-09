@@ -518,6 +518,7 @@ async def api_ask(request):
 
     filter_active = bool(body.get("filter_active", True))
     previous_query = str(body.get("previous_query", "")).strip()[:500]
+    previous_answer = str(body.get("previous_answer", "")).strip()[:600]
 
     ast = await run_in_threadpool(get_assistant)
     res = await run_in_threadpool(
@@ -527,6 +528,7 @@ async def api_ask(request):
         scope=scope,
         top_k=6,
         previous_query=previous_query,
+        previous_answer=previous_answer,
     )
     return JSONResponse(res)
 

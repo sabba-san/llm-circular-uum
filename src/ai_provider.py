@@ -556,8 +556,11 @@ class AIProvider:
         norm = math.sqrt(sum(x * x for x in vec)) or 1.0
         return [x / norm for x in vec]
 
-    def generate_chat_response(self, user_query, retrieved_chunks, system_prompt=None):
-        """Generate response with primary provider and automatic failover."""
+    def generate_chat_response(self, user_query, retrieved_chunks, system_prompt=None, conversation=None):
+        """Generate response with primary provider and automatic failover.
+
+        conversation: optional (previous_question, previous_answer) for a genuine follow-up.
+        """
         is_en = is_english_query(user_query)
 
         context_blocks = []
@@ -603,6 +606,8 @@ class AIProvider:
             context_header = "=== OFFICIAL UUM CIRCULAR & ACADEMIC SOURCES ==="
             query_header = "=== USER QUESTION ==="
             response_header = "=== COMPREHENSIVE ANSWER & CHECKLIST ==="
+            conversation_header = "=== CONVERSATION SO FAR ==="
+            previous_labels = ("Previous question", "Your previous answer")
         else:
             default_system = (
                 "Anda ialah Pembantu Pintar Dokumen & Pekeliling Akademik Universiti Utara Malaysia (UUM Document Intelligence Assistant).\n"
@@ -626,10 +631,22 @@ class AIProvider:
             context_header = "=== SUMBER RUJUKAN RASMI UUM ==="
             query_header = "=== SOALAN PENGGUNA ==="
             response_header = "=== JAWAPAN & SENARAI SEMAK LENGKAP ==="
+            conversation_header = "=== PERBUALAN SEBELUM INI ==="
+            previous_labels = ("Soalan sebelum ini", "Jawapan anda sebelum ini")
 
         sys_instruction = system_prompt or default_system
 
+        conversation_str = ""
+        if conversation:
+            prev_question, prev_answer = conversation
+            conversation_str = (
+                f"{conversation_header}\n"
+                f"{previous_labels[0]}: {prev_question}\n"
+                f"{previous_labels[1]}: {prev_answer}\n\n"
+            )
+
         user_prompt = (
+            f"{conversation_str}"
             f"{context_header}\n"
             f"{context_str}\n\n"
             f"{query_header}\n"

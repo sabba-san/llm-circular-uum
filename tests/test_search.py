@@ -266,7 +266,7 @@ def test_abstention_and_uncited_chunks_filter_linked_forms_and_followups(monkeyp
     monkeypatch.setattr(
         assistant.ai,
         "generate_chat_response",
-        lambda q, chunks: (
+        lambda q, chunks, **kw: (
             "**Key Takeaway:** No official UUM document or circular in the database covers a staff EV purchase subsidy.",
             "Google Gemini (gemini-2.5-flash)",
         ),
@@ -322,7 +322,7 @@ def test_abstention_and_uncited_chunks_filter_linked_forms_and_followups(monkeyp
     monkeypatch.setattr(
         assistant.ai,
         "generate_chat_response",
-        lambda q, chunks: (
+        lambda q, chunks, **kw: (
             "**Key Takeaway:** B.Sc. IT (Hons) at SOC requires 120 credit hours [Source 1].",
             "Google Gemini (gemini-2.5-flash)",
         ),
@@ -559,7 +559,7 @@ def _two_fake_chunks():
 def _ask_with_stub_answer(monkeypatch, answer_text, provider="Google Gemini (gemini-2.5-flash)"):
     assistant = _make_offline_assistant(monkeypatch)
     monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: _two_fake_chunks())
-    monkeypatch.setattr(assistant.ai, "generate_chat_response", lambda q, chunks: (answer_text, provider))
+    monkeypatch.setattr(assistant.ai, "generate_chat_response", lambda q, chunks, **kw: (answer_text, provider))
     return assistant.ask("How many credit hours do I need to graduate?", filter_active=True, scope="All", top_k=6)
 
 
@@ -630,3 +630,21 @@ def test_cited_page_that_contradicts_the_chunk_is_dropped_from_text_and_citation
     ]
     assert "[Source 2]" in res["answer"] and "p. 9" not in res["answer"]
     assert "[Source 1, p. 1]" in res["answer"]
+
+
+def test_previous_answer_reaches_the_model_only_for_genuine_follow_ups(monkeypatch):
+    assistant = _make_offline_assistant(monkeypatch)
+    monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: _two_fake_chunks())
+    seen = []
+    monkeypatch.setattr(
+        assistant.ai,
+        "generate_chat_response",
+        lambda q, chunks, conversation=None: (seen.append(conversation) or ("Answer [Source 1].", "Google Gemini (x)")),
+    )
+    prev_q = "Bursar Circular 15/2015 Visiting Scholars"
+    prev_a = "Payment is monthly [Source 1]."
+
+    assistant.ask("What are the deadlines for this?", previous_query=prev_q, previous_answer=prev_a)
+    assistant.ask("How many credit hours do I need to graduate?", previous_query=prev_q, previous_answer=prev_a)
+
+    assert seen == [(prev_q, prev_a), None]

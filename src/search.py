@@ -1553,15 +1553,18 @@ class UUMAssistant:
             "language": lang,
         }
 
-    def ask(self, query, filter_active=True, scope="All", top_k=6, previous_query=""):
+    def ask(self, query, filter_active=True, scope="All", top_k=6, previous_query="", previous_answer=""):
         """Ask question and generate grounded response with strict citations and linked files."""
         is_en = is_english_query(query)
         lang = "en" if is_en else "ms"
         if _is_system_about_query(query):
             return self._build_system_about_response(query, is_en=is_en, scope=scope)
         search_query = query
+        conversation = None
         if _should_carry_previous_query(query, previous_query):
             search_query = f"{query} {previous_query.strip()}"
+            if previous_answer.strip():
+                conversation = (previous_query.strip(), previous_answer.strip())
 
         retrieved = self.hybrid_search(search_query, top_k=top_k, filter_active=filter_active, scope=scope)
 
@@ -1586,7 +1589,7 @@ class UUMAssistant:
                 "language": lang,
             }
 
-        response_text, provider_name = self.ai.generate_chat_response(query, retrieved)
+        response_text, provider_name = self.ai.generate_chat_response(query, retrieved, conversation=conversation)
         response_text = reconcile_citation_pages(response_text, retrieved)
 
         # Restrict linked_forms and follow_up_questions to actually cited sources (and suppress on abstention)

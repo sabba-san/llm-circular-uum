@@ -41,6 +41,7 @@
             scope: request.scope,
             filter_active: request.filterActive,
             previous_query: request.previousQuery || "",
+            previous_answer: request.previousAnswer || "",
           }),
           signal: controller.signal,
         }),

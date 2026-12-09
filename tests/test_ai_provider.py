@@ -147,6 +147,26 @@ def test_generate_chat_response_includes_enriched_metadata_and_guardrail_prompts
     assert "STRICT FACTUAL GROUNDING & CLEAN ABSTENTION" in p
 
 
+def test_prompt_includes_previous_turn_only_when_given(monkeypatch):
+    """A follow-up must let the model see what it last answered; a fresh question must not."""
+    monkeypatch.setenv("GEMINI_API_KEY", "test_key")
+    provider = AIProvider()
+    captured = []
+    monkeypatch.setattr(provider, "_call_gemini", lambda prompt, **kw: (captured.append(prompt) or ("ok [Source 1]", "gemini-2.5-flash")))
+    chunk = [{"circular_ref_no": "PB 10/2026", "chunk_text": "Mileage RM0.70/km.", "page_number": 2}]
+
+    provider.generate_chat_response("What about for 920 km?", chunk, conversation=("What is the mileage rate?", "RM0.70 per km [Source 1]."))
+    provider.generate_chat_response("What is the mileage rate?", chunk)
+    provider.generate_chat_response("Bagaimana pula untuk 920 km?", chunk, conversation=("Berapa kadar perbatuan?", "RM0.70 sekm."))
+
+    with_turn, without_turn, bm_turn = captured
+    assert "=== CONVERSATION SO FAR ===" in with_turn
+    assert "What is the mileage rate?" in with_turn and "RM0.70 per km [Source 1]." in with_turn
+    assert with_turn.index("=== CONVERSATION SO FAR ===") < with_turn.index("=== OFFICIAL UUM CIRCULAR")
+    assert "CONVERSATION SO FAR" not in without_turn
+    assert "=== PERBUALAN SEBELUM INI ===" in bm_turn and "Berapa kadar perbatuan?" in bm_turn
+
+
 def test_extract_cited_source_indices_handles_lists_ranges_separators_and_ignores_pages():
     text = (
         "Summary [Source 1], details [Sources 2 & 4], more [Source 3 and 5], "

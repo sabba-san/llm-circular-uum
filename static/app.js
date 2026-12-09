@@ -421,6 +421,7 @@
     isSubmitting: false,
     pendingTurn: null,
     lastQuery: "",
+    lastAnswer: "",
     autoPredictItems: [],
     autoPredictIdx: -1,
     authUser: null,
@@ -5423,6 +5424,7 @@
         scope: targetScope,
         filterActive: state.filterActive,
         previousQuery: state.lastQuery || "",
+        previousAnswer: state.lastAnswer || "",
         threadId: state.activeThreadId,
       },
       { fetchImpl: window.fetch.bind(window) },
@@ -5443,6 +5445,7 @@
       if (turnRequest.isCommittable(turn, result, state.activeThreadId)) {
         const data = result.data;
         state.lastQuery = queryText;
+        state.lastAnswer = data.answer || "";
         saveTurnToThreadHistory(queryText, targetScope, data);
         state.isSubmitting = false;
         dom.btnSubmitQuery.disabled = false;
@@ -5516,6 +5519,7 @@
     state.activeThreadId = null;
     state.activeThreadTitle = "UUM Guide & Forms";
     state.lastQuery = "";
+    state.lastAnswer = "";
     state.activeScope = "All";
     dom.turnsContainer.replaceChildren();
     if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
@@ -6239,6 +6243,7 @@
     state.activeThreadId = th.id;
     state.activeThreadTitle = th.title || th.turns[0].query.slice(0, 50);
     state.lastQuery = th.turns[th.turns.length - 1].query;
+    state.lastAnswer = th.turns[th.turns.length - 1].answer || "";
     switchView("search");
 
     if (dom.welcomeHero) dom.welcomeHero.classList.add("hidden");
@@ -6297,6 +6302,7 @@
       state.activeThreadId = null;
       state.activeThreadTitle = "UUM Guide & Forms";
       state.lastQuery = "";
+      state.lastAnswer = "";
       dom.turnsContainer.replaceChildren();
       if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
       resetViewerPlaceholder();
@@ -6563,6 +6569,7 @@
           state.activeThreadId = null;
           state.activeThreadTitle = "UUM Guide & Forms";
           state.lastQuery = "";
+          state.lastAnswer = "";
           dom.turnsContainer.replaceChildren();
           if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
           resetViewerPlaceholder();

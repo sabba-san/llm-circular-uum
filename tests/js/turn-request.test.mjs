@@ -33,7 +33,7 @@ function jsonResponse(status, body) {
 test("posts the question to /api/ask with the previous query", async () => {
   const { startTurn } = loadTurnRequest();
   const seen = [];
-  const turn = startTurn({ ...REQUEST, previousQuery: "earlier" }, {
+  const turn = startTurn({ ...REQUEST, previousQuery: "earlier", previousAnswer: "earlier answer" }, {
     fetchImpl: (url, init) => {
       seen.push({ url, init });
       return Promise.resolve(jsonResponse(200, { answer: "ok" }));
@@ -48,6 +48,7 @@ test("posts the question to /api/ask with the previous query", async () => {
     scope: "All",
     filter_active: true,
     previous_query: "earlier",
+    previous_answer: "earlier answer",
   });
   assert.equal(turn.threadId, "th_1");
 });
