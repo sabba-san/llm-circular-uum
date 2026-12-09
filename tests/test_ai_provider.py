@@ -391,3 +391,47 @@ def test_needs_embedding_flags_missing_zero_and_hash_vectors(monkeypatch):
     offline = AIProvider()
     offline.gemini_key = ""
     assert not offline.needs_embedding(fake, text)  # offline dev mode stores hash vectors on purpose
+
+
+def _ollama_provider(monkeypatch, model):
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_EMBED_MODEL", model)
+    monkeypatch.setenv("OLLAMA_URL", "http://ollama.test:11434")
+    return AIProvider()
+
+
+def test_ollama_embeddings_stay_local_and_use_model_prefixes(monkeypatch):
+    provider = _ollama_provider(monkeypatch, "nomic-embed-text")
+    calls = []
+
+    def fake_post(url, json=None, timeout=None):
+        calls.append((url, json))
+        res = MagicMock(status_code=200)
+        res.json.return_value = {"embeddings": [[0.5] * 768 for _ in json["input"]]}
+        return res
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    assert provider.get_embedding("kadar perbatuan") == [0.5] * 768
+    assert provider.batch_get_embeddings(["chunk one", "chunk two"], delay=0) == [[0.5] * 768, [0.5] * 768]
+
+    assert all(url == "http://ollama.test:11434/api/embed" for url, _ in calls)
+    assert calls[0][1] == {"model": "nomic-embed-text", "input": ["search_query: kadar perbatuan"]}
+    assert calls[1][1]["input"] == ["search_document: chunk one", "search_document: chunk two"]
+
+    bge = _ollama_provider(monkeypatch, "bge-m3")
+    calls.clear()
+    bge.get_embedding("kadar perbatuan")
+    assert calls[0][1]["input"] == ["kadar perbatuan"]
+
+
+def test_ollama_failure_is_reported_not_faked(monkeypatch):
+    provider = _ollama_provider(monkeypatch, "nomic-embed-text")
+    provider.gemini_key = ""
+
+    def failing_post(*args, **kwargs):
+        raise requests.ConnectionError("ollama down")
+
+    monkeypatch.setattr(requests, "post", failing_post)
+    assert provider.get_embedding("kadar perbatuan") is None
+    assert provider.batch_get_embeddings(["a"], delay=0) == [[0.0] * 768]
+    assert provider.needs_embedding(provider._generate_fallback_vector("x"), "x")

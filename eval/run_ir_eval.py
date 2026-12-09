@@ -187,7 +187,10 @@ def main():
 
     output = {
         "eval_set_size": len(eval_cases),
-        "embedding_mode": "live_gemini" if using_live_gemini_embeddings else "offline_fallback",
+        "embedding_mode": (
+            f"ollama:{assistant.ai.ollama_embed_model}" if assistant.ai.embedding_provider == "ollama"
+            else "live_gemini" if using_live_gemini_embeddings else "offline_fallback"
+        ),
         "baseline_weights": {"semantic": 0.4, "keyword": 0.6},
         "baseline_summary": baseline_summary,
         "ablation_sweep": ablation_summary,

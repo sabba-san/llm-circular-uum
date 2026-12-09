@@ -387,6 +387,29 @@ class AIProvider:
         self._gemini_models_cache: tuple[float, list[str]] | None = None
         self._groq_models_cache: tuple[float, list[str]] | None = None
         self._gemini_cooldown_until: float = 0.0
+        # EMBEDDING_PROVIDER=ollama keeps document text on this machine (internal "brain").
+        self.embedding_provider = os.environ.get("EMBEDDING_PROVIDER", "gemini").strip().lower()
+        self.ollama_url = os.environ.get("OLLAMA_URL", "http://localhost:11434").strip().rstrip("/")
+        self.ollama_embed_model = os.environ.get("OLLAMA_EMBED_MODEL", "nomic-embed-text").strip()
+
+    def _live_embeddings(self) -> bool:
+        return self.embedding_provider == "ollama" or bool(self.gemini_key)
+
+    def _ollama_embed(self, texts, kind):
+        """Embed texts with the local Ollama server; kind is 'query' or 'document'. None on failure."""
+        # nomic-embed-text is trained with task prefixes; bge-m3 and others take raw text.
+        prefix = f"search_{kind}: " if self.ollama_embed_model.startswith("nomic-embed-text") else ""
+        payload = {"model": self.ollama_embed_model, "input": [prefix + t[:2048] for t in texts]}
+        try:
+            res = requests.post(f"{self.ollama_url}/api/embed", json=payload, timeout=300)
+            if res.status_code == 200:
+                embs = res.json().get("embeddings") or []
+                if len(embs) == len(texts):
+                    return embs
+            logger.warning(f"Ollama embedding error {res.status_code}: {res.text[:120]}")
+        except requests.RequestException as e:
+            logger.warning(f"Ollama embedding failed: {e}")
+        return None
 
     def _is_gemini_cooling_down(self) -> bool:
         with self._model_lock:
@@ -470,6 +493,10 @@ class AIProvider:
         if not text:
             return [0.0] * 768
 
+        if self.embedding_provider == "ollama":
+            embs = self._ollama_embed([text], "query")
+            return embs[0] if embs else None
+
         # 1. Try Gemini embedding models
         if self.gemini_key:
             for model in ["gemini-embedding-001"]:
@@ -498,6 +525,14 @@ class AIProvider:
         """Batch generate 768-dimensional vector embeddings using Google Gemini with rate-limiting."""
         if not texts:
             return []
+
+        if self.embedding_provider == "ollama":
+            out: list[list[float]] = []
+            for start in range(0, len(texts), batch_size):
+                batch = texts[start:start + batch_size]
+                # Zero vectors on failure: scored 0 and re-embedded by the next ingestion run.
+                out.extend(self._ollama_embed(batch, "document") or [[0.0] * 768 for _ in batch])
+            return out
 
         if not self.gemini_key:
             return [self._generate_fallback_vector(t, dim=768) for t in texts]
@@ -556,7 +591,7 @@ class AIProvider:
         """True when a cached vector is missing, all-zero, or (with a live key) a hash pseudo-vector."""
         if not cached or not any(cached):
             return True
-        if not self.gemini_key:
+        if not self._live_embeddings():
             return False
         fake = self._generate_fallback_vector(embed_input, dim=len(cached))
         return all(abs(a - b) < 1e-6 for a, b in zip(cached, fake, strict=True))

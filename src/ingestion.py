@@ -616,7 +616,7 @@ def run_ingestion(force_reembed=False):
     if new_chunks:
         print(f"[*] Found {len(new_chunks)} new/unembedded chunks out of {total_chunks} total. Generating embeddings...")
         batch_size = 50
-        delay = 4.2
+        delay = 4.2 if ai.embedding_provider == "gemini" else 0  # Gemini free-tier rate limit
         total_batches = (len(new_chunks) + batch_size - 1) // batch_size
         for b_idx in range(total_batches):
             start = b_idx * batch_size
