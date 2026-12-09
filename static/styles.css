@@ -2378,47 +2378,41 @@ body.is-resizing-pane .pdf-iframe {
   display: flex;
   align-items: center;
   gap: 4px;
-  background-color: var(--surface-low);
-  padding: 3px;
-  border-radius: var(--radius-sm);
 }
 
 .right-tab {
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 6px 10px;
+  font-size: var(--text-caption);
   font-weight: 500;
   color: var(--text-muted);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
   cursor: pointer;
 }
 
-.right-tab.active {
-  background-color: var(--surface-container);
+.right-tab:hover {
   color: var(--text);
+}
+
+.right-tab.active {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
   font-weight: 600;
 }
 
 .tab-pill {
-  background-color: var(--surface-low);
-  color: var(--text-muted);
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
 }
 
-.right-tab.active .tab-pill {
-  background-color: var(--primary-container);
-  color: var(--primary);
-}
 
-html[data-theme="dark"] .right-tab.active .tab-pill {
-  background-color: var(--primary-container);
-  color: var(--primary);
-}
+
+
 
 .right-header-actions {
   display: flex;
@@ -2704,6 +2698,9 @@ html[data-theme="dark"] .btn-inspect-doc {
 .viewer-doc-sub {
   font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .viewer-actions {
@@ -5599,10 +5596,11 @@ button:active:not(:disabled) {
 /* Cited excerpt banner in Right Inspector Viewer */
 .cited-excerpt-banner {
   margin: 12px 14px 4px 14px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background-color: var(--primary-container);
-  border-left: 3px solid var(--primary);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--evidence);
+  border: 1px solid var(--evidence-border);
+  color: var(--on-evidence);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -5619,13 +5617,13 @@ button:active:not(:disabled) {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--on-evidence);
 }
 
 .cited-excerpt-text {
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--text);
+  color: var(--on-evidence);
 }
 
 /* Mobile inspector return bar (hidden on desktop, visible <= 900px) */

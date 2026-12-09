@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadAppFunctions } from "./extract-app-functions.mjs";
 
 function fakeElement() {
-  return { textContent: "", classList: { remove() {} } };
+  return { textContent: "", classList: { remove() {}, contains: () => true } };
 }
 
 function loadInspector() {
@@ -14,8 +14,10 @@ function loadInspector() {
     mobileInspectorCode: fakeElement(),
   };
   const state = {};
-  const fns = loadAppFunctions(["renderViewerHeader", "openDocumentInInspector"], {
+  const fns = loadAppFunctions(["viewerPageLabel", "renderViewerHeader", "openDocumentInInspector"], {
     dom,
+    tr: (key, vars) => `${key}:${vars.page}`,
+    document: { activeElement: null },
     state,
     highlightReferenceCard: () => {},
     markActiveCitation: () => {},
@@ -77,4 +79,24 @@ test("only the open source's citation pill turns gold", () => {
 
   markActiveCitation(null);
   assert.equal(all.some((p) => p.classList.has("is-active")), false);
+});
+
+test("viewer page label adds 'of Y' only when the page count is known", () => {
+  const { viewerPageLabel } = loadAppFunctions(["viewerPageLabel"], {
+    tr: (key, vars) => `${key}:${vars.page}/${vars.total ?? ""}`,
+  });
+  assert.equal(viewerPageLabel(4, 12), "viewer.pageOf:4/12");
+  assert.equal(viewerPageLabel(4, undefined), "viewer.page:4/");
+});
+
+test("closing the inspector returns focus to the control that opened it", () => {
+  let focused = false;
+  const classes = new Set();
+  const state = { inspectorOpener: { isConnected: true, focus: () => { focused = true; } } };
+  const dom = { rightPane: { classList: { add: (c) => classes.add(c) } } };
+  const { closeInspectorPane } = loadAppFunctions(["closeInspectorPane"], { state, dom });
+  closeInspectorPane();
+  assert.ok(classes.has("collapsed"));
+  assert.ok(focused);
+  assert.equal(state.inspectorOpener, null);
 });

@@ -397,6 +397,7 @@
   // ==================== Application State ====================
   const state = {
     activeScope: "All",
+    inspectorOpener: null,
     filterActive: true,
     activeTheme:
       localStorage.getItem("uum_theme") ||
@@ -1699,7 +1700,7 @@
       <div class="ref-card-footer">
         <div class="ref-footer-left">
           <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(src.file_format || "PDF")}</span>
-          <span class="ref-pill-tag">Page ${escapeHtml(String(src.page_number || 1))}</span>
+          <span class="ref-pill-tag">${escapeHtml(viewerPageLabel(src.page_number || 1, src.page_count))}</span>
           ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">Form Attached</span>` : ""}
         </div>
         <button type="button" class="btn-inspect-doc" data-idx="${idx}">
@@ -1760,6 +1761,7 @@
     }
 
     if (forceOpenPane && dom.rightPane) {
+      if (dom.rightPane.classList.contains("collapsed")) state.inspectorOpener = document.activeElement;
       dom.rightPane.classList.remove("collapsed");
     }
 
@@ -1771,15 +1773,31 @@
     }
   }
 
+  function closeInspectorPane() {
+    if (!dom.rightPane) return;
+    dom.rightPane.classList.add("collapsed");
+    const opener = state.inspectorOpener;
+    state.inspectorOpener = null;
+    if (opener && opener.isConnected) opener.focus();
+  }
+
+  function viewerPageLabel(page, total) {
+    return total ? tr("viewer.pageOf", { page, total }) : tr("viewer.page", { page });
+  }
+
   function renderViewerHeader(docMeta) {
     const docId = docMeta.doc_id || docMeta.circular_id;
     const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
     const fmt = (docMeta.file_format || "PDF").toUpperCase();
     const page = docMeta.page_number || 1;
 
-    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = title;
+    if (dom.viewerDocTitle) {
+      dom.viewerDocTitle.textContent = title;
+      dom.viewerDocTitle.title = title;
+    }
     if (dom.viewerDocSub) {
-      dom.viewerDocSub.textContent = `${docMeta.department || docMeta.college || "UUM"} • Format: ${fmt} • Page ${page}`;
+      dom.viewerDocSub.textContent = `${docMeta.department || docMeta.college || "UUM"} • ${fmt} • ${viewerPageLabel(page, docMeta.page_count)}`;
+      dom.viewerDocSub.title = dom.viewerDocSub.textContent;
     }
     if (dom.mobileInspectorCode) {
       const codeRef = docMeta.code || docMeta.circular_ref_no || docId || "Document";
@@ -1878,7 +1896,7 @@
       exHead.className = "cited-excerpt-header";
       const exLabel = document.createElement("span");
       exLabel.className = "cited-excerpt-label";
-      exLabel.textContent = `Cited excerpt · Page ${page}`;
+      exLabel.textContent = tr("viewer.cited", { page: viewerPageLabel(page, docMeta.page_count) });
       exHead.appendChild(exLabel);
       const exText = document.createElement("p");
       exText.className = "cited-excerpt-text";
@@ -6439,17 +6457,8 @@
       });
     }
 
-    if (dom.btnCloseRightPane) {
-      dom.btnCloseRightPane.addEventListener("click", () => {
-        dom.rightPane.classList.add("collapsed");
-      });
-    }
-
-    if (dom.btnMobileBackAnswer) {
-      dom.btnMobileBackAnswer.addEventListener("click", () => {
-        dom.rightPane.classList.add("collapsed");
-      });
-    }
+    if (dom.btnCloseRightPane) dom.btnCloseRightPane.addEventListener("click", closeInspectorPane);
+    if (dom.btnMobileBackAnswer) dom.btnMobileBackAnswer.addEventListener("click", closeInspectorPane);
 
     if (dom.tabBtnRefs) dom.tabBtnRefs.addEventListener("click", () => switchRightTab("refs"));
     if (dom.tabBtnViewer) dom.tabBtnViewer.addEventListener("click", () => switchRightTab("viewer"));
@@ -6499,6 +6508,11 @@
       if (e.key === "Escape" && dom.sidebar && dom.sidebar.classList.contains("mobile-open")) {
         e.preventDefault();
         closeMobileSidebar(true);
+        return;
+      }
+      if (e.key === "Escape" && !isDesktopViewport() && dom.rightPane && !dom.rightPane.classList.contains("collapsed")) {
+        e.preventDefault();
+        closeInspectorPane();
         return;
       }
       if (e.key === "Escape" && state.activeView === "form") {
