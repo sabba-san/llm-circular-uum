@@ -4,7 +4,7 @@ Multi-Provider AI Client for UUM Circular Document Intelligence
 Supports:
 1. Google Gemini API (gemini-1.5-flash & text-embedding-004) - Primary
 2. Groq Cloud API (llama-3.3-70b-versatile) - High-speed Fallback
-3. OpenRouter API (deepseek / llama-3.3 free tier) - Secondary Fallback
+3. OpenRouter API (OPENROUTER_MODEL, free tier) - Secondary Fallback
 """
 
 import os
@@ -17,6 +17,8 @@ import requests
 
 logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(message)s")
 logger = logging.getLogger("AIProvider")
+
+OPENROUTER_MODEL = "google/gemini-2.0-flash-exp:free"
 
 def find_root_dir():
     """Find repository root directory containing circular_forms or .git."""
@@ -616,7 +618,7 @@ class AIProvider:
         if self.openrouter_key:
             res_text = self._call_openrouter(sys_instruction, user_prompt)
             if res_text:
-                return res_text, "OpenRouter (meta-llama/llama-3.3-70b)"
+                return res_text, f"OpenRouter ({OPENROUTER_MODEL})"
 
         # 4. Fallback Extractive Synthesizer (when no API key configured yet)
         return self._extractive_fallback(user_query, retrieved_chunks)
@@ -725,7 +727,7 @@ class AIProvider:
             url = "https://openrouter.ai/api/v1/chat/completions"
             headers = {"Authorization": f"Bearer {self.openrouter_key}", "Content-Type": "application/json"}
             payload: dict[str, Any] = {
-                "model": "google/gemini-2.0-flash-exp:free",
+                "model": OPENROUTER_MODEL,
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_content}

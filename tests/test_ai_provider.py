@@ -278,3 +278,32 @@ def test_normalize_citation_tags_cleans_groq_lenticular_and_plus_formats():
     assert "[Source 3]" in cleaned
     assert "[Source 4]" in cleaned
     assert extract_cited_source_indices(raw, max_source=6) == [1, 2, 5, 6, 3, 4]
+
+
+def test_openrouter_provider_label_names_the_model_actually_called(monkeypatch):
+    """The provider label shown to users must match the OpenRouter model in the request payload."""
+    for key in ("GEMINI_API_KEY", "GROQ_API_KEY", "AI_PRIMARY_PROVIDER"):
+        monkeypatch.delenv(key, raising=False)
+    provider = AIProvider()
+    provider.gemini_key = ""
+    provider.groq_key = ""
+    provider.openrouter_key = "test-key"
+
+    requested_models = []
+
+    def fake_post(url, json=None, **kwargs):
+        requested_models.append((json or {}).get("model"))
+        resp = MagicMock()
+        resp.status_code = 200
+        resp.json.return_value = {
+            "choices": [{"message": {"content": "**Key Takeaway:** Grounded answer via OpenRouter [Source 1]."}}]
+        }
+        return resp
+
+    monkeypatch.setattr(requests, "post", fake_post)
+
+    sample_chunks = [{"circular_ref_no": "RMC 008", "department": "RMC", "page_number": 1, "chunk_text": "GRA checklist"}]
+    _answer, provider_label = provider.generate_chat_response("What is RMC 008?", sample_chunks)
+
+    assert requested_models == [requested_models[0]]
+    assert provider_label == f"OpenRouter ({requested_models[0]})"
