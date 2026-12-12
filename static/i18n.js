@@ -122,6 +122,12 @@
       "chats.clearedKept": "Cleared {n} unpinned chats ({kept} pinned kept)",
       "chats.noneToClear": "No unpinned chats to clear",
       "chats.restored": "Recent chats restored",
+      "autofill.tag": "AI-filled · check",
+      "autofill.filled": "Filled {n} fields. Check the ones marked AI-filled.",
+      "autofill.filledKept": "Filled {n} fields · kept {kept} you typed",
+      "autofill.onlyKept": "Nothing new to fill · kept {kept} fields you typed",
+      "autofill.nothing": "No fields found in the notes. Type into the fields below.",
+      "autofill.undone": "Auto-Fill undone",
     },
     ms: {
       "toast.undo": "Buat asal",
@@ -230,6 +236,12 @@
       "chats.clearedKept": "{n} sembang tidak disemat dikosongkan ({kept} disemat dikekalkan)",
       "chats.noneToClear": "Tiada sembang tidak disemat untuk dikosongkan",
       "chats.restored": "Sembang terkini dipulihkan",
+      "autofill.tag": "Diisi AI · semak",
+      "autofill.filled": "{n} medan diisi. Semak medan bertanda Diisi AI.",
+      "autofill.filledKept": "{n} medan diisi · {kept} yang anda taip dikekalkan",
+      "autofill.onlyKept": "Tiada yang baharu untuk diisi · {kept} medan yang anda taip dikekalkan",
+      "autofill.nothing": "Tiada medan ditemui dalam nota. Taip terus ke dalam medan di bawah.",
+      "autofill.undone": "Isian automatik dibuat asal",
     },
   };
 

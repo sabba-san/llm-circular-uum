@@ -3057,6 +3057,16 @@ html[data-theme="dark"] .btn-cat-fill {
   white-space: nowrap;
 }
 
+.builder-ai-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--warning-container);
+  color: var(--warning);
+  white-space: nowrap;
+}
+
 .builder-input,
 .builder-textarea,
 .builder-select {

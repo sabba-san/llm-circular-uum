@@ -364,6 +364,7 @@
           expertLeaderStaffId: String(entry.data.expertLeaderStaffId || ""),
           expertLeaderName: String(entry.data.expertLeaderName || ""),
           expertTrackStats: isPlainRecord(entry.data.expertTrackStats) ? { ...entry.data.expertTrackStats } : null,
+          aiFilled: isPlainRecord(entry.data.aiFilled) ? { ...entry.data.aiFilled } : {},
           updatedAt: ts,
         };
       }
@@ -856,6 +857,7 @@
         expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
         expertLeaderName: String(d.expertLeaderName || ""),
         expertTrackStats: d.expertTrackStats || null,
+        aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
       };
     }
     return out;
@@ -2056,6 +2058,7 @@
           expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
           expertLeaderName: String(d.expertLeaderName || ""),
           expertTrackStats: d.expertTrackStats || null,
+          aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
         },
       };
     }
@@ -2114,6 +2117,24 @@
     try {
       localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(payload));
     } catch (_) {}
+  }
+
+  // Auto-Fill fills empty fields, or fields it filled itself that the user has not edited since.
+  function mergeAutofillValues(currentValues, suggested, aiFilledKeys) {
+    const applied = [];
+    const kept = [];
+    for (const key of Object.keys(suggested || {})) {
+      const next = String(suggested[key] == null ? "" : suggested[key]).trim();
+      if (!next) continue;
+      const current = String((currentValues && currentValues[key]) || "").trim();
+      if (current === next) continue;
+      if (current && !(aiFilledKeys && aiFilledKeys[key])) {
+        kept.push(key);
+        continue;
+      }
+      applied.push(key);
+    }
+    return { applied, kept };
   }
 
   function getOrInitFormDraft(docId) {
@@ -2998,6 +3019,19 @@
 
       const inputMap = {};
       const fieldWrapMap = {};
+      const markAiFilled = (key, on) => {
+        const row = fieldWrapMap[key] && fieldWrapMap[key].querySelector(".builder-label-row");
+        if (!row) return;
+        const tag = row.querySelector(".builder-ai-tag");
+        if (on && !tag) {
+          const chip = document.createElement("span");
+          chip.className = "builder-ai-tag";
+          chip.textContent = tr("autofill.tag");
+          row.appendChild(chip);
+        } else if (!on && tag) {
+          tag.remove();
+        }
+      };
       const fieldWarnMap = {};
       const fieldReqTagMap = {};
       const sectionDetailsEls = [];
@@ -3802,6 +3836,10 @@
           control.id = inputId;
           control.dataset.fieldKey = f.key;
           const syncVal = () => {
+            if (draft.aiFilled && draft.aiFilled[f.key]) {
+              delete draft.aiFilled[f.key];
+              markAiFilled(f.key, false);
+            }
             draft.values[f.key] = control.value;
             draft.updatedAt = Date.now();
             persistFormDrafts();
@@ -3812,6 +3850,7 @@
           control.addEventListener("change", syncVal);
 
           inputMap[f.key] = control;
+          if (draft.aiFilled && draft.aiFilled[f.key]) markAiFilled(f.key, true);
 
           if (f.widget === "co_researchers_picker") {
             const maxCoRows = f.max_rows || 5;
@@ -4306,27 +4345,46 @@
         })
           .then((res) => (res.ok ? res.json() : { values: {} }))
           .then((resp) => {
-            const filled = (resp && resp.values) || {};
-            let count = 0;
-            for (const k of Object.keys(filled)) {
-              const v = String(filled[k] || "").trim();
-              if (v && inputMap[k]) {
-                inputMap[k].value = v;
-                draft.values[k] = v;
-                count += 1;
-              }
+            const suggested = {};
+            const fromServer = (resp && resp.values) || {};
+            for (const k of Object.keys(fromServer)) {
+              if (inputMap[k]) suggested[k] = fromServer[k];
             }
-            if (count > 0) {
+            draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
+            const before = { values: { ...draft.values }, aiFilled: { ...draft.aiFilled } };
+            const { applied, kept } = mergeAutofillValues(draft.values, suggested, draft.aiFilled);
+            for (const k of applied) {
+              const v = String(suggested[k]).trim();
+              inputMap[k].value = v;
+              draft.values[k] = v;
+              draft.aiFilled[k] = true;
+              markAiFilled(k, true);
+            }
+            if (applied.length > 0) {
               draft.updatedAt = Date.now();
               persistFormDrafts();
               if (autoDetails) autoDetails.open = false;
             }
             refreshAllSectionCounters();
-            if (count > 0) {
-              showToast(`Auto-filled ${count} field${count > 1 ? "s" : ""} — review collapsible sections below`);
-            } else {
-              showToast("Notes loaded — review or type directly into the fields below");
+            if (applied.length === 0) {
+              showToast(tr(kept.length > 0 ? "autofill.onlyKept" : "autofill.nothing", { kept: kept.length }));
+              return;
             }
+            const message = kept.length > 0
+              ? tr("autofill.filledKept", { n: applied.length, kept: kept.length })
+              : tr("autofill.filled", { n: applied.length });
+            showUndoToast(message, () => {
+              for (const k of applied) {
+                const prev = before.values[k] || "";
+                draft.values[k] = prev;
+                if (inputMap[k]) inputMap[k].value = prev;
+                markAiFilled(k, Boolean(before.aiFilled[k]));
+              }
+              draft.aiFilled = before.aiFilled;
+              draft.updatedAt = Date.now();
+              persistFormDrafts();
+              refreshAllSectionCounters();
+            }, tr("autofill.undone"));
           })
           .catch(() => {
             showToast("Auto-Fill unavailable offline — extracted notes are ready below for copy/paste");
