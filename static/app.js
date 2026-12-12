@@ -2515,6 +2515,38 @@
     };
   }
 
+  // '/' focuses the composer; Escape closes the mobile drawer, the inspector sheet or the Form Workspace.
+  function handleGlobalKeydown(e) {
+    // An open modal dialog owns Escape; closing the page behind it would lose the dialog's context.
+    if (e.key === "Escape" && document.querySelector('[aria-modal="true"]')) return;
+    if (e.key === "Escape" && dom.sidebar && dom.sidebar.classList.contains("mobile-open")) {
+      e.preventDefault();
+      closeMobileSidebar(true);
+      return;
+    }
+    if (e.key === "Escape" && !isDesktopViewport() && dom.rightPane && !dom.rightPane.classList.contains("collapsed")) {
+      e.preventDefault();
+      closeInspectorPane();
+      return;
+    }
+    if (e.key === "Escape" && state.activeView === "form") {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        e.preventDefault();
+        closeFormWorkspace();
+        return;
+      }
+    }
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (state.activeView !== "search") switchView("search");
+    if (dom.queryInput) {
+      e.preventDefault();
+      dom.queryInput.focus();
+    }
+  }
+
   function openPreExportCheckModal(report, opts) {
     const existing = document.getElementById("preExportCheckModal");
     if (existing) existing.remove();
@@ -6509,35 +6541,7 @@
       }
     });
 
-    // '/' keyboard shortcut to focus search composer; 'Escape' closes mobile drawer or exits Full-Page Form Workspace
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && dom.sidebar && dom.sidebar.classList.contains("mobile-open")) {
-        e.preventDefault();
-        closeMobileSidebar(true);
-        return;
-      }
-      if (e.key === "Escape" && !isDesktopViewport() && dom.rightPane && !dom.rightPane.classList.contains("collapsed")) {
-        e.preventDefault();
-        closeInspectorPane();
-        return;
-      }
-      if (e.key === "Escape" && state.activeView === "form") {
-        const tag = (e.target && e.target.tagName) || "";
-        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
-          e.preventDefault();
-          closeFormWorkspace();
-          return;
-        }
-      }
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-      const tag = (e.target && e.target.tagName) || "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (state.activeView !== "search") switchView("search");
-      if (dom.queryInput) {
-        e.preventDefault();
-        dom.queryInput.focus();
-      }
-    });
+    document.addEventListener("keydown", handleGlobalKeydown);
 
     if (dom.btnActiveToggle) {
       dom.btnActiveToggle.addEventListener("click", () => {
