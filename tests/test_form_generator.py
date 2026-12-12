@@ -854,6 +854,14 @@ def test_autofill_detects_4digit_staff_id_offline_and_enriches_from_uum_experts(
     assert _verify_sensitive_value_in_context("5698", "Project Leader Staff ID: 5698") is True
     assert _verify_sensitive_value_in_context("No.Per. 5698", "Staff ID: 5698") is True
     assert _verify_sensitive_value_in_context("9999", "Staff ID: 5698") is False
+    # A bare short number is not evidence of a Staff ID.
+    assert _verify_sensitive_value_in_context("3", "I have 3 years of experience") is False
+    assert _verify_sensitive_value_in_context("No.Per. 3", "I have 3 years of experience") is False
+    # IC digits scattered across unrelated numbers must not pass.
+    assert _verify_sensitive_value_in_context("900101-02-1234", "Born 900101, room 02, code 1234") is False
+    assert _verify_sensitive_value_in_context("900101021234", "IC: 900101-02-1234") is True
+    assert _verify_sensitive_value_in_context("900101-02-1234", "IC: 900101-02-1234") is True
+    assert _verify_sensitive_value_in_context("ahmad@uum.edu.my", "Email ahmad@uum.edu.my") is True
 
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
     schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})

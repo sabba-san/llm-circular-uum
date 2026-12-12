@@ -2127,18 +2127,18 @@ def _is_sensitive_field(field: dict[str, Any]) -> bool:
 def _verify_sensitive_value_in_context(val: str, context_text: str) -> bool:
     """Return True ONLY if the sensitive identifier literally appears in user's context_text."""
     v = (val or "").strip()
+    ctx = context_text or ""
     if not v:
         return False
-    ctx_low = (context_text or "").lower()
-    if v.lower() in ctx_low:
-        return True
     digits = re.sub(r"\D+", "", v)
-    if 1 <= len(digits) <= 10 and re.search(rf"(?<!\d)0*{re.escape(digits)}(?!\d)", context_text or ""):
+    is_number = bool(digits) and (re.sub(r"[^a-z0-9]", "", v.lower()) == digits or bool(_EXPLICIT_STAFF_ID_RE.match(v)))
+    if is_number and len(digits) < 5:
+        # A short bare number ("3 years") is no evidence of an ID: it must follow a Staff ID label.
+        return any(m.group(1).lstrip("0") == digits.lstrip("0") for m in _EXPLICIT_STAFF_ID_RE.finditer(ctx))
+    if re.search(rf"(?<!\w){re.escape(v)}(?!\w)", ctx, re.IGNORECASE):
         return True
-    ctx_digits = re.sub(r"\D+", "", context_text or "")
-    if len(digits) >= 5 and digits in ctx_digits:
-        return True
-    return False
+    # Same digits written with or without hyphens (900101-02-1234), never digits scattered across the text.
+    return is_number and any(run.replace("-", "") == digits for run in re.findall(r"\d(?:-?\d)*", ctx))
 
 
 _EXPLICIT_STAFF_ID_RE = re.compile(
