@@ -1666,7 +1666,7 @@
       const details = document.createElement("details");
       details.className = "refs-also-checked";
       const summary = document.createElement("summary");
-      summary.textContent = `Also checked, not cited (${alsoChecked.length})`;
+      summary.textContent = tr("sources.alsoChecked", { n: alsoChecked.length });
       details.appendChild(summary);
       for (const card of alsoChecked) details.appendChild(card);
       dom.refsCardsList.appendChild(details);
@@ -2083,14 +2083,14 @@
     if (state.currentFormDoc && state.currentFormSchema) {
       renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
     }
-    showUndoToast("Cleared all saved form drafts", () => {
+    showUndoToast(tr("drafts.cleared"), () => {
       state.formDraftByDoc = draftsBefore;
       persistFormDrafts();
       renderSavedDraftsList();
       if (state.currentFormDoc && state.currentFormSchema) {
         renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
       }
-    }, "Form drafts restored");
+    }, tr("drafts.allRestored"));
   }
 
   function persistLastSession() {
@@ -5010,11 +5010,11 @@
     delete state.formDraftByDoc[docId];
     persistFormDrafts();
     renderSavedDraftsList();
-    showUndoToast(`Deleted saved draft for ${docId}`, () => {
+    showUndoToast(tr("drafts.deleted", { doc: docId }), () => {
       state.formDraftByDoc[docId] = removed;
       persistFormDrafts();
       renderSavedDraftsList();
-    }, "Draft restored");
+    }, tr("drafts.restored"));
   }
 
   function renderSavedDraftsList() {
@@ -6584,15 +6584,17 @@
         persistThreads();
         persistLastSession();
         if (removedCount > 0) {
-          const keptMsg = pinnedOnly.length > 0 ? ` (${pinnedOnly.length} pinned kept)` : "";
-          showUndoToast(`Cleared ${removedCount} unpinned chat${removedCount === 1 ? "" : "s"}${keptMsg}`, () => {
+          const clearedMsg = pinnedOnly.length > 0
+            ? tr("chats.clearedKept", { n: removedCount, kept: pinnedOnly.length })
+            : tr("chats.cleared", { n: removedCount });
+          showUndoToast(clearedMsg, () => {
             state.threads = threadsBefore;
             persistThreads();
             if (activeBefore && !state.activeThreadId) restoreSavedThread(activeBefore);
             persistLastSession();
-          }, "Recent chats restored");
+          }, tr("chats.restored"));
         } else {
-          showToast("No unpinned chats to clear");
+          showToast(tr("chats.noneToClear"));
         }
       });
     }
