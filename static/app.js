@@ -742,7 +742,7 @@
       const text = page ? ` (${label} · ${pageWord} ${page})` : ` (${label})`;
       pill.replaceWith(document.createTextNode(text));
     });
-    clone.querySelectorAll("button, svg, .stream-caret").forEach((el) => el.remove());
+    clone.querySelectorAll("button, svg").forEach((el) => el.remove());
     const host = document.createElement("div");
     host.className = "clipboard-shim";
     host.appendChild(clone);
@@ -753,8 +753,6 @@
   }
 
   function buildAnswerCopyText(assistantTurn, sources, isMs) {
-    // The streaming reveal blanks text nodes until they are shown: finish it first.
-    if (state.activeStreamFinish) state.activeStreamFinish();
     const prose = assistantTurn.querySelector(".llm-prose");
     if (!prose) return "";
     const body = proseNodeToPlainText(prose, isMs);
@@ -5892,9 +5890,11 @@
         if (!assistantTurn.isConnected) return;
         renderAssistantTurn(assistantTurn, queryText, targetScope, data, {
           autoOpenDesktop: true,
-          animateReveal: true,
+          animateEntry: true,
         });
-        dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
+        // Scroll once so the question and the start of its answer are in view.
+        dom.threadScrollArea.scrollTop +=
+          userTurn.getBoundingClientRect().top - dom.threadScrollArea.getBoundingClientRect().top - 16;
         return;
       }
 
@@ -6207,148 +6207,14 @@
     renderAutoPredict();
   }
 
-  const REVEAL_MAX_SECONDS = 1.2;
-
-  // Typing-reveal speed: readable for short answers, never longer than REVEAL_MAX_SECONDS overall.
-  function revealCharsPerSecond(totalChars) {
-    return Math.max(85, totalChars / REVEAL_MAX_SECONDS);
-  }
-
-  function animateAssistantReveal(assistantTurn) {
-    const prefersReduced = prefersReducedMotion();
-    if (prefersReduced || !assistantTurn) return;
-
-    if (state.activeStreamFinish) {
-      state.activeStreamFinish();
-      state.activeStreamFinish = null;
-    }
-
-    const proseEl = assistantTurn.querySelector(".llm-prose");
-    if (!proseEl) return;
-
-    const segments = [];
-    const walker = document.createTreeWalker(proseEl, NodeFilter.SHOW_TEXT);
-    let node = walker.nextNode();
-    let totalChars = 0;
-    while (node) {
-      const parentEl = node.parentElement;
-      const insidePill = Boolean(parentEl && parentEl.closest(".cite-pill"));
-      const fullText = node.nodeValue || "";
-      if (!insidePill && fullText.trim().length > 0) {
-        segments.push({ node, fullText, len: fullText.length, startOffset: totalChars });
-        totalChars += fullText.length;
-      }
-      node = walker.nextNode();
-    }
-
-    if (segments.length === 0 || totalChars < 12) return;
-
-    // Collect inline citation pills and hide them until the reveal passes their surrounding text.
-    // Form chips, follow-ups and recovery actions are shown straight away.
-    const pills = Array.from(proseEl.querySelectorAll(".cite-pill"));
-
-    for (const seg of segments) {
-      seg.node.nodeValue = "";
-    }
-    for (const pill of pills) {
-      pill.classList.add("stream-hidden-pill");
-    }
-
-    const cursorEl = document.createElement("span");
-    cursorEl.className = "typing-cursor";
-    cursorEl.setAttribute("aria-hidden", "true");
-
-    const charsPerSecond = revealCharsPerSecond(totalChars);
-    const startTs = performance.now();
-    let rafId = 0;
-    let finished = false;
-    let activeSegIdx = 0;
-
-    const revealPillsUpTo = (currentNode) => {
-      for (const pill of pills) {
-        if (!pill.classList.contains("stream-hidden-pill")) continue;
-        const pos = pill.compareDocumentPosition(currentNode);
-        if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-          pill.classList.remove("stream-hidden-pill");
-        }
-      }
-    };
-
-    const finishImmediately = () => {
-      if (finished) return;
-      finished = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      for (const seg of segments) {
-        seg.node.nodeValue = seg.fullText;
-      }
-      for (const pill of pills) {
-        pill.classList.remove("stream-hidden-pill");
-      }
-      document.removeEventListener("keydown", finishImmediately, true);
-      document.removeEventListener("pointerdown", finishImmediately, true);
-      if (cursorEl.parentNode) cursorEl.remove();
-      if (state.activeStreamFinish === finishImmediately) {
-        state.activeStreamFinish = null;
-      }
-    };
-
-    state.activeStreamFinish = finishImmediately;
-    // Any key press or click shows the whole answer at once.
-    document.addEventListener("keydown", finishImmediately, true);
-    document.addEventListener("pointerdown", finishImmediately, true);
-
-    const tick = (nowTs) => {
-      if (finished || !assistantTurn.isConnected) {
-        finishImmediately();
-        return;
-      }
-
-      const elapsedSec = Math.max(0, (nowTs - startTs) / 1000);
-      const targetChars = Math.min(totalChars, Math.floor(elapsedSec * charsPerSecond) + 2);
-
-      while (activeSegIdx < segments.length) {
-        const seg = segments[activeSegIdx];
-        const localCount = targetChars - seg.startOffset;
-        if (localCount >= seg.len) {
-          seg.node.nodeValue = seg.fullText;
-          revealPillsUpTo(seg.node);
-          activeSegIdx += 1;
-        } else {
-          // Snap slightly to clean characters without flickering mid-surrogate
-          const shown = Math.max(0, localCount);
-          seg.node.nodeValue = seg.fullText.slice(0, shown);
-          revealPillsUpTo(seg.node);
-          if (seg.node.parentNode) {
-            seg.node.parentNode.insertBefore(cursorEl, seg.node.nextSibling);
-          }
-          break;
-        }
-      }
-
-      if (dom.threadScrollArea) {
-        const distFromBottom =
-          dom.threadScrollArea.scrollHeight - dom.threadScrollArea.scrollTop - dom.threadScrollArea.clientHeight;
-        if (distFromBottom < 95) {
-          dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
-        }
-      }
-
-      if (targetChars >= totalChars || activeSegIdx >= segments.length) {
-        finishImmediately();
-        if (dom.threadScrollArea) {
-          const distFromBottom =
-            dom.threadScrollArea.scrollHeight - dom.threadScrollArea.scrollTop - dom.threadScrollArea.clientHeight;
-          if (distFromBottom < 140) {
-            dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
-          }
-        }
-        return;
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
+  // Entry for newly arrived content. Web Animations, not a CSS class, so it never replays
+  // when a hidden view or panel is shown again. 180ms decelerate per DESIGN.md.
+  function animateEntry(el, delayMs = 0) {
+    if (prefersReducedMotion()) return;
+    el.animate(
+      [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+      { duration: 180, delay: delayMs, easing: "cubic-bezier(0, 0, 0, 1)", fill: "backwards" },
+    );
   }
 
   function renderAssistantTurn(assistantTurn, queryText, targetScope, data, opts = {}) {
@@ -6540,8 +6406,11 @@
       }
     }
 
-    if (opts.animateReveal) {
-      animateAssistantReveal(assistantTurn);
+    if (opts.animateEntry) {
+      animateEntry(assistantTurn);
+      dom.refsCardsList.querySelectorAll(":scope > .ref-card").forEach((card, i) => {
+        animateEntry(card, Math.min(i, 7) * 25);
+      });
     }
   }
 

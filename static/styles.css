@@ -4485,40 +4485,9 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   ::view-transition-old(main-workspace),
   ::view-transition-new(main-workspace),
   .view-slide-in-right,
-  .view-slide-in-left,
-  .typing-cursor {
+  .view-slide-in-left {
     animation: none !important;
   }
-}
-
-/* ==================== Balanced Answer Streaming Reveal ==================== */
-.typing-cursor {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -0.12em;
-  background-color: var(--primary);
-  border-radius: 1px;
-  animation: typingCursorBlink 0.8s steps(2, start) infinite;
-}
-
-html[data-theme="dark"] .typing-cursor {
-  background-color: var(--primary);
-}
-
-@keyframes typingCursorBlink {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
-}
-
-.cite-pill.stream-hidden-pill {
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* ==================== Unified Single Proposal Document Preview & Print ==================== */
