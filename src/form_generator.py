@@ -1565,11 +1565,66 @@ def _match_curated_key(doc_id: str, code: str, title: str) -> str | None:
     return None
 
 
-_GRANT_PACKAGE_FORMS: list[dict[str, str]] = [
-    {"doc_id": "FORM-RMC-073", "code": "RMC-APP-GU", "label": "University Grant Application"},
-    {"doc_id": "FORM-RMC-069", "code": "RMC 001", "label": "RaIIS Project Registration"},
-    {"doc_id": "FORM-RMC-060", "code": "RMC 008", "label": "RA / GRA Appointment"},
-    {"doc_id": "FORM-BEN-036", "code": "BEN-EFT-IND", "label": "Bank Account (Individual)"},
+# Grant package in the order a project leader does it (order confirmed by the project owner 2026-12-12).
+# `stage` is translated in static/i18n.js (package.when.*). `carry` maps target key -> source key per source form:
+# the same key can mean different people (RMC 008's phone/email are the RA/GRA candidate's), so nothing is matched by name.
+_GRANT_PACKAGE_FORMS: list[dict[str, Any]] = [
+    {"step": 1, "doc_id": "FORM-RMC-073", "code": "RMC-APP-GU", "label": "University Grant Application", "stage": "now", "carry": {}},
+    {
+        "step": 2,
+        "doc_id": "FORM-RMC-069",
+        "code": "RMC 001",
+        "label": "RaIIS Project Registration",
+        "stage": "approved",
+        "carry": {
+            "FORM-RMC-073": {
+                "pi_name": "leader_name",
+                "staff_id": "staff_id",
+                "phone": "phone",
+                "email": "email",
+                "project_title": "project_title",
+                "duration_months": "duration_months",
+                "start_date": "duration_from",
+                "end_date": "duration_to",
+                "research_category": "research_category",
+                "niche_area": "niche_area",
+            }
+        },
+    },
+    {
+        "step": 3,
+        "doc_id": "FORM-RMC-060",
+        "code": "RMC 008",
+        "label": "RA / GRA Appointment",
+        "stage": "hiring",
+        "carry": {
+            "FORM-RMC-073": {
+                "pi_name": "leader_name",
+                "staff_id": "staff_id",
+                "pi_email": "email",
+                "project_title": "project_title",
+            }
+        },
+    },
+    {
+        "step": 4,
+        "doc_id": "FORM-BEN-036",
+        "code": "BEN-EFT-IND",
+        "label": "Bank Account (Individual)",
+        "stage": "withRmc008",
+        "carry": {
+            "FORM-RMC-060": {
+                "bank_holder_name": "candidate_name",
+                "bank_ic_no": "ic_no",
+                "bank_phone": "phone",
+                "bank_email": "email",
+                "bank_account_no": "bank_account_no",
+                "bank_name_branch": "bank_name_branch",
+                "bank_address": "bank_address",
+                "bank_applicant_address": "cv_address",
+            }
+        },
+    },
 ]
 
 

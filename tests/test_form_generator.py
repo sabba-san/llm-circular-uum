@@ -879,6 +879,40 @@ def test_validate_form_values_tracks_required_conditional_budget_and_preview():
     assert preview["validation"]["completion_pct"] == 100
 
 
+def test_grant_package_steps_are_ordered_and_carry_only_the_right_person():
+    from src.form_generator import _related_forms_for
+
+    forms = _related_forms_for("FORM-RMC-069")
+    assert [(f["step"], f["doc_id"], f["stage"]) for f in forms] == [
+        (1, "FORM-RMC-073", "now"),
+        (2, "FORM-RMC-069", "approved"),
+        (3, "FORM-RMC-060", "hiring"),
+        (4, "FORM-BEN-036", "withRmc008"),
+    ]
+    by_id = {f["doc_id"]: f for f in forms}
+    assert by_id["FORM-RMC-069"]["current"] is True
+    # RMC 001 takes the leader from RMC-073
+    assert by_id["FORM-RMC-069"]["carry"]["FORM-RMC-073"]["pi_name"] == "leader_name"
+    # RMC 008's own phone/email are the candidate's: only the PI block comes from RMC-073
+    rmc008 = by_id["FORM-RMC-060"]["carry"]["FORM-RMC-073"]
+    assert rmc008["pi_email"] == "email" and "email" not in rmc008 and "phone" not in rmc008
+    # BEN-036 is the candidate's bank form: it never takes from RMC-073
+    assert set(by_id["FORM-BEN-036"]["carry"]) == {"FORM-RMC-060"}
+    assert by_id["FORM-BEN-036"]["carry"]["FORM-RMC-060"]["bank_holder_name"] == "candidate_name"
+    # Every carried key exists in both forms' schemas
+    for f in forms:
+        target_keys = _schema_keys(f["doc_id"])
+        for src_id, mapping in f["carry"].items():
+            src_keys = _schema_keys(src_id)
+            assert set(mapping) <= target_keys, (f["doc_id"], set(mapping) - target_keys)
+            assert set(mapping.values()) <= src_keys, (src_id, set(mapping.values()) - src_keys)
+
+
+def _schema_keys(doc_id):
+    schema = get_form_template_schema({"doc_id": doc_id, "title": doc_id, "file_path": OFFICIAL_PATHS[doc_id]})
+    return {f["key"] for sec in schema["sections"] for f in sec["fields"]}
+
+
 def test_rmc_073_keeps_subtables_together_strips_journal_italic_and_lists_related_forms():
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
     schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
