@@ -111,3 +111,17 @@ test("only an ok result for the still-active thread may be committed", () => {
   assert.equal(isCommittable(turn, { status: "cancelled" }, "th_1"), false);
   assert.equal(isCommittable(turn, { status: "timeout" }, "th_1"), false);
 });
+
+test("a question asked from a form carries the form context", async () => {
+  const { startTurn } = loadTurnRequest();
+  const seen = [];
+  const formContext = { doc_id: "FORM-RMC-073", section_title: "Section F", field_labels: ["Vote 35000"] };
+  const turn = startTurn({ ...REQUEST, formContext }, {
+    fetchImpl: (url, init) => {
+      seen.push(init);
+      return Promise.resolve(jsonResponse(200, { answer: "ok" }));
+    },
+  });
+  await turn.promise;
+  assert.deepEqual(JSON.parse(seen[0].body).form_context, formContext);
+});

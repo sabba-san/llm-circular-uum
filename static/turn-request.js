@@ -12,7 +12,7 @@
     );
   }
 
-  // request: { query, scope, filterActive, previousQuery, threadId }
+  // request: { query, scope, filterActive, previousQuery, previousAnswer, threadId, formContext? }
   // options: { fetchImpl, timeoutMs }
   // Resolves to { status: "ok", data } | { status: "http_error", httpStatus, error }
   //   | { status: "network_error", error } | { status: "timeout" } | { status: "cancelled" }
@@ -42,6 +42,7 @@
             filter_active: request.filterActive,
             previous_query: request.previousQuery || "",
             previous_answer: request.previousAnswer || "",
+            form_context: request.formContext || undefined,
           }),
           signal: controller.signal,
         }),

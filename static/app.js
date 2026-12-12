@@ -2225,6 +2225,140 @@
     return fallbackName;
   }
 
+  // "Ask about this section": a Q&A thread in the inspector's form tab, scoped to the open form and section.
+  function openFormAskPanel(formInfo, section) {
+    if (!dom.builderBody || !dom.rightPane) return;
+    if (!state.formAsk || state.formAsk.docId !== formInfo.doc_id) {
+      if (state.formAsk && state.formAsk.pending) state.formAsk.pending.cancel();
+      state.formAsk = { docId: formInfo.doc_id, turns: [], pending: null };
+    }
+    state.formAsk.formInfo = formInfo;
+    state.formAsk.section = section;
+    if (dom.rightPane.classList.contains("collapsed")) state.inspectorOpener = document.activeElement;
+    dom.rightPane.classList.remove("collapsed");
+    switchRightTab("builder");
+    renderFormAskPanel();
+    const input = dom.builderBody.querySelector(".form-ask-input");
+    if (input) input.focus();
+  }
+
+  function renderFormAskPanel() {
+    const ask = state.formAsk;
+    if (!ask || !dom.builderBody) return;
+    const panel = document.createElement("div");
+    panel.className = "form-ask-panel";
+
+    const heading = document.createElement("h3");
+    heading.textContent = tr("formAsk.title", { code: ask.formInfo.form_code || ask.docId });
+    const scopeLine = document.createElement("p");
+    scopeLine.className = "form-ask-scope";
+    scopeLine.textContent = tr("formAsk.scope", { section: ask.section.title });
+    panel.append(heading, scopeLine);
+
+    const thread = document.createElement("div");
+    thread.className = "form-ask-thread";
+    thread.setAttribute("aria-live", "polite");
+    for (const turn of ask.turns) {
+      const q = document.createElement("p");
+      q.className = "form-ask-question";
+      q.textContent = turn.question;
+      thread.appendChild(q);
+      const a = document.createElement("div");
+      a.className = "form-ask-answer prose";
+      if (turn.data) {
+        const sources = Array.isArray(turn.data.sources) ? turn.data.sources : [];
+        a.innerHTML = renderLLMUUMMarkdown(turn.data.answer || "", sources, turn.data.language);
+        a.querySelectorAll(".cite-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const idx = parseInt(pill.dataset.srcIdx, 10);
+            if (sources[idx]) openDocumentInInspector({ ...sources[idx], page_number: parseInt(pill.dataset.page, 10) || 1 }, null, true, true);
+          });
+        });
+      } else {
+        a.textContent = turn.error;
+        a.classList.add("is-error");
+      }
+      thread.appendChild(a);
+    }
+    if (ask.pending) {
+      const waiting = document.createElement("p");
+      waiting.className = "form-ask-waiting";
+      waiting.innerHTML = `<span class="spinner-inline"></span> ${escapeHtml(tr("formAsk.checking"))}`;
+      thread.appendChild(waiting);
+    }
+    panel.appendChild(thread);
+
+    const form = document.createElement("form");
+    form.className = "form-ask-composer";
+    const input = document.createElement("textarea");
+    input.className = "form-ask-input";
+    input.rows = 2;
+    input.placeholder = tr("formAsk.placeholder");
+    input.setAttribute("aria-label", tr("formAsk.placeholder"));
+    input.disabled = Boolean(ask.pending);
+    const submitBtn = document.createElement("button");
+    submitBtn.type = ask.pending ? "button" : "submit";
+    submitBtn.className = "btn-export-docx";
+    submitBtn.textContent = ask.pending ? tr("formAsk.cancel") : tr("formAsk.send");
+    if (ask.pending) submitBtn.addEventListener("click", () => ask.pending && ask.pending.cancel());
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendFormAskQuestion(input.value);
+    });
+    form.append(input, submitBtn);
+    panel.appendChild(form);
+
+    dom.builderBody.replaceChildren(panel);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function sendFormAskQuestion(rawQuestion) {
+    const ask = state.formAsk;
+    const question = String(rawQuestion || "").trim();
+    if (!ask || ask.pending || !question || !window.UUMTurnRequest) return;
+    const last = ask.turns.filter((t) => t.data).slice(-1)[0];
+    const turn = window.UUMTurnRequest.startTurn(
+      {
+        query: question,
+        scope: "All",
+        filterActive: true,
+        previousQuery: last ? last.question : "",
+        previousAnswer: last ? String(last.data.answer || "").slice(0, 600) : "",
+        threadId: `form:${ask.docId}`,
+        formContext: {
+          doc_id: ask.docId,
+          form_code: ask.formInfo.form_code,
+          form_title: ask.formInfo.title,
+          section_title: ask.section.title,
+          field_labels: ask.section.labels.slice(0, 20),
+        },
+      },
+      { fetchImpl: window.fetch.bind(window) },
+    );
+    ask.pending = turn;
+    renderFormAskPanel();
+    turn.promise.then((result) => {
+      if (state.formAsk !== ask) return;
+      ask.pending = null;
+      if (result.status === "ok") {
+        ask.turns.push({ question, data: result.data });
+      } else if (result.status !== "cancelled") {
+        ask.turns.push({ question, error: tr(result.status === "timeout" ? "formAsk.timeout" : "formAsk.failed") });
+      }
+      if (state.activeView === "form") {
+        renderFormAskPanel();
+        const input = dom.builderBody && dom.builderBody.querySelector(".form-ask-input");
+        if (input) input.focus();
+      }
+    });
+  }
+
   function renderBuilderSideShortcut(docMeta) {
     if (!dom.builderBody) return;
     dom.builderBody.replaceChildren();
@@ -3732,6 +3866,18 @@
 
         const secInner = document.createElement("div");
         secInner.className = "builder-subsec-body";
+
+        const askBtn = document.createElement("button");
+        askBtn.type = "button";
+        askBtn.className = "btn-form-ask";
+        askBtn.textContent = tr("formAsk.open");
+        askBtn.addEventListener("click", () => {
+          openFormAskPanel(
+            { doc_id: docId, form_code: schema.form_code || "", title: schema.title || "" },
+            { title: sec.title || "", labels: fields.map((fld) => fld.label) }
+          );
+        });
+        secInner.appendChild(askBtn);
 
         if (sec.hint) {
           const hintBox = document.createElement("div");
