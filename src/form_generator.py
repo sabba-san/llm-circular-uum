@@ -176,6 +176,39 @@ def extract_vote_subtotal(text: str) -> float | None:
     return None
 
 
+def _money_in(text: str) -> float | None:
+    found = _RM_AMOUNT_RE.findall(text) or _PLAIN_NUM_RE.findall(text)
+    return _parse_money_token(found[-1]) if found else None
+
+
+def _vote_arithmetic_ok(text: str) -> bool:
+    """True when every `a x b x c = RM d` line multiplies out and a closing total equals the item lines."""
+    item_totals: list[float] = []
+    lines = [ln for ln in (text or "").splitlines() if "=" in ln]
+    for idx, line in enumerate(lines):
+        lhs, rhs = line.rsplit("=", 1)
+        rhs_val = _money_in(rhs)
+        if rhs_val is None:
+            return False
+        factors = re.split(r"\s+[xX×*]\s+|[×*]", lhs)
+        if len(factors) > 1:
+            # The item name ("Sensor kit x 2 x RM 1,500") carries no number; every other factor must.
+            nums = [_money_in(re.sub(r"\b(?:vote|vot)\s*\d{5}\b", "", f, flags=re.IGNORECASE)) for f in factors]
+            known = [n for n in nums if n is not None]
+            if len(known) < 2 or None in nums[1:]:
+                return False
+            product = 1.0
+            for num in known:
+                product *= num
+            if abs(product - rhs_val) > 0.01:
+                return False
+        is_total_line = idx == len(lines) - 1 and len(lines) > 1 and re.match(r"\s*(?:total|jumlah)\b", lhs, re.IGNORECASE)
+        if is_total_line and abs(sum(item_totals) - rhs_val) > 0.01:
+            return False
+        item_totals.append(rhs_val)
+    return True
+
+
 def compute_budget_total(values: dict[str, str]) -> str:
     """Sum safe per-vote subtotals across Votes 11000–35000 and format as 'RM X,XXX.XX'."""
     total = 0.0
@@ -1765,7 +1798,8 @@ def _collect_grant_vote_rows(values: dict[str, str]) -> list[tuple[str, str, str
             continue
         sub = extract_vote_subtotal(detail)
         sub_str = f"RM {sub:,.2f}" if sub is not None else "-"
-        rows.append((_GRANT_VOTE_LABELS.get(key, key), detail, sub_str))
+        bare_amount = re.fullmatch(r"(?:RM|MYR)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?", detail, re.IGNORECASE)
+        rows.append((_GRANT_VOTE_LABELS.get(key, key), "-" if bare_amount else detail, sub_str))
     return rows
 
 
@@ -2212,7 +2246,29 @@ def _parse_json_object(raw_text: str) -> dict[str, Any]:
 
 
 def _call_autofill_llm(ai_provider: AIProvider, sys_prompt: str, user_prompt: str) -> str:
-    """Query Gemini or Groq for JSON field extraction, respecting Gemini quota cooldown."""
+    """Query Gemini or Groq for JSON field extraction, respecting Gemini quota cooldown.
+
+    With AI_PRIMARY_PROVIDER=ollama the notes (often a CV) stay on this machine: only Ollama is asked.
+    """
+    if ai_provider.primary_provider == "ollama":
+        try:
+            res = requests.post(
+                f"{ai_provider.ollama_url}/api/chat",
+                json={
+                    "model": ai_provider.ollama_chat_model,
+                    "stream": False,
+                    "format": "json",
+                    "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
+                    "options": {"num_ctx": ai_provider.ollama_num_ctx, "temperature": 0.1},
+                },
+                timeout=ai_provider.ollama_timeout,
+            )
+            if res.status_code == 200:
+                return str((res.json().get("message") or {}).get("content") or "")
+            logger.warning(f"Ollama autofill returned status {res.status_code}")
+        except (requests.RequestException, ValueError) as exc:
+            logger.warning(f"Ollama autofill failed: {exc}")
+        return ""
     try_groq_first = (
         ai_provider.primary_provider == "groq"
         or (bool(ai_provider.groq_key) and ai_provider._is_gemini_cooling_down())
@@ -2294,10 +2350,12 @@ def autofill_form_fields(
     field_by_key = {str(f["key"]): f for f in all_fields}
     safe_out: dict[str, str] = _extract_explicit_fields_regex(field_by_key, ctx)
 
-    if ai_provider.gemini_key or ai_provider.groq_key:
+    if ai_provider.gemini_key or ai_provider.groq_key or ai_provider.primary_provider == "ollama":
         field_specs = []
         for fld in all_fields:
             spec = f'- "{fld["key"]}": {fld["label"]}'
+            if fld.get("placeholder"):
+                spec += f" (format: {fld['placeholder']})"
             if fld.get("options"):
                 non_empty_opts = [o for o in fld["options"] if o]
                 spec += f" (Allowed options: {non_empty_opts})"
@@ -2313,7 +2371,10 @@ def autofill_form_fields(
             "2. For descriptive/research/proposal/budget textareas, draft concise, professional academic content grounded strictly in USER NOTES.\n"
             "3. For multi-row pipe-delimited fields (e.g., co_researchers_rows, grant_track_rows, publication_rows, cv_education_rows), format 1 row per line using ' | ' between columns.\n"
             '4. If a field has Allowed options, pick the closest exact option string or "".\n'
-            "5. Output ONLY a valid JSON object mapping field keys to string values."
+            "5. Budget vote fields (vote_*): write each item as '<item> x <qty> x RM <rate> x <duration> = RM <subtotal>' using ONLY items, quantities and rates written in USER NOTES; "
+            "never invent a rate. If the notes give only an amount, write '<item> = RM <amount>'. For several items use one line each and end with 'Total = RM <sum>'. "
+            'Return "" for any vote the notes do not mention.\n'
+            "6. Output ONLY a valid JSON object mapping field keys to string values."
         )
         user_prompt = (
             f"Form: {schema.get('title')} ({schema.get('form_code')})\n"
@@ -2332,6 +2393,8 @@ def autofill_form_fields(
                 continue
             fld = field_by_key[k]
             if _is_sensitive_field(fld) and not _verify_sensitive_value_in_context(val_str, ctx):
+                continue
+            if k in _GRANT_VOTE_KEYS and not ((extract_vote_subtotal(val_str) or 0) > 0 and _vote_arithmetic_ok(val_str)):
                 continue
             allowed_opts = fld.get("options")
             if isinstance(allowed_opts, list) and val_str not in allowed_opts:

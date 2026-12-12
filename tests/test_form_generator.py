@@ -584,6 +584,7 @@ def test_autofill_form_fields_blocks_hallucinated_sensitive_ids(monkeypatch):
     ai.gemini_key = ""
     ai.groq_key = ""
     ai.openrouter_key = ""
+    ai.primary_provider = "gemini"
 
     # 1. Offline mode returns {} cleanly without throwing
     assert autofill_form_fields(ai, schema, "My project is on AI for UUM SOC.") == {}
@@ -624,6 +625,76 @@ def test_autofill_form_fields_blocks_hallucinated_sensitive_ids(monkeypatch):
         "Proposing AI Governance Assistant, contact real_user@uum.edu.my",
     )
     assert allowed.get("email") == "real_user@uum.edu.my"
+
+
+def _rmc073_schema():
+    return get_form_template_schema(
+        {"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": OFFICIAL_PATHS["FORM-RMC-073"]}
+    )
+
+
+def test_autofill_budget_votes_keep_only_breakdowns_with_correct_maths(monkeypatch):
+    ai = AIProvider()
+    ai.gemini_key, ai.groq_key, ai.primary_provider = "", "dummy-test-key", "groq"
+    seen: dict[str, str] = {}
+
+    def fake_llm(_ai, _sys, usr):
+        seen["usr"] = usr
+        return json.dumps(
+            {
+                "vote_11000": "1 GRA x RM 1,000 x 12 months = RM 12,000.00",
+                "vote_21000": "2 trips x RM 1,000 = RM 4,500.00",
+                "vote_24000": "0.00",
+                "vote_27000": "Laptop = RM 3,000.00\nSensor kit x 2 x RM 1,500 = RM 3,000.00\nTotal = RM 6,000.00",
+                "vote_29000": "Proofreading and publication = RM 7,500.00",
+                "vote_35000": "Laptop = RM 3,000.00\nTotal = RM 9,000.00",
+            }
+        )
+
+    monkeypatch.setattr("src.form_generator._call_autofill_llm", fake_llm)
+    out = autofill_form_fields(ai, _rmc073_schema(), "1 GRA at RM 1,000 a month for 12 months; travel RM 4,500.")
+
+    assert "format: e.g., 1 GRA x RM" in seen["usr"]
+    assert out["vote_11000"] == "1 GRA x RM 1,000 x 12 months = RM 12,000.00"
+    assert out["vote_27000"].endswith("Total = RM 6,000.00")
+    assert out["vote_29000"] == "Proofreading and publication = RM 7,500.00"
+    assert "vote_21000" not in out  # 2 x 1,000 is not 4,500
+    assert "vote_24000" not in out  # a zero vote the notes never mention
+    assert "vote_35000" not in out  # total line does not add up
+
+
+def test_autofill_with_ollama_primary_uses_only_the_local_model(monkeypatch):
+    from src import form_generator
+
+    ai = AIProvider()
+    ai.gemini_key, ai.groq_key, ai.primary_provider = "g-key", "q-key", "ollama"
+    called: list[str] = []
+
+    class FakeRes:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"message": {"content": '{"project_title": "Local Model Title"}'}}
+
+    def fake_post(url, **_kw):
+        called.append(url)
+        return FakeRes()
+
+    monkeypatch.setattr(form_generator.requests, "post", fake_post)
+    monkeypatch.setattr("src.uum_experts.resolve_uum_expert_identity", lambda **_kw: None)
+    out = autofill_form_fields(ai, _rmc073_schema(), "Title: Local Model Title")
+
+    assert out.get("project_title") == "Local Model Title"
+    assert called and all(u.startswith(ai.ollama_url) for u in called)
+
+
+def test_vote_rows_skip_details_that_only_repeat_the_subtotal():
+    from src.form_generator import _collect_grant_vote_rows
+
+    rows = _collect_grant_vote_rows({"vote_11000": "12000.00", "vote_21000": "Fieldwork = RM 4,500.00"})
+    assert rows[0][1:] == ("-", "RM 12,000.00")
+    assert rows[1][1:] == ("Fieldwork = RM 4,500.00", "RM 4,500.00")
 
 
 def test_dynamic_docx_mcp_fill_on_unmapped_form():
