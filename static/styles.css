@@ -1676,6 +1676,13 @@ html[data-theme="dark"] .scope-clear-pill {
   inset: 0;
   background-color: var(--scrim);
   z-index: 54;
+  transition: opacity var(--dur-pane) var(--ease-pane), display var(--dur-pane) allow-discrete;
+  @starting-style { opacity: 0; }
+}
+
+.sidebar-backdrop.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Toast Notifications — shared undo toast (brief §2.3) */
@@ -1799,6 +1806,16 @@ html[data-theme="dark"] .scope-clear-pill {
 
 .toast-info .toast-timer { display: none; }
 .toast.is-paused .toast-timer { animation-play-state: paused; }
+
+.toast.is-leaving {
+  position: absolute;
+  pointer-events: none;
+  animation: toastOut var(--dur-exit) var(--ease-exit) forwards;
+}
+
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(4px); }
+}
 
 @keyframes toastIn {
   from { opacity: 0; transform: translateY(8px); }
@@ -2090,12 +2107,23 @@ html[data-theme="dark"] .active-dot {
   border-radius: 12px;
   padding: 6px;
   z-index: 100;
-  animation: popoverFadeIn 0.15s ease-out;
 }
 
-@keyframes popoverFadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Composer menus: enter with --dur-pane, leave faster with --dur-exit (.hidden keeps toggling display). */
+.popover-menu,
+.autopredict-menu {
+  transition: opacity var(--dur-pane) var(--ease-pane), transform var(--dur-pane) var(--ease-pane),
+              display var(--dur-pane) allow-discrete;
+  @starting-style { opacity: 0; transform: translateY(4px); }
+}
+
+.popover-menu.hidden,
+.autopredict-menu.hidden {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-exit);
 }
 
 .popover-title {
@@ -4950,27 +4978,45 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   }
 }
 
-.preexport-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  background: var(--scrim);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
+/* Native <dialog>: top layer, focus trap and Escape come from the browser. */
 .preexport-modal-dialog {
-  width: 100%;
+  width: calc(100% - 40px);
   max-width: 560px;
   max-height: 82vh;
-  display: flex;
+  padding: 0;
+  color: var(--text);
   flex-direction: column;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--dur-exit) var(--ease-exit), transform var(--dur-exit) var(--ease-exit),
+              overlay var(--dur-exit) allow-discrete, display var(--dur-exit) allow-discrete;
   background: var(--surface-container);
   border: 1px solid var(--input-border);
   border-radius: 14px;
   overflow: hidden;
+}
+
+.preexport-modal-dialog[open] {
+  display: flex;
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--dur-pane);
+  transition-timing-function: var(--ease-pane);
+  @starting-style { opacity: 0; transform: translateY(8px); }
+}
+
+.preexport-modal-dialog::backdrop {
+  /* Fallback = light --scrim, for engines that don't inherit custom properties into ::backdrop. */
+  background: var(--scrim, rgb(23 27 38 / 0.5));
+  opacity: 0;
+  transition: opacity var(--dur-exit) var(--ease-exit), overlay var(--dur-exit) allow-discrete,
+              display var(--dur-exit) allow-discrete;
+}
+
+.preexport-modal-dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--dur-pane);
+  @starting-style { opacity: 0; }
 }
 
 .preexport-modal-header {

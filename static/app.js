@@ -2747,32 +2747,19 @@
   }
 
   function openPreExportCheckModal(report, opts) {
+    // A closed dialog stays in the DOM so its exit transition can finish; replace it on the next open.
     const existing = document.getElementById("preExportCheckModal");
     if (existing) existing.remove();
 
-    const backdrop = document.createElement("div");
-    backdrop.id = "preExportCheckModal";
-    backdrop.className = "preexport-modal-backdrop";
-    backdrop.setAttribute("role", "dialog");
-    backdrop.setAttribute("aria-modal", "true");
-    backdrop.setAttribute("aria-labelledby", "preExportModalTitle");
-
-    const dialog = document.createElement("div");
+    const dialog = document.createElement("dialog");
+    dialog.id = "preExportCheckModal";
     dialog.className = "preexport-modal-dialog";
+    dialog.setAttribute("aria-labelledby", "preExportModalTitle");
 
-    const closeModal = () => {
-      document.removeEventListener("keydown", onKeyDown);
-      backdrop.remove();
-    };
-    const onKeyDown = (ev) => {
-      if (ev.key === "Escape") {
-        ev.preventDefault();
-        closeModal();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    backdrop.addEventListener("click", (ev) => {
-      if (ev.target === backdrop) closeModal();
+    const closeModal = () => dialog.close();
+    // Clicks on ::backdrop target the dialog itself; clicks inside land on its children.
+    dialog.addEventListener("click", (ev) => {
+      if (ev.target === dialog) closeModal();
     });
 
     const header = document.createElement("div");
@@ -2909,8 +2896,8 @@
     footer.appendChild(btnAnyway);
 
     dialog.appendChild(footer);
-    backdrop.appendChild(dialog);
-    document.body.appendChild(backdrop);
+    document.body.appendChild(dialog);
+    dialog.showModal();
   }
 
   function renderFormBuilderSchema(schema, docMeta) {
@@ -6054,7 +6041,6 @@
     state.autoPredictIdx = -1;
     if (dom.autoPredictMenu) {
       dom.autoPredictMenu.classList.add("hidden");
-      dom.autoPredictMenu.replaceChildren();
     }
     if (dom.queryInput) {
       dom.queryInput.setAttribute("aria-expanded", "false");
@@ -6164,14 +6150,12 @@
 
     const typed = dom.queryInput ? dom.queryInput.value : "";
     state.autoPredictItems.forEach((item, idx) => {
-      const isActive = idx === state.autoPredictIdx;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.tabIndex = -1;
       btn.id = `autopredict-opt-${idx}`;
-      btn.className = "autopredict-item" + (isActive ? " active" : "");
+      btn.className = "autopredict-item";
       btn.setAttribute("role", "option");
-      btn.setAttribute("aria-selected", isActive ? "true" : "false");
       const queryEl = document.createElement("span");
       queryEl.className = "autopredict-query";
       appendTypedPrefix(queryEl, item.query, typed);
@@ -6188,13 +6172,22 @@
     });
 
     dom.autoPredictMenu.classList.remove("hidden");
-    if (dom.queryInput) {
-      dom.queryInput.setAttribute("aria-expanded", "true");
-      if (state.autoPredictIdx >= 0) {
-        dom.queryInput.setAttribute("aria-activedescendant", `autopredict-opt-${state.autoPredictIdx}`);
-      } else {
-        dom.queryInput.removeAttribute("aria-activedescendant");
-      }
+    if (dom.queryInput) dom.queryInput.setAttribute("aria-expanded", "true");
+    highlightAutoPredict();
+  }
+
+  // Arrow keys move the highlight in place, so the list isn't rebuilt and hover transitions still run.
+  function highlightAutoPredict() {
+    dom.autoPredictMenu.querySelectorAll(".autopredict-item").forEach((btn, idx) => {
+      const isActive = idx === state.autoPredictIdx;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+    if (!dom.queryInput) return;
+    if (state.autoPredictIdx >= 0) {
+      dom.queryInput.setAttribute("aria-activedescendant", `autopredict-opt-${state.autoPredictIdx}`);
+    } else {
+      dom.queryInput.removeAttribute("aria-activedescendant");
     }
   }
 
@@ -6956,13 +6949,13 @@
         if (hasSuggestions && e.key === "ArrowDown") {
           e.preventDefault();
           state.autoPredictIdx = (state.autoPredictIdx + 1) % state.autoPredictItems.length;
-          renderAutoPredict();
+          highlightAutoPredict();
           return;
         }
         if (hasSuggestions && e.key === "ArrowUp") {
           e.preventDefault();
           state.autoPredictIdx = (state.autoPredictIdx - 1 + state.autoPredictItems.length) % state.autoPredictItems.length;
-          renderAutoPredict();
+          highlightAutoPredict();
           return;
         }
         if (hasSuggestions && e.key === "Escape") {

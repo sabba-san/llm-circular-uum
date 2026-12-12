@@ -61,12 +61,20 @@
     return el;
   }
 
+  // Play the exit (toastOut, 0ms under reduced motion), then remove. Out of flow while leaving,
+  // so a replacement toast takes its place without a jump.
+  function leave(el) {
+    el.classList.add("is-leaving");
+    const remove = () => el.remove();
+    Promise.all(el.getAnimations().map((a) => a.finished)).then(remove, remove);
+  }
+
   function clearActive(runOnClose = true) {
     if (!active) return;
     const prev = active;
     active = null;
     clearTimeout(prev.timerId);
-    prev.el.remove();
+    leave(prev.el);
     if (runOnClose && prev.onClose) prev.onClose();
   }
 
@@ -187,7 +195,7 @@
     el.textContent = message;
     infoLane.appendChild(el);
     while (infoLane.childElementCount > 3) infoLane.firstElementChild.remove();
-    setTimeout(() => el.remove(), INFO_MS);
+    setTimeout(() => leave(el), INFO_MS);
   }
 
   // ---------------- Clipboard ----------------

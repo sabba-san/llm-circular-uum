@@ -119,6 +119,9 @@
   --dur-state: 120ms;
   --ease-pane: cubic-bezier(.2, 0, 0, 1);
   --dur-pane: 220ms;
+  /* Exits leave faster than they enter, accelerating away (M3). */
+  --ease-exit: cubic-bezier(.3, 0, 1, 1);
+  --dur-exit: 150ms;
 
   /* ---- Focus & hit targets ---- */
   --focus-ring: 2px solid var(--primary);
@@ -188,7 +191,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-state: 0ms; --dur-pane: 0ms; }
+  :root { --dur-state: 0ms; --dur-pane: 0ms; --dur-exit: 0ms; }
 }
 
 /* Touch targets: 44px below 768px (WCAG 2.5.8) */
