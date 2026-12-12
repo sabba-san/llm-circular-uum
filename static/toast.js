@@ -90,7 +90,11 @@
     if (active !== entry || !entry.paused) return;
     entry.paused = false;
     entry.el.classList.remove("is-paused");
-    startTimer(entry, Math.max(entry.remaining, 1200));
+    const ms = Math.max(entry.remaining, 1200);
+    // Stretch the countdown bar so it empties when the toast actually closes.
+    const bar = entry.el.querySelector(".toast-timer")?.getAnimations()[0];
+    if (bar) bar.effect.updateTiming({ duration: bar.currentTime + ms });
+    startTimer(entry, ms);
   }
 
   function runUndo() {

@@ -1735,7 +1735,7 @@
       const collapsedGroup = targetCard.closest("details");
       if (collapsedGroup) collapsedGroup.open = true;
       targetCard.classList.add("active-target");
-      targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      targetCard.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
     }
   }
 
@@ -2386,9 +2386,17 @@
     dom.builderBody.appendChild(card);
   }
 
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  // JS "smooth" overrides CSS scroll-behavior, so honour reduced motion here.
+  function scrollBehavior() {
+    return prefersReducedMotion() ? "auto" : "smooth";
+  }
+
   function runDirectionalViewTransition(direction, updateDOM, targetEl) {
-    const prefersReduced =
-      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = prefersReducedMotion();
     if (prefersReduced) {
       updateDOM();
       return;
@@ -3353,7 +3361,7 @@
         }
         const targetEl = (fieldKey && inputMap[fieldKey]) || targetSec;
         if (!targetEl) return;
-        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetEl.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         if (targetEl instanceof HTMLElement && fieldKey && inputMap[fieldKey]) {
           setTimeout(() => {
             targetEl.focus({ preventScroll: true });
@@ -5247,7 +5255,7 @@
           card.appendChild(btn);
         }
         progressCard.after(card);
-        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        card.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
       };
 
       // Wire Download Filled Official Form (.docx) with Pre-Export Requirement Checker
@@ -6207,8 +6215,7 @@
   }
 
   function animateAssistantReveal(assistantTurn) {
-    const prefersReduced =
-      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = prefersReducedMotion();
     if (prefersReduced || !assistantTurn) return;
 
     if (state.activeStreamFinish) {
