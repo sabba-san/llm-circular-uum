@@ -150,6 +150,13 @@
       "formAsk.checking": "Checking UUM documents…",
       "formAsk.failed": "Couldn't get an answer. Check your connection and ask again.",
       "formAsk.timeout": "This took too long. Ask again, or shorten the question.",
+      "draftAi.button": "Draft with AI",
+      "draftAi.label": "Draft {field} with AI",
+      "draftAi.working": "Drafting…",
+      "draftAi.needNotes": "Add notes in Quick Auto-Fill or fill a few fields first, so the AI has something to work from.",
+      "draftAi.nothing": "The AI couldn't draft this field from your notes. Add more detail and try again.",
+      "draftAi.done": "Drafted {field}. Check it before you download.",
+      "draftAi.undone": "Draft removed",
     },
     ms: {
       "toast.undo": "Buat asal",
@@ -286,6 +293,13 @@
       "formAsk.checking": "Menyemak dokumen UUM…",
       "formAsk.failed": "Tiada jawapan diterima. Semak sambungan anda dan tanya semula.",
       "formAsk.timeout": "Ini mengambil masa terlalu lama. Tanya semula, atau ringkaskan soalan.",
+      "draftAi.button": "Draf dengan AI",
+      "draftAi.label": "Draf {field} dengan AI",
+      "draftAi.working": "Sedang mendraf…",
+      "draftAi.needNotes": "Tambah nota dalam Isian Pantas atau isi beberapa medan dahulu supaya AI ada bahan untuk digunakan.",
+      "draftAi.nothing": "AI tidak dapat mendraf medan ini daripada nota anda. Tambah butiran dan cuba lagi.",
+      "draftAi.done": "{field} telah didraf. Semak sebelum memuat turun.",
+      "draftAi.undone": "Draf dibuang",
     },
   };
 

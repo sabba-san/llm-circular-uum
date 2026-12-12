@@ -2387,8 +2387,12 @@ def autofill_form_fields(
     ai_provider: AIProvider,
     schema: dict[str, Any],
     context_text: str,
+    only_keys: list[str] | None = None,
 ) -> dict[str, str]:
-    """Safely map user chat/CV/proposal notes into form fields without ever inventing personal/financial IDs."""
+    """Safely map user chat/CV/proposal notes into form fields without ever inventing personal/financial IDs.
+
+    only_keys limits every step (model, regex, UUM Experts) to those fields, for a per-field "Draft with AI".
+    """
     from src.uum_experts import extract_staff_id_token, resolve_uum_expert_identity
 
     ctx = (context_text or "").strip()
@@ -2398,7 +2402,8 @@ def autofill_form_fields(
     all_fields: list[dict[str, Any]] = []
     for sec in schema.get("sections", []):
         for fld in sec.get("fields", []):
-            all_fields.append(fld)
+            if only_keys is None or fld.get("key") in only_keys:
+                all_fields.append(fld)
     if not all_fields:
         return {}
 

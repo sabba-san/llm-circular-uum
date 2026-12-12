@@ -745,7 +745,9 @@ async def api_form_autofill(request):
     schema = await run_in_threadpool(
         get_form_template_schema, preview["meta"], preview.get("sections", []), ROOT_DIR
     )
-    filled = await run_in_threadpool(autofill_form_fields, ast.ai, schema, context_text)
+    raw_keys = body.get("only_keys")
+    only_keys = [k for k in raw_keys[:10] if isinstance(k, str) and k.strip()] if isinstance(raw_keys, list) else None
+    filled = await run_in_threadpool(autofill_form_fields, ast.ai, schema, context_text, only_keys=only_keys)
     return JSONResponse({"doc_id": doc_id, "values": filled})
 
 

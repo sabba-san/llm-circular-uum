@@ -644,3 +644,13 @@ def test_api_ask_passes_a_sanitised_form_context(monkeypatch):
 
     client.post("/api/ask", json={"query": "Is there a limit for equipment?", "form_context": "not a dict"})
     assert seen["form_context"] is None
+
+
+def test_api_form_autofill_passes_only_keys(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(web_app, "autofill_form_fields", lambda ai, schema, ctx, only_keys=None: (seen.update(only_keys=only_keys) or {}))
+    client = TestClient(web_app.app)
+    client.post("/api/form-autofill", json={"doc_id": "FORM-RMC-073", "context_text": "notes", "only_keys": ["research_objectives", 5]})
+    assert seen["only_keys"] == ["research_objectives"]
+    client.post("/api/form-autofill", json={"doc_id": "FORM-RMC-073", "context_text": "notes"})
+    assert seen["only_keys"] is None

@@ -689,6 +689,25 @@ def test_autofill_with_ollama_primary_uses_only_the_local_model(monkeypatch):
     assert called and all(u.startswith(ai.ollama_url) for u in called)
 
 
+def test_draft_one_field_returns_only_that_field_and_still_refuses_guessed_ids(monkeypatch):
+    ai = AIProvider()
+    ai.gemini_key, ai.groq_key, ai.primary_provider = "", "dummy-test-key", "groq"
+    prompts: list[str] = []
+
+    def fake_llm(_ai, _sys, usr):
+        prompts.append(usr)
+        return json.dumps({"research_objectives": "1. Index circulars.", "project_title": "Other", "staff_id": "4821"})
+
+    monkeypatch.setattr("src.form_generator._call_autofill_llm", fake_llm)
+    notes = "Staff ID: 5698. Objective: index UUM circulars."
+    out = autofill_form_fields(ai, _rmc073_schema(), notes, only_keys=["research_objectives"])
+    assert out == {"research_objectives": "1. Index circulars."}
+    assert '"research_objectives"' in prompts[0] and '"project_title"' not in prompts[0]
+
+    out = autofill_form_fields(ai, _rmc073_schema(), "Objective: index UUM circulars.", only_keys=["staff_id"])
+    assert out == {}
+
+
 def test_vote_rows_skip_details_that_only_repeat_the_subtotal():
     from src.form_generator import _collect_grant_vote_rows
 

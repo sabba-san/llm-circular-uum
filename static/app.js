@@ -3221,6 +3221,58 @@
 
       const inputMap = {};
       const fieldWrapMap = {};
+      const draftFieldWithAi = (field, btn) => {
+        const filledLines = [];
+        for (const k of Object.keys(draft.values)) {
+          const v = String(draft.values[k] || "").trim();
+          if (k !== field.key && v) filledLines.push(`${k}: ${v.slice(0, 300)}`);
+        }
+        const contextText = [String(draft.contextNote || ""), filledLines.join("\n")].filter(Boolean).join("\n\n").slice(0, 6000);
+        if (!contextText.trim()) {
+          showToast(tr("draftAi.needNotes"));
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = tr("draftAi.working");
+        fetch("/api/form-autofill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ doc_id: docId, context_text: contextText, only_keys: [field.key] }),
+        })
+          .then((res) => (res.ok ? res.json() : { values: {} }))
+          .then((resp) => {
+            const value = String(((resp && resp.values) || {})[field.key] || "").trim();
+            if (!value || !inputMap[field.key]) {
+              showToast(tr("draftAi.nothing"));
+              return;
+            }
+            const before = draft.values[field.key] || "";
+            const wasAi = Boolean(draft.aiFilled && draft.aiFilled[field.key]);
+            draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
+            draft.values[field.key] = value;
+            draft.aiFilled[field.key] = true;
+            inputMap[field.key].value = value;
+            markAiFilled(field.key, true);
+            draft.updatedAt = Date.now();
+            persistFormDrafts();
+            refreshAllSectionCounters();
+            showUndoToast(tr("draftAi.done", { field: field.label }), () => {
+              draft.values[field.key] = before;
+              if (inputMap[field.key]) inputMap[field.key].value = before;
+              if (!wasAi) delete draft.aiFilled[field.key];
+              markAiFilled(field.key, wasAi);
+              draft.updatedAt = Date.now();
+              persistFormDrafts();
+              refreshAllSectionCounters();
+            }, tr("draftAi.undone"));
+          })
+          .catch(() => showToast(tr("draftAi.nothing")))
+          .finally(() => {
+            btn.disabled = false;
+            btn.textContent = tr("draftAi.button");
+          });
+      };
+
       const markAiFilled = (key, on) => {
         const row = fieldWrapMap[key] && fieldWrapMap[key].querySelector(".builder-label-row");
         if (!row) return;
@@ -4008,6 +4060,17 @@
           }
           fieldWrap.appendChild(labelRow);
           fieldWrapMap[f.key] = fieldWrap;
+
+          // Free-text fields only: tables (*_rows), widgets and private fields keep their own tools.
+          if (f.type === "textarea" && !f.widget && !f.sensitive && !String(f.key).endsWith("_rows")) {
+            const draftBtn = document.createElement("button");
+            draftBtn.type = "button";
+            draftBtn.className = "btn-draft-ai";
+            draftBtn.textContent = tr("draftAi.button");
+            draftBtn.setAttribute("aria-label", tr("draftAi.label", { field: f.label }));
+            draftBtn.addEventListener("click", () => draftFieldWithAi(f, draftBtn));
+            labelRow.appendChild(draftBtn);
+          }
 
           if (f.expert_lookup) {
             const lookupMode = f.expert_lookup;
