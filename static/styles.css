@@ -155,12 +155,7 @@ button {
   overflow: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
-  will-change: width, transform;
 }
 
 .sidebar::-webkit-scrollbar {
@@ -2168,25 +2163,22 @@ html[data-theme="dark"] .active-dot {
   flex-direction: column;
   overflow: hidden;
   position: relative;
-  opacity: 1;
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.22s ease;
-  will-change: width, transform, opacity;
-}
-
-.right-pane.resizing {
-  transition: none !important;
+  /* Width snaps (no text re-wrap per frame); only opacity animates, on open. */
+  animation: paneFadeIn var(--dur-pane) var(--ease-pane);
 }
 
 .right-pane.collapsed {
   width: 0 !important;
   min-width: 0 !important;
   border-left-color: transparent;
-  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   overflow: hidden;
+  animation: none;
+}
+
+@keyframes paneFadeIn {
+  from { opacity: 0; }
 }
 
 .right-pane.collapsed .right-pane-resizer {
@@ -3758,10 +3750,14 @@ html[data-theme="dark"] .autopredict-menu {
     min-width: var(--drawer-w);
     max-width: 85vw;
     transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--dur-pane) var(--ease-pane), visibility 0s var(--dur-pane);
   }
 
   .sidebar.mobile-open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform var(--dur-pane) var(--ease-pane);
   }
 
   .sidebar.collapsed {
@@ -3802,6 +3798,8 @@ html[data-theme="dark"] .autopredict-menu {
     z-index: 58;
     width: 100vw !important;
     min-width: 0 !important;
+    animation: none;
+    transition: transform var(--dur-pane) var(--ease-pane);
   }
 
   .right-pane-resizer {
@@ -3809,9 +3807,9 @@ html[data-theme="dark"] .autopredict-menu {
   }
 
   .right-pane.collapsed {
-    width: 0 !important;
-    min-width: 0 !important;
+    width: 100vw !important;
     transform: translateX(100%);
+    transition: transform var(--dur-pane) var(--ease-pane), visibility 0s var(--dur-pane);
   }
 
   .catalog-container {

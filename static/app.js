@@ -610,7 +610,6 @@
       if (!dragging) return;
       dragging = false;
       dom.rightPaneResizer.classList.remove("dragging");
-      dom.rightPane.classList.remove("resizing");
       document.body.classList.remove("is-resizing-pane");
       if (state.rightPaneWidth) {
         applyRightPaneWidth(state.rightPaneWidth, true);
@@ -625,7 +624,6 @@
       e.preventDefault();
       dragging = true;
       dom.rightPaneResizer.classList.add("dragging");
-      dom.rightPane.classList.add("resizing");
       document.body.classList.add("is-resizing-pane");
       if (dom.rightPaneResizer.setPointerCapture) {
         try {
