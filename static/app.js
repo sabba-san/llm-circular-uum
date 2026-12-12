@@ -365,6 +365,8 @@
           expertLeaderName: String(entry.data.expertLeaderName || ""),
           expertTrackStats: isPlainRecord(entry.data.expertTrackStats) ? { ...entry.data.expertTrackStats } : null,
           aiFilled: isPlainRecord(entry.data.aiFilled) ? { ...entry.data.aiFilled } : {},
+          completion: Number(entry.data.completion) || 0,
+          carryDeclined: Boolean(entry.data.carryDeclined),
           updatedAt: ts,
         };
       }
@@ -858,6 +860,8 @@
         expertLeaderName: String(d.expertLeaderName || ""),
         expertTrackStats: d.expertTrackStats || null,
         aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
+        completion: Number(d.completion) || 0,
+        carryDeclined: Boolean(d.carryDeclined),
       };
     }
     return out;
@@ -2059,6 +2063,8 @@
           expertLeaderName: String(d.expertLeaderName || ""),
           expertTrackStats: d.expertTrackStats || null,
           aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
+          completion: Number(d.completion) || 0,
+          carryDeclined: Boolean(d.carryDeclined),
         },
       };
     }
@@ -2117,6 +2123,40 @@
     try {
       localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(payload));
     } catch (_) {}
+  }
+
+  // Grant package: each step is done, partly filled or not started, read from the saved drafts.
+  function packageStepStatus(packageForms, drafts) {
+    return (packageForms || []).map((form) => {
+      const d = drafts && drafts[form.doc_id];
+      const hasValues = Boolean(d && d.values && Object.values(d.values).some((v) => String(v || "").trim()));
+      const percent = hasValues ? Math.max(0, Math.min(100, Number(d.completion) || 0)) : 0;
+      const stepState = !hasValues ? "none" : percent >= 100 ? "done" : "partial";
+      return { ...form, state: stepState, percent };
+    });
+  }
+
+  // Copies mapped fields from earlier package forms into empty fields of this one. carry = { sourceDocId: { targetKey: sourceKey } }.
+  function carryPackageValues(currentValues, carry, drafts) {
+    const values = {};
+    const sources = [];
+    for (const sourceId of Object.keys(carry || {})) {
+      const src = drafts && drafts[sourceId] && drafts[sourceId].values;
+      if (!src) continue;
+      for (const [targetKey, sourceKey] of Object.entries(carry[sourceId])) {
+        const v = String(src[sourceKey] || "").trim();
+        if (!v || String((currentValues && currentValues[targetKey]) || "").trim() || values[targetKey]) continue;
+        values[targetKey] = v;
+        if (!sources.includes(sourceId)) sources.push(sourceId);
+      }
+    }
+    return { values, sources };
+  }
+
+  function nextPackageStep(packageForms) {
+    const current = (packageForms || []).find((f) => f.current);
+    if (!current) return null;
+    return (packageForms || []).find((f) => f.step === current.step + 1) || null;
   }
 
   // Auto-Fill fills empty fields, or fields it filled itself that the user has not edited since.
@@ -2740,6 +2780,26 @@
     const docId = schema.doc_id || docMeta.doc_id;
     const draft = getOrInitFormDraft(docId);
     const checkedMap = getOrInitChecklistMap(docId);
+    const packageForms = Array.isArray(schema.related_forms) ? schema.related_forms : [];
+    const packageCurrent = packageForms.find((f) => f.current);
+    if (packageCurrent && packageCurrent.carry && !draft.carryDeclined) {
+      const carried = carryPackageValues(draft.values, packageCurrent.carry, state.formDraftByDoc);
+      const carriedCount = Object.keys(carried.values).length;
+      if (carriedCount > 0) {
+        const valuesBefore = { ...draft.values };
+        Object.assign(draft.values, carried.values);
+        draft.updatedAt = Date.now();
+        persistFormDrafts();
+        const codes = carried.sources.map((id) => (packageForms.find((f) => f.doc_id === id) || {}).code || id).join(", ");
+        showUndoToast(tr("package.carried", { n: carriedCount, codes }), () => {
+          draft.values = valuesBefore;
+          draft.carryDeclined = true;
+          draft.updatedAt = Date.now();
+          persistFormDrafts();
+          renderFormBuilderSchema(schema, docMeta);
+        }, tr("package.carryUndone"));
+      }
+    }
     const fmt = (schema.file_format || docMeta.file_format || "PDF").toUpperCase();
 
     const fullTitle = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
@@ -2752,20 +2812,28 @@
     dom.formStudioBody.replaceChildren();
 
     // Optional Related Forms Quick-Switcher Bar (e.g., RMC Grant Package: RMC-073 / RMC 001 / RMC 008 / BEN-036)
-    const relatedForms = Array.isArray(schema.related_forms) ? schema.related_forms : [];
-    if (relatedForms.length > 1) {
-      const relBar = document.createElement("div");
+    if (packageForms.length > 1) {
+      const relBar = document.createElement("nav");
       relBar.className = "builder-related-bar";
       relBar.id = "builderRelatedFormsBar";
+      relBar.setAttribute("aria-label", tr("package.title"));
       const relLbl = document.createElement("span");
       relLbl.className = "builder-related-label";
-      relLbl.textContent = "Related Forms:";
+      relLbl.textContent = tr("package.title");
       relBar.appendChild(relLbl);
-      for (const rf of relatedForms) {
+      for (const rf of packageStepStatus(packageForms, state.formDraftByDoc)) {
         const pill = document.createElement("button");
         pill.type = "button";
-        pill.className = `builder-related-pill${rf.current ? " active" : ""}`;
-        pill.textContent = `${rf.code} · ${rf.label}`;
+        pill.className = `builder-related-pill pkg-${rf.state}${rf.current ? " active" : ""}`;
+        const pillTitle = document.createElement("span");
+        pillTitle.className = "pkg-step-title";
+        pillTitle.textContent = `${rf.step}. ${rf.code} · ${rf.label}`;
+        const pillMeta = document.createElement("span");
+        pillMeta.className = "pkg-step-meta";
+        const statusText =
+          rf.state === "done" ? tr("package.done") : rf.state === "partial" ? tr("package.percent", { n: rf.percent }) : tr("package.notStarted");
+        pillMeta.textContent = `${statusText} · ${tr(`package.when.${rf.stage}`)}`;
+        pill.append(pillTitle, pillMeta);
         if (rf.current) {
           pill.disabled = true;
           pill.setAttribute("aria-current", "page");
@@ -3075,6 +3143,16 @@
       btnNextIncomplete.id = "btnJumpNextIncomplete";
       progressCard.appendChild(btnNextIncomplete);
 
+      const packageNext = nextPackageStep(packageForms);
+      const btnNextForm = document.createElement("button");
+      btnNextForm.type = "button";
+      btnNextForm.className = "btn-jump-next-incomplete hidden";
+      if (packageNext) {
+        btnNextForm.textContent = tr("package.next", { code: packageNext.code });
+        btnNextForm.addEventListener("click", () => openFormByDocId(packageNext.doc_id));
+      }
+      progressCard.appendChild(btnNextForm);
+
       const progSectionList = document.createElement("div");
       progSectionList.className = "builder-progress-sections";
       progSectionList.id = "builderProgressSections";
@@ -3109,6 +3187,8 @@
       const refreshFormProgress = () => {
         const report = evaluateFormState(docId, schema, draft.values);
         const isReady = report.ready;
+        draft.completion = isReady ? 100 : Math.min(report.completionPct, 99);
+        btnNextForm.classList.toggle("hidden", !(isReady && packageNext));
         progPctPill.textContent = isReady ? "100% Ready" : `${report.completionPct}%`;
         progPctPill.classList.toggle("complete", isReady);
         progFillBar.style.width = `${report.completionPct}%`;
@@ -4908,6 +4988,42 @@
           });
       });
 
+      const showNextStepsCard = () => {
+        persistFormDrafts();
+        let card = document.getElementById("builderNextStepsCard");
+        if (card) card.remove();
+        card = document.createElement("section");
+        card.id = "builderNextStepsCard";
+        card.className = "builder-next-steps";
+        card.setAttribute("role", "status");
+        const heading = document.createElement("h3");
+        heading.textContent = tr("done.title");
+        const intro = document.createElement("p");
+        intro.textContent = tr("done.body");
+        card.append(heading, intro);
+        if (steps.length > 0) {
+          const list = document.createElement("ol");
+          // The last curated step is the sign-and-submit one, which people most often miss.
+          steps.forEach((stepText, i) => {
+            const li = document.createElement("li");
+            li.textContent = String(stepText);
+            if (i === steps.length - 1) li.className = "is-submit";
+            list.appendChild(li);
+          });
+          card.appendChild(list);
+        }
+        if (packageNext) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-jump-next-incomplete";
+          btn.textContent = tr("package.next", { code: packageNext.code });
+          btn.addEventListener("click", () => openFormByDocId(packageNext.doc_id));
+          card.appendChild(btn);
+        }
+        progressCard.after(card);
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+
       // Wire Download Filled Official Form (.docx) with Pre-Export Requirement Checker
       const executeOfficialDocxDownload = () => {
         btnExportOfficial.disabled = true;
@@ -4935,7 +5051,7 @@
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast("Downloaded filled official UUM .docx via MS Word MCP — open in Word to review & sign");
+            showNextStepsCard();
           })
           .catch(() => {
             showToast("Could not fill official .docx — use Download Official Form above");

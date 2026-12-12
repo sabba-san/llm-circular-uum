@@ -5373,6 +5373,54 @@ html[data-theme="dark"] .typing-cursor {
   cursor: default;
 }
 
+.builder-related-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.pkg-step-meta {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.builder-related-pill.pkg-done .pkg-step-meta {
+  color: var(--success);
+}
+
+.builder-next-steps {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--success);
+  border-radius: var(--radius-md);
+  background: var(--surface-container);
+}
+
+.builder-next-steps h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.builder-next-steps p {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.builder-next-steps ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.builder-next-steps li.is-submit {
+  font-weight: 600;
+}
+
 .builder-collapsible-card > summary {
   list-style: none;
 }
