@@ -168,6 +168,25 @@ def test_prompt_includes_previous_turn_only_when_given(monkeypatch):
     assert "=== PERBUALAN SEBELUM INI ===" in bm_turn and "Berapa kadar perbatuan?" in bm_turn
 
 
+def test_prompt_includes_the_form_being_filled_only_when_given(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test_key")
+    provider = AIProvider()
+    captured = []
+    monkeypatch.setattr(provider, "_call_gemini", lambda prompt, **kw: (captured.append(prompt) or ("ok [Source 1]", "gemini-2.5-flash")))
+    chunk = [{"circular_ref_no": "RMC 2025", "chunk_text": "Equipment max RM5,000.", "page_number": 1}]
+    form = "Form: FORM-RMC-073 (RMC-APP-GU)\nSection: Section F: Budget"
+
+    provider.generate_chat_response("Is there a limit for equipment?", chunk, form_context=form)
+    provider.generate_chat_response("Is there a limit for equipment?", chunk)
+    provider.generate_chat_response("Ada had untuk peralatan?", chunk, form_context=form)
+
+    with_form, without_form, bm_form = captured
+    assert "=== FORM BEING FILLED ===" in with_form and "Section: Section F: Budget" in with_form
+    assert with_form.index("=== FORM BEING FILLED ===") < with_form.index("=== OFFICIAL UUM CIRCULAR")
+    assert "FORM BEING FILLED" not in without_form
+    assert "=== BORANG YANG SEDANG DIISI ===" in bm_form
+
+
 def test_extract_cited_source_indices_handles_lists_ranges_separators_and_ignores_pages():
     text = (
         "Summary [Source 1], details [Sources 2 & 4], more [Source 3 and 5], "

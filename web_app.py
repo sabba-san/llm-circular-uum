@@ -519,6 +519,14 @@ async def api_ask(request):
     filter_active = bool(body.get("filter_active", True))
     previous_query = str(body.get("previous_query", "")).strip()[:500]
     previous_answer = str(body.get("previous_answer", "")).strip()[:600]
+    raw_form = body.get("form_context")
+    form_context: dict[str, Any] | None = None
+    if isinstance(raw_form, dict):
+        form_context = {
+            key: str(raw_form.get(key) or "").strip()[:200] for key in ("doc_id", "form_code", "form_title", "section_title")
+        }
+        labels = raw_form.get("field_labels")
+        form_context["field_labels"] = [s.strip()[:120] for s in labels[:20] if isinstance(s, str) and s.strip()] if isinstance(labels, list) else []
 
     ast = await run_in_threadpool(get_assistant)
     res = await run_in_threadpool(
@@ -529,6 +537,7 @@ async def api_ask(request):
         top_k=6,
         previous_query=previous_query,
         previous_answer=previous_answer,
+        form_context=form_context,
     )
     return JSONResponse(res)
 

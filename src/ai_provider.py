@@ -620,10 +620,11 @@ class AIProvider:
         norm = math.sqrt(sum(x * x for x in vec)) or 1.0
         return [x / norm for x in vec]
 
-    def generate_chat_response(self, user_query, retrieved_chunks, system_prompt=None, conversation=None):
+    def generate_chat_response(self, user_query, retrieved_chunks, system_prompt=None, conversation=None, form_context=None):
         """Generate response with primary provider and automatic failover.
 
         conversation: optional (previous_question, previous_answer) for a genuine follow-up.
+        form_context: optional short text naming the form and section the user is filling in.
         """
         is_en = is_english_query(user_query)
 
@@ -673,6 +674,7 @@ class AIProvider:
             query_header = "=== USER QUESTION ==="
             response_header = "=== COMPREHENSIVE ANSWER & CHECKLIST ==="
             conversation_header = "=== CONVERSATION SO FAR ==="
+            form_header = "=== FORM BEING FILLED ===\n(The user is filling in this official form. Answer for this form and section.)"
             clarify_reminder = "(Before answering: if the sources give different answers for different programmes, roles, grant schemes or travel details and the question does not say which one applies, follow rule 5 and ask which one.)"
             previous_labels = ("Previous question", "Your previous answer")
         else:
@@ -701,6 +703,7 @@ class AIProvider:
             query_header = "=== SOALAN PENGGUNA ==="
             response_header = "=== JAWAPAN & SENARAI SEMAK LENGKAP ==="
             conversation_header = "=== PERBUALAN SEBELUM INI ==="
+            form_header = "=== BORANG YANG SEDANG DIISI ===\n(Pengguna sedang mengisi borang rasmi ini. Jawab untuk borang dan bahagian ini.)"
             clarify_reminder = "(Sebelum menjawab: jika sumber memberi jawapan berbeza mengikut program, kategori pemohon, skim geran atau butiran perjalanan dan soalan tidak menyatakan yang mana, ikut arahan 5 dan tanya yang mana satu.)"
             previous_labels = ("Soalan sebelum ini", "Jawapan anda sebelum ini")
 
@@ -715,7 +718,10 @@ class AIProvider:
                 f"{previous_labels[1]}: {prev_answer}\n\n"
             )
 
+        form_str = f"{form_header}\n{form_context}\n\n" if form_context else ""
+
         user_prompt = (
+            f"{form_str}"
             f"{conversation_str}"
             f"{context_header}\n"
             f"{context_str}\n\n"

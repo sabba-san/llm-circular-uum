@@ -619,3 +619,28 @@ def test_shared_undo_toast_and_copy_with_undo_assets():
     assert i18n_js.status_code == 200
     assert '"copy.answer": "Answer copied with citations"' in i18n_js.text
     assert '"copy.undone": "Salinan dibatalkan · papan keratan dipulihkan"' in i18n_js.text
+
+
+def test_api_ask_passes_a_sanitised_form_context(monkeypatch):
+    ast = web_app.get_assistant()
+    seen = {}
+    monkeypatch.setattr(ast, "ask", lambda **kw: (seen.update(kw) or {"answer": "ok", "sources": []}))
+    client = TestClient(web_app.app)
+
+    client.post(
+        "/api/ask",
+        json={
+            "query": "Is there a limit for equipment?",
+            "form_context": {"doc_id": "FORM-RMC-073", "section_title": "Section F", "field_labels": ["Vote 35000", 7], "extra": "x"},
+        },
+    )
+    assert seen["form_context"] == {
+        "doc_id": "FORM-RMC-073",
+        "form_code": "",
+        "form_title": "",
+        "section_title": "Section F",
+        "field_labels": ["Vote 35000"],
+    }
+
+    client.post("/api/ask", json={"query": "Is there a limit for equipment?", "form_context": "not a dict"})
+    assert seen["form_context"] is None

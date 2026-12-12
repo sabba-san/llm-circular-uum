@@ -209,6 +209,21 @@ _CONTINUATION_OPENER_RE = re.compile(
 )
 
 
+def _format_form_context(form_context: dict[str, Any] | None) -> str:
+    """Short 'Form / Section / Fields' block (max 600 chars) for a question asked from inside Form Studio."""
+    if not isinstance(form_context, dict) or not (form_context.get("doc_id") or form_context.get("form_code")):
+        return ""
+    title = str(form_context.get("form_title") or form_context.get("doc_id") or "").strip()
+    code = str(form_context.get("form_code") or "").strip()
+    lines = [f"Form: {title} ({code})" if code else f"Form: {title}"]
+    if form_context.get("section_title"):
+        lines.append(f"Section: {str(form_context['section_title']).strip()}")
+    labels = [str(lbl).strip() for lbl in form_context.get("field_labels") or [] if str(lbl).strip()]
+    if labels:
+        lines.append("Fields: " + "; ".join(labels))
+    return "\n".join(lines)[:600]
+
+
 def _should_carry_previous_query(query: str, previous_query: str) -> bool:
     """Return True only when query is a genuine follow-up depending on previous_query."""
     q = (query or "").strip()
@@ -1556,7 +1571,7 @@ class UUMAssistant:
             "language": lang,
         }
 
-    def ask(self, query, filter_active=True, scope="All", top_k=6, previous_query="", previous_answer=""):
+    def ask(self, query, filter_active=True, scope="All", top_k=6, previous_query="", previous_answer="", form_context=None):
         """Ask question and generate grounded response with strict citations and linked files."""
         is_en = is_english_query(query)
         lang = "en" if is_en else "ms"
@@ -1568,6 +1583,10 @@ class UUMAssistant:
             search_query = f"{query} {previous_query.strip()}"
             if previous_answer.strip():
                 conversation = (previous_query.strip(), previous_answer.strip())
+
+        form_text = _format_form_context(form_context)
+        if form_text:
+            search_query = f"{search_query} {form_context.get('form_code', '')} {form_context.get('section_title', '')}".strip()
 
         retrieved = self.hybrid_search(search_query, top_k=top_k, filter_active=filter_active, scope=scope)
 
@@ -1592,7 +1611,10 @@ class UUMAssistant:
                 "language": lang,
             }
 
-        response_text, provider_name = self.ai.generate_chat_response(query, retrieved, conversation=conversation)
+        gen_kwargs: dict[str, Any] = {"conversation": conversation}
+        if form_text:
+            gen_kwargs["form_context"] = form_text
+        response_text, provider_name = self.ai.generate_chat_response(query, retrieved, **gen_kwargs)
         response_text = reconcile_citation_pages(response_text, retrieved)
 
         # Restrict linked_forms and follow_up_questions to actually cited sources (and suppress on abstention)

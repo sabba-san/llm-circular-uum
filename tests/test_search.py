@@ -673,6 +673,35 @@ def test_previous_answer_reaches_the_model_only_for_genuine_follow_ups(monkeypat
     assert seen == [(prev_q, prev_a), None]
 
 
+def test_form_context_is_capped_and_steers_retrieval_and_prompt(monkeypatch):
+    assistant = _make_offline_assistant(monkeypatch)
+    queries = []
+    monkeypatch.setattr(assistant, "hybrid_search", lambda q, **kw: (queries.append(q) or _two_fake_chunks()))
+    seen = []
+    monkeypatch.setattr(
+        assistant.ai,
+        "generate_chat_response",
+        lambda q, chunks, conversation=None, form_context=None: (seen.append(form_context) or ("Answer [Source 1].", "Google Gemini (x)")),
+    )
+    form = {
+        "doc_id": "FORM-RMC-073",
+        "form_code": "RMC-APP-GU",
+        "form_title": "University Grant Application",
+        "section_title": "Section F: Detailed Budget Breakdown by Vot",
+        "field_labels": ["Vote 35000 — Accessories & Equipment"] * 80,
+    }
+
+    assistant.ask("Is there a limit for equipment?", form_context=form)
+    assistant.ask("Is there a limit for equipment?")
+
+    assert "RMC-APP-GU" in queries[0] and "Detailed Budget" in queries[0]
+    assert queries[1] == "Is there a limit for equipment?"
+    assert seen[0].startswith("Form: University Grant Application (RMC-APP-GU)")
+    assert "Section: Section F: Detailed Budget Breakdown by Vot" in seen[0]
+    assert len(seen[0]) <= 600
+    assert seen[1] is None
+
+
 class _RecordingPostgresConnection:
     def __init__(self):
         self.sql = []
