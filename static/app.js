@@ -4005,6 +4005,8 @@
         const stack = document.createElement("div");
         stack.className = "builder-fields-stack";
 
+        let totalControl = null;
+        let totalPlaceholder = "";
         const updateSecCount = () => {
           let filledCount = 0;
           let budgetTotal = 0;
@@ -4023,6 +4025,17 @@
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}`;
+          }
+          if (totalControl) {
+            // The Word file auto-sums a blank total (form_generator), so show that figure and drop "Required".
+            const autoSum = !String(draft.values.requested_budget || "").trim() && budgetTotal > 0;
+            totalControl.placeholder = autoSum
+              ? tr("budget.autoSum", {
+                  amount: budgetTotal.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                })
+              : totalPlaceholder;
+            const reqEl = fieldReqTagMap.requested_budget;
+            if (autoSum && reqEl) reqEl.classList.add("hidden");
           }
         };
         sectionCounterUpdaters.push(updateSecCount);
@@ -4123,6 +4136,10 @@
             control.value = savedVal;
           }
           control.id = inputId;
+          if (hasVoteFields && f.key === "requested_budget") {
+            totalControl = control;
+            totalPlaceholder = control.placeholder;
+          }
           control.dataset.fieldKey = f.key;
           const syncVal = () => {
             if (draft.aiFilled && draft.aiFilled[f.key]) {
