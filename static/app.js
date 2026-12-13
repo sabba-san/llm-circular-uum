@@ -2601,6 +2601,29 @@
     return lastMatch(cleaned, numRe);
   }
 
+  // Why a vote entry is not a usable breakdown: "" when fine, else a message key + vars.
+  // Each "=" line needs a description on the left; "a x b x c = RM n" must multiply out to n.
+  function voteBreakdownIssue(rawText) {
+    const lines = String(rawText || "").split(/\r?\n/).filter((ln) => ln.includes("="));
+    if (lines.length === 0) return { key: "budget.voteNoCalc" };
+    for (const line of lines) {
+      const eq = line.lastIndexOf("=");
+      const lhs = line.slice(0, eq).replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "");
+      const stated = extractVoteSubtotalJs(line.slice(eq + 1));
+      if (!/[A-Za-z0-9]/.test(lhs) || stated === null) return { key: "budget.voteNoCalc" };
+      const factors = lhs.split(/\s[x×*]\s|\s?[×*]\s?/i);
+      if (factors.length < 2) continue;
+      let product = 1;
+      for (const factor of factors) {
+        const m = /([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/.exec(factor);
+        if (!m) return { key: "budget.voteNoCalc" };
+        product *= Number(m[1].replace(/,/g, ""));
+      }
+      if (Math.abs(product - stated) >= 0.005) return { key: "budget.voteWrongCalc", product, stated };
+    }
+    return "";
+  }
+
   function findPlaceholderMatch(rawVal) {
     const cleaned = String(rawVal || "").trim();
     if (!cleaned) return "";
@@ -2670,6 +2693,10 @@
           if (typed === null || voteSum <= 0 || Math.abs(typed - voteSum) >= 0.005) {
             message = tr("budget.mismatch", { total: fmtRm(typed || 0), votes: fmtRm(voteSum) });
           }
+        }
+        if (!message && isGrant && GRANT_VOTE_KEYS.includes(key) && val) {
+          const issue = voteBreakdownIssue(val);
+          if (issue) message = tr(issue.key, { product: fmtRm(issue.product || 0), stated: fmtRm(issue.stated || 0) });
         }
         requiredByKey[key] = isReq;
 

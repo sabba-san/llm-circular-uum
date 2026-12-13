@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadAppFunctions } from "./extract-app-functions.mjs";
 
-const { evaluateFormState } = loadAppFunctions(
-  ["evaluateFormState", "extractVoteSubtotalJs", "findPlaceholderMatch", "isFormFieldRequired", "isPlainRecord"],
+const { evaluateFormState, voteBreakdownIssue } = loadAppFunctions(
+  ["evaluateFormState", "extractVoteSubtotalJs", "voteBreakdownIssue", "findPlaceholderMatch", "isFormFieldRequired", "isPlainRecord"],
   {
     GRANT_VOTE_KEYS: ["vote_11000", "vote_21000"],
     PLACEHOLDER_VALUE_RE: /\b(?:xxx+|tbd)\b/i,
@@ -35,10 +35,20 @@ test("a typed total with no vote breakdown is not complete", () => {
 });
 
 test("a typed total that differs from the votes is not complete", () => {
-  assert.equal(budgetOk({ vote_11000: "RM 1,000", vote_21000: "RM 500", requested_budget: "RM 1,000" }), false);
+  assert.equal(budgetOk({ vote_11000: "GRA = RM 1,000", vote_21000: "Travel = RM 500", requested_budget: "RM 1,000" }), false);
 });
 
 test("a matching total, or a blank total with votes, is complete", () => {
-  assert.equal(budgetOk({ vote_11000: "RM 1,000", vote_21000: "travel = RM 500.50", requested_budget: "RM 1,500.50" }), true);
-  assert.equal(budgetOk({ vote_11000: "RM 1,000", vote_21000: "RM 500" }), true);
+  assert.equal(budgetOk({ vote_11000: "1 GRA x RM 100 x 10 months = RM 1,000", vote_21000: "travel = RM 500.50", requested_budget: "RM 1,500.50" }), true);
+  assert.equal(budgetOk({ vote_11000: "1 GRA x RM 100 x 10 months = RM 1,000", vote_21000: "Travel = RM 500" }), true);
+});
+
+test("a vote needs a calculation, and multiplied parts must add up", () => {
+  assert.equal(voteBreakdownIssue("RM 1").key, "budget.voteNoCalc");
+  assert.equal(voteBreakdownIssue("= RM 500").key, "budget.voteNoCalc");
+  assert.equal(voteBreakdownIssue("1 GRA x RM 1,500 x 10 months = RM 15,000.00"), "");
+  assert.equal(voteBreakdownIssue("Fieldwork travel & accommodation = RM 1,500.00"), "");
+  assert.equal(voteBreakdownIssue("2 RA x RM 1,800 x 12 = RM 40,000").key, "budget.voteWrongCalc");
+  // A vote with a bare amount keeps the section incomplete even when the total matches it.
+  assert.equal(budgetOk({ vote_11000: "RM 1", requested_budget: "RM 1" }), false);
 });
