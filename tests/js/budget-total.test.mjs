@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadAppFunctions } from "./extract-app-functions.mjs";
 
 const { evaluateFormState, voteBreakdownIssue } = loadAppFunctions(
-  ["evaluateFormState", "extractVoteSubtotalJs", "voteBreakdownIssue", "findPlaceholderMatch", "isFormFieldRequired", "isPlainRecord"],
+  ["evaluateFormState", "extractVoteSubtotalJs", "voteBreakdownIssue", "evaluateVoteExpression", "findPlaceholderMatch", "isFormFieldRequired", "isPlainRecord"],
   {
     GRANT_VOTE_KEYS: ["vote_11000", "vote_21000"],
     PLACEHOLDER_VALUE_RE: /\b(?:xxx+|tbd)\b/i,
@@ -75,4 +75,15 @@ test("division in a vote must work out, and rates or dates with / are not divisi
   assert.equal(voteBreakdownIssue("RM 1,500 / 0 = RM 1,500").key, "budget.voteNoCalc");
   assert.equal(voteBreakdownIssue("1 GRA x RM 1,500/month x 10 months = RM 15,000"), "");
   assert.equal(voteBreakdownIssue("Rental 12/2025 to 06/2026 = RM 600"), "");
+});
+
+test("brackets in a vote are worked out first", () => {
+  assert.equal(voteBreakdownIssue("(RM 100 + RM 50) x 2 = RM 300"), "");
+  assert.equal(voteBreakdownIssue("Hotel (2 nights x RM 200 + RM 50 tax) x 3 trips = RM 1,350"), "");
+  assert.equal(voteBreakdownIssue("RM 1,000 - (RM 200 + RM 100) = RM 700"), "");
+  assert.equal(voteBreakdownIssue("(RM 3,000 - RM 600) / 2 = RM 1,200"), "");
+  assert.equal(voteBreakdownIssue("(RM 100 + RM 50) x 2 = RM 250").key, "budget.voteWrongCalc");
+  assert.equal(voteBreakdownIssue("(RM 100 + RM 50 x 2 = RM 300").key, "budget.voteNoCalc");
+  assert.equal(voteBreakdownIssue("Laptop (Dell) RM 3,000 - discount RM 200 = RM 2,800"), "");
+  assert.equal(voteBreakdownIssue("Laptop (Dell Latitude) = RM 3,000"), "");
 });

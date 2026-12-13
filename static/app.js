@@ -2602,43 +2602,84 @@
   }
 
   // Why a vote entry is not a usable breakdown: "" when fine, else a message key + vars.
-  // Each "=" line needs a description on the left; "a x b / c + d - e = RM n" must work out to n.
+  // Each "=" line needs a description on the left; "(a + b) x c / d - e = RM n" must work out to n.
   function voteBreakdownIssue(rawText) {
     const lines = String(rawText || "").split(/\r?\n/).filter((ln) => ln.includes("="));
     if (lines.length === 0) return { key: "budget.voteNoCalc" };
-    const numberIn = (text) => {
-      const m = /([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/.exec(text);
-      return m ? Number(m[1].replace(/,/g, "")) : null;
-    };
     for (const line of lines) {
       const eq = line.lastIndexOf("=");
-      const lhs = line.slice(0, eq).replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "");
+      const lhs = line
+        .slice(0, eq)
+        .replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "")
+        .replace(/\([^()0-9]*\)/g, " "); // "(Dell)" is a note, not maths
       const stated = extractVoteSubtotalJs(line.slice(eq + 1));
       if (!/[A-Za-z0-9]/.test(lhs) || stated === null) return { key: "budget.voteNoCalc" };
-      // Each "+"/"-" term is one amount or an "a x b / c" product. A "-" or "/" is maths only when spaced
-      // before and followed by an amount, so "KL - Penang trip", "RM 1,500/month" and "12/2025" stay text.
-      const parts = lhs.split(/(\+|\s[-−]\s*(?=RM\b|\d))/i);
-      const terms = [];
-      for (let i = 0; i < parts.length; i += 2) {
-        const sign = i > 0 && parts[i - 1].trim() !== "+" ? -1 : 1;
-        terms.push({ sign, factors: parts[i].split(/(\s[x×*]\s|\s?[×*÷]\s?|\s\/\s*(?=RM\b|\d))/i) });
-      }
-      if (terms.length < 2 && terms[0].factors.length < 2) continue;
-      let product = 0;
-      for (const { sign, factors } of terms) {
-        // factors alternates operand, operator, operand… (the split keeps the operators).
-        let termValue = numberIn(factors[0]);
-        for (let j = 2; j < factors.length && termValue !== null; j += 2) {
-          const n = numberIn(factors[j]);
-          const divide = /[÷/]/.test(factors[j - 1]);
-          termValue = n === null || (divide && n === 0) ? null : divide ? termValue / n : termValue * n;
-        }
-        if (termValue === null) return { key: "budget.voteNoCalc" };
-        product += sign * termValue;
-      }
-      if (Math.abs(product - stated) >= 0.005) return { key: "budget.voteWrongCalc", product, stated };
+      const result = evaluateVoteExpression(lhs);
+      if (result === undefined) continue; // plain description, nothing to check
+      if (result === null) return { key: "budget.voteNoCalc" };
+      if (Math.abs(result - stated) >= 0.005) return { key: "budget.voteWrongCalc", product: result, stated };
     }
     return "";
+  }
+
+  // Works out the left side of a vote line. undefined: no maths in it; null: maths that can't be read.
+  // "-" and "/" count only when spaced before and followed by an amount or "(", so "KL - Penang",
+  // "RM 1,500/month" and "12/2025" stay text. Each operand uses the first number in its words.
+  function evaluateVoteExpression(text) {
+    const OP_RE = /(\(|\)|\+|\s[-−]\s*(?=RM\b|\d|\()|\s[x×*]\s|\s?[×*÷]\s?|\s\/\s*(?=RM\b|\d|\())/gi;
+    const raw = text.split(OP_RE).filter((piece) => piece !== undefined && piece.trim() !== "");
+    const tokens = [];
+    for (let i = 0; i < raw.length; i += 1) {
+      const piece = raw[i].trim();
+      if (piece === "(" || piece === ")") {
+        tokens.push({ kind: piece });
+      } else if (/^[+\-−x×*÷/]$/i.test(piece)) {
+        tokens.push({ kind: "op", op: piece });
+      } else {
+        const m = /([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/.exec(piece);
+        const prev = tokens[tokens.length - 1];
+        const next = (raw[i + 1] || "").trim();
+        // Words with no amount right before "(" or after ")" just label the bracket.
+        if (!m && (next === "(" || (prev && prev.kind === ")"))) continue;
+        tokens.push(m ? { kind: "num", value: Number(m[1].replace(/,/g, "")) } : { kind: "text" });
+      }
+    }
+    if (!tokens.some((t) => t.kind === "op")) return undefined;
+    let pos = 0;
+    const isOp = (re) => Boolean(tokens[pos]) && tokens[pos].kind === "op" && re.test(tokens[pos].op);
+    const factor = () => {
+      const tok = tokens[pos];
+      pos += 1;
+      if (tok && tok.kind === "(") {
+        const v = expr();
+        if (!tokens[pos] || tokens[pos].kind !== ")") return null;
+        pos += 1;
+        return v;
+      }
+      return tok && tok.kind === "num" ? tok.value : null;
+    };
+    const term = () => {
+      let v = factor();
+      while (v !== null && isOp(/^[x×*÷/]$/i)) {
+        const divide = /[÷/]/.test(tokens[pos].op);
+        pos += 1;
+        const rhs = factor();
+        v = rhs === null || (divide && rhs === 0) ? null : divide ? v / rhs : v * rhs;
+      }
+      return v;
+    };
+    const expr = () => {
+      let v = term();
+      while (v !== null && isOp(/^[+\-−]$/)) {
+        const minus = tokens[pos].op !== "+";
+        pos += 1;
+        const rhs = term();
+        v = rhs === null ? null : minus ? v - rhs : v + rhs;
+      }
+      return v;
+    };
+    const value = expr();
+    return pos === tokens.length ? value : null;
   }
 
   function findPlaceholderMatch(rawVal) {
