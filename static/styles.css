@@ -6919,3 +6919,9 @@ body.page-standalone {
 .outcome-card .recovery-actions {
   margin-top: 4px;
 }
+
+/* Answer typed reveal: hold actions and follow-ups until the text is complete */
+.turn-assistant.is-revealing .turn-assistant-actions,
+.turn-assistant.is-revealing .followup-section {
+  visibility: hidden;
+}

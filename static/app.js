@@ -5812,7 +5812,16 @@
     const dotSpan = document.createElement("span");
     dotSpan.className = "spinner-inline";
     engBadge.appendChild(dotSpan);
-    engBadge.appendChild(document.createTextNode(` ${tr("checking.docs", { n: totalDocs })}`));
+    const thinkingText = document.createElement("span");
+    thinkingText.setAttribute("aria-live", "polite");
+    thinkingText.textContent = ` ${tr("thinking.search", { n: totalDocs })}`;
+    engBadge.appendChild(thinkingText);
+    const thinkingPhases = ["thinking.read", "thinking.write"];
+    const thinkingTimer = setInterval(() => {
+      const next = thinkingPhases.shift();
+      if (next) thinkingText.textContent = ` ${tr(next)}`;
+      else clearInterval(thinkingTimer);
+    }, 800);
     const cancelBtn = document.createElement("button");
     cancelBtn.type = "button";
     cancelBtn.className = "btn-cancel-turn";
@@ -5841,6 +5850,7 @@
     recordPendingTurnInThread(queryText, targetScope);
 
     const turnRequest = window.UUMTurnRequest;
+    const startedAt = Date.now();
     const turn = turnRequest.startTurn(
       {
         query: queryText,
@@ -5860,48 +5870,54 @@
       showCancelledTurn(userTurn, assistantTurn, queryText, targetScope, persistScope);
     });
 
-    turn.promise.then((result) => {
-      // A turn the user cancelled (New Question, another thread) must never touch state.
-      if (state.pendingTurn !== turn) return;
-      state.pendingTurn = null;
+    // Fast answers still get a short visible "thinking" phase so the reply does not feel canned.
+    const MIN_THINKING_MS = 2400;
+    turn.promise
+      .then((result) => new Promise((resolve) => setTimeout(() => resolve(result), Math.max(0, MIN_THINKING_MS - (Date.now() - startedAt)))))
+      .then((result) => {
+        clearInterval(thinkingTimer);
+        // A turn the user cancelled (New Question, another thread) must never touch state.
+        if (state.pendingTurn !== turn) return;
+        state.pendingTurn = null;
 
-      if (turnRequest.isCommittable(turn, result, state.activeThreadId)) {
-        const data = result.data;
-        state.lastQuery = queryText;
-        state.lastAnswer = data.answer || "";
-        saveTurnToThreadHistory(queryText, targetScope, data);
+        if (turnRequest.isCommittable(turn, result, state.activeThreadId)) {
+          const data = result.data;
+          state.lastQuery = queryText;
+          state.lastAnswer = data.answer || "";
+          saveTurnToThreadHistory(queryText, targetScope, data);
+          state.isSubmitting = false;
+          dom.btnSubmitQuery.disabled = false;
+          if (!assistantTurn.isConnected) return;
+          renderAssistantTurn(assistantTurn, queryText, targetScope, data, {
+            autoOpenDesktop: false,
+            animateEntry: true,
+          });
+          revealProseGradually(assistantTurn);
+          // Scroll once so the question and the start of its answer are in view.
+          dom.threadScrollArea.scrollTop +=
+            userTurn.getBoundingClientRect().top - dom.threadScrollArea.getBoundingClientRect().top - 16;
+          return;
+        }
+
         state.isSubmitting = false;
         dom.btnSubmitQuery.disabled = false;
-        if (!assistantTurn.isConnected) return;
-        renderAssistantTurn(assistantTurn, queryText, targetScope, data, {
-          autoOpenDesktop: true,
-          animateEntry: true,
+        if (result.status === "ok" || result.status === "cancelled") return;
+        const isMs = isMalayText(queryText);
+        const failure = describeTurnError(result, isMs);
+        assistantTurn.innerHTML = outcomeCardHtml(
+          "danger",
+          failure.title,
+          `<p>${escapeHtml(failure.message)}</p>`,
+          `<button type="button" class="btn-recovery is-primary btn-retry-query">${escapeHtml(tr("outcome.retry"))}</button>` +
+            `<button type="button" class="btn-recovery btn-edit-query">${escapeHtml(tr("outcome.edit"))}</button>`
+        );
+        assistantTurn.querySelector(".btn-retry-query").addEventListener("click", () => {
+          userTurn.remove();
+          assistantTurn.remove();
+          triggerSearch(queryText, targetScope, { persistScope });
         });
-        // Scroll once so the question and the start of its answer are in view.
-        dom.threadScrollArea.scrollTop +=
-          userTurn.getBoundingClientRect().top - dom.threadScrollArea.getBoundingClientRect().top - 16;
-        return;
-      }
-
-      state.isSubmitting = false;
-      dom.btnSubmitQuery.disabled = false;
-      if (result.status === "ok" || result.status === "cancelled") return;
-      const isMs = isMalayText(queryText);
-      const failure = describeTurnError(result, isMs);
-      assistantTurn.innerHTML = outcomeCardHtml(
-        "danger",
-        failure.title,
-        `<p>${escapeHtml(failure.message)}</p>`,
-        `<button type="button" class="btn-recovery is-primary btn-retry-query">${escapeHtml(tr("outcome.retry"))}</button>` +
-          `<button type="button" class="btn-recovery btn-edit-query">${escapeHtml(tr("outcome.edit"))}</button>`
-      );
-      assistantTurn.querySelector(".btn-retry-query").addEventListener("click", () => {
-        userTurn.remove();
-        assistantTurn.remove();
-        triggerSearch(queryText, targetScope, { persistScope });
+        assistantTurn.querySelector(".btn-edit-query").addEventListener("click", () => editQuestionInComposer(queryText));
       });
-      assistantTurn.querySelector(".btn-edit-query").addEventListener("click", () => editQuestionInComposer(queryText));
-    });
   }
 
   // The user stopped a pending question: keep it visible with a way to ask again.
@@ -6200,6 +6216,36 @@
 
   // Entry for newly arrived content. Web Animations, not a CSS class, so it never replays
   // when a hidden view or panel is shown again. 180ms decelerate per DESIGN.md.
+  // Type the rendered answer out; actions and follow-ups appear once the text is complete.
+  function revealProseGradually(assistantTurn) {
+    const prose = assistantTurn.querySelector(".llm-prose");
+    if (!prose || prefersReducedMotion()) return;
+    const walker = document.createTreeWalker(prose, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push({ node: walker.currentNode, text: walker.currentNode.nodeValue });
+    const total = nodes.reduce((n, entry) => n + entry.text.length, 0);
+    if (total === 0) return;
+    const duration = Math.min(1800, Math.max(600, total * 6));
+    for (const entry of nodes) entry.node.nodeValue = "";
+    assistantTurn.classList.add("is-revealing");
+    const start = performance.now();
+    const step = (now) => {
+      let budget = Math.ceil((total * Math.min(1, (now - start) / duration)));
+      for (const entry of nodes) {
+        const shown = Math.min(entry.text.length, budget);
+        entry.node.nodeValue = entry.text.slice(0, shown);
+        budget -= shown;
+      }
+      if (now - start < duration && assistantTurn.isConnected) {
+        requestAnimationFrame(step);
+      } else {
+        for (const entry of nodes) entry.node.nodeValue = entry.text;
+        assistantTurn.classList.remove("is-revealing");
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
   function animateEntry(el, delayMs = 0) {
     if (prefersReducedMotion()) return;
     el.animate(
