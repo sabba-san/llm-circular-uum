@@ -2931,6 +2931,7 @@ html[data-theme="dark"] .btn-cat-fill {
   font-weight: 600;
   color: var(--text-muted);
   line-height: 1.35;
+  margin-right: auto; /* label takes the slack so every tag groups at the right */
 }
 
 .builder-sensitive-tag {
