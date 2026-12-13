@@ -1,7 +1,7 @@
 """Baseline tests for hybrid search, metadata filtering, and offline extractive mode."""
 
 from concurrent.futures import ThreadPoolExecutor
-from src.search import UUMAssistant, _is_junk_chunk
+from src.search import UUMAssistant, _is_junk_chunk, tidy_display_title
 
 
 _SHARED_ASSISTANT = None
@@ -17,6 +17,7 @@ def _make_offline_assistant(monkeypatch):
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "gemini_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "groq_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "openrouter_key", "")
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "embedding_provider", "gemini")  # no key -> offline vectors
     return _SHARED_ASSISTANT
 
 
@@ -266,7 +267,7 @@ def test_abstention_and_uncited_chunks_filter_linked_forms_and_followups(monkeyp
     monkeypatch.setattr(
         assistant.ai,
         "generate_chat_response",
-        lambda q, chunks: (
+        lambda q, chunks, **kw: (
             "**Key Takeaway:** No official UUM document or circular in the database covers a staff EV purchase subsidy.",
             "Google Gemini (gemini-2.5-flash)",
         ),
@@ -322,7 +323,7 @@ def test_abstention_and_uncited_chunks_filter_linked_forms_and_followups(monkeyp
     monkeypatch.setattr(
         assistant.ai,
         "generate_chat_response",
-        lambda q, chunks: (
+        lambda q, chunks, **kw: (
             "**Key Takeaway:** B.Sc. IT (Hons) at SOC requires 120 credit hours [Source 1].",
             "Google Gemini (gemini-2.5-flash)",
         ),
@@ -410,3 +411,336 @@ def test_system_about_and_greeting_queries_return_bilingual_overview(monkeypatch
     assert _is_system_about_query("hi how to apply for RMC 008?") is False
     assert _is_system_about_query("what is 2+2") is False
 
+
+def test_pb10_2026_travel_calculation_retrieval_excludes_superseded(monkeypatch):
+    """BM and EN travel queries WITHOUT 'PB 10/2026' rank CIRC-BEN-018 #1, exclude old rates, and route superseded circular questions to p.1-2."""
+    assistant = _make_offline_assistant(monkeypatch)
+    superseded_ids = {
+        "CIRC-BEN-030",
+        "CIRC-BEN-050",
+        "CIRC-BEN-069",
+        "CIRC-BEN-097",
+        "CIRC-BEN-100",
+        "CIRC-BEN-101",
+        "FORM-BEN-050",
+        "FORM-BEN-051",
+        "FORM-RMC-067",
+    }
+
+    # 1. BM car mileage calculation query WITHOUT mentioning 'PB 10/2026' or 'WP1.4'
+    q1_res = assistant.hybrid_search(
+        "Saya staf UUM yang memandu kereta sendiri dari Sintok ke Kuala Lumpur dan balik sejauh 920 km untuk tugas rasmi. Kira jumlah elaun perjalanan kenderaan mengikut Pekeliling Bendahari terkini langkah demi langkah.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert len(q1_res) > 0
+    assert q1_res[0]["doc_id"] == "CIRC-BEN-018"
+    assert any(r["doc_id"] == "CIRC-BEN-018" and r["page_number"] in (1, 19) for r in q1_res)
+    assert all(r["doc_id"] not in superseded_ids for r in q1_res)
+    assert all(not (r["doc_id"] == "CIRC-BEN-095" and r["page_number"] >= 7) for r in q1_res)
+
+    # 2. BM multi-component calculation (meal + lodging + mileage) WITHOUT 'PB 10/2026'
+    q4_res = assistant.hybrid_search(
+        "Saya pensyarah Gred 9 SSPA (Gred 41 SSM) bertugas rasmi di Pulau Pinang selama 3 hari 2 malam, menginap di rumah saudara (lojing) dan memandu kereta sendiri sejauh 280 km pergi balik. Kira anggaran tuntutan elaun makan, elaun lojing, dan perbatuan.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q4_res[0]["doc_id"] == "CIRC-BEN-018"
+    q4_pb10_pages = {r["page_number"] for r in q4_res if r["doc_id"] == "CIRC-BEN-018"}
+    assert len(q4_pb10_pages & {1, 13, 18, 19}) >= 2
+    assert all(r["doc_id"] not in superseded_ids for r in q4_res)
+
+    # 2b. EN versions of both calculation queries (gates for RM878.00 and RM615.00 answers)
+    en_920 = assistant.hybrid_search(
+        "I am UUM staff driving my own car from Sintok to Kuala Lumpur and back, 920 km in total, for official duty. Calculate my vehicle mileage allowance step by step under the latest Bursar circular.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert en_920[0]["doc_id"] == "CIRC-BEN-018"
+    assert any(r["doc_id"] == "CIRC-BEN-018" and r["page_number"] == 19 for r in en_920)
+    assert all(r["doc_id"] not in superseded_ids for r in en_920)
+
+    en_penang = assistant.hybrid_search(
+        "I am a Grade 41 SSM (SSPA Grade 9) lecturer on official duty in Penang for 3 days 2 nights, staying with relatives (lodging allowance) and driving my own car 280 km return. Estimate my meal allowance, lodging allowance and mileage claim.",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert en_penang[0]["doc_id"] == "CIRC-BEN-018"
+    en_penang_pages = {r["page_number"] for r in en_penang if r["doc_id"] == "CIRC-BEN-018"}
+    assert len(en_penang_pages & {13, 18, 19}) >= 2
+    assert all(r["doc_id"] not in superseded_ids for r in en_penang)
+
+    # 3. EN comparison query for Sabah/Sarawak vs Peninsular Malaysia (must retrieve p.13, p.16, p.18 and no Lampiran E on domestic chunks)
+    q5_res = assistant.hybrid_search(
+        "Compare the meal allowance, hotel ceiling, and lodging allowance for a Grade 41/44 (SSPA Grade 9/10) UUM officer travelling on official duty to Sabah or Sarawak versus Peninsular Malaysia",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q5_res[0]["doc_id"] == "CIRC-BEN-018"
+    q5_pb10_pages = {r["page_number"] for r in q5_res if r["doc_id"] == "CIRC-BEN-018"}
+    assert {13, 16, 18}.issubset(q5_pb10_pages)
+    assert all(r["doc_id"] not in superseded_ids for r in q5_res)
+
+    # 4. Supersession query asking whether PB 3/2023 and PB 8/2024 are still applicable -> retrieves CIRC-BEN-018 p.1 & p.2
+    q6_res = assistant.hybrid_search(
+        "Adakah Pekeliling Bendahari Bil. 3/2023 dan Bil. 8/2024 masih terpakai untuk tuntutan perjalanan staf UUM? Bilakah tarikh kuat kuasa pekeliling baharu dan apakah ringkasan perubahan kadarnya?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q6_res[0]["doc_id"] == "CIRC-BEN-018"
+    q6_pb10_pages = {r["page_number"] for r in q6_res if r["doc_id"] == "CIRC-BEN-018"}
+    assert {1, 2}.issubset(q6_pb10_pages)
+
+    # 5. Ambiguous KL trip query must NOT retrieve abolished PB 2/2020 Tambang Gantian RM225/RM450 rates
+    q8_res = assistant.hybrid_search(
+        "How much travel allowance can I claim for a 3-day official trip to Kuala Lumpur?",
+        top_k=6,
+        filter_active=True,
+        scope="All",
+    )
+    assert q8_res[0]["doc_id"] == "CIRC-BEN-018"
+    assert all(r["doc_id"] not in superseded_ids for r in q8_res)
+    assert all("225" not in (r.get("chunk_text") or "") for r in q8_res)
+
+
+
+class _EmptyPostgresCursor:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, *args, **kwargs):
+        return None
+
+    def fetchall(self):
+        return []
+
+
+class _EmptyPostgresConnection:
+    def cursor(self):
+        return _EmptyPostgresCursor()
+
+
+class _StubEmbedder:
+    def get_embedding(self, query):
+        return [0.1] * 768
+
+
+def test_postgres_travel_query_does_not_reference_sqlite_connection():
+    """A travel-allowance query on the PostgreSQL backend must not touch the SQLite-only connection."""
+    assistant = object.__new__(UUMAssistant)
+    assistant.use_postgres = True
+    assistant.pg_con = _EmptyPostgresConnection()
+    assistant.sqlite_con = None
+    assistant.ai = _StubEmbedder()
+    assistant._ensure_fresh_sqlite = lambda: None
+
+    assert assistant.hybrid_search("mileage claim for official travel") == []
+
+
+def _two_fake_chunks():
+    return [
+        {
+            "doc_id": "CDOC-CAS-028",
+            "circular_id": "CDOC-CAS-028",
+            "circular_ref_no": "SOC handbooks 26 27",
+            "title": "SOC handbooks 26 27",
+            "department": "UUM CAS",
+            "doc_type": "college_doc",
+            "page_number": 1,
+            "section_heading": "CREDIT HOURS",
+            "chunk_text": "Minimum 120 credit hours.",
+            "required_forms": "-",
+            "combined_score": 0.92,
+            "linked_forms": [],
+        },
+        {
+            "doc_id": "CIRC-RMC-170",
+            "circular_id": "CIRC-RMC-170",
+            "circular_ref_no": "Garis Panduan Satreps Fy2026",
+            "title": "Garis Panduan Satreps Fy2026",
+            "department": "RMC",
+            "doc_type": "circular",
+            "page_number": 3,
+            "section_heading": "Vot 11000",
+            "chunk_text": "GRA allowance.",
+            "required_forms": "-",
+            "combined_score": 0.88,
+            "linked_forms": [],
+        },
+    ]
+
+
+def _ask_with_stub_answer(monkeypatch, answer_text, provider="Google Gemini (gemini-2.5-flash)"):
+    assistant = _make_offline_assistant(monkeypatch)
+    monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: _two_fake_chunks())
+    monkeypatch.setattr(assistant.ai, "generate_chat_response", lambda q, chunks, **kw: (answer_text, provider))
+    return assistant.ask("How many credit hours do I need to graduate?", filter_active=True, scope="All", top_k=6)
+
+
+def test_abstained_answer_reports_status_and_zero_cited_sources(monkeypatch):
+    """An 'I don't know' answer must say so, so the UI never presents checked chunks as citations."""
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** No official UUM document in the database covers that topic."
+    )
+    assert res["status"] == "abstained"
+    assert res["citations"] == []
+    assert res["cited_count"] == 0
+    assert res["checked_count"] == 2
+    assert len(res["sources"]) == 2  # positions kept for [Source N] mapping and n8n compatibility
+    assert res["degraded"] is False
+
+
+def test_grounded_answer_lists_citations_with_pages(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch,
+        "**Key Takeaway:** GRA allowance applies [Source 2, p. 3]. You need 120 credit hours [Source 1] [Source 2, p. 3].",
+    )
+    assert res["status"] == "answered"
+    assert res["citations"] == [
+        {"n": 2, "source_index": 1, "page": 3},
+        {"n": 1, "source_index": 0, "page": None},
+    ]
+    assert res["cited_count"] == 2
+    assert res["checked_count"] == 2
+
+
+def test_clarifying_question_is_not_reported_as_abstention(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** Which programme and intake cohort are you enrolled in?"
+    )
+    assert res["status"] == "clarify"
+    assert res["cited_count"] == 0
+    assert res["follow_up_questions"] == []
+
+
+def test_offline_engine_answer_is_flagged_degraded(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** Excerpts [Source 1] [Source 2].", provider="Offline Extractive Engine"
+    )
+    assert res["status"] == "offline"
+    assert res["degraded"] is True
+    assert res["checked_count"] == 2
+
+
+def test_empty_retrieval_and_system_answers_carry_status(monkeypatch):
+    assistant = _make_offline_assistant(monkeypatch)
+    monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: [])
+    empty = assistant.ask("zzqx nonexistent topic", filter_active=True, scope="All", top_k=6)
+    assert empty["status"] == "abstained"
+    assert (empty["cited_count"], empty["checked_count"], empty["citations"]) == (0, 0, [])
+
+    about = assistant.ask("hello", filter_active=True, scope="All", top_k=6)
+    assert about["status"] == "system"
+    assert (about["cited_count"], about["checked_count"]) == (0, 0)
+
+
+def test_cited_page_that_contradicts_the_chunk_is_dropped_from_text_and_citations(monkeypatch):
+    res = _ask_with_stub_answer(
+        monkeypatch, "**Key Takeaway:** GRA allowance applies [Source 2, p. 9] and needs 120 credits [Source 1, p. 1]."
+    )
+    assert res["citations"] == [
+        {"n": 2, "source_index": 1, "page": None},
+        {"n": 1, "source_index": 0, "page": 1},
+    ]
+    assert "[Source 2]" in res["answer"] and "p. 9" not in res["answer"]
+    assert "[Source 1, p. 1]" in res["answer"]
+
+
+def test_previous_answer_reaches_the_model_only_for_genuine_follow_ups(monkeypatch):
+    assistant = _make_offline_assistant(monkeypatch)
+    monkeypatch.setattr(assistant, "hybrid_search", lambda *args, **kwargs: _two_fake_chunks())
+    seen = []
+    monkeypatch.setattr(
+        assistant.ai,
+        "generate_chat_response",
+        lambda q, chunks, conversation=None: (seen.append(conversation) or ("Answer [Source 1].", "Google Gemini (x)")),
+    )
+    prev_q = "Bursar Circular 15/2015 Visiting Scholars"
+    prev_a = "Payment is monthly [Source 1]."
+
+    assistant.ask("What are the deadlines for this?", previous_query=prev_q, previous_answer=prev_a)
+    assistant.ask("How many credit hours do I need to graduate?", previous_query=prev_q, previous_answer=prev_a)
+
+    assert seen == [(prev_q, prev_a), None]
+
+
+def test_form_context_is_capped_and_steers_retrieval_and_prompt(monkeypatch):
+    assistant = _make_offline_assistant(monkeypatch)
+    queries = []
+    monkeypatch.setattr(assistant, "hybrid_search", lambda q, **kw: (queries.append(q) or _two_fake_chunks()))
+    seen = []
+    monkeypatch.setattr(
+        assistant.ai,
+        "generate_chat_response",
+        lambda q, chunks, conversation=None, form_context=None: (seen.append(form_context) or ("Answer [Source 1].", "Google Gemini (x)")),
+    )
+    form = {
+        "doc_id": "FORM-RMC-073",
+        "form_code": "RMC-APP-GU",
+        "form_title": "University Grant Application",
+        "section_title": "Section F: Detailed Budget Breakdown by Vot",
+        "field_labels": ["Vote 35000 — Accessories & Equipment"] * 80,
+    }
+
+    assistant.ask("Is there a limit for equipment?", form_context=form)
+    assistant.ask("Is there a limit for equipment?")
+
+    assert "RMC-APP-GU" in queries[0] and "Detailed Budget" in queries[0]
+    assert queries[1] == "Is there a limit for equipment?"
+    assert seen[0].startswith("Form: University Grant Application (RMC-APP-GU)")
+    assert "Section: Section F: Detailed Budget Breakdown by Vot" in seen[0]
+    assert len(seen[0]) <= 600
+    assert seen[1] is None
+
+
+class _RecordingPostgresConnection:
+    def __init__(self):
+        self.sql = []
+
+    def cursor(self):
+        conn = self
+
+        class _Cur(_EmptyPostgresCursor):
+            def execute(self, sql, *args, **kwargs):
+                conn.sql.append(sql)
+
+        return _Cur()
+
+
+class _FailedEmbedder:
+    def get_embedding(self, query):
+        return None
+
+
+def test_postgres_search_skips_vector_query_when_query_embedding_failed():
+    assistant = object.__new__(UUMAssistant)
+    assistant.use_postgres = True
+    assistant.pg_con = _RecordingPostgresConnection()
+    assistant.sqlite_con = None
+    assistant.ai = _FailedEmbedder()
+    assistant._ensure_fresh_sqlite = lambda: None
+
+    assert assistant.hybrid_search("GRA allowance") == []
+    assert not any("<=>" in sql for sql in assistant.pg_con.sql)
+
+
+def test_tidy_display_title_fixes_tracker_casing():
+    assert tidy_display_title("icc 24 persetujuan pencipta selain uum") == "ICC 24 Persetujuan Pencipta Selain UUM"
+    assert tidy_display_title("Icc-24 Persetujuan-Pencipta-Selain-Uum") == "ICC-24 Persetujuan Pencipta Selain UUM"
+    assert tidy_display_title("Icc009 Nda Icc Uum 2022") == "ICC009 NDA ICC UUM 2022"
+    assert tidy_display_title("merged pekeliling bil 5 2026 dan panduan kkk") == "Merged Pekeliling Bil 5 2026 dan Panduan KKK"
+    assert tidy_display_title("Perbendaharaan Wp1.4 Kadar") == "Perbendaharaan WP1.4 Kadar"
+    # Codes, all-caps and brand casing are left alone.
+    assert tidy_display_title("FORM-RMC-073") == "FORM-RMC-073"
+    assert tidy_display_title("PEKELILING BENDAHARI BIL. 8/2023") == "PEKELILING BENDAHARI BIL. 8/2023"
+    assert tidy_display_title("Kursus Persijilan CoPED") == "Kursus Persijilan CoPED"
+    assert tidy_display_title(None) == ""

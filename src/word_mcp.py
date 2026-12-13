@@ -1767,7 +1767,7 @@ def build_dynamic_docx_schema_and_mapping(
             "key": item["key"],
             "label": lbl,
             "type": "text",
-            "placeholder": "Enter Staff ID (No.Per.) to autofill" if staff_id_re.search(lbl) else ("Leave blank to fill in Word" if is_sens else f"Enter {lbl[:40]}"),
+            "placeholder": "Enter Staff ID (No.Per.) or name to autofill" if staff_id_re.search(lbl) else ("Leave blank to fill in Word" if is_sens else f"Enter {lbl[:40]}"),
             "sensitive": is_sens,
         }
         if staff_id_re.search(lbl):

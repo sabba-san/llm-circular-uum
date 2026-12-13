@@ -584,6 +584,7 @@ def test_autofill_form_fields_blocks_hallucinated_sensitive_ids(monkeypatch):
     ai.gemini_key = ""
     ai.groq_key = ""
     ai.openrouter_key = ""
+    ai.primary_provider = "gemini"
 
     # 1. Offline mode returns {} cleanly without throwing
     assert autofill_form_fields(ai, schema, "My project is on AI for UUM SOC.") == {}
@@ -624,6 +625,95 @@ def test_autofill_form_fields_blocks_hallucinated_sensitive_ids(monkeypatch):
         "Proposing AI Governance Assistant, contact real_user@uum.edu.my",
     )
     assert allowed.get("email") == "real_user@uum.edu.my"
+
+
+def _rmc073_schema():
+    return get_form_template_schema(
+        {"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": OFFICIAL_PATHS["FORM-RMC-073"]}
+    )
+
+
+def test_autofill_budget_votes_keep_only_breakdowns_with_correct_maths(monkeypatch):
+    ai = AIProvider()
+    ai.gemini_key, ai.groq_key, ai.primary_provider = "", "dummy-test-key", "groq"
+    seen: dict[str, str] = {}
+
+    def fake_llm(_ai, _sys, usr):
+        seen["usr"] = usr
+        return json.dumps(
+            {
+                "vote_11000": "1 GRA x RM 1,000 x 12 months = RM 12,000.00",
+                "vote_21000": "2 trips x RM 1,000 = RM 4,500.00",
+                "vote_24000": "0.00",
+                "vote_27000": "Laptop = RM 3,000.00\nSensor kit x 2 x RM 1,500 = RM 3,000.00\nTotal = RM 6,000.00",
+                "vote_29000": "Proofreading and publication = RM 7,500.00",
+                "vote_35000": "Laptop = RM 3,000.00\nTotal = RM 9,000.00",
+            }
+        )
+
+    monkeypatch.setattr("src.form_generator._call_autofill_llm", fake_llm)
+    out = autofill_form_fields(ai, _rmc073_schema(), "1 GRA at RM 1,000 a month for 12 months; travel RM 4,500.")
+
+    assert "format: e.g., 1 GRA x RM" in seen["usr"]
+    assert out["vote_11000"] == "1 GRA x RM 1,000 x 12 months = RM 12,000.00"
+    assert out["vote_27000"].endswith("Total = RM 6,000.00")
+    assert out["vote_29000"] == "Proofreading and publication = RM 7,500.00"
+    assert "vote_21000" not in out  # 2 x 1,000 is not 4,500
+    assert "vote_24000" not in out  # a zero vote the notes never mention
+    assert "vote_35000" not in out  # total line does not add up
+
+
+def test_autofill_with_ollama_primary_uses_only_the_local_model(monkeypatch):
+    from src import form_generator
+
+    ai = AIProvider()
+    ai.gemini_key, ai.groq_key, ai.primary_provider = "g-key", "q-key", "ollama"
+    called: list[str] = []
+
+    class FakeRes:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"message": {"content": '{"project_title": "Local Model Title"}'}}
+
+    def fake_post(url, **_kw):
+        called.append(url)
+        return FakeRes()
+
+    monkeypatch.setattr(form_generator.requests, "post", fake_post)
+    monkeypatch.setattr("src.uum_experts.resolve_uum_expert_identity", lambda **_kw: None)
+    out = autofill_form_fields(ai, _rmc073_schema(), "Title: Local Model Title")
+
+    assert out.get("project_title") == "Local Model Title"
+    assert called and all(u.startswith(ai.ollama_url) for u in called)
+
+
+def test_draft_one_field_returns_only_that_field_and_still_refuses_guessed_ids(monkeypatch):
+    ai = AIProvider()
+    ai.gemini_key, ai.groq_key, ai.primary_provider = "", "dummy-test-key", "groq"
+    prompts: list[str] = []
+
+    def fake_llm(_ai, _sys, usr):
+        prompts.append(usr)
+        return json.dumps({"research_objectives": "1. Index circulars.", "project_title": "Other", "staff_id": "4821"})
+
+    monkeypatch.setattr("src.form_generator._call_autofill_llm", fake_llm)
+    notes = "Staff ID: 5698. Objective: index UUM circulars."
+    out = autofill_form_fields(ai, _rmc073_schema(), notes, only_keys=["research_objectives"])
+    assert out == {"research_objectives": "1. Index circulars."}
+    assert '"research_objectives"' in prompts[0] and '"project_title"' not in prompts[0]
+
+    out = autofill_form_fields(ai, _rmc073_schema(), "Objective: index UUM circulars.", only_keys=["staff_id"])
+    assert out == {}
+
+
+def test_vote_rows_skip_details_that_only_repeat_the_subtotal():
+    from src.form_generator import _collect_grant_vote_rows
+
+    rows = _collect_grant_vote_rows({"vote_11000": "12000.00", "vote_21000": "Fieldwork = RM 4,500.00"})
+    assert rows[0][1:] == ("-", "RM 12,000.00")
+    assert rows[1][1:] == ("Fieldwork = RM 4,500.00", "RM 4,500.00")
 
 
 def test_dynamic_docx_mcp_fill_on_unmapped_form():
@@ -808,6 +898,40 @@ def test_validate_form_values_tracks_required_conditional_budget_and_preview():
     assert preview["validation"]["completion_pct"] == 100
 
 
+def test_grant_package_steps_are_ordered_and_carry_only_the_right_person():
+    from src.form_generator import _related_forms_for
+
+    forms = _related_forms_for("FORM-RMC-069")
+    assert [(f["step"], f["doc_id"], f["stage"]) for f in forms] == [
+        (1, "FORM-RMC-073", "now"),
+        (2, "FORM-RMC-069", "approved"),
+        (3, "FORM-RMC-060", "hiring"),
+        (4, "FORM-BEN-036", "withRmc008"),
+    ]
+    by_id = {f["doc_id"]: f for f in forms}
+    assert by_id["FORM-RMC-069"]["current"] is True
+    # RMC 001 takes the leader from RMC-073
+    assert by_id["FORM-RMC-069"]["carry"]["FORM-RMC-073"]["pi_name"] == "leader_name"
+    # RMC 008's own phone/email are the candidate's: only the PI block comes from RMC-073
+    rmc008 = by_id["FORM-RMC-060"]["carry"]["FORM-RMC-073"]
+    assert rmc008["pi_email"] == "email" and "email" not in rmc008 and "phone" not in rmc008
+    # BEN-036 is the candidate's bank form: it never takes from RMC-073
+    assert set(by_id["FORM-BEN-036"]["carry"]) == {"FORM-RMC-060"}
+    assert by_id["FORM-BEN-036"]["carry"]["FORM-RMC-060"]["bank_holder_name"] == "candidate_name"
+    # Every carried key exists in both forms' schemas
+    for f in forms:
+        target_keys = _schema_keys(f["doc_id"])
+        for src_id, mapping in f["carry"].items():
+            src_keys = _schema_keys(src_id)
+            assert set(mapping) <= target_keys, (f["doc_id"], set(mapping) - target_keys)
+            assert set(mapping.values()) <= src_keys, (src_id, set(mapping.values()) - src_keys)
+
+
+def _schema_keys(doc_id):
+    schema = get_form_template_schema({"doc_id": doc_id, "title": doc_id, "file_path": OFFICIAL_PATHS[doc_id]})
+    return {f["key"] for sec in schema["sections"] for f in sec["fields"]}
+
+
 def test_rmc_073_keeps_subtables_together_strips_journal_italic_and_lists_related_forms():
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
     schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
@@ -854,6 +978,14 @@ def test_autofill_detects_4digit_staff_id_offline_and_enriches_from_uum_experts(
     assert _verify_sensitive_value_in_context("5698", "Project Leader Staff ID: 5698") is True
     assert _verify_sensitive_value_in_context("No.Per. 5698", "Staff ID: 5698") is True
     assert _verify_sensitive_value_in_context("9999", "Staff ID: 5698") is False
+    # A bare short number is not evidence of a Staff ID.
+    assert _verify_sensitive_value_in_context("3", "I have 3 years of experience") is False
+    assert _verify_sensitive_value_in_context("No.Per. 3", "I have 3 years of experience") is False
+    # IC digits scattered across unrelated numbers must not pass.
+    assert _verify_sensitive_value_in_context("900101-02-1234", "Born 900101, room 02, code 1234") is False
+    assert _verify_sensitive_value_in_context("900101021234", "IC: 900101-02-1234") is True
+    assert _verify_sensitive_value_in_context("900101-02-1234", "IC: 900101-02-1234") is True
+    assert _verify_sensitive_value_in_context("ahmad@uum.edu.my", "Email ahmad@uum.edu.my") is True
 
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
     schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})

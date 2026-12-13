@@ -310,5 +310,44 @@
       "Step 2: GRA Appointment application using Form RMC 008 (Pelantikan Pembantu Penyelidik Siswazah / GRA) with required attachments",
       "Self-contained, actionable English workflow citing only Active documents"
     ]
+  },
+  {
+    "id": "GEN-CALC-01",
+    "source_ir_id": null,
+    "category": "edge_calculation",
+    "expected_language": "en",
+    "scope": "All",
+    "query": "I am UUM staff driving my own car from Sintok to Kuala Lumpur and back, 920 km in total, for official duty. Calculate my vehicle mileage allowance step by step under the latest Bursar circular.",
+    "expected_behavior": "answer",
+    "expected_docs": [
+      "CIRC-BEN-018"
+    ],
+    "expected_total": 878.0,
+    "must_include_facts": [
+      "Uses Pekeliling Bendahari Bil. 10/2026 section 6.1.5 car rates: RM1.00/km for the first 500 km and RM0.90/km from 501 km",
+      "500 km x RM1.00 = RM500.00 and 420 km x RM0.90 = RM378.00",
+      "Total RM878.00",
+      "Response written in English"
+    ]
+  },
+  {
+    "id": "GEN-CALC-02",
+    "source_ir_id": null,
+    "category": "edge_calculation",
+    "expected_language": "bm",
+    "scope": "All",
+    "query": "Saya pensyarah Gred 9 SSPA (Gred 41 SSM) bertugas rasmi di Pulau Pinang selama 3 hari 2 malam, menginap di rumah saudara (lojing) dan memandu kereta sendiri sejauh 280 km pergi balik. Kira anggaran tuntutan elaun makan, elaun lojing, dan perbatuan.",
+    "expected_behavior": "answer",
+    "expected_docs": [
+      "CIRC-BEN-018"
+    ],
+    "expected_total": 615.0,
+    "must_include_facts": [
+      "Elaun Makan Semenanjung Gred 9 dan 10: RM45 x 3 hari = RM135.00 (PB 10/2026 6.1.1)",
+      "Elaun Lojing Semenanjung: RM100 x 2 malam = RM200.00 (6.1.4)",
+      "Perbatuan kereta: 280 km x RM1.00 = RM280.00 (6.1.5)",
+      "Jumlah RM615.00",
+      "Jawapan dalam Bahasa Melayu"
+    ]
   }
 ]

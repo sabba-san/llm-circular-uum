@@ -161,7 +161,7 @@ def main():
     # Probe whether live Gemini embeddings are reachable in the current environment
     probe_vec = assistant.ai.get_embedding("test")
     fallback_vec = assistant.ai._generate_fallback_vector("test", dim=768)
-    using_live_gemini_embeddings = probe_vec != fallback_vec
+    using_live_gemini_embeddings = probe_vec is not None and probe_vec != fallback_vec
     print(f"Embedding mode: {'Live Gemini (gemini-embedding-001)' if using_live_gemini_embeddings else 'Offline Hash Fallback Vectors'}")
 
     baseline_per_query, baseline_summary = evaluate_weights(assistant, eval_cases, 0.4, 0.6)
@@ -187,7 +187,10 @@ def main():
 
     output = {
         "eval_set_size": len(eval_cases),
-        "embedding_mode": "live_gemini" if using_live_gemini_embeddings else "offline_fallback",
+        "embedding_mode": (
+            f"ollama:{assistant.ai.ollama_embed_model}" if assistant.ai.embedding_provider == "ollama"
+            else "live_gemini" if using_live_gemini_embeddings else "offline_fallback"
+        ),
         "baseline_weights": {"semantic": 0.4, "keyword": 0.6},
         "baseline_summary": baseline_summary,
         "ablation_sweep": ablation_summary,

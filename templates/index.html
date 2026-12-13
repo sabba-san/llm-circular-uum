@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LLM UUM — UUM Guide &amp; Official Forms</title>
+  <title>UUM Guide &amp; Official Forms | Universiti Utara Malaysia</title>
+  <link rel="stylesheet" href="/static/tokens.css" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <a href="#centerPane" class="skip-link">Skip to workspace</a>
   <div class="app-layout">
     <div class="sidebar-backdrop hidden" id="sidebarBackdrop" aria-hidden="true"></div>
 
@@ -14,65 +16,79 @@
     <aside class="sidebar" id="leftSidebar" aria-label="Primary Navigation">
       <div class="sidebar-brand">
         <div class="brand-left">
+          <img class="brand-crest" src="/static/img/uum-crest.png" alt="" width="28" height="34" />
           <div class="brand-text">
             <span class="brand-title">UUM Guide &amp; Forms</span>
             <span class="brand-subtitle">Universiti Utara Malaysia</span>
           </div>
         </div>
-        <button type="button" class="btn-sidebar-collapse" id="btnCollapseSidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
-          <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        <button type="button" class="btn-sidebar-collapse" id="btnCollapseSidebar" title="Collapse sidebar" aria-label="Collapse sidebar" data-i18n-attr="title:rail.collapse;aria-label:rail.collapse" aria-expanded="true" aria-controls="leftSidebar">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <button type="button" class="btn-mobile-drawer-close" id="btnCloseMobileSidebar" title="Close navigation menu" aria-label="Close navigation menu" data-i18n-attr="title:rail.closeMenu;aria-label:rail.closeMenu">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <button type="button" class="btn-new-thread" id="btnNewThread" title="New Thread">
-        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>New Question</span>
+      <button type="button" class="btn-new-thread" id="btnNewThread">
+        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span data-i18n="rail.newQuestion">New Question</span>
       </button>
 
-      <nav class="sidebar-nav" aria-label="Workspace Views">
-        <button type="button" class="nav-item active" id="navSearch" data-view="search" title="Ask UUM">
+      <nav class="sidebar-nav" aria-label="Workspace views" data-i18n-attr="aria-label:rail.navLabel">
+        <button type="button" class="nav-item active" id="navSearch" data-view="search" aria-current="page">
           <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="nav-label">Ask UUM</span>
+          <span class="nav-label" data-i18n="nav.ask">Ask UUM</span>
         </button>
-        <button type="button" class="nav-item" id="navCatalog" data-view="catalog" title="Documents &amp; Forms">
+        <button type="button" class="nav-item" id="navCatalog" data-view="catalog">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span class="nav-label">Documents &amp; Forms</span>
+          <span class="nav-label" data-i18n="nav.docs">Documents &amp; Forms</span>
           <span class="nav-badge" id="badgeTotalDocs">...</span>
         </button>
-        <button type="button" class="nav-item" id="navSaved" data-view="saved" title="Saved">
+        <button type="button" class="nav-item" id="navSaved" data-view="saved">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-          <span class="nav-label">Saved</span>
+          <span class="nav-label" data-i18n="nav.saved">Saved</span>
           <span class="nav-badge" id="badgeSavedCount">0</span>
         </button>
       </nav>
 
       <div class="sidebar-section sidebar-threads-section">
         <div class="sidebar-section-header">
-          <span>Recents</span>
-          <button type="button" class="btn-link-xs" id="btnClearThreads" title="Clear unpinned recent chats">Clear unpinned</button>
+          <span data-i18n="rail.recents">Recents</span>
+          <button type="button" class="btn-link-xs" id="btnClearThreads" aria-label="Clear unpinned recent chats" title="Clear unpinned recent chats" data-i18n="rail.clear" data-i18n-attr="title:rail.clearLabel;aria-label:rail.clearLabel">Clear</button>
         </div>
         <div class="threads-list" id="threadsList"></div>
       </div>
 
-      <details open class="sidebar-demo-section" id="sidebarDemoSection">
+      <details class="sidebar-demo-section" id="sidebarDemoSection">
         <summary class="sidebar-demo-summary">
-          <span>Demo Questions</span>
-          <svg class="sidebar-demo-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          <span data-i18n="rail.demo">Demo Questions</span>
+          <svg class="sidebar-demo-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </summary>
         <div class="sidebar-demo-list" id="sidebarDemoList"></div>
       </details>
 
       <div class="sidebar-footer">
-        <div class="kb-stats-Line" id="kbStatsFooter">LLM UUM &middot; Loading index...</div>
-        <div class="theme-switcher" role="group" aria-label="Theme Selection">
-          <button type="button" class="theme-btn" id="btnThemeLight" data-theme-val="light" title="Light theme">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            <span>Light</span>
-          </button>
-          <button type="button" class="theme-btn active" id="btnThemeDark" data-theme-val="dark" title="Dark theme">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <span>Dark</span>
-          </button>
+        <div class="account-block" id="accountBlock"></div>
+        <div class="kb-status">
+          <span class="kb-dot" aria-hidden="true"></span>
+          <span class="kb-stats-Line" id="kbStatsFooter">…</span>
+        </div>
+        <div class="rail-switches">
+          <div class="theme-switcher" role="group" aria-label="Theme" data-i18n-attr="aria-label:theme.group">
+            <button type="button" class="theme-btn" id="btnThemeLight" data-theme-val="light" aria-pressed="true">
+              <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <span data-i18n="theme.light">Light</span>
+            </button>
+            <button type="button" class="theme-btn" id="btnThemeDark" data-theme-val="dark" aria-pressed="false">
+              <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <span data-i18n="theme.dark">Dark</span>
+            </button>
+          </div>
+          <div class="theme-switcher lang-switcher" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.group">
+            <button type="button" class="theme-btn" data-lang-val="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+            <button type="button" class="theme-btn" data-lang-val="ms" lang="ms" aria-label="Bahasa Melayu" aria-pressed="false">BM</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -81,16 +97,17 @@
     <main class="center-pane" id="centerPane">
       <header class="center-header">
         <div class="header-left">
-          <button type="button" class="btn-mobile-menu" id="btnMobileMenu" title="Open navigation" aria-label="Open navigation">
-            <svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button type="button" class="btn-mobile-menu" id="btnMobileMenu" title="Open navigation" aria-label="Open navigation" data-i18n-attr="title:rail.openMenu;aria-label:rail.openMenu" aria-expanded="false" aria-controls="leftSidebar">
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div class="thread-title-wrap">
             <h1 class="thread-title" id="currentThreadTitle">UUM Guide &amp; Forms</h1>
           </div>
           <span class="scope-indicator hidden" id="activeScopeBadge">All UUM</span>
+          <span class="status-tag is-active hidden" id="activeDocsBadge" data-i18n="header.activeDocs">Active documents</span>
         </div>
         <div class="header-right">
-          <button type="button" class="btn-header-ghost hidden" id="btnSaveThread" title="Save cited documents to Saved">
+          <button type="button" class="btn-header-ghost hidden" id="btnSaveThread" title="Save cited documents to Saved" aria-label="Save cited documents to Saved">
             <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </button>
           <button type="button" class="btn-header-pill hidden" id="btnToggleRightPane" title="Toggle Sources Panel">
@@ -98,24 +115,34 @@
             <span>Sources</span>
             <span class="header-badge-count" id="headerRefsCount">0</span>
           </button>
-          <button type="button" class="btn-header-accent hidden" id="btnCopyThread" title="Copy answer to clipboard">
-            <svg class="icon-svg" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span id="btnCopyLabel">Copy Answer</span>
-          </button>
         </div>
       </header>
 
       <!-- VIEW A: ASK UUM THREAD -->
       <section class="center-view" id="viewSearch">
-        <div class="thread-scroll-area" id="threadScrollArea">
+        <div class="thread-scroll-area is-welcome" id="threadScrollArea">
           <!-- Hero Welcome State -->
           <div class="welcome-hero" id="welcomeHero">
-            <div class="hero-badge">Universiti Utara Malaysia &bull; Official Guide &amp; Forms</div>
-            <h2 class="hero-heading">Find UUM Procedures, Circulars &amp; Official Forms</h2>
-            <p class="hero-subtext">
-              Ask in English or Bahasa Melayu to get clear step-by-step procedures, exact page citations, and ready-to-download forms from <span id="heroDocCount">official</span> UUM documents.
-            </p>
-            <div class="hero-starters-stack" id="heroStartersGrid"></div>
+            <div class="guest-banner hidden" id="guestBanner" role="region" aria-label="Guest mode" data-i18n-attr="aria-label:guest.region">
+              <p class="guest-banner-text" data-i18n="guest.banner">Browsing as guest. Chats, drafts and bookmarks stay on this device only. Sign in to sync them.</p>
+              <div class="guest-banner-actions">
+                <a href="/register" class="account-btn" data-i18n="account.register">Create account</a>
+                <a href="/login" class="account-btn account-btn-primary" data-i18n="account.signIn">Sign in</a>
+                <button type="button" class="btn-guest-dismiss" id="btnGuestBannerDismiss" aria-label="Dismiss" data-i18n-attr="aria-label:guest.dismiss">
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="welcome-hero-head">
+              <div class="hero-badge" data-i18n="welcome.tag">Universiti Utara Malaysia</div>
+              <h2 class="hero-heading" data-i18n="welcome.heading">Find UUM procedures, circulars, and official forms</h2>
+              <p class="hero-subtext">
+                <span data-i18n="welcome.subPre">Ask in English or Bahasa Melayu for cited answers and fillable .docx forms across</span>
+                <span id="heroDocCount">{{TOTAL_DOCS}}</span>
+                <span data-i18n="welcome.subPost">official documents.</span>
+              </p>
+            </div>
+            <div class="hero-starters-stack" id="heroStartersGrid" role="list" aria-label="Starter questions" data-i18n-attr="aria-label:welcome.starters"></div>
           </div>
 
           <!-- Conversation Turns Container -->
@@ -125,13 +152,17 @@
         <!-- Floating Bottom Composer Dock -->
         <div class="prompt-dock">
           <form class="prompt-box" id="searchForm">
-            <div class="autopredict-menu hidden" id="autoPredictMenu" role="listbox" aria-label="Suggested queries"></div>
+            <div class="autopredict-menu hidden" id="autoPredictMenu" role="listbox" aria-label="Suggested questions" data-i18n-attr="aria-label:suggest.label"></div>
             <div class="prompt-input-row">
               <label for="queryInput" class="visually-hidden">Search query</label>
               <textarea
                 id="queryInput"
                 class="prompt-textarea"
                 rows="1"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="autoPredictMenu"
+                aria-expanded="false"
                 placeholder="Ask how to apply for a grant, claim travel, register a minor, or find a form... (press / to focus)"
                 aria-label="Search query"
               ></textarea>
@@ -160,7 +191,7 @@
                 </button>
 
                 <!-- Active Documents Toggle Pill -->
-                <button type="button" class="prompt-pill-btn active" id="btnActiveToggle" title="Toggle active documents only vs historical/superseded">
+                <button type="button" class="prompt-pill-btn active" id="btnActiveToggle" title="Toggle active documents only vs historical/superseded" aria-pressed="true">
                   <span class="active-dot"></span>
                   <span id="activeToggleLabel">Active Docs Only</span>
                 </button>
@@ -185,6 +216,7 @@
             <p>Browse official UUM circulars, academic handbooks, and downloadable forms. Click any item to preview or download.</p>
           </div>
           <div class="catalog-filters">
+            <label for="catSearchInput" class="visually-hidden">Search documents and forms</label>
             <input type="search" id="catSearchInput" class="input-control" placeholder="Search title, code, school, or keyword (e.g., RMC 008, PG001, Grant, Minor)..." />
             <select id="catTypeSelect" class="select-control" aria-label="Filter by Document Type">
               <option value="all" id="optTypeAll">All Types</option>
@@ -220,16 +252,23 @@
           <div class="catalog-header saved-header-row">
             <div>
               <h2>Saved Chats, Documents &amp; Forms</h2>
-              <p>Pinned conversations, bookmarked circulars, and saved form drafts stored locally in your browser.</p>
+              <p id="savedHeaderDesc">Pinned conversations, bookmarked circulars, and form drafts.</p>
             </div>
-            <button type="button" class="btn-clear-drafts" id="btnClearAllDrafts" title="Delete all locally saved form drafts">Clear drafts</button>
+            <button type="button" class="btn-clear-drafts" id="btnClearAllDrafts" title="Delete all saved form drafts">Clear drafts</button>
+          </div>
+          <div class="guest-banner-inline" id="guestSavedNotice">
+            <span>Guest mode: saved chats and form drafts are temporary in this browser.</span>
+            <a href="/login">Sign in to save across devices</a>
           </div>
           <div class="saved-subsection">
             <h3 class="saved-subsection-title">Saved Chats</h3>
             <div class="catalog-list" id="savedChatsList"></div>
           </div>
           <div class="saved-subsection hidden" id="savedDraftsSection">
-            <h3 class="saved-subsection-title">In-Progress Form Drafts</h3>
+            <div class="saved-subsection-header">
+              <h3 class="saved-subsection-title">In-progress form drafts</h3>
+              <span class="draft-storage-note">7-day local storage</span>
+            </div>
             <div class="catalog-list" id="savedDraftsList"></div>
           </div>
           <div class="saved-subsection">
@@ -267,6 +306,10 @@
               </a>
             </div>
           </div>
+          <div class="guest-banner-inline guest-form-notice" id="guestFormNotice">
+            <span>Temporary session draft: sign in to keep this proposal synced across devices (guest edits merge automatically).</span>
+            <a href="/login">Sign in to save</a>
+          </div>
           <div class="form-studio-body" id="formStudioBody"></div>
         </div>
       </section>
@@ -282,31 +325,35 @@
         aria-label="Resize sources and document panel"
         title="Drag left to enlarge document viewer (double-click to reset)"
       ></div>
+      <div class="mobile-inspector-bar" id="mobileInspectorBar">
+        <button type="button" class="btn-mobile-back-answer" id="btnMobileBackAnswer">
+          <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span data-i18n="inspector.back">Back to Answer</span>
+        </button>
+        <span class="mobile-inspector-code" id="mobileInspectorCode">Sources &amp; Inspector</span>
+      </div>
       <div class="right-pane-header">
-        <div class="right-tabs" role="tablist">
-          <button type="button" class="right-tab active" id="tabBtnRefs" role="tab" aria-selected="true">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span>Sources</span>
+        <div class="right-tabs" role="tablist" aria-label="Inspector views" data-i18n-attr="aria-label:inspector.tabs">
+          <button type="button" class="right-tab active" id="tabBtnRefs" role="tab" aria-selected="true" aria-controls="panelRefs">
+            <span data-i18n="inspector.sources">Sources</span>
             <span class="tab-pill" id="refsCountPill">0</span>
           </button>
-          <button type="button" class="right-tab" id="tabBtnViewer" role="tab" aria-selected="false">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            <span>Viewer</span>
+          <button type="button" class="right-tab" id="tabBtnViewer" role="tab" aria-selected="false" aria-controls="panelViewer">
+            <span data-i18n="inspector.viewer">Viewer</span>
           </button>
-          <button type="button" class="right-tab" id="tabBtnBuilder" role="tab" aria-selected="false">
-            <svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span>Checklist</span>
+          <button type="button" class="right-tab" id="tabBtnBuilder" role="tab" aria-selected="false" aria-controls="panelBuilder">
+            <span data-i18n="inspector.checklist">Form help</span>
           </button>
         </div>
         <div class="right-header-actions">
-          <button type="button" class="btn-icon-xs" id="btnCloseRightPane" title="Close panel" aria-label="Close panel">
+          <button type="button" class="btn-icon-xs" id="btnCloseRightPane" title="Close panel" aria-label="Close panel" data-i18n-attr="title:inspector.close;aria-label:inspector.close">
             <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
       </div>
 
       <!-- RIGHT TAB 1: SOURCE CARDS -->
-      <div class="right-tab-panel" id="panelRefs">
+      <div class="right-tab-panel" id="panelRefs" role="tabpanel" aria-labelledby="tabBtnRefs">
         <div class="refs-sub-bar">
           <span class="results-meta" id="rightMetaLabel">0 Sources Cited</span>
         </div>
@@ -321,11 +368,11 @@
       </div>
 
       <!-- RIGHT TAB 2: LIVE PDF & DOCUMENT INSPECTOR -->
-      <div class="right-tab-panel hidden" id="panelViewer">
+      <div class="right-tab-panel hidden" id="panelViewer" role="tabpanel" aria-labelledby="tabBtnViewer">
         <div class="viewer-toolbar" id="viewerToolbar">
           <button type="button" class="btn-back-refs" id="btnBackToRefs">
             <svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Sources</span>
+            <span data-i18n="inspector.sources">Sources</span>
           </button>
           <div class="viewer-doc-info">
             <div class="viewer-doc-title" id="viewerDocTitle">Select a document to inspect</div>
@@ -345,7 +392,7 @@
       </div>
 
       <!-- RIGHT TAB 3: SUBMISSION CHECKLIST & OPTIONAL OFFICIAL .DOCX HELPER -->
-      <div class="right-tab-panel hidden" id="panelBuilder">
+      <div class="right-tab-panel hidden" id="panelBuilder" role="tabpanel" aria-labelledby="tabBtnBuilder">
         <div class="viewer-toolbar" id="builderToolbar">
           <div class="viewer-doc-info">
             <div class="viewer-doc-title" id="builderDocTitle">Submission Checklist &amp; Official Form</div>
@@ -366,8 +413,11 @@
     </aside>
   </div>
 
-  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
 
+  <script src="/static/i18n.js"></script>
+  <script src="/static/toast.js"></script>
+  <script src="/static/turn-request.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

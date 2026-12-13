@@ -294,6 +294,151 @@ def get_sqlite_path():
     return os.path.join(find_root_dir(), "data", "uum_knowledge.db")
 
 
+def get_users_sqlite_path() -> str:
+    """Return the path to the isolated SQLite user accounts and sync database."""
+    override = os.environ.get("USERS_DB_PATH", "").strip()
+    if override:
+        return override
+    return os.path.join(find_root_dir(), "data", "uum_users.db")
+
+
+USERS_SQLITE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'student',
+    staff_matric_no TEXT DEFAULT '',
+    ptj_code TEXT DEFAULT 'All',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    revoked_at INTEGER,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions (user_id);
+
+CREATE TABLE IF NOT EXISTS user_threads (
+    user_id TEXT NOT NULL,
+    thread_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    payload_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, thread_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS user_saved_items (
+    user_id TEXT NOT NULL,
+    item_key TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, item_key),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS user_form_drafts (
+    user_id TEXT NOT NULL,
+    doc_id TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, doc_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+"""
+
+USERS_POSTGRES_SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id VARCHAR(64) PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    full_name VARCHAR(200) NOT NULL,
+    role VARCHAR(32) NOT NULL DEFAULT 'student',
+    staff_matric_no VARCHAR(64) DEFAULT '',
+    ptj_code VARCHAR(64) DEFAULT 'All',
+    created_at BIGINT NOT NULL,
+    updated_at BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+    token_hash VARCHAR(64) PRIMARY KEY,
+    user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at BIGINT NOT NULL,
+    expires_at BIGINT NOT NULL,
+    revoked_at BIGINT
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions (user_id);
+
+CREATE TABLE IF NOT EXISTS user_threads (
+    user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    thread_id VARCHAR(128) NOT NULL,
+    title TEXT NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    payload_json TEXT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (user_id, thread_id)
+);
+
+CREATE TABLE IF NOT EXISTS user_saved_items (
+    user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_key VARCHAR(255) NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at BIGINT NOT NULL,
+    PRIMARY KEY (user_id, item_key)
+);
+
+CREATE TABLE IF NOT EXISTS user_form_drafts (
+    user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    doc_id VARCHAR(128) NOT NULL,
+    payload_json TEXT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (user_id, doc_id)
+);
+"""
+
+
+def open_users_db(db_path: str | None = None) -> tuple[Any, bool]:
+    """
+    Open a connection to the user accounts & sync database.
+    Returns (connection, is_postgres). Uses PostgreSQL when DATABASE_URL is set
+    and no explicit SQLite db_path override is provided.
+    """
+    db_url = os.environ.get("DATABASE_URL", "").strip()
+    if db_url and db_path is None and not os.environ.get("USERS_DB_PATH", "").strip():
+        import psycopg2
+
+        con = psycopg2.connect(db_url)
+        cur = con.cursor()
+        cur.execute(USERS_POSTGRES_SCHEMA)
+        con.commit()
+        cur.close()
+        return con, True
+
+    import sqlite3
+
+    target_path = db_path or get_users_sqlite_path()
+    parent = os.path.dirname(target_path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    con = sqlite3.connect(target_path, timeout=30.0)
+    con.execute("PRAGMA journal_mode=WAL;")
+    con.execute("PRAGMA busy_timeout=30000;")
+    con.execute("PRAGMA foreign_keys=ON;")
+    con.executescript(USERS_SQLITE_SCHEMA)
+    con.commit()
+    return con, False
+
+
 def get_kb_health_stats(sqlite_path=None):
     """Verify SQLite connectivity and return document and chunk counts."""
     import sqlite3

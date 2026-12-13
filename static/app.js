@@ -21,40 +21,50 @@
     { id: "CoPED", label: "CoPED & Global ACE (SOC)" },
   ];
 
+  const GUEST_BANNER_KEY = "uum_guest_banner_dismissed";
+  // The first starters fill the welcome screen; the rest become the rail Demo Questions.
+  const WELCOME_STARTER_COUNT = 4;
+
   const STARTERS = [
     {
       role: "Lecturer / Researcher",
       title: "How to Apply for a UUM Research Grant",
+      summary: "FORM-RMC-073 eligibility, budget and Dean endorsement steps.",
       scope: "RMC",
       query: "How do I apply for a UUM research grant and which official form is required?",
     },
     {
       role: "Student",
       title: "HEA Minor Course Registration",
+      summary: "Prosedur dan borang rasmi permohonan pendaftaran kursus Minor di HEA.",
       scope: "HEA",
       query: "Apakah prosedur dan borang yang diperlukan untuk permohonan pendaftaran kursus Minor di HEA?",
     },
     {
       role: "Postgrad",
       title: "Postgraduate Thesis Proposal Notice (SAPSP)",
+      summary: "Required CAS postgraduate form for Notice of Intention to Submit Research Proposal.",
       scope: "CAS",
       query: "Which form should a postgraduate student submit for Notice of Intention to Submit Research Proposal in SAPSP?",
     },
     {
       role: "Lecturer / GRA",
       title: "GRA Appointment & Allowance Ceilings",
+      summary: "Qualification rules, monthly allowance limits, and RMC 008 appointment package.",
       scope: "RMC",
       query: "What are the requirements and allowance ceilings to appoint a Graduate Research Assistant (GRA)?",
     },
     {
       role: "Lecturer / Staff",
       title: "External Speaker Honorarium Rates",
+      summary: "Kadar bayaran saguhati penceramah luar sektor swasta mengikut Pekeliling Bendahari.",
       scope: "Bendahari",
       query: "Berapakah kadar bayaran saguhati penceramah luar daripada sektor swasta mengikut Pekeliling Bendahari?",
     },
     {
       role: "Staff / PTJ",
       title: "University Asset Disposal Procedure",
+      summary: "Langkah dan borang rasmi Jabatan Bendahari bagi pelupusan aset universiti rosak.",
       scope: "Bendahari",
       query: "Apakah proses dan borang yang diperlukan untuk pelupusan aset universiti yang rosak?",
     },
@@ -69,6 +79,7 @@
 
   const MAX_SAVED_THREADS = 25;
   const CATALOG_PAGE_SIZE = 100;
+  const CATALOG_TITLE_COLLATOR = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
   const MOBILE_BREAKPOINT = 900;
   const DEFAULT_RIGHT_PANE_W = 440;
   const MIN_RIGHT_PANE_W = 340;
@@ -162,6 +173,97 @@
     };
   }
 
+  const ANSWER_STATUSES = ["answered", "abstained", "clarify", "offline", "system"];
+
+  function compactCitation(c) {
+    if (!isPlainRecord(c) || !Number.isInteger(c.n) || !Number.isInteger(c.source_index)) return null;
+    return { n: c.n, source_index: c.source_index, page: Number.isInteger(c.page) ? c.page : null };
+  }
+
+  // The structured answer fields from /api/ask; {} for turns saved before they existed.
+  function compactAnswerContract(resp) {
+    if (!isPlainRecord(resp) || !ANSWER_STATUSES.includes(resp.status)) return {};
+    const citations = [];
+    for (const c of Array.isArray(resp.citations) ? resp.citations : []) {
+      const clean = compactCitation(c);
+      if (clean) citations.push(clean);
+    }
+    return {
+      status: resp.status,
+      citations,
+      cited_count: Number.isInteger(resp.cited_count) ? resp.cited_count : 0,
+      checked_count: Number.isInteger(resp.checked_count) ? resp.checked_count : 0,
+      degraded: Boolean(resp.degraded),
+    };
+  }
+
+  // What the UI needs to know about an answer: which sources it actually cites.
+  function summarizeAnswer(data) {
+    const sources = Array.isArray(data.sources) ? data.sources : [];
+    if (data.status === "system" || data.is_system_info || data.provider === "System Guide") {
+      return { status: "system", citedIndexes: [], citedCount: 0, checkedCount: 0, degraded: false };
+    }
+    if (!ANSWER_STATUSES.includes(data.status)) {
+      // Turns saved before the answer contract: every returned source was presented as cited.
+      const all = sources.map((_src, idx) => idx);
+      return {
+        status: sources.length > 0 ? "answered" : "abstained",
+        citedIndexes: all,
+        citedCount: all.length,
+        checkedCount: sources.length,
+        degraded: false,
+      };
+    }
+    const citedIndexes = [];
+    for (const c of Array.isArray(data.citations) ? data.citations : []) {
+      if (c && sources[c.source_index] && !citedIndexes.includes(c.source_index)) citedIndexes.push(c.source_index);
+    }
+    return {
+      status: data.status,
+      citedIndexes,
+      citedCount: citedIndexes.length,
+      checkedCount: Number.isInteger(data.checked_count) ? data.checked_count : sources.length,
+      degraded: Boolean(data.degraded),
+    };
+  }
+
+  function answerSourcesLabel(summary, isMs) {
+    const checked = summary.checkedCount;
+    if (summary.status === "abstained") {
+      return isMs ? `${checked} disemak · tiada yang berkaitan` : `${checked} checked · none cover this`;
+    }
+    if (summary.status === "clarify" || summary.citedCount === 0) {
+      return isMs ? `${checked} dokumen rasmi disemak` : `${checked} official documents checked`;
+    }
+    return isMs
+      ? `${summary.citedCount} dipetik · ${checked} disemak`
+      : `${summary.citedCount} cited · ${checked} checked`;
+  }
+
+  function describeTurnError(result, isMs) {
+    if (result.status === "timeout") {
+      return {
+        title: isMs ? "Jawapan Mengambil Masa Terlalu Lama" : "Answer Timed Out",
+        message: isMs
+          ? "Jawapan mengambil masa terlalu lama. Sila cuba lagi sebentar."
+          : "The answer is taking too long. Please try again in a moment.",
+      };
+    }
+    if (result.status === "http_error") {
+      const detail = result.error || (isMs ? `Ralat pelayan (${result.httpStatus}).` : `Server error (${result.httpStatus}).`);
+      return {
+        title: isMs ? "Ralat Perkhidmatan Dokumen" : "Document Service Error",
+        message: isMs ? `${detail} Sila cuba lagi.` : `${detail} Please try again.`,
+      };
+    }
+    return {
+      title: isMs ? "Ralat Sambungan" : "Connection Error",
+      message: isMs
+        ? "Tidak dapat menghubungi perkhidmatan dokumen UUM sekarang. Sila cuba lagi sebentar."
+        : "Unable to reach the UUM document service right now. Please try again in a moment.",
+    };
+  }
+
   function normalizeStoredThreads(rawList) {
     const normalized = [];
     for (const entry of rawList) {
@@ -186,6 +288,7 @@
                 ? resp.follow_up_questions.slice(0, 3)
                 : [],
               scope: String(resp.scope || t.scope || "All"),
+              ...compactAnswerContract(resp),
             },
           };
         });
@@ -262,6 +365,9 @@
           expertLeaderStaffId: String(entry.data.expertLeaderStaffId || ""),
           expertLeaderName: String(entry.data.expertLeaderName || ""),
           expertTrackStats: isPlainRecord(entry.data.expertTrackStats) ? { ...entry.data.expertTrackStats } : null,
+          aiFilled: isPlainRecord(entry.data.aiFilled) ? { ...entry.data.aiFilled } : {},
+          completion: Number(entry.data.completion) || 0,
+          carryDeclined: Boolean(entry.data.carryDeclined),
           updatedAt: ts,
         };
       }
@@ -295,8 +401,11 @@
   // ==================== Application State ====================
   const state = {
     activeScope: "All",
+    inspectorOpener: null,
     filterActive: true,
-    activeTheme: localStorage.getItem("uum_theme") || "dark",
+    activeTheme:
+      localStorage.getItem("uum_theme") ||
+      (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
     activeView: "search", // 'search', 'catalog', 'saved'
     threads: normalizeStoredThreads(safeReadStorage("uum_threads", [])),
     activeThreadId: null,
@@ -306,6 +415,7 @@
     catalogStats: {},
     catalogVisibleLimit: CATALOG_PAGE_SIZE,
     currentSources: [],
+    currentCitedIndexes: null,
     currentDocInViewer: null,
     currentFormDoc: null,
     currentFormSchema: null,
@@ -313,9 +423,14 @@
     formChecklists: safeReadObjectStorage("uum_form_checklists", {}),
     activeCardIndex: null,
     isSubmitting: false,
+    pendingTurn: null,
     lastQuery: "",
+    lastAnswer: "",
     autoPredictItems: [],
     autoPredictIdx: -1,
+    authUser: null,
+    csrfToken: "",
+    syncTimerId: null,
     rightPaneWidth: (() => {
       const saved = parseInt(localStorage.getItem("uum_right_pane_w") || "", 10);
       return Number.isFinite(saved) && saved >= MIN_RIGHT_PANE_W ? saved : null;
@@ -329,17 +444,25 @@
     themeDarkBtn: document.getElementById("btnThemeDark"),
     sidebar: document.getElementById("leftSidebar"),
     sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+    centerPane: document.getElementById("centerPane"),
     btnMobileMenu: document.getElementById("btnMobileMenu"),
     btnCollapseSidebar: document.getElementById("btnCollapseSidebar"),
+    btnCloseMobileSidebar: document.getElementById("btnCloseMobileSidebar"),
     btnNewThread: document.getElementById("btnNewThread"),
     btnClearThreads: document.getElementById("btnClearThreads"),
     threadsList: document.getElementById("threadsList"),
-    sidebarDemoSection: document.getElementById("sidebarDemoSection"),
-    sidebarDemoList: document.getElementById("sidebarDemoList"),
     kbStatsFooter: document.getElementById("kbStatsFooter"),
+    sidebarDemoList: document.getElementById("sidebarDemoList"),
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
     heroDocCount: document.getElementById("heroDocCount"),
+    guestBanner: document.getElementById("guestBanner"),
+    btnGuestBannerDismiss: document.getElementById("btnGuestBannerDismiss"),
+    accountBlock: document.getElementById("accountBlock"),
+    langButtons: Array.from(document.querySelectorAll("[data-lang-val]")),
+    guestSavedNotice: document.getElementById("guestSavedNotice"),
+    guestFormNotice: document.getElementById("guestFormNotice"),
+    savedHeaderDesc: document.getElementById("savedHeaderDesc"),
     navSearch: document.getElementById("navSearch"),
     navCatalog: document.getElementById("navCatalog"),
     navSaved: document.getElementById("navSaved"),
@@ -356,8 +479,7 @@
     formStudioBody: document.getElementById("formStudioBody"),
     currentThreadTitle: document.getElementById("currentThreadTitle"),
     activeScopeBadge: document.getElementById("activeScopeBadge"),
-    btnCopyThread: document.getElementById("btnCopyThread"),
-    btnCopyLabel: document.getElementById("btnCopyLabel"),
+    activeDocsBadge: document.getElementById("activeDocsBadge"),
     btnSaveThread: document.getElementById("btnSaveThread"),
     btnToggleRightPane: document.getElementById("btnToggleRightPane"),
     headerRefsCount: document.getElementById("headerRefsCount"),
@@ -380,6 +502,8 @@
     rightPane: document.getElementById("rightPane"),
     rightPaneResizer: document.getElementById("rightPaneResizer"),
     btnCloseRightPane: document.getElementById("btnCloseRightPane"),
+    btnMobileBackAnswer: document.getElementById("btnMobileBackAnswer"),
+    mobileInspectorCode: document.getElementById("mobileInspectorCode"),
     tabBtnRefs: document.getElementById("tabBtnRefs"),
     tabBtnViewer: document.getElementById("tabBtnViewer"),
     tabBtnBuilder: document.getElementById("tabBtnBuilder"),
@@ -487,7 +611,6 @@
       if (!dragging) return;
       dragging = false;
       dom.rightPaneResizer.classList.remove("dragging");
-      dom.rightPane.classList.remove("resizing");
       document.body.classList.remove("is-resizing-pane");
       if (state.rightPaneWidth) {
         applyRightPaneWidth(state.rightPaneWidth, true);
@@ -502,7 +625,6 @@
       e.preventDefault();
       dragging = true;
       dom.rightPaneResizer.classList.add("dragging");
-      dom.rightPane.classList.add("resizing");
       document.body.classList.add("is-resizing-pane");
       if (dom.rightPaneResizer.setPointerCapture) {
         try {
@@ -554,19 +676,488 @@
   }
 
   function showToast(message) {
-    if (!dom.toastContainer || !message) return;
-    const toast = document.createElement("div");
-    toast.className = "toast-msg";
-    toast.textContent = message;
-    dom.toastContainer.appendChild(toast);
-    setTimeout(() => {
-      toast.remove();
-    }, 2400);
+    if (!message || !window.UUMToast) return;
+    window.UUMToast.info(message);
   }
 
-  function closeMobileSidebar() {
+  // Undoable action (brief §2.3): one shared toast, no confirm dialogs.
+  function showUndoToast(message, onUndo, undoneMessage) {
+    if (!window.UUMToast) return;
+    window.UUMToast.show({ message, onUndo, undoneMessage });
+  }
+
+  function tr(key, vars) {
+    return window.UUMi18n ? window.UUMi18n.t(key, vars) : key;
+  }
+
+  const COPY_ICON_HTML =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+    '<svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  const ICON_THUMB_UP =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zm0 0l4-8a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/></svg>';
+  const ICON_THUMB_DOWN =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13V4h3v9h-3zm0 0l-4 8a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.7 4H17"/></svg>';
+  const ICON_REGENERATE =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>';
+  const ICON_SHARE =
+    '<svg class="icon-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>' +
+    '<svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function buildIconButton(labelKey, iconHtml) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "icon-btn";
+    btn.setAttribute("aria-label", tr(labelKey));
+    btn.title = tr(labelKey);
+    btn.insertAdjacentHTML("beforeend", iconHtml);
+    return btn;
+  }
+
+  // A public link that re-asks the question, never a private thread id.
+  function buildShareLink(queryText, scope) {
+    const params = new URLSearchParams({ q: queryText });
+    if (scope && scope !== "All") params.set("scope", scope);
+    return `${window.location.origin}/?${params.toString()}`;
+  }
+
+  function buildCopyButton(labelKey) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "icon-btn btn-turn-copy";
+    btn.setAttribute("aria-label", tr(labelKey));
+    btn.title = tr(labelKey);
+    btn.insertAdjacentHTML("beforeend", COPY_ICON_HTML);
+    return btn;
+  }
+
+  // Replace citation pills with plain "(PB 10/2026 · p. 18)" text and read the rendered text.
+  function proseNodeToPlainText(node, isMs) {
+    const pageWord = isMs ? "M/S" : "p.";
+    const clone = node.cloneNode(true);
+    clone.querySelectorAll(".cite-pill").forEach((pill) => {
+      const label = pill.dataset.label || pill.textContent.trim();
+      const page = pill.dataset.page;
+      const text = page ? ` (${label} · ${pageWord} ${page})` : ` (${label})`;
+      pill.replaceWith(document.createTextNode(text));
+    });
+    clone.querySelectorAll("button, svg").forEach((el) => el.remove());
+    const host = document.createElement("div");
+    host.className = "clipboard-shim";
+    host.appendChild(clone);
+    document.body.appendChild(host);
+    const text = host.innerText;
+    host.remove();
+    return text.replace(/[ \t]+\(/g, " (").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function buildAnswerCopyText(assistantTurn, sources, isMs) {
+    const prose = assistantTurn.querySelector(".llm-prose");
+    if (!prose) return "";
+    const body = proseNodeToPlainText(prose, isMs);
+    const cited = new Map();
+    prose.querySelectorAll(".cite-pill").forEach((pill) => {
+      const idx = parseInt(pill.dataset.srcIdx, 10);
+      if (!Number.isNaN(idx) && sources[idx] && !cited.has(idx)) cited.set(idx, sources[idx]);
+    });
+    if (cited.size === 0) return body;
+    const pageWord = isMs ? "M/S" : "p.";
+    const lines = [];
+    cited.forEach((src, idx) => {
+      const ref = src.circular_ref_no || src.doc_id || "";
+      const title = src.title || ref;
+      const page = src.page_number ? `, ${pageWord} ${src.page_number}` : "";
+      lines.push(`[${idx + 1}] ${title}${ref && ref !== title ? ` — ${ref}` : ""}${page}`);
+    });
+    return `${body}\n\n${isMs ? "Sumber" : "Sources"}:\n${lines.join("\n")}`;
+  }
+
+  if (window.UUMToast) {
+    window.UUMToast.registerManualCopy(".turn-assistant .llm-prose", (selection) => {
+      const range = selection.getRangeAt(0);
+      const holder = document.createElement("div");
+      holder.appendChild(range.cloneContents());
+      const turn = range.commonAncestorContainer.parentElement
+        ? range.commonAncestorContainer.parentElement.closest(".turn-assistant")
+        : null;
+      return proseNodeToPlainText(holder, Boolean(turn && turn.dataset.lang === "ms"));
+    });
+  }
+
+  function fillUserTurn(userTurn, queryText) {
+    userTurn.replaceChildren();
+    const bubble = document.createElement("div");
+    bubble.className = "turn-user-bubble";
+    bubble.textContent = queryText;
+    const actions = document.createElement("div");
+    actions.className = "turn-actions";
+    const copyBtn = buildCopyButton("copy.questionLabel");
+    copyBtn.addEventListener("click", () => {
+      window.UUMToast.copyWithUndo({ text: queryText, message: tr("copy.question"), button: copyBtn });
+    });
+    actions.appendChild(copyBtn);
+    userTurn.append(bubble, actions);
+  }
+
+  function createIconNode(svgMarkup) {
+    let raw = String(svgMarkup || "").trim();
+    if (raw.startsWith("<svg") && !raw.includes("xmlns=")) {
+      raw = raw.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(raw, "image/svg+xml");
+    const svg = doc.documentElement;
+    if (svg && svg.tagName && svg.tagName.toLowerCase() === "svg") {
+      svg.setAttribute("aria-hidden", "true");
+      return document.importNode(svg, true);
+    }
+    return document.createElement("span");
+  }
+
+  function clearLocalUserStorage() {
+    for (const key of ["uum_threads", "uum_saved_items", FORM_DRAFTS_KEY, LAST_SESSION_KEY]) {
+      try {
+        localStorage.removeItem(key);
+      } catch (_) {}
+    }
+  }
+
+  function readCookieValue(name) {
+    const parts = (document.cookie || "").split(";");
+    for (const part of parts) {
+      const idx = part.indexOf("=");
+      if (idx === -1) continue;
+      if (part.slice(0, idx).trim() === name) {
+        return decodeURIComponent(part.slice(idx + 1).trim());
+      }
+    }
+    return "";
+  }
+
+  function getActiveCsrfToken() {
+    return readCookieValue("uum_csrf") || state.csrfToken || "";
+  }
+
+  function buildFormDraftSyncMap() {
+    const out = {};
+    const now = Date.now();
+    for (const docId of Object.keys(state.formDraftByDoc || {})) {
+      const d = state.formDraftByDoc[docId];
+      if (!isPlainRecord(d)) continue;
+      const hasValues = isPlainRecord(d.values) && Object.keys(d.values).some((k) => String(d.values[k] || "").trim() !== "");
+      const hasNote = Boolean(String(d.contextNote || "").trim());
+      if (!hasValues && !hasNote) continue;
+      out[docId] = {
+        updatedAt: Number.isFinite(Number(d.updatedAt)) ? Number(d.updatedAt) : now,
+        values: isPlainRecord(d.values) ? d.values : {},
+        contextNote: String(d.contextNote || ""),
+        uploadedFileName: String(d.uploadedFileName || ""),
+        includeOlderExpertRecords: Boolean(d.includeOlderExpertRecords),
+        expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
+        expertLeaderName: String(d.expertLeaderName || ""),
+        expertTrackStats: d.expertTrackStats || null,
+        aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
+        completion: Number(d.completion) || 0,
+        carryDeclined: Boolean(d.carryDeclined),
+      };
+    }
+    return out;
+  }
+
+  function pushUserStateToServer() {
+    if (!state.authUser) return Promise.resolve();
+    return fetch("/api/user/sync", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": getActiveCsrfToken(),
+      },
+      body: JSON.stringify({
+        threads: state.threads,
+        saved_items: state.savedItems,
+        form_drafts: buildFormDraftSyncMap(),
+      }),
+    }).catch(() => {});
+  }
+
+  function scheduleServerUserSync() {
+    if (!state.authUser) return;
+    if (state.syncTimerId) clearTimeout(state.syncTimerId);
+    state.syncTimerId = setTimeout(() => {
+      state.syncTimerId = null;
+      pushUserStateToServer();
+    }, 400);
+  }
+
+  function computeUserInitials(fullName) {
+    const words = String(fullName || "UU").trim().split(/\s+/);
+    const letters = [];
+    for (const w of words) {
+      if (w && !/^(dr\.?|prof\.?|assoc\.?|ir\.?|ts\.?|bin|binti)$/i.test(w)) {
+        letters.push(w[0].toUpperCase());
+      }
+      if (letters.length === 2) break;
+    }
+    return letters.length > 0 ? letters.join("") : "UU";
+  }
+
+  function isGuestBannerDismissed() {
+    try {
+      return localStorage.getItem(GUEST_BANNER_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function updateGuestNoticesVisibility() {
+    const isSignedIn = Boolean(state.authUser);
+    for (const el of [dom.guestSavedNotice, dom.guestFormNotice]) {
+      if (el) el.classList.toggle("hidden", isSignedIn);
+    }
+    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed());
+    if (dom.savedHeaderDesc) {
+      dom.savedHeaderDesc.textContent = isSignedIn
+        ? "Pinned conversations, bookmarked circulars, and form drafts synced to your account."
+        : "Pinned conversations, bookmarked circulars, and temporary local form drafts.";
+    }
+  }
+
+  // Rail account block (brief §3.8 / critique C13): unambiguous signed-in vs guest state.
+  function renderHeaderAuthUI() {
+    updateGuestNoticesVisibility();
+    renderKbStatus();
+    if (!dom.accountBlock) return;
+    dom.accountBlock.replaceChildren();
+    const user = state.authUser;
+
+    const identity = document.createElement("div");
+    identity.className = "account-identity";
+    const avatar = document.createElement("span");
+    avatar.className = "account-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    const textCol = document.createElement("div");
+    textCol.className = "account-text";
+    const nameEl = document.createElement("span");
+    nameEl.className = "account-name";
+    const metaEl = document.createElement("span");
+    metaEl.className = "account-meta";
+    textCol.append(nameEl, metaEl);
+    identity.append(avatar, textCol);
+
+    const actions = document.createElement("div");
+    actions.className = "account-actions";
+
+    if (!user) {
+      dom.accountBlock.classList.add("is-guest");
+      avatar.textContent = "G";
+      nameEl.textContent = tr("account.guest");
+      metaEl.textContent = tr("account.guestHint");
+      const signIn = document.createElement("a");
+      signIn.href = "/login";
+      signIn.className = "account-btn account-btn-primary";
+      signIn.id = "linkSignIn";
+      signIn.textContent = tr("account.signIn");
+      const register = document.createElement("a");
+      register.href = "/register";
+      register.className = "account-btn";
+      register.textContent = tr("account.register");
+      actions.append(signIn, register);
+    } else {
+      dom.accountBlock.classList.remove("is-guest");
+      avatar.textContent = computeUserInitials(user.full_name);
+      nameEl.textContent = user.full_name || tr("account.account");
+      const idLabel = user.role === "student" ? tr("account.matricNo") : tr("account.staffNo");
+      if (user.staff_matric_no) {
+        metaEl.textContent = `${idLabel} `;
+        const idEl = document.createElement("span");
+        idEl.className = "mono staff-id";
+        idEl.textContent = user.staff_matric_no;
+        metaEl.appendChild(idEl);
+      } else {
+        metaEl.textContent = user.email_masked || "";
+      }
+      identity.title = `${user.full_name} (${user.email_masked || ""})`;
+      const signOutBtn = document.createElement("button");
+      signOutBtn.type = "button";
+      signOutBtn.className = "account-btn";
+      signOutBtn.id = "btnHeaderSignOut";
+      signOutBtn.textContent = tr("account.signOut");
+      signOutBtn.addEventListener("click", handleSignOut);
+      actions.appendChild(signOutBtn);
+    }
+    dom.accountBlock.append(identity, actions);
+  }
+
+  function renderKbStatus() {
+    if (!dom.kbStatsFooter) return;
+    const total = state.catalogStats.total_documents || state.catalogItems.length;
+    // "synced" only when an account actually holds the data; guests keep it in this browser.
+    const key = state.authUser ? "rail.synced" : "rail.local";
+    dom.kbStatsFooter.textContent = total ? tr(key, { n: total }) : tr("rail.loadingIndex");
+  }
+
+  // Rail Demo Questions reuse the welcome STARTERS so there is one curated list.
+  function renderSidebarDemoQuestions() {
+    if (!dom.sidebarDemoList) return;
+    dom.sidebarDemoList.replaceChildren();
+    for (const bm of STARTERS.slice(WELCOME_STARTER_COUNT)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "demo-question-btn";
+      btn.setAttribute("aria-label", tr("rail.demoAsk", { q: bm.query }));
+      const scope = document.createElement("span");
+      scope.className = "demo-question-scope";
+      scope.textContent = `${bm.scope} · ${isMalayText(bm.query) ? "BM" : "EN"}`;
+      const text = document.createElement("span");
+      text.className = "demo-question-text";
+      text.textContent = bm.title;
+      btn.append(scope, text);
+      btn.addEventListener("click", () => {
+        closeMobileSidebar();
+        triggerSearch(bm.query, bm.scope, { persistScope: false });
+      });
+      dom.sidebarDemoList.appendChild(btn);
+    }
+  }
+
+  function applyLanguageButtons() {
+    const lang = window.UUMi18n ? window.UUMi18n.lang : "en";
+    for (const btn of dom.langButtons) {
+      const on = btn.dataset.langVal === lang;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  function handleSignOut() {
+    if (state.syncTimerId) {
+      clearTimeout(state.syncTimerId);
+      state.syncTimerId = null;
+    }
+    fetch("/api/auth/logout", {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": getActiveCsrfToken(),
+      },
+    })
+      .catch(() => {})
+      .finally(() => {
+        clearLocalUserStorage();
+        state.authUser = null;
+        state.threads = [];
+        state.savedItems = [];
+        state.formDraftByDoc = {};
+        window.location.href = "/";
+      });
+  }
+
+  function mergeAuthenticatedState(serverData) {
+    const srvThreads = Array.isArray(serverData && serverData.threads) ? normalizeStoredThreads(serverData.threads) : [];
+    const srvSaved = Array.isArray(serverData && serverData.saved_items) ? serverData.saved_items : [];
+    const srvDrafts = isPlainRecord(serverData && serverData.form_drafts) ? serverData.form_drafts : {};
+
+    const guestThreads = normalizeStoredThreads(safeReadStorage("uum_threads", []));
+    const guestSaved = safeReadStorage("uum_saved_items", []);
+    const guestDrafts = loadStoredFormDrafts();
+
+    let hadGuestData = false;
+
+    const threadById = new Map();
+    for (const t of srvThreads) {
+      threadById.set(t.id, t);
+    }
+    for (const gt of guestThreads) {
+      hadGuestData = true;
+      const existing = threadById.get(gt.id);
+      if (!existing || Number(gt.updatedAt || 0) > Number(existing.updatedAt || 0)) {
+        threadById.set(gt.id, gt);
+      }
+    }
+    const mergedThreads = Array.from(threadById.values()).sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+    });
+    state.threads = mergedThreads.slice(0, MAX_SAVED_THREADS);
+
+    const savedByKey = new Map();
+    for (const s of srvSaved) {
+      const k = s && (s.chunk_id || s.doc_id);
+      if (k) savedByKey.set(k, s);
+    }
+    for (const gs of Array.isArray(guestSaved) ? guestSaved : []) {
+      const k = gs && (gs.chunk_id || gs.doc_id);
+      if (!k) continue;
+      hadGuestData = true;
+      if (!savedByKey.has(k)) savedByKey.set(k, gs);
+    }
+    state.savedItems = Array.from(savedByKey.values());
+
+    const mergedDrafts = {};
+    for (const did of Object.keys(srvDrafts)) {
+      if (isPlainRecord(srvDrafts[did])) mergedDrafts[did] = srvDrafts[did];
+    }
+    for (const did of Object.keys(guestDrafts)) {
+      const gd = guestDrafts[did];
+      if (!isPlainRecord(gd)) continue;
+      hadGuestData = true;
+      const ex = mergedDrafts[did];
+      if (!ex || Number(gd.updatedAt || 0) > Number(ex.updatedAt || 0)) {
+        mergedDrafts[did] = gd;
+      }
+    }
+    state.formDraftByDoc = mergedDrafts;
+
+    // Shared-PC privacy: clear localStorage user data immediately once loaded into authenticated session
+    clearLocalUserStorage();
+
+    renderThreadHistory();
+    renderSavedChatsList();
+    renderSavedList();
+    updateSavedBadge();
+    if (state.activeView === "catalog") renderCatalogItems(false);
+    if (state.currentFormDoc && state.currentFormSchema) {
+      renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
+    }
+
+    if (hadGuestData) {
+      pushUserStateToServer().then(() => {
+        showToast("Merged your guest chats and drafts into your account");
+      });
+    }
+  }
+
+  function initAuthSession() {
+    renderHeaderAuthUI();
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        if (data.csrf_token) state.csrfToken = String(data.csrf_token);
+        if (data.authenticated && data.user) {
+          state.authUser = data.user;
+          renderHeaderAuthUI();
+          return fetch("/api/user/state")
+            .then((r) => (r.ok ? r.json() : null))
+            .then((srvData) => {
+              if (srvData) mergeAuthenticatedState(srvData);
+            });
+        }
+        return null;
+      })
+      .catch(() => {
+        // Offline / guest fallback
+      });
+  }
+
+  function closeMobileSidebar(restoreFocus) {
     if (dom.sidebar) dom.sidebar.classList.remove("mobile-open");
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.add("hidden");
+    if (dom.centerPane) dom.centerPane.inert = false;
+    if (dom.rightPane) dom.rightPane.inert = false;
+    if (dom.btnMobileMenu) {
+      dom.btnMobileMenu.setAttribute("aria-expanded", "false");
+      if (restoreFocus) dom.btnMobileMenu.focus();
+    }
   }
 
   function toggleMobileSidebar() {
@@ -574,6 +1165,14 @@
     const willOpen = !dom.sidebar.classList.contains("mobile-open");
     dom.sidebar.classList.toggle("mobile-open", willOpen);
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.toggle("hidden", !willOpen);
+    if (dom.centerPane) dom.centerPane.inert = willOpen;
+    if (dom.rightPane) dom.rightPane.inert = willOpen;
+    if (dom.btnMobileMenu) {
+      dom.btnMobileMenu.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    }
+    if (willOpen && dom.btnCloseMobileSidebar) {
+      dom.btnCloseMobileSidebar.focus();
+    }
   }
 
   // ==================== Theme Controller ====================
@@ -584,6 +1183,8 @@
     if (dom.themeDarkBtn && dom.themeLightBtn) {
       dom.themeDarkBtn.classList.toggle("active", theme === "dark");
       dom.themeLightBtn.classList.toggle("active", theme !== "dark");
+      dom.themeDarkBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      dom.themeLightBtn.setAttribute("aria-pressed", theme !== "dark" ? "true" : "false");
     }
   }
 
@@ -592,6 +1193,9 @@
     const hasTurns = Boolean(dom.turnsContainer && dom.turnsContainer.children.length > 0);
     const hasSources = state.currentSources.length > 0;
     const onSearch = state.activeView === "search";
+    if (dom.threadScrollArea) {
+      dom.threadScrollArea.classList.toggle("is-welcome", onSearch && !hasTurns);
+    }
 
     if (dom.currentThreadTitle) {
       if (state.activeView === "catalog") {
@@ -609,11 +1213,25 @@
     if (dom.activeScopeBadge) {
       const showScope = onSearch && (hasTurns || state.activeScope !== "All");
       dom.activeScopeBadge.classList.toggle("hidden", !showScope);
-      dom.activeScopeBadge.textContent = state.activeScope === "All" ? "All UUM" : state.activeScope;
+      dom.activeScopeBadge.textContent = state.activeScope === "All" ? tr("scope.all") : state.activeScope;
+    }
+
+    // "Active documents" only when every source the answer cites is current (none superseded or historical).
+    if (dom.activeDocsBadge) {
+      const citedIdx = state.currentCitedIndexes || state.currentSources.map((_, i) => i);
+      let citedCount = 0;
+      let allActive = true;
+      for (const i of citedIdx) {
+        const src = state.currentSources[i];
+        if (!src) continue;
+        citedCount += 1;
+        if (src.status === "Superseded" || src.status === "Historical") allActive = false;
+      }
+      allActive = allActive && citedCount > 0;
+      dom.activeDocsBadge.classList.toggle("hidden", !(onSearch && hasTurns && allActive));
     }
 
     if (dom.btnSaveThread) dom.btnSaveThread.classList.toggle("hidden", !(onSearch && hasSources));
-    if (dom.btnCopyThread) dom.btnCopyThread.classList.toggle("hidden", !(onSearch && hasTurns));
     if (dom.btnToggleRightPane) {
       const showSourcesBtn = (onSearch && hasSources) || Boolean(state.currentDocInViewer);
       dom.btnToggleRightPane.classList.toggle("hidden", !showSourcesBtn);
@@ -641,8 +1259,28 @@
     const isInternalId = /^(?:CIRC|FORM|CDOC|CFORM)-[A-Z]+-\d+$/i.test(rawCode);
     let label = !isInternalId && rawCode ? rawCode : rawTitle || `Ref ${srcIdx + 1}`;
     label = label.replace(/\s+/g, " ").trim();
+    const pbMatch = label.match(/pekeliling[-\s]*bend(?:ahari)?[-\s]*bil\.?[-\s._]*(\d+\s*[/_-]\s*\d{2,4})/i);
+    if (pbMatch) {
+      const normNum = pbMatch[1].replace(/\s+/g, "").replace(/[_-]/g, "/");
+      const parts = normNum.split("/");
+      const yr = parts[1] && parts[1].length === 2 ? `20${parts[1]}` : parts[1];
+      label = `PB ${parts[0]}/${yr}`;
+    } else {
+      const pbGeneric = label.match(/^pekeliling[-\s]*bil\.?[-\s._]*(\d+\s*[/_-]\s*\d{2,4})$/i);
+      if (pbGeneric) {
+        const normNum = pbGeneric[1].replace(/\s+/g, "").replace(/[_-]/g, "/");
+        const parts = normNum.split("/");
+        const yr = parts[1] && parts[1].length === 2 ? `20${parts[1]}` : parts[1];
+        label = `PB ${parts[0]}/${yr}`;
+      } else if (/^1?pekeliling\s+perbendaharaan\s+/i.test(label)) {
+        label = label.replace(/^1?pekeliling\s+perbendaharaan\s+/i, "PP ");
+      } else if (/^kelulusan\s+senat\s+/i.test(label)) {
+        label = label.replace(/^kelulusan\s+/i, "");
+      }
+    }
     if (label.length > 22) {
-      label = `${label.slice(0, 20).trimEnd()}…`;
+      const fallbackId = String(src.doc_id || "").trim();
+      label = fallbackId && fallbackId.length <= 22 ? fallbackId : `${label.slice(0, 20).trimEnd()}…`;
     }
     return label || `Ref ${srcIdx + 1}`;
   }
@@ -657,7 +1295,7 @@
     const shortLabel = formatFriendlySourceLabel(src, srcIdx);
     const pillText = page ? `${shortLabel} · p.${page}` : shortLabel;
     const titleTooltip = escapeHtml(`${docName} (Page ${page}) — Click to inspect`);
-    return `<button type="button" class="cite-pill" data-src-idx="${srcIdx}" data-page="${escapeHtml(String(page))}" title="${titleTooltip}">${ICONS.doc}<span>${escapeHtml(pillText)}</span></button>`;
+    return `<button type="button" class="cite-pill${src.status === "Superseded" ? " is-superseded" : ""}" data-src-idx="${srcIdx}" data-page="${escapeHtml(String(page))}" data-label="${escapeHtml(shortLabel)}" title="${titleTooltip}">${ICONS.doc}<span>${escapeHtml(pillText)}</span></button>`;
   }
 
   function replaceCitationsInHtml(html, sources) {
@@ -809,21 +1447,85 @@
         continue;
       }
 
-      // Ordered list (<ol>) — preserves continuous numbering even when LLM puts blank lines between steps
+      // Ordered list (<ol>) — preserves continuous numbering across nested bullet sub-lists and blank lines
       if (/^\d+\.\s+/.test(trimmed)) {
+        const firstNumMatch = trimmed.match(/^(\d+)\.\s+/);
+        const startNum = firstNumMatch ? parseInt(firstNumMatch[1], 10) : 1;
         const items = [];
         while (i < lines.length) {
-          if (/^\s*\d+\.\s+/.test(lines[i])) {
-            const itemText = lines[i].replace(/^\s*\d+\.\s+/, "");
-            items.push(`<li>${formatInlineMarkdown(itemText)}</li>`);
+          const curLine = lines[i];
+          if (/^\s*\d+\.\s+/.test(curLine)) {
+            const itemHead = formatInlineMarkdown(curLine.replace(/^\s*\d+\.\s+/, ""));
+            const subBullets = [];
+            const extraLines = [];
             i += 1;
-          } else if (!lines[i].trim() && i + 1 < lines.length && /^\s*\d+\.\s+/.test(lines[i + 1])) {
-            i += 1;
+            while (i < lines.length) {
+              const nextRaw = lines[i];
+              const nextTrim = nextRaw.trim();
+              if (!nextTrim) {
+                let look = i + 1;
+                while (look < lines.length && !lines[look].trim()) look += 1;
+                if (look >= lines.length) break;
+                if (/^\s*\d+\.\s+/.test(lines[look])) {
+                  i = look;
+                  break;
+                }
+                if (/^\s{2,}[-*]\s+/.test(lines[look])) {
+                  i = look;
+                  continue;
+                }
+                if (/^\s*[-*]\s+/.test(lines[look])) {
+                  let probe = look;
+                  while (probe < lines.length && (!lines[probe].trim() || /^\s*[-*]\s+/.test(lines[probe]))) {
+                    probe += 1;
+                  }
+                  if (probe < lines.length && /^\s*\d+\.\s+/.test(lines[probe])) {
+                    i = look;
+                    continue;
+                  }
+                }
+                break;
+              }
+              if (/^\s*\d+\.\s+/.test(nextRaw)) {
+                break;
+              }
+              if (/^\s*[-*]\s+/.test(nextRaw)) {
+                subBullets.push(`<li>${formatInlineMarkdown(nextRaw.replace(/^\s*[-*]\s+/, ""))}</li>`);
+                i += 1;
+                continue;
+              }
+              if (/^(?:(?:\*{1,2})?\s*#{1,6}\s|&gt;|---|___|\*\*\*|\|)/.test(nextTrim)) {
+                break;
+              }
+              if (/^\s{2,}\S/.test(nextRaw)) {
+                extraLines.push(formatInlineMarkdown(nextTrim));
+                i += 1;
+                continue;
+              }
+              break;
+            }
+            let liInner = itemHead;
+            if (extraLines.length > 0) {
+              liInner += `<br />${extraLines.join("<br />")}`;
+            }
+            if (subBullets.length > 0) {
+              liInner += `<ul>${subBullets.join("")}</ul>`;
+            }
+            items.push(`<li>${liInner}</li>`);
+          } else if (!curLine.trim()) {
+            let look = i + 1;
+            while (look < lines.length && !lines[look].trim()) look += 1;
+            if (look < lines.length && /^\s*\d+\.\s+/.test(lines[look])) {
+              i = look;
+            } else {
+              break;
+            }
           } else {
             break;
           }
         }
-        htmlParts.push(`<ol>${items.join("")}</ol>`);
+        const startAttr = startNum > 1 ? ` start="${startNum}"` : "";
+        htmlParts.push(`<ol${startAttr}>${items.join("")}</ol>`);
         continue;
       }
 
@@ -889,54 +1591,59 @@
     if (!dom.heroStartersGrid) return;
     dom.heroStartersGrid.replaceChildren();
 
-    STARTERS.forEach((bm) => {
+    for (const bm of STARTERS.slice(0, WELCOME_STARTER_COUNT)) {
       const pill = document.createElement("button");
       pill.type = "button";
       pill.className = "stacked-scenario-pill";
+      pill.setAttribute("role", "listitem");
       pill.title = bm.query;
-      pill.innerHTML = `
-        <div class="scenario-pill-left">
-          <span class="scenario-role-tag">${escapeHtml(bm.role)}</span>
-          <span class="scenario-title-text">${escapeHtml(bm.title)}</span>
-        </div>
-        <div class="scenario-arrow-circle" aria-hidden="true">
-          <svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-        </div>
-      `;
+
+      const topRow = document.createElement("div");
+      topRow.className = "scenario-card-top";
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "scenario-pill-meta";
+
+      const scopeTag = document.createElement("span");
+      scopeTag.className = "scenario-role-tag";
+      scopeTag.textContent = bm.scope || bm.role;
+
+      const langTag = document.createElement("span");
+      langTag.className = "scenario-lang-tag";
+      langTag.textContent = isMalayText(bm.query) ? "BM" : "EN";
+
+      metaRow.appendChild(scopeTag);
+      metaRow.appendChild(langTag);
+
+      topRow.appendChild(metaRow);
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "scenario-title-text";
+      titleSpan.textContent = bm.title;
+
+      pill.appendChild(titleSpan);
+      pill.appendChild(topRow);
+
       // Starter uses its domain scope for this query without locking future typed queries
       pill.addEventListener("click", () => triggerSearch(bm.query, bm.scope, { persistScope: false }));
       dom.heroStartersGrid.appendChild(pill);
-    });
-  }
-
-  function renderSidebarDemoQuestions() {
-    if (!dom.sidebarDemoList) return;
-    dom.sidebarDemoList.replaceChildren();
-
-    STARTERS.forEach((bm) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "demo-question-btn";
-      btn.title = bm.query;
-      btn.innerHTML = `
-        <span class="demo-question-scope">${escapeHtml(bm.scope)}</span>
-        <span class="demo-question-text">${escapeHtml(bm.title)}</span>
-      `;
-      btn.addEventListener("click", () => {
-        closeMobileSidebar();
-        triggerSearch(bm.query, bm.scope, { persistScope: false });
-      });
-      dom.sidebarDemoList.appendChild(btn);
-    });
+    }
   }
 
   // ==================== Sources Panel Controller ====================
-  function renderReferenceCards(sources) {
+  // citedIndexes: indexes of sources the answer actually cites; null shows every source as cited.
+  function renderReferenceCards(sources, citedIndexes = null) {
     state.currentSources = sources || [];
-    const count = state.currentSources.length;
-    if (dom.refsCountPill) dom.refsCountPill.textContent = count;
-    if (dom.headerRefsCount) dom.headerRefsCount.textContent = count;
-    if (dom.rightMetaLabel) dom.rightMetaLabel.textContent = `${count} Sources Cited`;
+    state.currentCitedIndexes = citedIndexes;
+    const checkedCount = state.currentSources.length;
+    const citedCount = citedIndexes ? citedIndexes.length : checkedCount;
+    if (dom.refsCountPill) dom.refsCountPill.textContent = citedCount;
+    if (dom.headerRefsCount) dom.headerRefsCount.textContent = citedCount;
+    if (dom.rightMetaLabel) {
+      dom.rightMetaLabel.textContent = citedIndexes
+        ? `${citedCount} cited · ${checkedCount} checked`
+        : `${checkedCount} Sources Cited`;
+    }
     syncHeaderUI();
 
     if (!dom.refsCardsList) return;
@@ -948,93 +1655,157 @@
     }
     if (dom.refsEmptyState) dom.refsEmptyState.classList.add("hidden");
 
+    const alsoChecked = [];
     sources.forEach((src, idx) => {
-      const card = document.createElement("article");
-      card.className = "ref-card";
-      card.id = `refCard_${idx}`;
-
-      const itemKey = src.chunk_id || src.doc_id;
-      const isSaved = state.savedItems.some((s) => (s.chunk_id || s.doc_id) === itemKey);
-      const fmtClass = (src.file_format || "PDF").toLowerCase();
-
-      card.innerHTML = `
-        <div class="ref-card-header">
-          <div class="ref-badge-num">${idx + 1}</div>
-          <div class="ref-title-box">
-            <h4 class="ref-title">${escapeHtml(src.title || src.circular_ref_no)}</h4>
-            <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || "Official Clause")}</div>
-          </div>
-          <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${isSaved ? "Remove Bookmark" : "Save"}">
-            ${isSaved ? ICONS.starFilled : ICONS.starOutline}
-          </button>
-        </div>
-
-        <div class="ref-quote-box">
-          "${escapeHtml(src.chunk_text ? src.chunk_text.slice(0, 240) : "")}..."
-        </div>
-
-        <div class="ref-card-footer">
-          <div class="ref-footer-left">
-            <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(src.file_format || "PDF")}</span>
-            <span class="ref-pill-tag">Page ${escapeHtml(String(src.page_number || 1))}</span>
-            ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">Form Attached</span>` : ""}
-          </div>
-          <button type="button" class="btn-inspect-doc" data-idx="${idx}">
-            <span>Inspect &rarr;</span>
-          </button>
-        </div>
-      `;
-
-      card.querySelector(".ref-save-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleSaveItem(src);
-        renderReferenceCards(state.currentSources);
-      });
-
-      card.querySelector(".btn-inspect-doc").addEventListener("click", () => {
-        openDocumentInInspector(src, idx, true);
-      });
-
-      dom.refsCardsList.appendChild(card);
+      const card = buildReferenceCard(src, idx);
+      if (citedIndexes && !citedIndexes.includes(idx)) {
+        alsoChecked.push(card);
+      } else {
+        dom.refsCardsList.appendChild(card);
+      }
     });
+
+    if (alsoChecked.length > 0) {
+      const details = document.createElement("details");
+      details.className = "refs-also-checked";
+      const summary = document.createElement("summary");
+      summary.textContent = tr("sources.alsoChecked", { n: alsoChecked.length });
+      details.appendChild(summary);
+      for (const card of alsoChecked) details.appendChild(card);
+      dom.refsCardsList.appendChild(details);
+    }
+  }
+
+  function buildReferenceCard(src, idx) {
+    const card = document.createElement("article");
+    card.className = "ref-card";
+    card.id = `refCard_${idx}`;
+
+    const itemKey = src.chunk_id || src.doc_id;
+    const isSaved = state.savedItems.some((s) => (s.chunk_id || s.doc_id) === itemKey);
+    const fmtClass = (src.file_format || "PDF").toLowerCase();
+
+    card.innerHTML = `
+      <div class="ref-card-header">
+        <div class="ref-badge-num">${idx + 1}</div>
+        <div class="ref-title-box">
+          <h4 class="ref-title">${escapeHtml(src.title || src.circular_ref_no)}</h4>
+          <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || "Official Clause")}</div>
+        </div>
+        <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${isSaved ? "Remove Bookmark" : "Save"}">
+          ${isSaved ? ICONS.starFilled : ICONS.starOutline}
+        </button>
+      </div>
+
+      <div class="ref-quote-box">
+        "${escapeHtml(src.chunk_text ? src.chunk_text.slice(0, 240) : "")}..."
+      </div>
+
+      <div class="ref-card-footer">
+        <div class="ref-footer-left">
+          <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(src.file_format || "PDF")}</span>
+          <span class="ref-pill-tag">${escapeHtml(viewerPageLabel(src.page_number || 1, src.page_count))}</span>
+          ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">Form Attached</span>` : ""}
+        </div>
+        <button type="button" class="btn-inspect-doc" data-idx="${idx}">
+          <span>Inspect &rarr;</span>
+        </button>
+      </div>
+    `;
+
+    card.querySelector(".ref-save-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSaveItem(src);
+      renderReferenceCards(state.currentSources, state.currentCitedIndexes);
+    });
+
+    card.querySelector(".btn-inspect-doc").addEventListener("click", () => {
+      openDocumentInInspector(src, idx, true);
+    });
+    return card;
   }
 
   function highlightReferenceCard(srcIdx) {
     document.querySelectorAll(".ref-card").forEach((c) => c.classList.remove("active-target"));
     const targetCard = document.getElementById(`refCard_${srcIdx}`);
     if (targetCard) {
+      const collapsedGroup = targetCard.closest("details");
+      if (collapsedGroup) collapsedGroup.open = true;
       targetCard.classList.add("active-target");
-      targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      targetCard.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
     }
   }
 
   // ==================== Document Inspector Viewer Controller ====================
+  // Gold marks the one citation whose source is open in the Viewer; defaults to the latest answer.
+  function markActiveCitation(srcIdx, turnEl) {
+    if (!dom.turnsContainer) return;
+    dom.turnsContainer.querySelectorAll(".cite-pill.is-active").forEach((pill) => {
+      pill.classList.remove("is-active");
+      pill.removeAttribute("aria-current");
+    });
+    const turns = dom.turnsContainer.querySelectorAll(".turn-assistant");
+    const target = turnEl || turns[turns.length - 1];
+    if (srcIdx === null || srcIdx === undefined || !target) return;
+    target.querySelectorAll(`.cite-pill[data-src-idx="${Number(srcIdx)}"]`).forEach((pill) => {
+      pill.classList.add("is-active");
+      pill.setAttribute("aria-current", "true");
+    });
+  }
+
   function openDocumentInInspector(docMeta, cardIdx = null, switchTab = true, forceOpenPane = true) {
     if (!docMeta) return;
     state.currentDocInViewer = docMeta;
     state.activeCardIndex = cardIdx;
+    // Gold only when the Viewer is actually shown (phones load the first source without opening the sheet).
+    markActiveCitation(forceOpenPane ? cardIdx : null);
 
     if (cardIdx !== null) {
       highlightReferenceCard(cardIdx);
     }
 
     if (forceOpenPane && dom.rightPane) {
+      if (dom.rightPane.classList.contains("collapsed")) state.inspectorOpener = document.activeElement;
       dom.rightPane.classList.remove("collapsed");
     }
 
-    const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
-    const fmt = (docMeta.file_format || "PDF").toUpperCase();
-    const page = docMeta.page_number || 1;
-
-    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = title;
-    if (dom.viewerDocSub) {
-      dom.viewerDocSub.textContent = `${docMeta.department || docMeta.college || "UUM"} • Format: ${fmt} • Page ${page}`;
-    }
-
+    renderViewerHeader(docMeta);
     syncHeaderUI();
 
     if (switchTab) {
       switchRightTab("viewer");
+    }
+  }
+
+  function closeInspectorPane() {
+    if (!dom.rightPane) return;
+    dom.rightPane.classList.add("collapsed");
+    const opener = state.inspectorOpener;
+    state.inspectorOpener = null;
+    if (opener && opener.isConnected) opener.focus();
+  }
+
+  function viewerPageLabel(page, total) {
+    return total ? tr("viewer.pageOf", { page, total }) : tr("viewer.page", { page });
+  }
+
+  function renderViewerHeader(docMeta) {
+    const docId = docMeta.doc_id || docMeta.circular_id;
+    const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
+    const fmt = (docMeta.file_format || "PDF").toUpperCase();
+    const page = docMeta.page_number || 1;
+
+    if (dom.viewerDocTitle) {
+      dom.viewerDocTitle.textContent = title;
+      dom.viewerDocTitle.title = title;
+    }
+    if (dom.viewerDocSub) {
+      dom.viewerDocSub.textContent = `${docMeta.department || docMeta.college || "UUM"} • ${fmt} • ${viewerPageLabel(page, docMeta.page_count)}`;
+      dom.viewerDocSub.title = dom.viewerDocSub.textContent;
+    }
+    if (dom.mobileInspectorCode) {
+      const codeRef = docMeta.code || docMeta.circular_ref_no || docId || "Document";
+      dom.mobileInspectorCode.textContent = `${codeRef} · p.${page}`;
     }
   }
 
@@ -1048,10 +1819,7 @@
     const page = docMeta.page_number || 1;
     const isInlineViewable = fmt === "PDF" || fmt === "PNG" || fmt === "JPG" || fmt === "JPEG";
 
-    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = title;
-    if (dom.viewerDocSub) {
-      dom.viewerDocSub.textContent = `${docMeta.department || docMeta.college || "UUM"} • Format: ${fmt} • Page ${page}`;
-    }
+    renderViewerHeader(docMeta);
     if (dom.viewerActions) dom.viewerActions.replaceChildren();
 
     // 0. 1-Click Widen / Restore Document Panel button (desktop only)
@@ -1123,6 +1891,24 @@
 
     if (!dom.viewerBody) return;
     dom.viewerBody.replaceChildren();
+
+    const rawExcerpt = String(docMeta.chunk_text || docMeta.excerpt || "").trim();
+    if (rawExcerpt) {
+      const excerptCard = document.createElement("div");
+      excerptCard.className = "cited-excerpt-banner";
+      const exHead = document.createElement("div");
+      exHead.className = "cited-excerpt-header";
+      const exLabel = document.createElement("span");
+      exLabel.className = "cited-excerpt-label";
+      exLabel.textContent = tr("viewer.cited", { page: viewerPageLabel(page, docMeta.page_count) });
+      exHead.appendChild(exLabel);
+      const exText = document.createElement("p");
+      exText.className = "cited-excerpt-text";
+      exText.textContent = rawExcerpt.length > 360 ? `${rawExcerpt.slice(0, 357)}...` : rawExcerpt;
+      excerptCard.appendChild(exHead);
+      excerptCard.appendChild(exText);
+      dom.viewerBody.appendChild(excerptCard);
+    }
 
     if (fmt === "PDF") {
       const iframe = document.createElement("iframe");
@@ -1248,6 +2034,11 @@
   }
 
   function persistFormDrafts() {
+    if (state.authUser) {
+      scheduleServerUserSync();
+      renderSavedDraftsList();
+      return;
+    }
     const wrapped = {};
     const now = Date.now();
     for (const docId of Object.keys(state.formDraftByDoc)) {
@@ -1268,6 +2059,9 @@
           expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
           expertLeaderName: String(d.expertLeaderName || ""),
           expertTrackStats: d.expertTrackStats || null,
+          aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
+          completion: Number(d.completion) || 0,
+          carryDeclined: Boolean(d.carryDeclined),
         },
       };
     }
@@ -1278,18 +2072,35 @@
   }
 
   function clearAllFormDrafts() {
+    const draftsBefore = { ...(state.formDraftByDoc || {}) };
+    if (Object.keys(draftsBefore).length === 0) {
+      showToast("No saved form drafts to clear");
+      return;
+    }
     state.formDraftByDoc = {};
-    try {
-      localStorage.removeItem(FORM_DRAFTS_KEY);
-    } catch (_) {}
+    if (state.authUser) {
+      scheduleServerUserSync();
+    } else {
+      try {
+        localStorage.removeItem(FORM_DRAFTS_KEY);
+      } catch (_) {}
+    }
     renderSavedDraftsList();
     if (state.currentFormDoc && state.currentFormSchema) {
       renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
     }
-    showToast("Cleared all saved form drafts");
+    showUndoToast(tr("drafts.cleared"), () => {
+      state.formDraftByDoc = draftsBefore;
+      persistFormDrafts();
+      renderSavedDraftsList();
+      if (state.currentFormDoc && state.currentFormSchema) {
+        renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
+      }
+    }, tr("drafts.allRestored"));
   }
 
   function persistLastSession() {
+    if (state.authUser) return;
     const activeFormDoc = state.currentFormDoc
       ? {
           doc_id: state.currentFormDoc.doc_id || state.currentFormDoc.circular_id || state.currentFormDoc.id || "",
@@ -1309,6 +2120,58 @@
     try {
       localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(payload));
     } catch (_) {}
+  }
+
+  // Grant package: each step is done, partly filled or not started, read from the saved drafts.
+  function packageStepStatus(packageForms, drafts) {
+    return (packageForms || []).map((form) => {
+      const d = drafts && drafts[form.doc_id];
+      const hasValues = Boolean(d && d.values && Object.values(d.values).some((v) => String(v || "").trim()));
+      const percent = hasValues ? Math.max(0, Math.min(100, Number(d.completion) || 0)) : 0;
+      const stepState = !hasValues ? "none" : percent >= 100 ? "done" : "partial";
+      return { ...form, state: stepState, percent };
+    });
+  }
+
+  // Copies mapped fields from earlier package forms into empty fields of this one. carry = { sourceDocId: { targetKey: sourceKey } }.
+  function carryPackageValues(currentValues, carry, drafts) {
+    const values = {};
+    const sources = [];
+    for (const sourceId of Object.keys(carry || {})) {
+      const src = drafts && drafts[sourceId] && drafts[sourceId].values;
+      if (!src) continue;
+      for (const [targetKey, sourceKey] of Object.entries(carry[sourceId])) {
+        const v = String(src[sourceKey] || "").trim();
+        if (!v || String((currentValues && currentValues[targetKey]) || "").trim() || values[targetKey]) continue;
+        values[targetKey] = v;
+        if (!sources.includes(sourceId)) sources.push(sourceId);
+      }
+    }
+    return { values, sources };
+  }
+
+  function nextPackageStep(packageForms) {
+    const current = (packageForms || []).find((f) => f.current);
+    if (!current) return null;
+    return (packageForms || []).find((f) => f.step === current.step + 1) || null;
+  }
+
+  // Auto-Fill fills empty fields, or fields it filled itself that the user has not edited since.
+  function mergeAutofillValues(currentValues, suggested, aiFilledKeys) {
+    const applied = [];
+    const kept = [];
+    for (const key of Object.keys(suggested || {})) {
+      const next = String(suggested[key] == null ? "" : suggested[key]).trim();
+      if (!next) continue;
+      const current = String((currentValues && currentValues[key]) || "").trim();
+      if (current === next) continue;
+      if (current && !(aiFilledKeys && aiFilledKeys[key])) {
+        kept.push(key);
+        continue;
+      }
+      applied.push(key);
+    }
+    return { applied, kept };
   }
 
   function getOrInitFormDraft(docId) {
@@ -1359,6 +2222,140 @@
     return fallbackName;
   }
 
+  // "Ask about this section": a Q&A thread in the inspector's form tab, scoped to the open form and section.
+  function openFormAskPanel(formInfo, section) {
+    if (!dom.builderBody || !dom.rightPane) return;
+    if (!state.formAsk || state.formAsk.docId !== formInfo.doc_id) {
+      if (state.formAsk && state.formAsk.pending) state.formAsk.pending.cancel();
+      state.formAsk = { docId: formInfo.doc_id, turns: [], pending: null };
+    }
+    state.formAsk.formInfo = formInfo;
+    state.formAsk.section = section;
+    if (dom.rightPane.classList.contains("collapsed")) state.inspectorOpener = document.activeElement;
+    dom.rightPane.classList.remove("collapsed");
+    switchRightTab("builder");
+    renderFormAskPanel();
+    const input = dom.builderBody.querySelector(".form-ask-input");
+    if (input) input.focus();
+  }
+
+  function renderFormAskPanel() {
+    const ask = state.formAsk;
+    if (!ask || !dom.builderBody) return;
+    const panel = document.createElement("div");
+    panel.className = "form-ask-panel";
+
+    const heading = document.createElement("h3");
+    heading.textContent = tr("formAsk.title", { code: ask.formInfo.form_code || ask.docId });
+    const scopeLine = document.createElement("p");
+    scopeLine.className = "form-ask-scope";
+    scopeLine.textContent = tr("formAsk.scope", { section: ask.section.title });
+    panel.append(heading, scopeLine);
+
+    const thread = document.createElement("div");
+    thread.className = "form-ask-thread";
+    thread.setAttribute("aria-live", "polite");
+    for (const turn of ask.turns) {
+      const q = document.createElement("p");
+      q.className = "form-ask-question";
+      q.textContent = turn.question;
+      thread.appendChild(q);
+      const a = document.createElement("div");
+      a.className = "form-ask-answer prose";
+      if (turn.data) {
+        const sources = Array.isArray(turn.data.sources) ? turn.data.sources : [];
+        a.innerHTML = renderLLMUUMMarkdown(turn.data.answer || "", sources, turn.data.language);
+        a.querySelectorAll(".cite-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const idx = parseInt(pill.dataset.srcIdx, 10);
+            if (sources[idx]) openDocumentInInspector({ ...sources[idx], page_number: parseInt(pill.dataset.page, 10) || 1 }, null, true, true);
+          });
+        });
+      } else {
+        a.textContent = turn.error;
+        a.classList.add("is-error");
+      }
+      thread.appendChild(a);
+    }
+    if (ask.pending) {
+      const waiting = document.createElement("p");
+      waiting.className = "form-ask-waiting";
+      waiting.innerHTML = `<span class="spinner-inline"></span> ${escapeHtml(tr("formAsk.checking"))}`;
+      thread.appendChild(waiting);
+    }
+    panel.appendChild(thread);
+
+    const form = document.createElement("form");
+    form.className = "form-ask-composer";
+    const input = document.createElement("textarea");
+    input.className = "form-ask-input";
+    input.rows = 2;
+    input.placeholder = tr("formAsk.placeholder");
+    input.setAttribute("aria-label", tr("formAsk.placeholder"));
+    input.disabled = Boolean(ask.pending);
+    const submitBtn = document.createElement("button");
+    submitBtn.type = ask.pending ? "button" : "submit";
+    submitBtn.className = "btn-export-docx";
+    submitBtn.textContent = ask.pending ? tr("formAsk.cancel") : tr("formAsk.send");
+    if (ask.pending) submitBtn.addEventListener("click", () => ask.pending && ask.pending.cancel());
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendFormAskQuestion(input.value);
+    });
+    form.append(input, submitBtn);
+    panel.appendChild(form);
+
+    dom.builderBody.replaceChildren(panel);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function sendFormAskQuestion(rawQuestion) {
+    const ask = state.formAsk;
+    const question = String(rawQuestion || "").trim();
+    if (!ask || ask.pending || !question || !window.UUMTurnRequest) return;
+    const last = ask.turns.filter((t) => t.data).slice(-1)[0];
+    const turn = window.UUMTurnRequest.startTurn(
+      {
+        query: question,
+        scope: "All",
+        filterActive: true,
+        previousQuery: last ? last.question : "",
+        previousAnswer: last ? String(last.data.answer || "").slice(0, 600) : "",
+        threadId: `form:${ask.docId}`,
+        formContext: {
+          doc_id: ask.docId,
+          form_code: ask.formInfo.form_code,
+          form_title: ask.formInfo.title,
+          section_title: ask.section.title,
+          field_labels: ask.section.labels.slice(0, 20),
+        },
+      },
+      { fetchImpl: window.fetch.bind(window) },
+    );
+    ask.pending = turn;
+    renderFormAskPanel();
+    turn.promise.then((result) => {
+      if (state.formAsk !== ask) return;
+      ask.pending = null;
+      if (result.status === "ok") {
+        ask.turns.push({ question, data: result.data });
+      } else if (result.status !== "cancelled") {
+        ask.turns.push({ question, error: tr(result.status === "timeout" ? "formAsk.timeout" : "formAsk.failed") });
+      }
+      if (state.activeView === "form") {
+        renderFormAskPanel();
+        const input = dom.builderBody && dom.builderBody.querySelector(".form-ask-input");
+        if (input) input.focus();
+      }
+    });
+  }
+
   function renderBuilderSideShortcut(docMeta) {
     if (!dom.builderBody) return;
     dom.builderBody.replaceChildren();
@@ -1386,9 +2383,17 @@
     dom.builderBody.appendChild(card);
   }
 
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  // JS "smooth" overrides CSS scroll-behavior, so honour reduced motion here.
+  function scrollBehavior() {
+    return prefersReducedMotion() ? "auto" : "smooth";
+  }
+
   function runDirectionalViewTransition(direction, updateDOM, targetEl) {
-    const prefersReduced =
-      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = prefersReducedMotion();
     if (prefersReduced) {
       updateDOM();
       return;
@@ -1563,6 +2568,120 @@
   const PLACEHOLDER_VALUE_RE = /(?:\b(?:xxx+|tbd|todo|fixme|lorem\s+ipsum)\b|\[\s*(?:insert|fill|tbd|todo|xxx+|enter|replace)[^\]]*\]|(?:^|[^A-Za-z0-9_])(?:\.{5,}|_{4,})(?:$|[^A-Za-z0-9_]))/i;
   const GRANT_VOTE_KEYS = ["vote_11000", "vote_21000", "vote_23000", "vote_24000", "vote_27000", "vote_28000", "vote_29000", "vote_35000", "vote_42000"];
 
+  function extractVoteSubtotalJs(rawText) {
+    const raw = String(rawText || "").trim();
+    if (!raw) return null;
+    const cleaned = raw.replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "").trim();
+    if (!cleaned) return null;
+    const rmRe = /(?:RM|MYR)\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/gi;
+    const numRe = /\b([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/g;
+    const parseTok = (tok) => {
+      const val = Number(String(tok || "").replace(/,/g, "").trim());
+      return Number.isFinite(val) && val >= 0 ? val : null;
+    };
+    const lastMatch = (str, re) => {
+      let m = null;
+      let last = "";
+      re.lastIndex = 0;
+      while ((m = re.exec(str)) !== null) {
+        last = m[1];
+      }
+      return last ? parseTok(last) : null;
+    };
+    const eqIdx = cleaned.lastIndexOf("=");
+    if (eqIdx !== -1) {
+      const rhs = cleaned.slice(eqIdx + 1).trim();
+      const rmVal = lastMatch(rhs, rmRe);
+      if (rmVal !== null) return rmVal;
+      const plainRhs = lastMatch(rhs, numRe);
+      if (plainRhs !== null) return plainRhs;
+    }
+    const rmVal = lastMatch(cleaned, rmRe);
+    if (rmVal !== null) return rmVal;
+    return lastMatch(cleaned, numRe);
+  }
+
+  // Why a vote entry is not a usable breakdown: "" when fine, else a message key + vars.
+  // Each "=" line needs a description on the left; "(a + b) x c / d - e = RM n" must work out to n.
+  function voteBreakdownIssue(rawText) {
+    const lines = String(rawText || "").split(/\r?\n/).filter((ln) => ln.includes("="));
+    if (lines.length === 0) return { key: "budget.voteNoCalc" };
+    for (const line of lines) {
+      const eq = line.lastIndexOf("=");
+      const lhs = line
+        .slice(0, eq)
+        .replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "")
+        .replace(/\([^()0-9]*\)/g, " "); // "(Dell)" is a note, not maths
+      const stated = extractVoteSubtotalJs(line.slice(eq + 1));
+      if (!/[A-Za-z0-9]/.test(lhs) || stated === null) return { key: "budget.voteNoCalc" };
+      const result = evaluateVoteExpression(lhs);
+      if (result === undefined) continue; // plain description, nothing to check
+      if (result === null) return { key: "budget.voteNoCalc" };
+      if (Math.abs(result - stated) >= 0.005) return { key: "budget.voteWrongCalc", product: result, stated };
+    }
+    return "";
+  }
+
+  // Works out the left side of a vote line. undefined: no maths in it; null: maths that can't be read.
+  // "-" and "/" count only when spaced before and followed by an amount or "(", so "KL - Penang",
+  // "RM 1,500/month" and "12/2025" stay text. Each operand uses the first number in its words.
+  function evaluateVoteExpression(text) {
+    const OP_RE = /(\(|\)|\+|\s[-−]\s*(?=RM\b|\d|\()|\s[x×*]\s|\s?[×*÷]\s?|\s\/\s*(?=RM\b|\d|\())/gi;
+    const raw = text.split(OP_RE).filter((piece) => piece !== undefined && piece.trim() !== "");
+    const tokens = [];
+    for (let i = 0; i < raw.length; i += 1) {
+      const piece = raw[i].trim();
+      if (piece === "(" || piece === ")") {
+        tokens.push({ kind: piece });
+      } else if (/^[+\-−x×*÷/]$/i.test(piece)) {
+        tokens.push({ kind: "op", op: piece });
+      } else {
+        const m = /([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/.exec(piece);
+        const prev = tokens[tokens.length - 1];
+        const next = (raw[i + 1] || "").trim();
+        // Words with no amount right before "(" or after ")" just label the bracket.
+        if (!m && (next === "(" || (prev && prev.kind === ")"))) continue;
+        tokens.push(m ? { kind: "num", value: Number(m[1].replace(/,/g, "")) } : { kind: "text" });
+      }
+    }
+    if (!tokens.some((t) => t.kind === "op")) return undefined;
+    let pos = 0;
+    const isOp = (re) => Boolean(tokens[pos]) && tokens[pos].kind === "op" && re.test(tokens[pos].op);
+    const factor = () => {
+      const tok = tokens[pos];
+      pos += 1;
+      if (tok && tok.kind === "(") {
+        const v = expr();
+        if (!tokens[pos] || tokens[pos].kind !== ")") return null;
+        pos += 1;
+        return v;
+      }
+      return tok && tok.kind === "num" ? tok.value : null;
+    };
+    const term = () => {
+      let v = factor();
+      while (v !== null && isOp(/^[x×*÷/]$/i)) {
+        const divide = /[÷/]/.test(tokens[pos].op);
+        pos += 1;
+        const rhs = factor();
+        v = rhs === null || (divide && rhs === 0) ? null : divide ? v / rhs : v * rhs;
+      }
+      return v;
+    };
+    const expr = () => {
+      let v = term();
+      while (v !== null && isOp(/^[+\-−]$/)) {
+        const minus = tokens[pos].op !== "+";
+        pos += 1;
+        const rhs = term();
+        v = rhs === null ? null : minus ? v - rhs : v + rhs;
+      }
+      return v;
+    };
+    const value = expr();
+    return pos === tokens.length ? value : null;
+  }
+
   function findPlaceholderMatch(rawVal) {
     const cleaned = String(rawVal || "").trim();
     if (!cleaned) return "";
@@ -1590,6 +2709,8 @@
     const isGrant = String(docId || "").toUpperCase() === "FORM-RMC-073";
     const hasAutoBudget =
       isGrant && GRANT_VOTE_KEYS.some((vk) => /\d/.test(String(vals[vk] || "")));
+    const voteSum = GRANT_VOTE_KEYS.reduce((sum, vk) => sum + (extractVoteSubtotalJs(vals[vk]) || 0), 0);
+    const fmtRm = (n) => n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     let requiredTotal = 0;
     let requiredFilled = 0;
@@ -1623,6 +2744,18 @@
         }
         const isReq = isFormFieldRequired(fld, vals);
         const matched = val && val !== "(Auto-summed from Votes)" ? findPlaceholderMatch(val) : "";
+        let message = matched ? tr("form.placeholderWarn", { text: matched }) : "";
+        // A typed grant total must equal the vote breakdown, or "RM 1" would count as a finished budget.
+        if (!message && isGrant && key === "requested_budget" && val && val !== "(Auto-summed from Votes)") {
+          const typed = extractVoteSubtotalJs(val);
+          if (typed === null || voteSum <= 0 || Math.abs(typed - voteSum) >= 0.005) {
+            message = tr("budget.mismatch", { total: fmtRm(typed || 0), votes: fmtRm(voteSum) });
+          }
+        }
+        if (!message && isGrant && GRANT_VOTE_KEYS.includes(key) && val) {
+          const issue = voteBreakdownIssue(val);
+          if (issue) message = tr(issue.key, { product: fmtRm(issue.product || 0), stated: fmtRm(issue.stated || 0) });
+        }
         requiredByKey[key] = isReq;
 
         totalFields += 1;
@@ -1631,22 +2764,22 @@
           totalFilled += 1;
           secFilled += 1;
         }
-        if (matched) {
+        if (message) {
           secWarnings += 1;
-          warningByKey[key] = matched;
+          warningByKey[key] = message;
           placeholderWarnings.push({
             key,
             label,
             sectionIndex: secIdx,
             sectionTitle: secTitle,
-            matched,
+            message,
           });
           if (!firstIssueKey) firstIssueKey = key;
         }
         if (isReq) {
           requiredTotal += 1;
           secReqTotal += 1;
-          if (val && !matched) {
+          if (val && !message) {
             requiredFilled += 1;
             secReqFilled += 1;
           } else if (!val) {
@@ -1710,33 +2843,52 @@
     };
   }
 
+  // '/' focuses the composer; Escape closes the mobile drawer, the inspector sheet or the Form Workspace.
+  function handleGlobalKeydown(e) {
+    // An open modal dialog owns Escape; closing the page behind it would lose the dialog's context.
+    if (e.key === "Escape" && document.querySelector('[aria-modal="true"]')) return;
+    if (e.key === "Escape" && dom.sidebar && dom.sidebar.classList.contains("mobile-open")) {
+      e.preventDefault();
+      closeMobileSidebar(true);
+      return;
+    }
+    if (e.key === "Escape" && !isDesktopViewport() && dom.rightPane && !dom.rightPane.classList.contains("collapsed")) {
+      e.preventDefault();
+      closeInspectorPane();
+      return;
+    }
+    if (e.key === "Escape" && state.activeView === "form") {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        e.preventDefault();
+        closeFormWorkspace();
+        return;
+      }
+    }
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (state.activeView !== "search") switchView("search");
+    if (dom.queryInput) {
+      e.preventDefault();
+      dom.queryInput.focus();
+    }
+  }
+
   function openPreExportCheckModal(report, opts) {
+    // A closed dialog stays in the DOM so its exit transition can finish; replace it on the next open.
     const existing = document.getElementById("preExportCheckModal");
     if (existing) existing.remove();
 
-    const backdrop = document.createElement("div");
-    backdrop.id = "preExportCheckModal";
-    backdrop.className = "preexport-modal-backdrop";
-    backdrop.setAttribute("role", "dialog");
-    backdrop.setAttribute("aria-modal", "true");
-    backdrop.setAttribute("aria-labelledby", "preExportModalTitle");
-
-    const dialog = document.createElement("div");
+    const dialog = document.createElement("dialog");
+    dialog.id = "preExportCheckModal";
     dialog.className = "preexport-modal-dialog";
+    dialog.setAttribute("aria-labelledby", "preExportModalTitle");
 
-    const closeModal = () => {
-      document.removeEventListener("keydown", onKeyDown);
-      backdrop.remove();
-    };
-    const onKeyDown = (ev) => {
-      if (ev.key === "Escape") {
-        ev.preventDefault();
-        closeModal();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    backdrop.addEventListener("click", (ev) => {
-      if (ev.target === backdrop) closeModal();
+    const closeModal = () => dialog.close();
+    // Clicks on ::backdrop target the dialog itself; clicks inside land on its children.
+    dialog.addEventListener("click", (ev) => {
+      if (ev.target === dialog) closeModal();
     });
 
     const header = document.createElement("div");
@@ -1753,7 +2905,7 @@
       parts.push(`${report.missingRequired.length} required field${report.missingRequired.length === 1 ? "" : "s"} missing`);
     }
     if (report.placeholderWarnings.length > 0) {
-      parts.push(`${report.placeholderWarnings.length} placeholder${report.placeholderWarnings.length === 1 ? "" : "s"} detected`);
+      parts.push(`${report.placeholderWarnings.length} field${report.placeholderWarnings.length === 1 ? "" : "s"} to fix`);
     }
     sub.textContent = `${parts.join(" • ")} (${report.completionPct}% required ready). Click any item to jump straight to it, or download a partial draft anyway.`;
     titleWrap.appendChild(h3);
@@ -1802,7 +2954,7 @@
         const metaSpan = document.createElement("div");
         metaSpan.className = "preexport-issue-meta";
         metaSpan.textContent = isPlaceholder
-          ? `${item.sectionTitle} • Flagged text: "${item.matched}"`
+          ? `${item.sectionTitle} • ${item.message}`
           : item.sectionTitle;
         info.appendChild(lblSpan);
         info.appendChild(metaSpan);
@@ -1823,7 +2975,7 @@
     };
 
     addIssueGroup(
-      "Leftover Placeholders Detected",
+      "Fields to Fix",
       `${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`,
       "warn",
       report.placeholderWarnings,
@@ -1873,8 +3025,8 @@
     footer.appendChild(btnAnyway);
 
     dialog.appendChild(footer);
-    backdrop.appendChild(dialog);
-    document.body.appendChild(backdrop);
+    document.body.appendChild(dialog);
+    dialog.showModal();
   }
 
   function renderFormBuilderSchema(schema, docMeta) {
@@ -1882,6 +3034,26 @@
     const docId = schema.doc_id || docMeta.doc_id;
     const draft = getOrInitFormDraft(docId);
     const checkedMap = getOrInitChecklistMap(docId);
+    const packageForms = Array.isArray(schema.related_forms) ? schema.related_forms : [];
+    const packageCurrent = packageForms.find((f) => f.current);
+    if (packageCurrent && packageCurrent.carry && !draft.carryDeclined) {
+      const carried = carryPackageValues(draft.values, packageCurrent.carry, state.formDraftByDoc);
+      const carriedCount = Object.keys(carried.values).length;
+      if (carriedCount > 0) {
+        const valuesBefore = { ...draft.values };
+        Object.assign(draft.values, carried.values);
+        draft.updatedAt = Date.now();
+        persistFormDrafts();
+        const codes = carried.sources.map((id) => (packageForms.find((f) => f.doc_id === id) || {}).code || id).join(", ");
+        showUndoToast(tr("package.carried", { n: carriedCount, codes }), () => {
+          draft.values = valuesBefore;
+          draft.carryDeclined = true;
+          draft.updatedAt = Date.now();
+          persistFormDrafts();
+          renderFormBuilderSchema(schema, docMeta);
+        }, tr("package.carryUndone"));
+      }
+    }
     const fmt = (schema.file_format || docMeta.file_format || "PDF").toUpperCase();
 
     const fullTitle = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
@@ -1894,20 +3066,41 @@
     dom.formStudioBody.replaceChildren();
 
     // Optional Related Forms Quick-Switcher Bar (e.g., RMC Grant Package: RMC-073 / RMC 001 / RMC 008 / BEN-036)
-    const relatedForms = Array.isArray(schema.related_forms) ? schema.related_forms : [];
-    if (relatedForms.length > 1) {
-      const relBar = document.createElement("div");
+    if (packageForms.length > 1) {
+      const relBar = document.createElement("nav");
       relBar.className = "builder-related-bar";
       relBar.id = "builderRelatedFormsBar";
+      relBar.setAttribute("aria-label", tr("package.title"));
       const relLbl = document.createElement("span");
       relLbl.className = "builder-related-label";
-      relLbl.textContent = "Related Forms:";
+      relLbl.textContent = tr("package.title");
       relBar.appendChild(relLbl);
-      for (const rf of relatedForms) {
+      for (const rf of packageStepStatus(packageForms, state.formDraftByDoc)) {
         const pill = document.createElement("button");
         pill.type = "button";
-        pill.className = `builder-related-pill${rf.current ? " active" : ""}`;
-        pill.textContent = `${rf.code} · ${rf.label}`;
+        pill.className = `builder-related-pill pkg-${rf.state}${rf.current ? " active" : ""}`;
+        const pillNum = document.createElement("span");
+        pillNum.className = "pkg-step-num";
+        pillNum.setAttribute("aria-hidden", "true");
+        pillNum.textContent = rf.state === "done" ? "✓" : String(rf.step);
+        const pillCode = document.createElement("span");
+        pillCode.className = "pkg-step-code";
+        pillCode.textContent = rf.code;
+        const pillTitle = document.createElement("span");
+        pillTitle.className = "pkg-step-title";
+        pillTitle.textContent = rf.label;
+        const pillStatus = document.createElement("span");
+        pillStatus.className = "pkg-step-status";
+        pillStatus.textContent =
+          rf.state === "done" ? tr("package.done") : rf.state === "partial" ? tr("package.percent", { n: rf.percent }) : tr("package.notStarted");
+        const pillMeta = document.createElement("span");
+        pillMeta.className = "pkg-step-meta";
+        pillMeta.textContent = tr(`package.when.${rf.stage}`);
+        const pillHead = document.createElement("span");
+        pillHead.className = "pkg-step-head";
+        pillHead.append(pillNum, pillCode, pillStatus);
+        pill.setAttribute("aria-label", `${rf.step}. ${rf.code} · ${rf.label} · ${pillStatus.textContent}`);
+        pill.append(pillHead, pillTitle, pillMeta);
         if (rf.current) {
           pill.disabled = true;
           pill.setAttribute("aria-current", "page");
@@ -2161,6 +3354,82 @@
 
       const inputMap = {};
       const fieldWrapMap = {};
+      // Draft every empty free-text field of one section in a single request; one Undo restores them all.
+      const draftFieldsWithAi = (fieldsToDraft, btn) => {
+        const targets = fieldsToDraft.filter((fld) => !String(draft.values[fld.key] || "").trim());
+        if (targets.length === 0) {
+          showToast(tr("draftAi.allFilled"));
+          return;
+        }
+        const targetKeys = targets.map((fld) => fld.key);
+        const filledLines = [];
+        for (const k of Object.keys(draft.values)) {
+          const v = String(draft.values[k] || "").trim();
+          if (v) filledLines.push(`${k}: ${v.slice(0, 300)}`);
+        }
+        const contextText = [String(draft.contextNote || ""), filledLines.join("\n")].filter(Boolean).join("\n\n").slice(0, 6000);
+        if (!contextText.trim()) {
+          showToast(tr("draftAi.needNotes"));
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = tr("draftAi.working");
+        fetch("/api/form-autofill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ doc_id: docId, context_text: contextText, only_keys: targetKeys }),
+        })
+          .then((res) => (res.ok ? res.json() : { values: {} }))
+          .then((resp) => {
+            const got = (resp && resp.values) || {};
+            const drafted = targetKeys.filter((k) => String(got[k] || "").trim() && inputMap[k]);
+            if (drafted.length === 0) {
+              showToast(tr("draftAi.nothing"));
+              return;
+            }
+            draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
+            for (const k of drafted) {
+              draft.values[k] = String(got[k]).trim();
+              draft.aiFilled[k] = true;
+              inputMap[k].value = draft.values[k];
+              markAiFilled(k, true);
+            }
+            draft.updatedAt = Date.now();
+            persistFormDrafts();
+            refreshAllSectionCounters();
+            showUndoToast(tr("draftAi.done", { n: drafted.length }), () => {
+              // Targets were empty before drafting, so undo empties them again.
+              for (const k of drafted) {
+                draft.values[k] = "";
+                if (inputMap[k]) inputMap[k].value = "";
+                delete draft.aiFilled[k];
+                markAiFilled(k, false);
+              }
+              draft.updatedAt = Date.now();
+              persistFormDrafts();
+              refreshAllSectionCounters();
+            }, tr("draftAi.undone"));
+          })
+          .catch(() => showToast(tr("draftAi.nothing")))
+          .finally(() => {
+            btn.disabled = false;
+            btn.textContent = tr("draftAi.button");
+          });
+      };
+
+      const markAiFilled = (key, on) => {
+        const row = fieldWrapMap[key] && fieldWrapMap[key].querySelector(".builder-label-row");
+        if (!row) return;
+        const tag = row.querySelector(".builder-ai-tag");
+        if (on && !tag) {
+          const chip = document.createElement("span");
+          chip.className = "builder-ai-tag";
+          chip.textContent = tr("autofill.tag");
+          row.appendChild(chip);
+        } else if (!on && tag) {
+          tag.remove();
+        }
+      };
       const fieldWarnMap = {};
       const fieldReqTagMap = {};
       const sectionDetailsEls = [];
@@ -2204,6 +3473,16 @@
       btnNextIncomplete.id = "btnJumpNextIncomplete";
       progressCard.appendChild(btnNextIncomplete);
 
+      const packageNext = nextPackageStep(packageForms);
+      const btnNextForm = document.createElement("button");
+      btnNextForm.type = "button";
+      btnNextForm.className = "btn-jump-next-incomplete hidden";
+      if (packageNext) {
+        btnNextForm.textContent = tr("package.next", { code: packageNext.code });
+        btnNextForm.addEventListener("click", () => openFormByDocId(packageNext.doc_id));
+      }
+      progressCard.appendChild(btnNextForm);
+
       const progSectionList = document.createElement("div");
       progSectionList.className = "builder-progress-sections";
       progSectionList.id = "builderProgressSections";
@@ -2218,7 +3497,7 @@
         }
         const targetEl = (fieldKey && inputMap[fieldKey]) || targetSec;
         if (!targetEl) return;
-        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetEl.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
         if (targetEl instanceof HTMLElement && fieldKey && inputMap[fieldKey]) {
           setTimeout(() => {
             targetEl.focus({ preventScroll: true });
@@ -2238,6 +3517,8 @@
       const refreshFormProgress = () => {
         const report = evaluateFormState(docId, schema, draft.values);
         const isReady = report.ready;
+        draft.completion = isReady ? 100 : Math.min(report.completionPct, 99);
+        btnNextForm.classList.toggle("hidden", !(isReady && packageNext));
         progPctPill.textContent = isReady ? "100% Ready" : `${report.completionPct}%`;
         progPctPill.classList.toggle("complete", isReady);
         progFillBar.style.width = `${report.completionPct}%`;
@@ -2253,7 +3534,7 @@
           metaParts.push(`${report.totalFilled}/${report.totalFields} fields filled`);
         }
         if (report.placeholderWarnings.length > 0) {
-          metaParts.push(`${report.placeholderWarnings.length} placeholder warning${report.placeholderWarnings.length === 1 ? "" : "s"}`);
+          metaParts.push(`${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`);
         }
         progMeta.textContent = metaParts.join(" • ");
         progMeta.classList.toggle("has-warnings", report.placeholderWarnings.length > 0);
@@ -2261,8 +3542,8 @@
         const nextIssue = report.placeholderWarnings[0] || report.missingRequired[0];
         if (nextIssue) {
           btnNextIncomplete.classList.remove("hidden");
-          btnNextIncomplete.textContent = nextIssue.matched
-            ? `Fix Placeholder: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`
+          btnNextIncomplete.textContent = nextIssue.message
+            ? `Fix: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`
             : `Next Incomplete: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`;
           btnNextIncomplete.onclick = () => jumpToFormField(nextIssue.key, nextIssue.sectionIndex);
         } else {
@@ -2319,14 +3600,14 @@
         }
 
         for (const k of Object.keys(fieldWrapMap)) {
-          const matched = report.warningByKey[k] || "";
+          const warning = report.warningByKey[k] || "";
           const wrap = fieldWrapMap[k];
           const warnEl = fieldWarnMap[k];
           const reqEl = fieldReqTagMap[k];
-          if (wrap) wrap.classList.toggle("field-has-placeholder", Boolean(matched));
+          if (wrap) wrap.classList.toggle("field-has-placeholder", Boolean(warning));
           if (warnEl) {
-            if (matched) {
-              warnEl.textContent = `Placeholder detected ("${matched}") — replace before submitting`;
+            if (warning) {
+              warnEl.textContent = warning;
               warnEl.classList.remove("hidden");
             } else {
               warnEl.textContent = "";
@@ -2464,6 +3745,83 @@
         return m ? m[1] : "";
       };
 
+      // Shared UUM Experts search: shows matches in `resultsContainer`; picking one hides the list and calls onPick(item).
+      const searchExpertsInto = (q, resultsContainer, searchBtn, onPick) => {
+        const extractedSid = extractStaffIdInput(q);
+        const isNumericId = Boolean(extractedSid);
+        searchBtn.disabled = true;
+        resultsContainer.classList.remove("hidden");
+        resultsContainer.replaceChildren();
+        const statusEl = document.createElement("div");
+        statusEl.className = "expert-results-status";
+        statusEl.textContent = isNumericId
+          ? `Looking up Staff ID ${extractedSid} on UUM Experts...`
+          : "Searching UUM Experts...";
+        resultsContainer.appendChild(statusEl);
+
+        fetch(`/api/uum-experts/search?q=${encodeURIComponent(q)}`)
+          .then((res) =>
+            res.json().then((payload) => {
+              if (!res.ok) {
+                throw new Error((payload && payload.error) || "UUM Experts search failed");
+              }
+              return payload;
+            })
+          )
+          .then((data) => {
+            const items = Array.isArray(data && data.results) ? data.results : [];
+            resultsContainer.replaceChildren();
+            if (items.length === 0) {
+              const emptyEl = document.createElement("div");
+              emptyEl.className = "expert-results-status";
+              emptyEl.textContent = `No matching UUM staff found for "${q}".`;
+              resultsContainer.appendChild(emptyEl);
+              return;
+            }
+            for (const item of items) {
+              const itemBtn = document.createElement("button");
+              itemBtn.type = "button";
+              itemBtn.className = "expert-result-item";
+              const topRow = document.createElement("div");
+              topRow.className = "expert-result-top";
+              const nameSpan = document.createElement("span");
+              nameSpan.className = "expert-result-name";
+              nameSpan.textContent = item.name || "";
+              const idSpan = document.createElement("span");
+              idSpan.className = "expert-result-id";
+              idSpan.textContent = `Staff ID: ${item.staff_id || ""}`;
+              topRow.appendChild(nameSpan);
+              topRow.appendChild(idSpan);
+
+              const metaParts = [];
+              if (item.school) metaParts.push(item.school);
+              if (item.email) metaParts.push(item.email);
+              const metaDiv = document.createElement("div");
+              metaDiv.className = "expert-result-meta";
+              metaDiv.textContent = metaParts.join(" • ") || "UUM Academic Staff";
+
+              itemBtn.appendChild(topRow);
+              itemBtn.appendChild(metaDiv);
+              itemBtn.addEventListener("click", () => {
+                resultsContainer.classList.add("hidden");
+                resultsContainer.replaceChildren();
+                onPick(item);
+              });
+              resultsContainer.appendChild(itemBtn);
+            }
+          })
+          .catch((err) => {
+            resultsContainer.replaceChildren();
+            const errEl = document.createElement("div");
+            errEl.className = "expert-results-status";
+            errEl.textContent = (err && err.message) || "Could not reach UUM Experts right now.";
+            resultsContainer.appendChild(errEl);
+          })
+          .finally(() => {
+            searchBtn.disabled = false;
+          });
+      };
+
       const buildExpertSearchWidget = (placeholderText, onSelectResult, onDirectStaffId = null) => {
         const box = document.createElement("div");
         box.className = "builder-expert-lookup";
@@ -2517,78 +3875,10 @@
             onDirectStaffId(extractedSid, searchBtn);
             return;
           }
-          searchBtn.disabled = true;
-          resultsContainer.classList.remove("hidden");
-          resultsContainer.replaceChildren();
-          const statusEl = document.createElement("div");
-          statusEl.className = "expert-results-status";
-          statusEl.textContent = isNumericId
-            ? `Looking up Staff ID ${extractedSid} on UUM Experts...`
-            : "Searching UUM Experts...";
-          resultsContainer.appendChild(statusEl);
-
-          fetch(`/api/uum-experts/search?q=${encodeURIComponent(q)}`)
-            .then((res) =>
-              res.json().then((payload) => {
-                if (!res.ok) {
-                  throw new Error((payload && payload.error) || "UUM Experts search failed");
-                }
-                return payload;
-              })
-            )
-            .then((data) => {
-              const items = Array.isArray(data && data.results) ? data.results : [];
-              resultsContainer.replaceChildren();
-              if (items.length === 0) {
-                const emptyEl = document.createElement("div");
-                emptyEl.className = "expert-results-status";
-                emptyEl.textContent = `No matching UUM staff found for "${q}".`;
-                resultsContainer.appendChild(emptyEl);
-                return;
-              }
-              for (const item of items) {
-                const itemBtn = document.createElement("button");
-                itemBtn.type = "button";
-                itemBtn.className = "expert-result-item";
-                const topRow = document.createElement("div");
-                topRow.className = "expert-result-top";
-                const nameSpan = document.createElement("span");
-                nameSpan.className = "expert-result-name";
-                nameSpan.textContent = item.name || "";
-                const idSpan = document.createElement("span");
-                idSpan.className = "expert-result-id";
-                idSpan.textContent = `Staff ID: ${item.staff_id || ""}`;
-                topRow.appendChild(nameSpan);
-                topRow.appendChild(idSpan);
-
-                const metaParts = [];
-                if (item.school) metaParts.push(item.school);
-                if (item.email) metaParts.push(item.email);
-                const metaDiv = document.createElement("div");
-                metaDiv.className = "expert-result-meta";
-                metaDiv.textContent = metaParts.join(" • ") || "UUM Academic Staff";
-
-                itemBtn.appendChild(topRow);
-                itemBtn.appendChild(metaDiv);
-                itemBtn.addEventListener("click", () => {
-                  resultsContainer.classList.add("hidden");
-                  resultsContainer.replaceChildren();
-                  searchInput.value = "";
-                  onSelectResult(item, searchBtn);
-                });
-                resultsContainer.appendChild(itemBtn);
-              }
-            })
-            .catch((err) => {
-              resultsContainer.replaceChildren();
-              const errEl = document.createElement("div");
-              errEl.className = "expert-results-status";
-              errEl.textContent = (err && err.message) || "Could not reach UUM Experts right now.";
-              resultsContainer.appendChild(errEl);
-            })
-            .finally(() => {
-              searchBtn.disabled = false;
-            });
+          searchExpertsInto(q, resultsContainer, searchBtn, (item) => {
+            searchInput.value = "";
+            onSelectResult(item, searchBtn);
+          });
         };
 
         searchBtn.addEventListener("click", runExpertSearch);
@@ -2642,8 +3932,81 @@
         return lines.join("\n");
       };
 
+      const parseGanttRowsForWidget = (rawVal) => {
+        const lines = String(rawVal || "").split(/\r?\n/);
+        const parsed = [];
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          const parts = line.split("|");
+          const activity = (parts[0] || "").trim();
+          const deliverable = (parts[1] || "").trim();
+          const timeline = (parts[2] || "").trim();
+          const tlLow = timeline.toLowerCase();
+          const quarters = [false, false, false, false];
+
+          for (let q = 1; q <= 4; q += 1) {
+            if (new RegExp(`\\bq\\s*${q}\\b`, "i").test(tlLow)) {
+              quarters[q - 1] = true;
+            }
+          }
+          const qrRe = /\bq\s*([1-4])\s*[-–to]+\s*q?\s*([1-4])\b/gi;
+          let qrMatch;
+          while ((qrMatch = qrRe.exec(tlLow)) !== null) {
+            const qStart = Number(qrMatch[1]);
+            const qEnd = Number(qrMatch[2]);
+            for (let qi = Math.min(qStart, qEnd); qi <= Math.max(qStart, qEnd); qi += 1) {
+              quarters[qi - 1] = true;
+            }
+          }
+          const mrRe = /(?:m|month|bulan)\s*(\d{1,2})\s*[-–to]+\s*(?:m|month|bulan)?\s*(\d{1,2})/gi;
+          let mrMatch;
+          while ((mrMatch = mrRe.exec(tlLow)) !== null) {
+            const mStart = Math.max(1, Math.min(Number(mrMatch[1]), Number(mrMatch[2])));
+            const mEnd = Math.min(12, Math.max(Number(mrMatch[1]), Number(mrMatch[2])));
+            for (let mn = mStart; mn <= mEnd; mn += 1) {
+              quarters[Math.floor((mn - 1) / 3)] = true;
+            }
+          }
+          if (!quarters.some(Boolean)) {
+            const singleMRe = /\b(?:m|month|bulan)\s*(\d{1,2})\b/gi;
+            let smMatch;
+            while ((smMatch = singleMRe.exec(tlLow)) !== null) {
+              const mn = Number(smMatch[1]);
+              if (mn >= 1 && mn <= 12) {
+                quarters[Math.floor((mn - 1) / 3)] = true;
+              }
+            }
+          }
+          parsed.push({
+            activity,
+            deliverable,
+            quarters,
+            customTimeline: quarters.some(Boolean) ? "" : timeline,
+          });
+        }
+        return parsed;
+      };
+
+      const serializeGanttRows = (rows) => {
+        const out = [];
+        for (const row of rows) {
+          const act = String(row.activity || "").replace(/\|/g, "/").trim();
+          const deliv = String(row.deliverable || "").replace(/\|/g, "/").trim();
+          const activeQs = [];
+          for (let qi = 0; qi < 4; qi += 1) {
+            if (row.quarters && row.quarters[qi]) activeQs.push(`Q${qi + 1}`);
+          }
+          const timeline = activeQs.length > 0 ? activeQs.join(", ") : String(row.customTimeline || "").replace(/\|/g, "/").trim();
+          if (!act && !deliv && !timeline) continue;
+          out.push(`${act} | ${deliv} | ${timeline}`);
+        }
+        return out.join("\n");
+      };
+
       sections.forEach((sec, secIdx) => {
         const fields = Array.isArray(sec.fields) ? sec.fields : [];
+        const hasVoteFields = fields.some((fld) => Boolean(fld && GRANT_VOTE_KEYS.includes(fld.key)));
         const secDetails = document.createElement("details");
         secDetails.className = "builder-subsec";
         if (secIdx === 0 || sections.length === 1) {
@@ -2655,16 +4018,54 @@
         const secTitleSpan = document.createElement("span");
         secTitleSpan.className = "builder-subsec-title";
         secTitleSpan.textContent = sec.title || "Official Form Fields";
+        const secRightMeta = document.createElement("span");
+        secRightMeta.className = "builder-collapsible-meta";
+        let budgetSubtotalPill = null;
+        if (hasVoteFields) {
+          budgetSubtotalPill = document.createElement("span");
+          budgetSubtotalPill.className = "budget-subtotal-pill";
+          budgetSubtotalPill.textContent = "RM 0.00";
+          secRightMeta.appendChild(budgetSubtotalPill);
+        }
         const secCountPill = document.createElement("span");
         secCountPill.className = "builder-subsec-count";
+        secRightMeta.appendChild(secCountPill);
         secSummary.appendChild(secTitleSpan);
-        secSummary.appendChild(secCountPill);
+        secSummary.appendChild(secRightMeta);
         secDetails.appendChild(secSummary);
         sectionDetailsEls.push(secDetails);
         sectionCountPills.push(secCountPill);
 
         const secInner = document.createElement("div");
         secInner.className = "builder-subsec-body";
+
+        const askBtn = document.createElement("button");
+        askBtn.type = "button";
+        askBtn.className = "btn-form-ask";
+        askBtn.textContent = tr("formAsk.open");
+        askBtn.addEventListener("click", () => {
+          openFormAskPanel(
+            { doc_id: docId, form_code: schema.form_code || "", title: schema.title || "" },
+            { title: sec.title || "", labels: fields.map((fld) => fld.label) }
+          );
+        });
+        const draftable = fields.filter(
+          (fld) => fld.type === "textarea" && !fld.widget && !fld.sensitive && !String(fld.key).endsWith("_rows")
+        );
+        if (draftable.length > 0) {
+          const toolRow = document.createElement("div");
+          toolRow.className = "builder-section-tools";
+          const draftBtn = document.createElement("button");
+          draftBtn.type = "button";
+          draftBtn.className = "btn-draft-ai";
+          draftBtn.textContent = tr("draftAi.button");
+          draftBtn.setAttribute("aria-label", tr("draftAi.label", { section: sec.title || "" }));
+          draftBtn.addEventListener("click", () => draftFieldsWithAi(draftable, draftBtn));
+          toolRow.append(askBtn, draftBtn);
+          secInner.appendChild(toolRow);
+        } else {
+          secInner.appendChild(askBtn);
+        }
 
         if (sec.hint) {
           const hintBox = document.createElement("div");
@@ -2740,14 +4141,38 @@
         const stack = document.createElement("div");
         stack.className = "builder-fields-stack";
 
+        let totalControl = null;
+        let totalPlaceholder = "";
         const updateSecCount = () => {
           let filledCount = 0;
+          let budgetTotal = 0;
           for (const fld of fields) {
             const v = String(draft.values[fld.key] || "").trim();
             if (v) filledCount += 1;
+            if (hasVoteFields && GRANT_VOTE_KEYS.includes(fld.key) && v) {
+              const sub = extractVoteSubtotalJs(v);
+              if (sub !== null) budgetTotal += sub;
+            }
           }
           secCountPill.textContent = `${filledCount}/${fields.length}`;
           secCountPill.classList.toggle("has-values", filledCount > 0);
+          if (budgetSubtotalPill) {
+            budgetSubtotalPill.textContent = `RM ${budgetTotal.toLocaleString("en-MY", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`;
+          }
+          if (totalControl) {
+            // The Word file auto-sums a blank total (form_generator), so show that figure and drop "Required".
+            const autoSum = !String(draft.values.requested_budget || "").trim() && budgetTotal > 0;
+            totalControl.placeholder = autoSum
+              ? tr("budget.autoSum", {
+                  amount: budgetTotal.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                })
+              : totalPlaceholder;
+            const reqEl = fieldReqTagMap.requested_budget;
+            if (autoSum && reqEl) reqEl.classList.add("hidden");
+          }
         };
         sectionCounterUpdaters.push(updateSecCount);
 
@@ -2836,8 +4261,16 @@
             control.value = savedVal;
           }
           control.id = inputId;
+          if (hasVoteFields && f.key === "requested_budget") {
+            totalControl = control;
+            totalPlaceholder = control.placeholder;
+          }
           control.dataset.fieldKey = f.key;
           const syncVal = () => {
+            if (draft.aiFilled && draft.aiFilled[f.key]) {
+              delete draft.aiFilled[f.key];
+              markAiFilled(f.key, false);
+            }
             draft.values[f.key] = control.value;
             draft.updatedAt = Date.now();
             persistFormDrafts();
@@ -2848,6 +4281,7 @@
           control.addEventListener("change", syncVal);
 
           inputMap[f.key] = control;
+          if (draft.aiFilled && draft.aiFilled[f.key]) markAiFilled(f.key, true);
 
           if (f.widget === "co_researchers_picker") {
             const maxCoRows = f.max_rows || 5;
@@ -2955,7 +4389,7 @@
                 const idInp = document.createElement("input");
                 idInp.type = "text";
                 idInp.className = "builder-input co-col-input co-col-id";
-                idInp.placeholder = "No.Per.";
+                idInp.placeholder = "ID or name";
                 idInp.value = rowObj.staff_id;
                 idInp.addEventListener("input", () => {
                   rowObj.staff_id = idInp.value;
@@ -2965,13 +4399,28 @@
                 const idFindBtn = document.createElement("button");
                 idFindBtn.type = "button";
                 idFindBtn.className = "btn-co-id-lookup";
-                idFindBtn.title = "Lookup co-researcher name by Staff ID (No.Per.)";
+                idFindBtn.title = "Look up co-researcher by Staff ID (No.Per.) or name";
                 idFindBtn.textContent = "ID→";
 
+                const coResults = document.createElement("div");
+                coResults.className = "expert-results-list co-id-results hidden";
+                const fillCoRow = (item) => {
+                  rowObj.name = item.name;
+                  rowObj.staff_id = item.staff_id;
+                  nameInp.value = rowObj.name;
+                  idInp.value = rowObj.staff_id;
+                  commitCoRows();
+                  showToast(`Filled co-researcher: ${rowObj.name} (${rowObj.staff_id})`);
+                };
                 const lookupCoById = () => {
-                  const sid = idInp.value.trim();
-                  if (!/^\d{1,10}$/.test(sid)) {
-                    showToast("Enter a numeric Staff ID (No.Per.) in this row first");
+                  const raw = idInp.value.trim() || nameInp.value.trim();
+                  const sid = extractStaffIdInput(raw);
+                  if (!sid) {
+                    if (raw.length < 2) {
+                      showToast("Enter a Staff ID (No.Per.) or at least 2 letters of a name in this row first");
+                      return;
+                    }
+                    searchExpertsInto(raw, coResults, idFindBtn, fillCoRow);
                     return;
                   }
                   idFindBtn.disabled = true;
@@ -2983,12 +4432,7 @@
                         showToast(`No UUM staff found for Staff ID ${sid}`);
                         return;
                       }
-                      rowObj.name = first.name;
-                      rowObj.staff_id = first.staff_id || sid;
-                      nameInp.value = rowObj.name;
-                      idInp.value = rowObj.staff_id;
-                      commitCoRows();
-                      showToast(`Filled co-researcher: ${rowObj.name} (${rowObj.staff_id})`);
+                      fillCoRow({ name: first.name, staff_id: first.staff_id || sid });
                     })
                     .catch(() => {
                       showToast("UUM Experts lookup unavailable right now");
@@ -3007,6 +4451,7 @@
                 });
                 idWrap.appendChild(idInp);
                 idWrap.appendChild(idFindBtn);
+                idWrap.appendChild(coResults);
 
                 const tickWrap = document.createElement("label");
                 tickWrap.className = "co-col-tick";
@@ -3067,21 +4512,200 @@
             fieldWrap.appendChild(pickerWrap);
           }
 
-          if (f.staff_id_lookup) {
+          if (f.key === "gantt_milestones_rows") {
+            const ganttWrap = document.createElement("div");
+            ganttWrap.className = "gantt-matrix-widget";
+
+            const gHead = document.createElement("div");
+            gHead.className = "gantt-matrix-head";
+            const gCaption = document.createElement("span");
+            gCaption.className = "gantt-matrix-caption";
+            gCaption.textContent = "Click Q1-Q4 cells to schedule milestones (auto-synced to Appendix A Gantt table).";
+            gHead.appendChild(gCaption);
+            ganttWrap.appendChild(gHead);
+
+            const tableWrap = document.createElement("div");
+            tableWrap.className = "gantt-matrix-table-wrap";
+            const table = document.createElement("table");
+            table.className = "gantt-matrix-table";
+
+            const thead = document.createElement("thead");
+            const hRow = document.createElement("tr");
+            const headers = [
+              { label: "Activity / Milestone", cls: "" },
+              { label: "Deliverable", cls: "" },
+              { label: "Q1", cls: "gantt-q-col" },
+              { label: "Q2", cls: "gantt-q-col" },
+              { label: "Q3", cls: "gantt-q-col" },
+              { label: "Q4", cls: "gantt-q-col" },
+              { label: "", cls: "gantt-q-col" },
+            ];
+            for (const hd of headers) {
+              const th = document.createElement("th");
+              th.scope = "col";
+              if (hd.cls) th.className = hd.cls;
+              th.textContent = hd.label;
+              hRow.appendChild(th);
+            }
+            thead.appendChild(hRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+            table.appendChild(tbody);
+            tableWrap.appendChild(table);
+            ganttWrap.appendChild(tableWrap);
+
+            let ganttRows = parseGanttRowsForWidget(draft.values[f.key] || "");
+            if (ganttRows.length === 0) {
+              ganttRows = [{ activity: "", deliverable: "", quarters: [false, false, false, false], customTimeline: "" }];
+            }
+
+            const syncGanttToControl = () => {
+              const serialized = serializeGanttRows(ganttRows);
+              control.value = serialized;
+              draft.values[f.key] = serialized;
+              draft.updatedAt = Date.now();
+              persistFormDrafts();
+              updateSecCount();
+              refreshFormProgress();
+            };
+
+            const renderGanttMatrix = () => {
+              tbody.replaceChildren();
+              ganttRows.forEach((rowObj, rowIdx) => {
+                const tr = document.createElement("tr");
+
+                const tdAct = document.createElement("td");
+                const actInp = document.createElement("input");
+                actInp.type = "text";
+                actInp.className = "gantt-matrix-input";
+                actInp.value = rowObj.activity;
+                actInp.placeholder = "e.g., Literature Review & Ethics";
+                actInp.setAttribute("aria-label", `Milestone ${rowIdx + 1} activity`);
+                actInp.addEventListener("input", () => {
+                  rowObj.activity = actInp.value;
+                  syncGanttToControl();
+                });
+                tdAct.appendChild(actInp);
+                tr.appendChild(tdAct);
+
+                const tdDeliv = document.createElement("td");
+                const delivInp = document.createElement("input");
+                delivInp.type = "text";
+                delivInp.className = "gantt-matrix-input";
+                delivInp.value = rowObj.deliverable;
+                delivInp.placeholder = "e.g., Review Matrix";
+                delivInp.setAttribute("aria-label", `Milestone ${rowIdx + 1} deliverable`);
+                delivInp.addEventListener("input", () => {
+                  rowObj.deliverable = delivInp.value;
+                  syncGanttToControl();
+                });
+                tdDeliv.appendChild(delivInp);
+                tr.appendChild(tdDeliv);
+
+                for (let qi = 0; qi < 4; qi += 1) {
+                  const tdQ = document.createElement("td");
+                  tdQ.style.textAlign = "center";
+                  const qBtn = document.createElement("button");
+                  qBtn.type = "button";
+                  qBtn.className = "gantt-q-btn";
+                  const isOn = Boolean(rowObj.quarters[qi]);
+                  qBtn.setAttribute("aria-pressed", isOn ? "true" : "false");
+                  qBtn.setAttribute("aria-label", `Milestone ${rowIdx + 1} Quarter ${qi + 1}`);
+                  qBtn.textContent = `Q${qi + 1}`;
+                  qBtn.addEventListener("click", () => {
+                    rowObj.quarters[qi] = !rowObj.quarters[qi];
+                    rowObj.customTimeline = "";
+                    qBtn.setAttribute("aria-pressed", rowObj.quarters[qi] ? "true" : "false");
+                    syncGanttToControl();
+                  });
+                  tdQ.appendChild(qBtn);
+                  tr.appendChild(tdQ);
+                }
+
+                const tdRm = document.createElement("td");
+                tdRm.style.textAlign = "center";
+                const rmBtn = document.createElement("button");
+                rmBtn.type = "button";
+                rmBtn.className = "gantt-row-remove";
+                rmBtn.title = "Remove milestone row";
+                rmBtn.setAttribute("aria-label", `Remove milestone ${rowIdx + 1}`);
+                rmBtn.appendChild(createIconNode(ICONS.close));
+                rmBtn.addEventListener("click", () => {
+                  ganttRows.splice(rowIdx, 1);
+                  if (ganttRows.length === 0) {
+                    ganttRows.push({ activity: "", deliverable: "", quarters: [false, false, false, false], customTimeline: "" });
+                  }
+                  renderGanttMatrix();
+                  syncGanttToControl();
+                });
+                tdRm.appendChild(rmBtn);
+                tr.appendChild(tdRm);
+
+                tbody.appendChild(tr);
+              });
+            };
+
+            const gFooter = document.createElement("div");
+            gFooter.className = "gantt-matrix-footer";
+            const addRowBtn = document.createElement("button");
+            addRowBtn.type = "button";
+            addRowBtn.className = "btn-gantt-add";
+            addRowBtn.textContent = "+ Add milestone";
+            addRowBtn.addEventListener("click", () => {
+              ganttRows.push({ activity: "", deliverable: "", quarters: [false, false, false, false], customTimeline: "" });
+              renderGanttMatrix();
+            });
+            gFooter.appendChild(addRowBtn);
+            ganttWrap.appendChild(gFooter);
+
+            const rawDetails = document.createElement("details");
+            rawDetails.className = "gantt-raw-details";
+            const rawSummary = document.createElement("summary");
+            rawSummary.className = "gantt-raw-summary";
+            rawSummary.textContent = "Edit raw pipe-separated format (Activity | Deliverable | Q1, Q2)";
+            rawDetails.appendChild(rawSummary);
+            rawDetails.appendChild(control);
+            ganttWrap.appendChild(rawDetails);
+
+            control.addEventListener("input", () => {
+              const reparsed = parseGanttRowsForWidget(control.value);
+              ganttRows = reparsed.length > 0 ? reparsed : [{ activity: "", deliverable: "", quarters: [false, false, false, false], customTimeline: "" }];
+              renderGanttMatrix();
+            });
+
+            widgetSyncUpdaters.push(() => {
+              const reparsed = parseGanttRowsForWidget(draft.values[f.key] || "");
+              ganttRows = reparsed.length > 0 ? reparsed : [{ activity: "", deliverable: "", quarters: [false, false, false, false], customTimeline: "" }];
+              renderGanttMatrix();
+            });
+
+            renderGanttMatrix();
+            fieldWrap.appendChild(ganttWrap);
+          } else if (f.staff_id_lookup) {
             const staffRow = document.createElement("div");
             staffRow.className = "staff-id-input-row";
             const lookupBtn = document.createElement("button");
             lookupBtn.type = "button";
             lookupBtn.className = "btn-staff-id-lookup";
             lookupBtn.textContent = "Retrieve & Autofill";
-            lookupBtn.title = "Retrieve lecturer details & 3-year track record directly by Staff ID (No.Per.)";
+            lookupBtn.title = "Retrieve lecturer details & 3-year track record by Staff ID (No.Per.) or name";
+            const staffResults = document.createElement("div");
+            staffResults.className = "expert-results-list hidden";
             const triggerStaffIdAutofill = () => {
-              const sid = control.value.trim();
-              if (!/^\d{1,10}$/.test(sid)) {
-                showToast("Enter a numeric Staff ID (No.Per.), e.g. 2822, then click Retrieve & Autofill");
+              const raw = control.value.trim();
+              const sid = extractStaffIdInput(raw);
+              if (sid) {
+                fetchAndApplyExpertProfile(sid, f.staff_id_lookup, null, lookupBtn);
                 return;
               }
-              fetchAndApplyExpertProfile(sid, f.staff_id_lookup, null, lookupBtn);
+              if (raw.length < 2) {
+                showToast("Enter a Staff ID (No.Per.) or at least 2 letters of a name");
+                return;
+              }
+              searchExpertsInto(raw, staffResults, lookupBtn, (item) => {
+                fetchAndApplyExpertProfile(item.staff_id, f.staff_id_lookup, null, lookupBtn);
+              });
             };
             lookupBtn.addEventListener("click", triggerStaffIdAutofill);
             control.addEventListener("keydown", (ev) => {
@@ -3093,6 +4717,7 @@
             staffRow.appendChild(control);
             staffRow.appendChild(lookupBtn);
             fieldWrap.appendChild(staffRow);
+            fieldWrap.appendChild(staffResults);
           } else {
             if (f.key === "staff_id" && sectionExpertLookupMode) {
               control.addEventListener("keydown", (ev) => {
@@ -3172,27 +4797,46 @@
         })
           .then((res) => (res.ok ? res.json() : { values: {} }))
           .then((resp) => {
-            const filled = (resp && resp.values) || {};
-            let count = 0;
-            for (const k of Object.keys(filled)) {
-              const v = String(filled[k] || "").trim();
-              if (v && inputMap[k]) {
-                inputMap[k].value = v;
-                draft.values[k] = v;
-                count += 1;
-              }
+            const suggested = {};
+            const fromServer = (resp && resp.values) || {};
+            for (const k of Object.keys(fromServer)) {
+              if (inputMap[k]) suggested[k] = fromServer[k];
             }
-            if (count > 0) {
+            draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
+            const before = { values: { ...draft.values }, aiFilled: { ...draft.aiFilled } };
+            const { applied, kept } = mergeAutofillValues(draft.values, suggested, draft.aiFilled);
+            for (const k of applied) {
+              const v = String(suggested[k]).trim();
+              inputMap[k].value = v;
+              draft.values[k] = v;
+              draft.aiFilled[k] = true;
+              markAiFilled(k, true);
+            }
+            if (applied.length > 0) {
               draft.updatedAt = Date.now();
               persistFormDrafts();
               if (autoDetails) autoDetails.open = false;
             }
             refreshAllSectionCounters();
-            if (count > 0) {
-              showToast(`Auto-filled ${count} field${count > 1 ? "s" : ""} — review collapsible sections below`);
-            } else {
-              showToast("Notes loaded — review or type directly into the fields below");
+            if (applied.length === 0) {
+              showToast(tr(kept.length > 0 ? "autofill.onlyKept" : "autofill.nothing", { kept: kept.length }));
+              return;
             }
+            const message = kept.length > 0
+              ? tr("autofill.filledKept", { n: applied.length, kept: kept.length })
+              : tr("autofill.filled", { n: applied.length });
+            showUndoToast(message, () => {
+              for (const k of applied) {
+                const prev = before.values[k] || "";
+                draft.values[k] = prev;
+                if (inputMap[k]) inputMap[k].value = prev;
+                markAiFilled(k, Boolean(before.aiFilled[k]));
+              }
+              draft.aiFilled = before.aiFilled;
+              draft.updatedAt = Date.now();
+              persistFormDrafts();
+              refreshAllSectionCounters();
+            }, tr("autofill.undone"));
           })
           .catch(() => {
             showToast("Auto-Fill unavailable offline — extracted notes are ready below for copy/paste");
@@ -3385,20 +5029,40 @@
           window.print();
         });
 
-        const btnToggleXml = document.createElement("button");
-        btnToggleXml.type = "button";
-        btnToggleXml.className = "btn-proposal-tool";
-        btnToggleXml.textContent = "Word XML Tables";
+        const modeTabs = document.createElement("div");
+        modeTabs.className = "preview-mode-tabs";
+        modeTabs.setAttribute("role", "tablist");
+        modeTabs.setAttribute("aria-label", "Preview format");
 
+        const btnModeSheet = document.createElement("button");
+        btnModeSheet.type = "button";
+        btnModeSheet.className = "preview-mode-tab";
+        btnModeSheet.setAttribute("role", "tab");
+        btnModeSheet.setAttribute("aria-selected", "true");
+        btnModeSheet.textContent = "Proposal Sheet";
+
+        const btnModeXml = document.createElement("button");
+        btnModeXml.type = "button";
+        btnModeXml.className = "preview-mode-tab";
+        btnModeXml.setAttribute("role", "tab");
+        btnModeXml.setAttribute("aria-selected", "false");
+        btnModeXml.textContent = "Word XML Tables";
+
+        modeTabs.appendChild(btnModeSheet);
+        modeTabs.appendChild(btnModeXml);
+
+        metaActions.appendChild(modeTabs);
         metaActions.appendChild(btnPrint);
-        metaActions.appendChild(btnToggleXml);
         metaBar.appendChild(metaLeft);
         metaBar.appendChild(metaActions);
         mcpPreviewBox.appendChild(metaBar);
 
+        let sheetElRef = null;
+
         // Unified Single-Document Sheet
         if (pdoc) {
           const sheet = document.createElement("article");
+          sheetElRef = sheet;
           sheet.className = "proposal-doc-sheet";
           sheet.id = "proposalDocSheet";
 
@@ -3647,10 +5311,14 @@
         });
         mcpPreviewBox.appendChild(listEl);
 
-        btnToggleXml.addEventListener("click", () => {
-          const isHidden = listEl.classList.toggle("hidden");
-          btnToggleXml.textContent = isHidden ? "Word XML Tables" : "Hide XML Tables";
-        });
+        const setPreviewMode = (showXml) => {
+          btnModeSheet.setAttribute("aria-selected", showXml ? "false" : "true");
+          btnModeXml.setAttribute("aria-selected", showXml ? "true" : "false");
+          if (sheetElRef) sheetElRef.classList.toggle("hidden", showXml);
+          listEl.classList.toggle("hidden", !showXml);
+        };
+        btnModeSheet.addEventListener("click", () => setPreviewMode(false));
+        btnModeXml.addEventListener("click", () => setPreviewMode(true));
       };
 
       // Wire Preview Complete Proposal (MS Word MCP)
@@ -3692,6 +5360,42 @@
           });
       });
 
+      const showNextStepsCard = () => {
+        persistFormDrafts();
+        let card = document.getElementById("builderNextStepsCard");
+        if (card) card.remove();
+        card = document.createElement("section");
+        card.id = "builderNextStepsCard";
+        card.className = "builder-next-steps";
+        card.setAttribute("role", "status");
+        const heading = document.createElement("h3");
+        heading.textContent = tr("done.title");
+        const intro = document.createElement("p");
+        intro.textContent = tr("done.body");
+        card.append(heading, intro);
+        if (steps.length > 0) {
+          const list = document.createElement("ol");
+          // The last curated step is the sign-and-submit one, which people most often miss.
+          steps.forEach((stepText, i) => {
+            const li = document.createElement("li");
+            li.textContent = String(stepText);
+            if (i === steps.length - 1) li.className = "is-submit";
+            list.appendChild(li);
+          });
+          card.appendChild(list);
+        }
+        if (packageNext) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-jump-next-incomplete";
+          btn.textContent = tr("package.next", { code: packageNext.code });
+          btn.addEventListener("click", () => openFormByDocId(packageNext.doc_id));
+          card.appendChild(btn);
+        }
+        progressCard.after(card);
+        card.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
+      };
+
       // Wire Download Filled Official Form (.docx) with Pre-Export Requirement Checker
       const executeOfficialDocxDownload = () => {
         btnExportOfficial.disabled = true;
@@ -3719,7 +5423,7 @@
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast("Downloaded filled official UUM .docx via MS Word MCP — open in Word to review & sign");
+            showNextStepsCard();
           })
           .catch(() => {
             showToast("Could not fill official .docx — use Download Official Form above");
@@ -3757,9 +5461,13 @@
 
   // ==================== Saved Items / Bookmarks Controller ====================
   function persistSavedItems() {
-    try {
-      localStorage.setItem("uum_saved_items", JSON.stringify(state.savedItems));
-    } catch (_) {}
+    if (state.authUser) {
+      scheduleServerUserSync();
+    } else {
+      try {
+        localStorage.setItem("uum_saved_items", JSON.stringify(state.savedItems));
+      } catch (_) {}
+    }
     updateSavedBadge();
     renderSavedList();
   }
@@ -3842,29 +5550,63 @@
     });
   }
 
+  function deleteSingleFormDraft(docId) {
+    if (!docId || !state.formDraftByDoc || !state.formDraftByDoc[docId]) return;
+    const removed = state.formDraftByDoc[docId];
+    delete state.formDraftByDoc[docId];
+    persistFormDrafts();
+    renderSavedDraftsList();
+    showUndoToast(tr("drafts.deleted", { doc: docId }), () => {
+      state.formDraftByDoc[docId] = removed;
+      persistFormDrafts();
+      renderSavedDraftsList();
+    }, tr("drafts.restored"));
+  }
+
   function renderSavedDraftsList() {
     if (!dom.savedDraftsList || !dom.savedDraftsSection) return;
     dom.savedDraftsList.replaceChildren();
-    const docIds = Object.keys(state.formDraftByDoc || {}).filter((did) => {
+    const docIds = [];
+    for (const did of Object.keys(state.formDraftByDoc || {})) {
       const d = state.formDraftByDoc[did];
-      if (!isPlainRecord(d)) return false;
+      if (!isPlainRecord(d)) continue;
       const hasVals = isPlainRecord(d.values) && Object.keys(d.values).some((k) => String(d.values[k] || "").trim() !== "");
-      return hasVals || Boolean(String(d.contextNote || "").trim());
-    });
+      if (hasVals || Boolean(String(d.contextNote || "").trim())) {
+        docIds.push(did);
+      }
+    }
     if (docIds.length === 0) {
       dom.savedDraftsSection.classList.add("hidden");
       return;
     }
     dom.savedDraftsSection.classList.remove("hidden");
-    const byId = new Map((state.catalogItems || []).map((it) => [it.doc_id, it]));
+    const byId = new Map();
+    for (const it of state.catalogItems || []) {
+      byId.set(it.doc_id, it);
+    }
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+
     for (const did of docIds) {
       const d = state.formDraftByDoc[did];
       const meta = byId.get(did);
-      const filledCnt = isPlainRecord(d.values)
-        ? Object.keys(d.values).filter((k) => String(d.values[k] || "").trim() !== "").length
-        : 0;
+      let filledCnt = 0;
+      if (isPlainRecord(d.values)) {
+        for (const k of Object.keys(d.values)) {
+          if (String(d.values[k] || "").trim() !== "") filledCnt += 1;
+        }
+      }
+      const updatedAt = Number(d.updatedAt);
+      const remainingMs = Number.isFinite(updatedAt) ? FORM_DRAFT_MAX_AGE_MS - (now - updatedAt) : FORM_DRAFT_MAX_AGE_MS;
+      const daysLeft = Math.max(1, Math.ceil(remainingMs / dayMs));
+
       const card = document.createElement("div");
       card.className = "catalog-item-card";
+
+      const codeBadge = document.createElement("span");
+      codeBadge.className = "cat-doc-code";
+      codeBadge.textContent = (meta && meta.code) || did;
+
       const left = document.createElement("div");
       left.className = "cat-item-left";
       const titleEl = document.createElement("div");
@@ -3872,12 +5614,13 @@
       titleEl.textContent = (meta && meta.title) || did;
       const metaEl = document.createElement("div");
       metaEl.className = "cat-item-meta";
-      const codeSpan = document.createElement("span");
-      codeSpan.textContent = (meta && meta.code) || did;
       const countSpan = document.createElement("span");
       countSpan.textContent = `${filledCnt} field${filledCnt === 1 ? "" : "s"} saved`;
-      metaEl.appendChild(codeSpan);
+      const expirySpan = document.createElement("span");
+      expirySpan.className = `draft-expiry-badge${daysLeft <= 2 ? " expiring-soon" : ""}`;
+      expirySpan.textContent = `Expires in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
       metaEl.appendChild(countSpan);
+      metaEl.appendChild(expirySpan);
       left.appendChild(titleEl);
       left.appendChild(metaEl);
 
@@ -3886,12 +5629,25 @@
       const resumeBtn = document.createElement("button");
       resumeBtn.type = "button";
       resumeBtn.className = "btn-cat-action";
-      resumeBtn.textContent = "Resume Form";
+      resumeBtn.textContent = "Resume";
       resumeBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         openFormByDocId(did);
       });
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-draft-delete";
+      delBtn.title = "Delete this saved form draft";
+      delBtn.setAttribute("aria-label", `Delete draft ${(meta && meta.title) || did}`);
+      delBtn.appendChild(createIconNode(ICONS.close));
+      delBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        deleteSingleFormDraft(did);
+      });
       right.appendChild(resumeBtn);
+      right.appendChild(delBtn);
+
+      card.appendChild(codeBadge);
       card.appendChild(left);
       card.appendChild(right);
       card.addEventListener("click", () => openFormByDocId(did));
@@ -3968,10 +5724,8 @@
         state.catalogStats = data.stats || {};
         const total = state.catalogStats.total_documents || state.catalogItems.length;
         if (dom.badgeTotalDocs) dom.badgeTotalDocs.textContent = total;
-        if (dom.heroDocCount) dom.heroDocCount.textContent = `${total} official`;
-        if (dom.kbStatsFooter) {
-          dom.kbStatsFooter.textContent = `LLM UUM · ${total} official documents indexed`;
-        }
+        if (dom.heroDocCount) dom.heroDocCount.textContent = String(total);
+        renderKbStatus();
         updateCatalogTypeCounts();
         renderCatalogItems();
       })
@@ -3987,6 +5741,8 @@
     }
 
     const query = (dom.catSearchInput ? dom.catSearchInput.value : "").trim().toLowerCase();
+    // "icc24", "ICC-24" and "icc 24" must all match: compare letters and digits only.
+    const queryTokens = query.split(/[^a-z0-9]+/).filter(Boolean);
     const typeFilter = dom.catTypeSelect ? dom.catTypeSelect.value : "all";
     const collegeFilter = dom.catCollegeSelect ? dom.catCollegeSelect.value : "all";
 
@@ -3996,12 +5752,15 @@
         const itemCol = (item.college || item.department || "").toUpperCase();
         if (!itemCol.includes(collegeFilter.toUpperCase())) return false;
       }
-      if (query) {
-        const hay = `${item.doc_id || ""} ${item.title} ${item.circular_ref_no || ""} ${item.code || ""} ${item.department || ""} ${item.scope_keywords || ""}`.toLowerCase();
-        if (!hay.includes(query)) return false;
+      if (queryTokens.length > 0) {
+        const hay = `${item.doc_id || ""} ${item.title} ${item.circular_ref_no || ""} ${item.code || ""} ${item.department || ""} ${item.scope_keywords || ""}`
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "");
+        if (!queryTokens.every((tok) => hay.includes(tok))) return false;
       }
       return true;
     });
+    filtered.sort((a, b) => CATALOG_TITLE_COLLATOR.compare(a.title || a.doc_id || "", b.title || b.doc_id || ""));
 
     const visibleSlice = filtered.slice(0, state.catalogVisibleLimit);
     if (dom.catalogCountBar) {
@@ -4014,44 +5773,145 @@
     dom.catalogList.replaceChildren();
 
     if (visibleSlice.length === 0) {
-      dom.catalogList.innerHTML = `
-        <div class="refs-empty-state">
-          <h3>No Matching Documents</h3>
-          <p>Try a broader keyword or switch the type/department filters back to All.</p>
-        </div>
-      `;
+      const emptyBox = document.createElement("div");
+      emptyBox.className = "refs-empty-state";
+
+      const emptyHeading = document.createElement("h3");
+      emptyHeading.textContent = "No matching documents";
+
+      const emptyDesc = document.createElement("p");
+      emptyDesc.textContent = "No circulars or forms matched your current filter. Clear filters or ask UUM directly.";
+
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "empty-state-actions";
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "btn-empty-secondary";
+      clearBtn.textContent = "Clear filters";
+      clearBtn.addEventListener("click", () => {
+        if (dom.catSearchInput) dom.catSearchInput.value = "";
+        if (dom.catTypeSelect) dom.catTypeSelect.value = "all";
+        if (dom.catCollegeSelect) dom.catCollegeSelect.value = "all";
+        renderCatalogItems(true);
+      });
+      actionsRow.appendChild(clearBtn);
+
+      if (query) {
+        const askBtn = document.createElement("button");
+        askBtn.type = "button";
+        askBtn.className = "btn-empty-primary";
+        askBtn.textContent = "Ask UUM instead";
+        askBtn.addEventListener("click", () => {
+          const rawQ = dom.catSearchInput ? dom.catSearchInput.value.trim() : query;
+          switchView("search");
+          if (dom.queryInput) dom.queryInput.value = rawQ;
+          triggerSearch(rawQ, collegeFilter !== "all" ? collegeFilter : null, { persistScope: false });
+        });
+        actionsRow.appendChild(askBtn);
+      }
+
+      emptyBox.appendChild(emptyHeading);
+      emptyBox.appendChild(emptyDesc);
+      emptyBox.appendChild(actionsRow);
+      dom.catalogList.appendChild(emptyBox);
     } else {
-      visibleSlice.forEach((item) => {
+      const savedKeys = new Set();
+      for (const s of state.savedItems || []) {
+        savedKeys.add(s.chunk_id || s.doc_id);
+      }
+
+      for (const item of visibleSlice) {
         const row = document.createElement("div");
         row.className = "catalog-item-card";
         const typeLabel = DOC_TYPE_LABELS[item.doc_type] || item.doc_type || "Document";
         const isFormItem = item.doc_type === "admin_form" || item.doc_type === "college_form";
-        row.innerHTML = `
-          <div class="cat-item-left">
-            <div class="cat-item-title">${escapeHtml(item.title || item.circular_ref_no)}</div>
-            <div class="cat-item-meta">
-              <span>${escapeHtml(item.department || item.college || "UUM")}</span>
-              <span>${escapeHtml(typeLabel)}</span>
-              ${item.page_count ? `<span>${escapeHtml(String(item.page_count))} pages</span>` : ""}
-            </div>
-          </div>
-          <div class="cat-item-right">
-            ${isFormItem ? `<button type="button" class="btn-cat-fill" title="View Submission Checklist &amp; Official Form">${ICONS.checklist}<span>Checklist</span></button>` : ""}
-            <span class="fmt-badge ${escapeHtml((item.file_format || "PDF").toLowerCase())}">${escapeHtml(item.file_format || "PDF")}</span>
-          </div>
-        `;
-        const fillBtn = row.querySelector(".btn-cat-fill");
-        if (fillBtn) {
+        const itemKey = item.chunk_id || item.doc_id;
+        const isSaved = savedKeys.has(itemKey);
+
+        const codeBadge = document.createElement("span");
+        codeBadge.className = "cat-doc-code";
+        codeBadge.textContent = item.code || item.circular_ref_no || item.doc_id || "UUM";
+        codeBadge.title = codeBadge.textContent;
+
+        const left = document.createElement("div");
+        left.className = "cat-item-left";
+        const titleEl = document.createElement("div");
+        titleEl.className = "cat-item-title";
+        titleEl.textContent = item.title || item.circular_ref_no || item.doc_id;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "cat-item-meta";
+        const deptSpan = document.createElement("span");
+        deptSpan.textContent = item.department || item.college || "UUM";
+        const typeSpan = document.createElement("span");
+        typeSpan.textContent = typeLabel;
+        metaEl.appendChild(deptSpan);
+        metaEl.appendChild(typeSpan);
+
+        if (item.page_count) {
+          const pgSpan = document.createElement("span");
+          pgSpan.textContent = `${item.page_count} pages`;
+          metaEl.appendChild(pgSpan);
+        }
+        if (item.doc_type === "circular") {
+          const isHist = String(item.status || "").toLowerCase().includes("supersed") || String(item.status || "").toLowerCase().includes("histor");
+          const statusPill = document.createElement("span");
+          statusPill.className = `cat-status-pill${isHist ? " historical" : ""}`;
+          statusPill.textContent = isHist ? "Historical" : "Active";
+          metaEl.appendChild(statusPill);
+        }
+
+        left.appendChild(titleEl);
+        left.appendChild(metaEl);
+
+        const right = document.createElement("div");
+        right.className = "cat-item-right";
+
+        const bmBtn = document.createElement("button");
+        bmBtn.type = "button";
+        bmBtn.className = `btn-cat-bookmark${isSaved ? " saved" : ""}`;
+        bmBtn.title = isSaved ? "Remove bookmark" : "Bookmark document";
+        bmBtn.setAttribute("aria-label", `${isSaved ? "Remove bookmark for" : "Bookmark"} ${item.title || item.doc_id}`);
+        bmBtn.setAttribute("aria-pressed", isSaved ? "true" : "false");
+        bmBtn.appendChild(createIconNode(isSaved ? ICONS.starFilled : ICONS.starOutline));
+        bmBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSaveItem(item);
+          renderCatalogItems(false);
+        });
+        right.appendChild(bmBtn);
+
+        if (isFormItem) {
+          const fillBtn = document.createElement("button");
+          fillBtn.type = "button";
+          fillBtn.className = "btn-cat-fill";
+          fillBtn.title = "View submission checklist and official form";
+          fillBtn.appendChild(createIconNode(ICONS.checklist));
+          const fillTxt = document.createElement("span");
+          fillTxt.textContent = "Checklist";
+          fillBtn.appendChild(fillTxt);
           fillBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             openFormBuilder(item);
           });
+          right.appendChild(fillBtn);
         }
+
+        const fmtText = String(item.file_format || "PDF");
+        const fmtBadge = document.createElement("span");
+        fmtBadge.className = `fmt-badge ${fmtText.toLowerCase()}`;
+        fmtBadge.textContent = fmtText;
+        right.appendChild(fmtBadge);
+
+        row.appendChild(codeBadge);
+        row.appendChild(left);
+        row.appendChild(right);
         row.addEventListener("click", () => {
           openDocumentInInspector(item, null, true, true);
         });
         dom.catalogList.appendChild(row);
-      });
+      }
     }
 
     if (dom.catalogPagination && dom.btnCatalogLoadMore) {
@@ -4091,118 +5951,208 @@
 
     const userTurn = document.createElement("div");
     userTurn.className = "turn-user";
-    userTurn.innerHTML = `<div class="turn-user-bubble">${escapeHtml(queryText)}</div>`;
+    fillUserTurn(userTurn, queryText);
     dom.turnsContainer.appendChild(userTurn);
 
     const totalDocs = state.catalogStats.total_documents || state.catalogItems.length || "official";
     const assistantTurn = document.createElement("div");
     assistantTurn.className = "turn-assistant";
-    assistantTurn.innerHTML = `
-      <div class="turn-assistant-meta">
-        <span class="assistant-identity">${ICONS.academic}<span>UUM Guide</span></span>
-        <span class="assistant-engine-badge"><span class="spinner-inline"></span> Searching ${escapeHtml(String(totalDocs))} documents...</span>
-      </div>
-      <div class="llm-prose">
-        <p>Checking official UUM circulars, handbooks, and forms...</p>
-      </div>
-    `;
+
+    const metaRow = document.createElement("div");
+    metaRow.className = "turn-assistant-meta";
+    const idSpan = document.createElement("span");
+    idSpan.className = "assistant-identity";
+    idSpan.appendChild(createIconNode(ICONS.academic));
+    const idTxt = document.createElement("span");
+    idTxt.textContent = "UUM Guide";
+    idSpan.appendChild(idTxt);
+
+    const engBadge = document.createElement("span");
+    engBadge.className = "assistant-engine-badge";
+    const dotSpan = document.createElement("span");
+    dotSpan.className = "spinner-inline";
+    engBadge.appendChild(dotSpan);
+    const thinkingText = document.createElement("span");
+    thinkingText.setAttribute("aria-live", "polite");
+    thinkingText.textContent = ` ${tr("thinking.search", { n: totalDocs })}`;
+    engBadge.appendChild(thinkingText);
+    const thinkingPhases = ["thinking.read", "thinking.write"];
+    const thinkingTimer = setInterval(() => {
+      const next = thinkingPhases.shift();
+      if (next) thinkingText.textContent = ` ${tr(next)}`;
+      else clearInterval(thinkingTimer);
+    }, 800);
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn-cancel-turn";
+    cancelBtn.textContent = tr("checking.cancel");
+    cancelBtn.setAttribute("aria-label", tr("checking.cancelLabel"));
+    metaRow.appendChild(idSpan);
+    metaRow.appendChild(engBadge);
+    metaRow.appendChild(cancelBtn);
+
+    const skelWrap = document.createElement("div");
+    skelWrap.className = "answer-skeleton-wrap";
+    skelWrap.setAttribute("aria-hidden", "true");
+    for (const widthCls of ["w-95", "w-80", "w-60"]) {
+      const bar = document.createElement("div");
+      bar.className = `answer-skeleton-line ${widthCls}`;
+      skelWrap.appendChild(bar);
+    }
+
+    assistantTurn.appendChild(metaRow);
+    assistantTurn.appendChild(skelWrap);
     dom.turnsContainer.appendChild(assistantTurn);
     dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
 
     state.isSubmitting = true;
     dom.btnSubmitQuery.disabled = true;
     recordPendingTurnInThread(queryText, targetScope);
-    const requestStartedAt = performance.now();
 
-    fetch("/api/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const turnRequest = window.UUMTurnRequest;
+    const startedAt = Date.now();
+    const turn = turnRequest.startTurn(
+      {
         query: queryText,
         scope: targetScope,
-        filter_active: state.filterActive,
-        previous_query: state.lastQuery || "",
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return res.json();
-      })
-      .then((data) => {
-        const elapsedMs = performance.now() - requestStartedAt;
-        const minThinkMs = 550;
-        const waitMs = elapsedMs < minThinkMs ? Math.round(minThinkMs - elapsedMs) : 0;
-        state.lastQuery = queryText;
-        saveTurnToThreadHistory(queryText, targetScope, data);
+        filterActive: state.filterActive,
+        previousQuery: state.lastQuery || "",
+        previousAnswer: state.lastAnswer || "",
+        threadId: state.activeThreadId,
+      },
+      { fetchImpl: window.fetch.bind(window) },
+    );
+    state.pendingTurn = turn;
 
-        const finishRender = () => {
+    cancelBtn.addEventListener("click", () => {
+      if (state.pendingTurn !== turn) return;
+      cancelPendingTurn();
+      showCancelledTurn(userTurn, assistantTurn, queryText, targetScope, persistScope);
+    });
+
+    // Fast answers still get a short visible "thinking" phase so the reply does not feel canned.
+    const MIN_THINKING_MS = 2400;
+    turn.promise
+      .then((result) => new Promise((resolve) => setTimeout(() => resolve(result), Math.max(0, MIN_THINKING_MS - (Date.now() - startedAt)))))
+      .then((result) => {
+        clearInterval(thinkingTimer);
+        // A turn the user cancelled (New Question, another thread) must never touch state.
+        if (state.pendingTurn !== turn) return;
+        state.pendingTurn = null;
+
+        if (turnRequest.isCommittable(turn, result, state.activeThreadId)) {
+          const data = result.data;
+          state.lastQuery = queryText;
+          state.lastAnswer = data.answer || "";
+          saveTurnToThreadHistory(queryText, targetScope, data);
           state.isSubmitting = false;
           dom.btnSubmitQuery.disabled = false;
           if (!assistantTurn.isConnected) return;
           renderAssistantTurn(assistantTurn, queryText, targetScope, data, {
-            autoOpenDesktop: true,
-            animateReveal: true,
+            autoOpenDesktop: false,
+            animateEntry: true,
           });
-          dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
-        };
-
-        if (waitMs > 0) {
-          setTimeout(finishRender, waitMs);
-        } else {
-          finishRender();
+          revealProseGradually(assistantTurn);
+          // Scroll once so the question and the start of its answer are in view.
+          dom.threadScrollArea.scrollTop +=
+            userTurn.getBoundingClientRect().top - dom.threadScrollArea.getBoundingClientRect().top - 16;
+          return;
         }
-      })
-      .catch(() => {
+
         state.isSubmitting = false;
         dom.btnSubmitQuery.disabled = false;
-        assistantTurn.innerHTML = `
-          <div class="turn-assistant-meta">
-            <span class="assistant-identity">${ICONS.warning}<span>Connection Error</span></span>
-          </div>
-          <div class="llm-prose">
-            <p>Unable to reach the UUM document service right now. Please try again in a moment.</p>
-          </div>
-          <div class="recovery-actions">
-            <button type="button" class="btn-recovery btn-retry-query">Retry Question</button>
-          </div>
-        `;
-        const retryBtn = assistantTurn.querySelector(".btn-retry-query");
-        if (retryBtn) {
-          retryBtn.addEventListener("click", () => {
-            userTurn.remove();
-            assistantTurn.remove();
-            triggerSearch(queryText, targetScope, { persistScope });
-          });
-        }
+        if (result.status === "ok" || result.status === "cancelled") return;
+        const isMs = isMalayText(queryText);
+        const failure = describeTurnError(result, isMs);
+        assistantTurn.innerHTML = outcomeCardHtml(
+          "danger",
+          failure.title,
+          `<p>${escapeHtml(failure.message)}</p>`,
+          `<button type="button" class="btn-recovery is-primary btn-retry-query">${escapeHtml(tr("outcome.retry"))}</button>` +
+            `<button type="button" class="btn-recovery btn-edit-query">${escapeHtml(tr("outcome.edit"))}</button>`
+        );
+        assistantTurn.querySelector(".btn-retry-query").addEventListener("click", () => {
+          userTurn.remove();
+          assistantTurn.remove();
+          triggerSearch(queryText, targetScope, { persistScope });
+        });
+        assistantTurn.querySelector(".btn-edit-query").addEventListener("click", () => editQuestionInComposer(queryText));
       });
   }
 
-  function renderLinkedFormsChips(forms, isMs) {
+  // The user stopped a pending question: keep it visible with a way to ask again.
+  function showCancelledTurn(userTurn, assistantTurn, queryText, targetScope, persistScope) {
+    assistantTurn.classList.add("is-cancelled");
+    assistantTurn.innerHTML = outcomeCardHtml(
+      "neutral",
+      tr("outcome.cancelledTitle"),
+      `<p>${escapeHtml(tr("checking.cancelled"))}</p>`,
+      `<button type="button" class="btn-recovery is-primary btn-retry-query">${escapeHtml(tr("checking.retry"))}</button>` +
+        `<button type="button" class="btn-recovery btn-edit-query">${escapeHtml(tr("outcome.edit"))}</button>`
+    );
+    assistantTurn.querySelector(".btn-retry-query").addEventListener("click", () => {
+      userTurn.remove();
+      assistantTurn.remove();
+      triggerSearch(queryText, targetScope, { persistScope });
+    });
+    assistantTurn.querySelector(".btn-edit-query").addEventListener("click", () => editQuestionInComposer(queryText));
+    if (dom.queryInput) dom.queryInput.focus();
+  }
+
+  // Put a question back in the composer so the user can change it and ask again.
+  function editQuestionInComposer(queryText) {
+    if (!dom.queryInput) return;
+    dom.queryInput.value = queryText;
+    dom.queryInput.focus();
+    dom.queryInput.setSelectionRange(queryText.length, queryText.length);
+  }
+
+  function cancelPendingTurn() {
+    if (!state.pendingTurn) return;
+    state.pendingTurn.cancel();
+    state.pendingTurn = null;
+    state.isSubmitting = false;
+    dom.btnSubmitQuery.disabled = false;
+  }
+
+  function startNewConversation() {
+    cancelPendingTurn();
+    state.activeThreadId = null;
+    state.activeThreadTitle = "UUM Guide & Forms";
+    state.lastQuery = "";
+    state.lastAnswer = "";
+    state.activeScope = "All";
+    dom.turnsContainer.replaceChildren();
+    if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
+    if (dom.queryInput) dom.queryInput.value = "";
+    resetViewerPlaceholder();
+    renderReferenceCards([]);
+    switchRightTab("refs");
+    if (dom.rightPane) dom.rightPane.classList.add("collapsed");
+    syncScopeControls();
+    renderThreadHistory();
+    switchView("search");
+  }
+
+  function renderLinkedFormsChips(forms) {
     if (!forms || forms.length === 0) return "";
-    const header = isMs ? "Borang Rasmi & Templat Tindakan:" : "Official Forms & Downloadable Templates:";
-    const checklistLabel = isMs ? "Senarai Semak" : "Checklist";
-    const downloadLabel = isMs ? "Muat Turun" : "Download";
     const chips = forms
       .map((f) => {
-        const displayTitle = f.title || f.code || "Official Form";
+        const code = f.code || f.circular_ref_no || f.doc_id;
+        const displayTitle = f.title || code || "Official Form";
         const fmt = (f.file_format || "PDF").toUpperCase();
-        const fmtClass = fmt.toLowerCase();
         const dlUrl = `/api/document/${encodeURIComponent(f.doc_id)}/download`;
         return `
           <div class="form-chip-card">
-            <button type="button" class="form-chip-preview" data-form-id="${escapeHtml(f.doc_id)}" title="${escapeHtml(displayTitle)} — Preview">
-              <span class="form-chip-icon">${ICONS.doc}</span>
-              <span class="form-chip-title">${escapeHtml(displayTitle)}</span>
-              <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(fmt)}</span>
-            </button>
-            <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}" title="${escapeHtml(checklistLabel)} — ${escapeHtml(displayTitle)}">
-              ${ICONS.checklist}
-              <span>${escapeHtml(checklistLabel)}</span>
-            </button>
-            <a href="${dlUrl}" class="form-chip-download" download title="${escapeHtml(downloadLabel)} ${escapeHtml(displayTitle)}">
-              ${ICONS.download}
-              <span>${escapeHtml(downloadLabel)}</span>
-            </a>
+            <div class="form-chip-text">
+              <span class="form-chip-code mono">${escapeHtml(code)}</span>
+              <span class="form-chip-title">${escapeHtml(displayTitle)} (.${escapeHtml(fmt.toLowerCase())})</span>
+            </div>
+            <div class="form-chip-actions">
+              <a href="${dlUrl}" class="form-chip-download icon-btn" download aria-label="${escapeHtml(tr("forms.download"))}: ${escapeHtml(displayTitle)}" title="${escapeHtml(tr("forms.download"))}">${ICONS.download}</a>
+              <button type="button" class="form-chip-preview" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.preview"))}</button>
+              <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.fill"))}</button>
+            </div>
           </div>
         `;
       })
@@ -4210,40 +6160,43 @@
 
     return `
       <div class="action-forms-bar">
-        <div class="action-forms-header">${header}</div>
+        <div class="action-forms-header">${escapeHtml(tr("forms.linked"))}</div>
         <div class="forms-chips-grid">${chips}</div>
       </div>
     `;
   }
 
-  function renderZeroResultRecovery(targetScope, queryText, isMs) {
-    const buttons = [];
-    if (targetScope && targetScope !== "All") {
-      buttons.push(
-        `<button type="button" class="btn-recovery" data-recover="all">${
-          isMs ? "Cari di Semua UUM (All UUM)" : "Search across All UUM"
-        }</button>`
-      );
-    }
-    if (state.filterActive) {
-      buttons.push(
-        `<button type="button" class="btn-recovery" data-recover="historical">${
-          isMs ? "Sertakan Pekeliling Arkib / Terdahulu" : "Include Historical Circulars"
-        }</button>`
-      );
-    }
-    if (buttons.length === 0) return "";
-    return `<div class="recovery-actions">${buttons.join("")}</div>`;
+  // One card shape for every answer that is not a plain cited answer (J2 outcomes).
+  function outcomeCardHtml(tone, title, bodyHtml, actionsHtml) {
+    return `
+      <section class="outcome-card is-${tone}"${tone === "danger" ? ' role="alert"' : ""}>
+        <h3 class="outcome-title">${escapeHtml(title)}</h3>
+        ${bodyHtml ? `<div class="outcome-body">${bodyHtml}</div>` : ""}
+        ${actionsHtml ? `<div class="recovery-actions">${actionsHtml}</div>` : ""}
+      </section>
+    `;
   }
 
-  function renderFollowUpQuestions(followUps, isMs) {
+  function recoveryButtonHtml(mode, label, primary) {
+    return `<button type="button" class="btn-recovery${primary ? " is-primary" : ""}" data-recover="${mode}">${escapeHtml(label)}</button>`;
+  }
+
+  // Always offers a way forward: widen the scope, include old documents, or browse the catalog.
+  function renderNotCoveredCard(answerHtml, targetScope) {
+    const buttons = [];
+    if (targetScope && targetScope !== "All") buttons.push(recoveryButtonHtml("all", tr("outcome.searchAll"), true));
+    if (state.filterActive) buttons.push(recoveryButtonHtml("historical", tr("outcome.includeHistorical"), buttons.length === 0));
+    const total = state.catalogStats.total_documents || state.catalogItems.length;
+    buttons.push(recoveryButtonHtml("browse", total ? tr("outcome.browse", { n: total }) : tr("nav.docs"), buttons.length === 0));
+    return outcomeCardHtml("neutral", tr("outcome.notCoveredTitle"), answerHtml, buttons.join(""));
+  }
+
+  function renderFollowUpQuestions(followUps) {
     if (!followUps || followUps.length === 0) return "";
-    const header = isMs ? "Cadangan Soalan Susulan:" : "Suggested Follow-Up Questions:";
     const items = followUps
       .map(
         (q) => `
         <button type="button" class="followup-btn" data-query="${escapeHtml(q)}">
-          <span class="followup-arrow">&crarr;</span>
           <span>${escapeHtml(q)}</span>
         </button>
       `
@@ -4252,7 +6205,7 @@
 
     return `
       <div class="followup-section">
-        <div class="followup-label">${header}</div>
+        <div class="followup-label">${escapeHtml(tr("followups.label"))}</div>
         <div class="followup-list">${items}</div>
       </div>
     `;
@@ -4264,7 +6217,22 @@
     state.autoPredictIdx = -1;
     if (dom.autoPredictMenu) {
       dom.autoPredictMenu.classList.add("hidden");
-      dom.autoPredictMenu.replaceChildren();
+    }
+    if (dom.queryInput) {
+      dom.queryInput.setAttribute("aria-expanded", "false");
+      dom.queryInput.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  // Bold the part of a suggestion the user already typed, when it starts with it.
+  function appendTypedPrefix(container, text, typed) {
+    const t = (typed || "").trim();
+    if (t && text.toLowerCase().startsWith(t.toLowerCase())) {
+      const strong = document.createElement("strong");
+      strong.textContent = text.slice(0, t.length);
+      container.append(strong, document.createTextNode(text.slice(t.length)));
+    } else {
+      container.textContent = text;
     }
   }
 
@@ -4282,7 +6250,7 @@
 
   function buildAutoPredictSuggestions(rawInput) {
     const q = (rawInput || "").trim();
-    if (q.length < 2 || q.length > 90) return [];
+    if (q.length < 3 || q.length > 90) return [];
     const qLower = q.toLowerCase();
     const tokens = qLower.split(/\s+/).filter((t) => t.length >= 2);
     if (tokens.length === 0) return [];
@@ -4341,19 +6309,36 @@
     if (!dom.autoPredictMenu) return;
     dom.autoPredictMenu.replaceChildren();
     if (!state.autoPredictItems || state.autoPredictItems.length === 0) {
-      dom.autoPredictMenu.classList.add("hidden");
+      hideAutoPredict();
       return;
     }
 
+    const head = document.createElement("div");
+    head.className = "autopredict-head";
+    head.setAttribute("aria-hidden", "true");
+    const headLabel = document.createElement("span");
+    headLabel.textContent = tr("suggest.head");
+    const headCount = document.createElement("span");
+    const matchCount = state.autoPredictItems.length;
+    headCount.textContent = matchCount === 1 ? tr("suggest.countOne") : tr("suggest.count", { n: matchCount });
+    head.append(headLabel, headCount);
+    dom.autoPredictMenu.appendChild(head);
+
+    const typed = dom.queryInput ? dom.queryInput.value : "";
     state.autoPredictItems.forEach((item, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "autopredict-item" + (idx === state.autoPredictIdx ? " active" : "");
+      btn.tabIndex = -1;
+      btn.id = `autopredict-opt-${idx}`;
+      btn.className = "autopredict-item";
       btn.setAttribute("role", "option");
-      btn.innerHTML = `
-        <span class="autopredict-query">${escapeHtml(item.query)}</span>
-        <span class="autopredict-scope">${escapeHtml(item.tag || item.scope)}</span>
-      `;
+      const queryEl = document.createElement("span");
+      queryEl.className = "autopredict-query";
+      appendTypedPrefix(queryEl, item.query, typed);
+      const scopeEl = document.createElement("span");
+      scopeEl.className = "autopredict-scope";
+      scopeEl.textContent = item.tag || item.scope;
+      btn.append(queryEl, scopeEl);
       btn.addEventListener("mousedown", (e) => {
         e.preventDefault();
         hideAutoPredict();
@@ -4363,6 +6348,23 @@
     });
 
     dom.autoPredictMenu.classList.remove("hidden");
+    if (dom.queryInput) dom.queryInput.setAttribute("aria-expanded", "true");
+    highlightAutoPredict();
+  }
+
+  // Arrow keys move the highlight in place, so the list isn't rebuilt and hover transitions still run.
+  function highlightAutoPredict() {
+    dom.autoPredictMenu.querySelectorAll(".autopredict-item").forEach((btn, idx) => {
+      const isActive = idx === state.autoPredictIdx;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+    if (!dom.queryInput) return;
+    if (state.autoPredictIdx >= 0) {
+      dom.queryInput.setAttribute("aria-activedescendant", `autopredict-opt-${state.autoPredictIdx}`);
+    } else {
+      dom.queryInput.removeAttribute("aria-activedescendant");
+    }
   }
 
   function updateAutoPredict() {
@@ -4372,147 +6374,44 @@
     renderAutoPredict();
   }
 
-  function animateAssistantReveal(assistantTurn) {
-    const prefersReduced =
-      Boolean(window.matchMedia) && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || !assistantTurn) return;
-
-    if (state.activeStreamFinish) {
-      state.activeStreamFinish();
-      state.activeStreamFinish = null;
-    }
-
-    const proseEl = assistantTurn.querySelector(".llm-prose");
-    if (!proseEl) return;
-
-    const segments = [];
-    const walker = document.createTreeWalker(proseEl, NodeFilter.SHOW_TEXT);
-    let node = walker.nextNode();
-    let totalChars = 0;
-    while (node) {
-      const parentEl = node.parentElement;
-      const insidePill = Boolean(parentEl && parentEl.closest(".cite-pill"));
-      const fullText = node.nodeValue || "";
-      if (!insidePill && fullText.trim().length > 0) {
-        segments.push({ node, fullText, len: fullText.length, startOffset: totalChars });
-        totalChars += fullText.length;
+  // Entry for newly arrived content. Web Animations, not a CSS class, so it never replays
+  // when a hidden view or panel is shown again. 180ms decelerate per DESIGN.md.
+  // Type the rendered answer out; actions and follow-ups appear once the text is complete.
+  function revealProseGradually(assistantTurn) {
+    const prose = assistantTurn.querySelector(".llm-prose");
+    if (!prose || prefersReducedMotion()) return;
+    const walker = document.createTreeWalker(prose, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push({ node: walker.currentNode, text: walker.currentNode.nodeValue });
+    const total = nodes.reduce((n, entry) => n + entry.text.length, 0);
+    if (total === 0) return;
+    const duration = Math.min(1800, Math.max(600, total * 6));
+    for (const entry of nodes) entry.node.nodeValue = "";
+    assistantTurn.classList.add("is-revealing");
+    const start = performance.now();
+    const step = (now) => {
+      let budget = Math.ceil((total * Math.min(1, (now - start) / duration)));
+      for (const entry of nodes) {
+        const shown = Math.min(entry.text.length, budget);
+        entry.node.nodeValue = entry.text.slice(0, shown);
+        budget -= shown;
       }
-      node = walker.nextNode();
-    }
+      if (now - start < duration && assistantTurn.isConnected) {
+        requestAnimationFrame(step);
+      } else {
+        for (const entry of nodes) entry.node.nodeValue = entry.text;
+        assistantTurn.classList.remove("is-revealing");
+      }
+    };
+    requestAnimationFrame(step);
+  }
 
-    if (segments.length === 0 || totalChars < 12) return;
-
-    // Collect inline citation pills and hide them until the reveal passes their surrounding text
-    const pills = Array.from(proseEl.querySelectorAll(".cite-pill"));
-    const deferredBlocks = Array.from(
-      assistantTurn.querySelectorAll(".action-forms-bar, .followup-section, .recovery-actions")
+  function animateEntry(el, delayMs = 0) {
+    if (prefersReducedMotion()) return;
+    el.animate(
+      [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+      { duration: 180, delay: delayMs, easing: "cubic-bezier(0, 0, 0, 1)", fill: "backwards" },
     );
-
-    for (const seg of segments) {
-      seg.node.nodeValue = "";
-    }
-    for (const pill of pills) {
-      pill.classList.add("stream-hidden-pill");
-    }
-    for (const blk of deferredBlocks) {
-      blk.classList.add("stream-deferred");
-    }
-
-    const cursorEl = document.createElement("span");
-    cursorEl.className = "typing-cursor";
-    cursorEl.setAttribute("aria-hidden", "true");
-
-    // Balanced pacing: ~85 chars/sec for normal answers, gently scaling up so long answers stay <= ~7.5s
-    const charsPerSecond = Math.max(85, Math.min(240, totalChars / 7.5));
-    const startTs = performance.now();
-    let rafId = 0;
-    let finished = false;
-    let activeSegIdx = 0;
-
-    const revealPillsUpTo = (currentNode) => {
-      for (const pill of pills) {
-        if (!pill.classList.contains("stream-hidden-pill")) continue;
-        const pos = pill.compareDocumentPosition(currentNode);
-        if (pos & Node.DOCUMENT_POSITION_FOLLOWING) {
-          pill.classList.remove("stream-hidden-pill");
-        }
-      }
-    };
-
-    const finishImmediately = () => {
-      if (finished) return;
-      finished = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      for (const seg of segments) {
-        seg.node.nodeValue = seg.fullText;
-      }
-      for (const pill of pills) {
-        pill.classList.remove("stream-hidden-pill");
-      }
-      for (const blk of deferredBlocks) {
-        blk.classList.remove("stream-deferred");
-        blk.classList.add("stream-revealed");
-      }
-      if (cursorEl.parentNode) cursorEl.remove();
-      if (state.activeStreamFinish === finishImmediately) {
-        state.activeStreamFinish = null;
-      }
-    };
-
-    state.activeStreamFinish = finishImmediately;
-
-    const tick = (nowTs) => {
-      if (finished || !assistantTurn.isConnected) {
-        finishImmediately();
-        return;
-      }
-
-      const elapsedSec = Math.max(0, (nowTs - startTs) / 1000);
-      const targetChars = Math.min(totalChars, Math.floor(elapsedSec * charsPerSecond) + 2);
-
-      while (activeSegIdx < segments.length) {
-        const seg = segments[activeSegIdx];
-        const localCount = targetChars - seg.startOffset;
-        if (localCount >= seg.len) {
-          seg.node.nodeValue = seg.fullText;
-          revealPillsUpTo(seg.node);
-          activeSegIdx += 1;
-        } else {
-          // Snap slightly to clean characters without flickering mid-surrogate
-          const shown = Math.max(0, localCount);
-          seg.node.nodeValue = seg.fullText.slice(0, shown);
-          revealPillsUpTo(seg.node);
-          if (seg.node.parentNode) {
-            seg.node.parentNode.insertBefore(cursorEl, seg.node.nextSibling);
-          }
-          break;
-        }
-      }
-
-      if (dom.threadScrollArea) {
-        const distFromBottom =
-          dom.threadScrollArea.scrollHeight - dom.threadScrollArea.scrollTop - dom.threadScrollArea.clientHeight;
-        if (distFromBottom < 95) {
-          dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
-        }
-      }
-
-      if (targetChars >= totalChars || activeSegIdx >= segments.length) {
-        finishImmediately();
-        if (dom.threadScrollArea) {
-          const distFromBottom =
-            dom.threadScrollArea.scrollHeight - dom.threadScrollArea.scrollTop - dom.threadScrollArea.clientHeight;
-          if (distFromBottom < 140) {
-            dom.threadScrollArea.scrollTop = dom.threadScrollArea.scrollHeight;
-          }
-        }
-        return;
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
   }
 
   function renderAssistantTurn(assistantTurn, queryText, targetScope, data, opts = {}) {
@@ -4521,16 +6420,31 @@
     const isMs = isMalayText(queryText, data.language);
     const lang = isMs ? "ms" : "en";
     const answerHtml = renderLLMUUMMarkdown(data.answer, sources, lang);
-    const formsHtml = renderLinkedFormsChips(linkedForms, isMs);
-    const recoveryHtml =
-      sources.length === 0 && !data.is_system_info && data.provider !== "System Guide"
-        ? renderZeroResultRecovery(targetScope, queryText, isMs)
-        : "";
-    const followUpsHtml = renderFollowUpQuestions(data.follow_up_questions, isMs);
+    const formsHtml = renderLinkedFormsChips(linkedForms);
+    const summary = summarizeAnswer(data);
+    const followUpsHtml = renderFollowUpQuestions(data.follow_up_questions);
 
-    const checkedLabel = isMs
-      ? `${sources.length} dokumen rasmi disemak`
-      : `${sources.length} official documents checked`;
+    let bodyHtml = answerHtml;
+    if (summary.status === "abstained") {
+      bodyHtml = renderNotCoveredCard(answerHtml, targetScope);
+    } else if (summary.status === "clarify") {
+      bodyHtml = outcomeCardHtml(
+        "info",
+        tr("outcome.clarifyTitle"),
+        `${answerHtml}<p class="outcome-hint">${escapeHtml(tr("outcome.clarifyHint"))}</p>`,
+        ""
+      );
+    }
+
+    const checkedLabel = answerSourcesLabel(summary, isMs);
+    const limitedHtml = summary.degraded
+      ? outcomeCardHtml(
+          "warning",
+          tr("outcome.limitedTitle"),
+          `<p>${escapeHtml(tr("outcome.limitedBody"))}</p>`,
+          recoveryButtonHtml("again", tr("outcome.tryAgain"), false)
+        )
+      : "";
     const scopeLabel = targetScope === "All" ? "All UUM" : targetScope;
     const docsFilterLabel = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
 
@@ -4555,7 +6469,7 @@
               <svg class="icon-svg-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
               <span>${escapeHtml(scopeLabel)} &bull; ${escapeHtml(docsFilterLabel)}</span>
             </div>
-            <span class="rag-step-count">${sources.length} sources</span>
+            <span class="rag-step-count">${summary.checkedCount} ${isMs ? "disemak" : "checked"}</span>
           </div>
         </div>
       </details>
@@ -4567,12 +6481,51 @@
         <span class="assistant-identity">${ICONS.academic}<span>UUM Guide</span></span>
         ${sources.length > 0 ? `<span class="assistant-engine-badge">${escapeHtml(checkedLabel)}</span>` : ""}
       </div>
+      ${limitedHtml}
       ${traceHtml}
-      ${answerHtml}
-      ${recoveryHtml}
+      ${bodyHtml}
       ${formsHtml}
       ${followUpsHtml}
     `;
+    assistantTurn.dataset.lang = lang;
+
+    if (assistantTurn.querySelector(".llm-prose")) {
+      const actionBar = document.createElement("div");
+      actionBar.className = "turn-actions turn-assistant-actions";
+      actionBar.setAttribute("role", "toolbar");
+      actionBar.setAttribute("aria-label", tr("answer.actions"));
+      const copyBtn = buildCopyButton("copy.answerLabel");
+      copyBtn.addEventListener("click", () => {
+        window.UUMToast.copyWithUndo({
+          text: buildAnswerCopyText(assistantTurn, sources, isMs),
+          message: tr("copy.answer"),
+          button: copyBtn,
+        });
+      });
+
+      // shortcut: ratings are visual only, upgrade when POST /api/feedback exists (Batch 2, Step 18).
+      const upBtn = buildIconButton("answer.good", ICON_THUMB_UP);
+      const downBtn = buildIconButton("answer.bad", ICON_THUMB_DOWN);
+      for (const [btn, other] of [[upBtn, downBtn], [downBtn, upBtn]]) {
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", () => {
+          const on = btn.getAttribute("aria-pressed") !== "true";
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) other.setAttribute("aria-pressed", "false");
+        });
+      }
+
+      const regenBtn = buildIconButton("answer.regenerate", ICON_REGENERATE);
+      regenBtn.addEventListener("click", () => triggerSearch(queryText, targetScope, { persistScope: false }));
+
+      const shareBtn = buildIconButton("answer.share", ICON_SHARE);
+      shareBtn.addEventListener("click", () => {
+        window.UUMToast.copyWithUndo({ text: buildShareLink(queryText, targetScope), message: tr("answer.shared"), button: shareBtn });
+      });
+
+      actionBar.append(copyBtn, upBtn, downBtn, regenBtn, shareBtn);
+      assistantTurn.appendChild(actionBar);
+    }
 
     // Bind inline citation pills strictly to THIS turn's sources (multi-turn safe!)
     assistantTurn.querySelectorAll(".cite-pill").forEach((pill) => {
@@ -4580,8 +6533,9 @@
         const idx = parseInt(pill.dataset.srcIdx, 10);
         const page = parseInt(pill.dataset.page, 10) || 1;
         if (sources[idx]) {
-          renderReferenceCards(sources);
+          renderReferenceCards(sources, summary.citedIndexes);
           openDocumentInInspector({ ...sources[idx], page_number: page }, idx, true, true);
+          markActiveCitation(idx, assistantTurn);
         }
       });
     });
@@ -4622,6 +6576,10 @@
           state.activeScope = "All";
           syncScopeControls();
           triggerSearch(queryText, "All", { persistScope: true });
+        } else if (mode === "browse") {
+          switchView("catalog");
+        } else if (mode === "again") {
+          triggerSearch(queryText, targetScope, { persistScope: false });
         } else if (mode === "historical") {
           state.filterActive = false;
           if (dom.btnActiveToggle) dom.btnActiveToggle.classList.remove("active");
@@ -4632,16 +6590,24 @@
     });
 
     if (opts.updateSourcesPanel !== false) {
-      renderReferenceCards(sources);
-      if (sources.length > 0) {
+      renderReferenceCards(sources, summary.citedIndexes);
+      // Only preview a document the answer actually relies on; never for "not covered" or clarifying turns.
+      if (summary.citedIndexes.length > 0) {
+        const firstCited = summary.citedIndexes[0];
         const shouldAutoOpen = Boolean(opts.autoOpenDesktop) && isDesktopViewport();
-        openDocumentInInspector(sources[0], 0, false, shouldAutoOpen);
+        openDocumentInInspector(sources[firstCited], firstCited, false, shouldAutoOpen);
+        switchRightTab("refs");
+      } else if (sources.length > 0) {
+        resetViewerPlaceholder();
         switchRightTab("refs");
       }
     }
 
-    if (opts.animateReveal) {
-      animateAssistantReveal(assistantTurn);
+    if (opts.animateEntry) {
+      animateEntry(assistantTurn);
+      dom.refsCardsList.querySelectorAll(":scope > .ref-card").forEach((card, i) => {
+        animateEntry(card, Math.min(i, 7) * 25);
+      });
     }
   }
 
@@ -4657,13 +6623,17 @@
       }
       state.threads = kept;
     }
-    try {
-      localStorage.setItem("uum_threads", JSON.stringify(state.threads));
-    } catch (_) {
-      state.threads.length = Math.min(state.threads.length, 8);
+    if (state.authUser) {
+      scheduleServerUserSync();
+    } else {
       try {
         localStorage.setItem("uum_threads", JSON.stringify(state.threads));
-      } catch (__) {}
+      } catch (_) {
+        state.threads.length = Math.min(state.threads.length, 8);
+        try {
+          localStorage.setItem("uum_threads", JSON.stringify(state.threads));
+        } catch (__) {}
+      }
     }
     renderThreadHistory();
     renderSavedChatsList();
@@ -4724,6 +6694,7 @@
         linked_forms: compactList(resData.linked_forms, compactForm),
         follow_up_questions: Array.isArray(resData.follow_up_questions) ? resData.follow_up_questions.slice(0, 3) : [],
         scope: resData.scope || scope || "All",
+        ...compactAnswerContract(resData),
       },
     };
 
@@ -4772,10 +6743,12 @@
     if (!th || !Array.isArray(th.turns) || th.turns.length === 0) return;
     hideAutoPredict();
     closeMobileSidebar();
+    cancelPendingTurn();
 
     state.activeThreadId = th.id;
     state.activeThreadTitle = th.title || th.turns[0].query.slice(0, 50);
     state.lastQuery = th.turns[th.turns.length - 1].query;
+    state.lastAnswer = th.turns[th.turns.length - 1].answer || "";
     switchView("search");
 
     if (dom.welcomeHero) dom.welcomeHero.classList.add("hidden");
@@ -4786,7 +6759,7 @@
       const isLast = idx === th.turns.length - 1;
       const userTurn = document.createElement("div");
       userTurn.className = "turn-user";
-      userTurn.innerHTML = `<div class="turn-user-bubble">${escapeHtml(turn.query)}</div>`;
+      fillUserTurn(userTurn, turn.query);
       dom.turnsContainer.appendChild(userTurn);
 
       const assistantTurn = document.createElement("div");
@@ -4794,17 +6767,12 @@
       dom.turnsContainer.appendChild(assistantTurn);
 
       if (turn.interrupted) {
-        assistantTurn.innerHTML = `
-          <div class="turn-assistant-meta">
-            <span class="assistant-identity">${ICONS.warning}<span>Response Interrupted</span></span>
-          </div>
-          <div class="llm-prose">
-            <p>This question was interrupted before the answer finished loading.</p>
-          </div>
-          <div class="recovery-actions">
-            <button type="button" class="btn-recovery btn-retry-interrupted">Retry Question</button>
-          </div>
-        `;
+        assistantTurn.innerHTML = outcomeCardHtml(
+          "warning",
+          tr("outcome.interruptedTitle"),
+          `<p>${escapeHtml(tr("outcome.interruptedBody"))}</p>`,
+          `<button type="button" class="btn-recovery is-primary btn-retry-interrupted">${escapeHtml(tr("outcome.retry"))}</button>`
+        );
         const retryBtn = assistantTurn.querySelector(".btn-retry-interrupted");
         if (retryBtn) {
           retryBtn.addEventListener("click", () => {
@@ -4835,9 +6803,11 @@
     if (idx < 0) return;
     state.threads.splice(idx, 1);
     if (state.activeThreadId === threadId) {
+      cancelPendingTurn();
       state.activeThreadId = null;
       state.activeThreadTitle = "UUM Guide & Forms";
       state.lastQuery = "";
+      state.lastAnswer = "";
       dom.turnsContainer.replaceChildren();
       if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
       resetViewerPlaceholder();
@@ -4855,7 +6825,7 @@
     if (!state.threads || state.threads.length === 0) {
       const empty = document.createElement("div");
       empty.className = "threads-empty";
-      empty.textContent = "No recent chats yet";
+      empty.textContent = tr("rail.noRecents");
       dom.threadsList.appendChild(empty);
       return;
     }
@@ -4906,23 +6876,38 @@
   // ==================== View Switcher (Ask UUM / Documents & Forms / Saved / Form Workspace) ====================
   function switchView(viewKey) {
     state.activeView = viewKey;
-    closeMobileSidebar();
-    [dom.navSearch, dom.navCatalog, dom.navSaved].forEach((b) => b && b.classList.remove("active"));
-    [dom.viewSearch, dom.viewCatalog, dom.viewSaved, dom.viewFormStudio].forEach((v) => v && v.classList.add("hidden"));
+    closeMobileSidebar(false);
+    for (const b of [dom.navSearch, dom.navCatalog, dom.navSaved]) {
+      if (!b) continue;
+      b.classList.remove("active");
+      b.removeAttribute("aria-current");
+    }
+    for (const v of [dom.viewSearch, dom.viewCatalog, dom.viewSaved, dom.viewFormStudio]) {
+      if (v) v.classList.add("hidden");
+    }
 
     if (viewKey === "catalog") {
-      if (dom.navCatalog) dom.navCatalog.classList.add("active");
+      if (dom.navCatalog) {
+        dom.navCatalog.classList.add("active");
+        dom.navCatalog.setAttribute("aria-current", "page");
+      }
       if (dom.viewCatalog) dom.viewCatalog.classList.remove("hidden");
       renderCatalogItems(false);
     } else if (viewKey === "saved") {
-      if (dom.navSaved) dom.navSaved.classList.add("active");
+      if (dom.navSaved) {
+        dom.navSaved.classList.add("active");
+        dom.navSaved.setAttribute("aria-current", "page");
+      }
       if (dom.viewSaved) dom.viewSaved.classList.remove("hidden");
       renderSavedChatsList();
       renderSavedList();
     } else if (viewKey === "form") {
       if (dom.viewFormStudio) dom.viewFormStudio.classList.remove("hidden");
     } else {
-      if (dom.navSearch) dom.navSearch.classList.add("active");
+      if (dom.navSearch) {
+        dom.navSearch.classList.add("active");
+        dom.navSearch.setAttribute("aria-current", "page");
+      }
       if (dom.viewSearch) dom.viewSearch.classList.remove("hidden");
     }
 
@@ -4934,17 +6919,46 @@
   function bindEvents() {
     if (dom.themeLightBtn) dom.themeLightBtn.addEventListener("click", () => applyTheme("light"));
     if (dom.themeDarkBtn) dom.themeDarkBtn.addEventListener("click", () => applyTheme("dark"));
+    for (const btn of dom.langButtons) {
+      btn.addEventListener("click", () => {
+        if (window.UUMi18n) window.UUMi18n.setLang(btn.dataset.langVal);
+      });
+    }
+    if (window.UUMi18n) {
+      window.UUMi18n.onChange(() => {
+        applyLanguageButtons();
+        renderHeaderAuthUI();
+        renderKbStatus();
+        renderSidebarDemoQuestions();
+        renderThreadHistory();
+      });
+    }
 
     if (dom.navSearch) dom.navSearch.addEventListener("click", () => switchView("search"));
     if (dom.navCatalog) dom.navCatalog.addEventListener("click", () => switchView("catalog"));
     if (dom.navSaved) dom.navSaved.addEventListener("click", () => switchView("saved"));
+    if (dom.btnGuestBannerDismiss) {
+      dom.btnGuestBannerDismiss.addEventListener("click", () => {
+        try {
+          localStorage.setItem(GUEST_BANNER_KEY, "1");
+        } catch (_) {
+          // Storage unavailable: the banner just hides for this page view.
+        }
+        dom.guestBanner.classList.add("hidden");
+        if (dom.queryInput) dom.queryInput.focus();
+      });
+    }
 
     if (dom.btnMobileMenu) dom.btnMobileMenu.addEventListener("click", toggleMobileSidebar);
-    if (dom.sidebarBackdrop) dom.sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+    if (dom.btnCloseMobileSidebar) dom.btnCloseMobileSidebar.addEventListener("click", () => closeMobileSidebar(true));
+    if (dom.sidebarBackdrop) dom.sidebarBackdrop.addEventListener("click", () => closeMobileSidebar(true));
 
     if (dom.btnCollapseSidebar) {
       dom.btnCollapseSidebar.addEventListener("click", () => {
-        dom.sidebar.classList.toggle("collapsed");
+        const isCollapsed = dom.sidebar.classList.toggle("collapsed");
+        dom.btnCollapseSidebar.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+        dom.btnCollapseSidebar.title = isCollapsed ? "Expand sidebar" : "Collapse sidebar";
+        dom.btnCollapseSidebar.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
       });
     }
 
@@ -4954,11 +6968,8 @@
       });
     }
 
-    if (dom.btnCloseRightPane) {
-      dom.btnCloseRightPane.addEventListener("click", () => {
-        dom.rightPane.classList.add("collapsed");
-      });
-    }
+    if (dom.btnCloseRightPane) dom.btnCloseRightPane.addEventListener("click", closeInspectorPane);
+    if (dom.btnMobileBackAnswer) dom.btnMobileBackAnswer.addEventListener("click", closeInspectorPane);
 
     if (dom.tabBtnRefs) dom.tabBtnRefs.addEventListener("click", () => switchRightTab("refs"));
     if (dom.tabBtnViewer) dom.tabBtnViewer.addEventListener("click", () => switchRightTab("viewer"));
@@ -5003,30 +7014,13 @@
       }
     });
 
-    // '/' keyboard shortcut to focus search composer; 'Escape' exits Full-Page Form Workspace
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.activeView === "form") {
-        const tag = (e.target && e.target.tagName) || "";
-        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
-          e.preventDefault();
-          closeFormWorkspace();
-          return;
-        }
-      }
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-      const tag = (e.target && e.target.tagName) || "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (state.activeView !== "search") switchView("search");
-      if (dom.queryInput) {
-        e.preventDefault();
-        dom.queryInput.focus();
-      }
-    });
+    document.addEventListener("keydown", handleGlobalKeydown);
 
     if (dom.btnActiveToggle) {
       dom.btnActiveToggle.addEventListener("click", () => {
         state.filterActive = !state.filterActive;
         dom.btnActiveToggle.classList.toggle("active", state.filterActive);
+        dom.btnActiveToggle.setAttribute("aria-pressed", state.filterActive ? "true" : "false");
         if (dom.activeToggleLabel) {
           dom.activeToggleLabel.textContent = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
         }
@@ -5034,22 +7028,7 @@
     }
 
     if (dom.btnNewThread) {
-      dom.btnNewThread.addEventListener("click", () => {
-        state.activeThreadId = null;
-        state.activeThreadTitle = "UUM Guide & Forms";
-        state.lastQuery = "";
-        state.activeScope = "All";
-        dom.turnsContainer.replaceChildren();
-        if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
-        if (dom.queryInput) dom.queryInput.value = "";
-        resetViewerPlaceholder();
-        renderReferenceCards([]);
-        switchRightTab("refs");
-        if (dom.rightPane) dom.rightPane.classList.add("collapsed");
-        syncScopeControls();
-        renderThreadHistory();
-        switchView("search");
-      });
+      dom.btnNewThread.addEventListener("click", startNewConversation);
     }
 
     if (dom.btnClearThreads) {
@@ -5059,11 +7038,15 @@
           if (t && t.pinned) pinnedOnly.push(t);
         }
         const removedCount = state.threads.length - pinnedOnly.length;
+        const threadsBefore = state.threads.slice();
+        const activeBefore = state.threads.find((t) => t.id === state.activeThreadId) || null;
         state.threads = pinnedOnly;
         if (state.activeThreadId && !state.threads.some((t) => t.id === state.activeThreadId)) {
+          cancelPendingTurn();
           state.activeThreadId = null;
           state.activeThreadTitle = "UUM Guide & Forms";
           state.lastQuery = "";
+          state.lastAnswer = "";
           dom.turnsContainer.replaceChildren();
           if (dom.welcomeHero) dom.welcomeHero.classList.remove("hidden");
           resetViewerPlaceholder();
@@ -5074,10 +7057,17 @@
         persistThreads();
         persistLastSession();
         if (removedCount > 0) {
-          const keptMsg = pinnedOnly.length > 0 ? ` (${pinnedOnly.length} pinned kept)` : "";
-          showToast(`Cleared ${removedCount} unpinned chat${removedCount === 1 ? "" : "s"}${keptMsg}`);
+          const clearedMsg = pinnedOnly.length > 0
+            ? tr("chats.clearedKept", { n: removedCount, kept: pinnedOnly.length })
+            : tr("chats.cleared", { n: removedCount });
+          showUndoToast(clearedMsg, () => {
+            state.threads = threadsBefore;
+            persistThreads();
+            if (activeBefore && !state.activeThreadId) restoreSavedThread(activeBefore);
+            persistLastSession();
+          }, tr("chats.restored"));
         } else {
-          showToast("No unpinned chats to clear");
+          showToast(tr("chats.noneToClear"));
         }
       });
     }
@@ -5089,6 +7079,7 @@
     }
 
     window.addEventListener("storage", (ev) => {
+      if (state.authUser) return;
       if (ev.key === FORM_DRAFTS_KEY) {
         state.formDraftByDoc = loadStoredFormDrafts();
         if (state.currentFormDoc && state.currentFormSchema) {
@@ -5100,6 +7091,12 @@
         renderThreadHistory();
         renderSavedChatsList();
         updateSavedBadge();
+      } else if (ev.key === "uum_saved_items") {
+        const loaded = safeReadStorage("uum_saved_items", []);
+        state.savedItems = Array.isArray(loaded) ? loaded : [];
+        updateSavedBadge();
+        renderSavedList();
+        if (state.activeView === "catalog") renderCatalogItems(false);
       }
     });
 
@@ -5118,23 +7115,8 @@
         } else {
           showToast("All cited sources are already in Saved");
         }
-        dom.btnSaveThread.style.color = "var(--accent-gold)";
+        dom.btnSaveThread.style.color = "var(--primary)";
         setTimeout(() => (dom.btnSaveThread.style.color = ""), 1500);
-      });
-    }
-
-    if (dom.btnCopyThread) {
-      dom.btnCopyThread.addEventListener("click", () => {
-        const lastAssistant = dom.turnsContainer.querySelector(".turn-assistant:last-child .llm-prose");
-        if (lastAssistant && navigator.clipboard) {
-          navigator.clipboard.writeText(lastAssistant.innerText).then(() => {
-            if (dom.btnCopyLabel) dom.btnCopyLabel.textContent = "Copied!";
-            showToast("Answer copied to clipboard");
-            setTimeout(() => {
-              if (dom.btnCopyLabel) dom.btnCopyLabel.textContent = "Copy Answer";
-            }, 2000);
-          }).catch(() => {});
-        }
       });
     }
 
@@ -5173,22 +7155,13 @@
         if (hasSuggestions && e.key === "ArrowDown") {
           e.preventDefault();
           state.autoPredictIdx = (state.autoPredictIdx + 1) % state.autoPredictItems.length;
-          renderAutoPredict();
+          highlightAutoPredict();
           return;
         }
         if (hasSuggestions && e.key === "ArrowUp") {
           e.preventDefault();
           state.autoPredictIdx = (state.autoPredictIdx - 1 + state.autoPredictItems.length) % state.autoPredictItems.length;
-          renderAutoPredict();
-          return;
-        }
-        if (hasSuggestions && e.key === "Tab") {
-          const picked = state.autoPredictItems[state.autoPredictIdx >= 0 ? state.autoPredictIdx : 0];
-          if (picked) {
-            e.preventDefault();
-            dom.queryInput.value = picked.query;
-            hideAutoPredict();
-          }
+          highlightAutoPredict();
           return;
         }
         if (hasSuggestions && e.key === "Escape") {
@@ -5237,13 +7210,7 @@
       syncScopeControls();
     }
 
-    if (session.activeThreadId) {
-      const found = state.threads.find((t) => t.id === session.activeThreadId);
-      if (found) {
-        restoreSavedThread(found);
-      }
-    }
-
+    // Opening the site starts on a fresh question; earlier chats stay one click away in Recents.
     if (session.activeView === "catalog") {
       switchView("catalog");
     } else if (session.activeView === "saved") {
@@ -5271,24 +7238,34 @@
       applyRightPaneWidth(state.rightPaneWidth, false);
     }
     initRightPaneResizer();
-    if (dom.sidebarDemoSection && window.innerHeight < 760) {
-      dom.sidebarDemoSection.open = false;
-    }
     renderWelcomeStarters();
     renderSidebarDemoQuestions();
+    applyLanguageButtons();
+    renderKbStatus();
     renderThreadHistory();
     renderSavedChatsList();
     renderSavedList();
     updateSavedBadge();
     syncScopeControls();
     bindEvents();
-    const initialFormParam = new URLSearchParams(window.location.search).get("form");
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialFormParam = urlParams.get("form");
+    const initialViewParam = urlParams.get("view");
+    const initialQueryParam = urlParams.get("q");
     if (initialFormParam) {
       openFormByDocId(initialFormParam, { skipPushState: true, animate: false });
+    } else if (initialViewParam === "catalog" || initialViewParam === "saved") {
+      switchView(initialViewParam);
+    } else if (initialQueryParam && initialQueryParam.trim()) {
+      switchView("search");
+      const scopeParam = urlParams.get("scope");
+      const sharedScope = SCOPES.some((s) => s.id === scopeParam) ? scopeParam : "All";
+      triggerSearch(initialQueryParam.trim(), sharedScope, { persistScope: false });
     } else {
       restoreLastSession();
     }
     loadCatalog();
+    initAuthSession();
   }
 
   document.addEventListener("DOMContentLoaded", init);

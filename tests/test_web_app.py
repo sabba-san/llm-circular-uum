@@ -1,5 +1,7 @@
 """Baseline Starlette TestClient tests for web_app.py API and file serving routes."""
 
+import re
+
 from starlette.testclient import TestClient
 import web_app
 
@@ -12,6 +14,7 @@ def _disable_llm_keys(monkeypatch):
     ast.ai.gemini_key = ""
     ast.ai.groq_key = ""
     ast.ai.openrouter_key = ""
+    ast.ai.embedding_provider = "gemini"  # no key -> offline vectors, even if .env selects ollama
 
 
 def test_health_endpoint():
@@ -64,6 +67,12 @@ def test_ask_endpoint_offline(monkeypatch):
     assert len(data["sources"]) > 0
     assert len(data["answer"]) > 0
     assert 1 <= len(data.get("follow_up_questions", [])) <= 3
+    # Structured answer contract: the UI renders status/citations instead of re-parsing the text.
+    assert data["status"] == "offline"
+    assert data["degraded"] is True
+    assert data["checked_count"] == len(data["sources"])
+    assert data["cited_count"] == len(data["citations"]) == len(data["sources"])
+    assert all(c["source_index"] == c["n"] - 1 for c in data["citations"])
 
 
 def test_document_preview_and_file_spaces_and_unicode():
@@ -398,12 +407,14 @@ def test_uum_experts_search_and_profile_endpoints(monkeypatch):
 
 
 def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
-    """Verify homepage renders Form Workspace / Demo Questions / Saved Chats containers and /api/doc rejects malicious IDs."""
+    """Verify homepage renders Form Workspace / Saved Chats containers and /api/doc rejects malicious IDs."""
     client = TestClient(web_app.app)
 
     home = client.get("/")
     assert home.status_code == 200
     assert 'id="viewFormStudio"' in home.text
+    # Stitch v2 (J2.1): the rail carries a collapsible Demo Questions list built from the welcome starters.
+    assert 'id="sidebarDemoSection"' in home.text
     assert 'id="sidebarDemoList"' in home.text
     assert 'id="savedChatsList"' in home.text
 
@@ -420,4 +431,233 @@ def test_homepage_ui_shells_form_deeplink_and_doc_lookup_safety():
     assert "<script>" not in malicious_doc.text
 
 
+def test_design_tokens_fonts_accessibility_and_security_headers():
+    """Verify vendored IBM Plex WOFF2 fonts, v2 tokens.css, no raw hex in styles.css, zero external CDNs, a11y landmarks, and strict CSP headers."""
+    client = TestClient(web_app.app)
 
+    home = client.get("/")
+    assert home.status_code == 200
+    assert 'class="skip-link"' in home.text
+    assert 'id="btnCloseMobileSidebar"' in home.text
+    assert 'id="btnMobileBackAnswer"' in home.text
+    assert "cdn.tailwindcss.com" not in home.text
+    assert "fonts.googleapis.com" not in home.text
+
+    csp = home.headers.get("content-security-policy", "")
+    assert "script-src 'self'" in csp
+    assert "font-src 'self'" in csp
+    assert "frame-ancestors 'self'" in csp
+    assert home.headers.get("x-content-type-options") == "nosniff"
+    assert home.headers.get("x-frame-options") == "SAMEORIGIN"
+
+    assert '<link rel="stylesheet" href="/static/tokens.css" />' in home.text
+    tokens = client.get("/static/tokens.css")
+    assert tokens.status_code == 200
+    assert "--primary: #223F99" in tokens.text
+    assert '[data-theme="dark"]' in tokens.text
+    assert "--evidence:" in tokens.text and "--sheet-bg:" in tokens.text
+    assert "Jakarta" not in tokens.text
+
+    # Colours live in tokens.css only; check property values so ID selectors like #d1 don't count.
+    styles = client.get("/static/styles.css").text
+    raw_hex = re.findall(r":[^;{}]*#[0-9A-Fa-f]{3,8}\b", styles)
+    assert raw_hex == []
+
+    for font_path in (
+        "/static/fonts/IBMPlexSans-400-latin.woff2",
+        "/static/fonts/IBMPlexSans-600-latin.woff2",
+        "/static/fonts/IBMPlexMono-500-latin.woff2",
+    ):
+        f_resp = client.get(font_path)
+        assert f_resp.status_code == 200
+        assert f_resp.content[:4] == b"wOF2"
+
+    pdf_resp = client.get("/api/document/CDOC-CAS-001/preview")
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.headers.get("x-frame-options") == "SAMEORIGIN"
+    assert "frame-ancestors 'self'" in pdf_resp.headers.get("content-security-policy", "")
+    assert "object-src 'none'" not in pdf_resp.headers.get("content-security-policy", "")
+
+
+def test_welcome_login_register_routes_and_dynamic_doc_count():
+    """Verify /welcome, /login, /register, and dynamic corpus count on / with zero external CDNs or admin role."""
+    client = TestClient(web_app.app)
+
+    home = client.get("/")
+    assert home.status_code == 200
+    assert "{{TOTAL_DOCS}}" not in home.text
+    assert 'id="heroDocCount"' in home.text
+    # Brief §3.8 / C13: auth lives in the rail account block, with EN/BM and theme switches beside it.
+    assert 'id="accountBlock"' in home.text
+    assert 'data-lang-val="ms"' in home.text and 'data-lang-val="en"' in home.text
+    assert "LLM UUM" not in home.text
+
+    welcome = client.get("/welcome")
+    assert welcome.status_code == 200
+    assert "{{TOTAL_DOCS}}" not in welcome.text
+    assert "142 official documents" not in welcome.text
+    assert "cdn.tailwindcss.com" not in welcome.text
+    assert "script-src 'self'" in welcome.headers.get("content-security-policy", "")
+
+    login = client.get("/login")
+    assert login.status_code == 200
+    assert 'method="post"' in login.text
+    assert 'action="/api/auth/login"' in login.text
+    assert 'src="/static/auth.js"' in login.text
+    assert login.headers.get("cache-control") == "no-store"
+
+    reg = client.get("/register")
+    assert reg.status_code == 200
+    assert 'method="post"' in reg.text
+    assert 'action="/api/auth/register"' in reg.text
+    assert 'value="admin"' not in reg.text
+    assert 'value="student"' in reg.text
+    assert 'value="lecturer"' in reg.text
+    assert 'value="staff"' in reg.text
+    assert 'value="other"' in reg.text
+    assert "PDPA" in reg.text
+    assert reg.headers.get("cache-control") == "no-store"
+
+
+def test_frontend_citation_pill_codes_and_nested_ordered_lists():
+    """Verify static/app.js renders concise PB circular codes in pills and preserves <ol> numbering across nested bullets."""
+    import os
+    import shutil
+    import subprocess
+
+    node = shutil.which("node") or "/home/abbas/.nvm/versions/node/v26.1.0/bin/node"
+    assert os.path.isfile(node), "Node runtime required for frontend markdown/pill test"
+
+    js_probe = r"""
+const fs = require("fs");
+const src = fs.readFileSync("static/app.js", "utf8");
+function extractFn(name) {
+  const start = src.indexOf(`function ${name}(`);
+  if (start < 0) throw new Error(`Missing ${name}`);
+  let depth = 0, i = start, started = false;
+  while (i < src.length) {
+    if (src[i] === "{") { depth++; started = true; }
+    else if (src[i] === "}") { depth--; if (started && depth === 0) return src.slice(start, i + 1); }
+    i++;
+  }
+  throw new Error(`Unclosed ${name}`);
+}
+const ICONS = { doc: "<svg></svg>" };
+eval([
+  "function escapeHtml(s){return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}",
+  "function compactList(arr, fn){const o=[];for(const x of arr){const v=fn(x);if(v)o.push(v);}return o;}",
+  extractFn("formatFriendlySourceLabel"),
+  extractFn("buildCitePillHtml"),
+  extractFn("replaceCitationsInHtml"),
+  extractFn("formatInlineMarkdown"),
+  extractFn("isTableSeparatorLine"),
+  extractFn("splitTableCells"),
+  extractFn("renderLLMUUMMarkdown"),
+].join("\n"));
+
+const sources = [
+  { doc_id: "CIRC-BEN-018", circular_ref_no: "PEKELILING BENDAHARI BIL. 10/2026", title: "WP1.4", page_number: 19 },
+  { doc_id: "CIRC-BEN-095", circular_ref_no: "PEKELILING BENDAHARI BIL. 2/2025", title: "Tambang Gantian", page_number: 1 },
+];
+const md = [
+  "1. **Elaun Perjalanan:** [Source 1, p. 19]",
+  "   - 500 km pertama: RM500.00",
+  "   - 420 km baki: RM378.00",
+  "",
+  "2. **Elaun Lojing:** [Source 2]",
+  "   - 2 malam x RM100 = RM200.00",
+  "3. **Jumlah:** RM1,078.00",
+].join("\n");
+
+const html = renderLLMUUMMarkdown(md, sources, "ms");
+if (!html.includes("PB 10/2026 · p.19")) throw new Error("Missing PB 10/2026 pill: " + html);
+if (!html.includes("PB 2/2025 · p.1")) throw new Error("Missing PB 2/2025 pill: " + html);
+const olCount = (html.match(/<ol\b/g) || []).length;
+if (olCount !== 1) throw new Error(`Expected 1 <ol>, got ${olCount}: ` + html);
+const ulCount = (html.match(/<ul\b/g) || []).length;
+if (ulCount !== 2) throw new Error(`Expected 2 nested <ul>, got ${ulCount}: ` + html);
+console.log("UI_MARKDOWN_OK");
+"""
+    proc = subprocess.run([node, "-e", js_probe], capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 0, f"Node UI probe failed: {proc.stderr or proc.stdout}"
+    assert "UI_MARKDOWN_OK" in proc.stdout
+
+
+
+
+
+
+
+
+def test_shared_undo_toast_and_copy_with_undo_assets():
+    """Brief §2.3: shared undo toast + Copy with Undo are served locally and wired into the workspace shell."""
+    client = TestClient(web_app.app)
+
+    home = client.get("/")
+    assert home.status_code == 200
+    html = home.text
+    assert html.index('src="/static/i18n.js"') < html.index('src="/static/toast.js"') < html.index('src="/static/app.js"')
+    assert 'id="toastContainer" role="status" aria-live="polite"' in html
+    # C1: the header text "Copy Answer" button is replaced by the per-answer action bar copy.
+    assert 'id="btnCopyThread"' not in html
+
+    toast_js = client.get("/static/toast.js")
+    assert toast_js.status_code == 200
+    src = toast_js.text
+    assert "navigator.clipboard.readText" in src  # previous clipboard captured before writing
+    assert "DEFAULT_MS = 6000" in src and "UNDONE_MS = 2500" in src
+    assert "isTextField(document.activeElement)" in src  # Ctrl/Cmd+Z ignored inside text fields
+
+    # The turn request module is a classic same-origin script (CSP script-src 'self') loaded before app.js.
+    assert html.index('src="/static/toast.js"') < html.index('src="/static/turn-request.js"') < html.index('src="/static/app.js"')
+    turn_js = client.get("/static/turn-request.js")
+    assert turn_js.status_code == 200
+    assert "root.UUMTurnRequest = { startTurn, isCommittable" in turn_js.text
+    assert "import " not in turn_js.text and "eval(" not in turn_js.text
+
+    i18n_js = client.get("/static/i18n.js")
+    assert i18n_js.status_code == 200
+    assert '"copy.answer": "Answer copied with citations"' in i18n_js.text
+    assert '"copy.undone": "Salinan dibatalkan · papan keratan dipulihkan"' in i18n_js.text
+
+
+def test_api_ask_passes_a_sanitised_form_context(monkeypatch):
+    ast = web_app.get_assistant()
+    seen = {}
+    monkeypatch.setattr(ast, "ask", lambda **kw: (seen.update(kw) or {"answer": "ok", "sources": []}))
+    client = TestClient(web_app.app)
+
+    client.post(
+        "/api/ask",
+        json={
+            "query": "Is there a limit for equipment?",
+            "form_context": {"doc_id": "FORM-RMC-073", "section_title": "Section F", "field_labels": ["Vote 35000", 7], "extra": "x"},
+        },
+    )
+    assert seen["form_context"] == {
+        "doc_id": "FORM-RMC-073",
+        "form_code": "",
+        "form_title": "",
+        "section_title": "Section F",
+        "field_labels": ["Vote 35000"],
+    }
+
+    client.post("/api/ask", json={"query": "Is there a limit for equipment?", "form_context": "not a dict"})
+    assert seen["form_context"] is None
+
+
+def test_api_form_autofill_passes_only_keys(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(web_app, "autofill_form_fields", lambda ai, schema, ctx, only_keys=None: (seen.update(only_keys=only_keys) or {}))
+    client = TestClient(web_app.app)
+    client.post("/api/form-autofill", json={"doc_id": "FORM-RMC-073", "context_text": "notes", "only_keys": ["research_objectives", 5]})
+    assert seen["only_keys"] == ["research_objectives"]
+    client.post("/api/form-autofill", json={"doc_id": "FORM-RMC-073", "context_text": "notes"})
+    assert seen["only_keys"] is None
+
+
+def test_static_assets_revalidate_so_deploys_reach_browsers():
+    client = TestClient(web_app.app)
+    resp = client.get("/static/auth.js")
+    assert resp.status_code == 200
+    assert resp.headers["cache-control"] == "no-cache"

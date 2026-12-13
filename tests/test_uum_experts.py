@@ -408,3 +408,45 @@ def test_staff_id_prefix_title_stripping_email_and_identity_resolution(monkeypat
     assert uum_experts.resolve_uum_expert_identity(name="Muhamad Dzahir", current_year=2026) is None
 
 
+
+
+# Markup served by experts.uum.edu.my since late 2026: <div class="rc-card"> instead of <td> tables.
+SAMPLE_LIST_HTML_RC_CARD = """
+<div class="rc-grid">
+  <div class="rc-card">
+    <a class="rc-photo" href='researcher_info.aspx?nopkj=3264' aria-hidden="true" tabindex="-1">
+      <img id="ListView1_ctrl0_img_staff" class="rc-img" alt="" src="image_handlerSQL.ashx?nopkj=3264" />
+    </a>
+    <div class="rc-body">
+      <span id="ListView1_ctrl0_lblname" class="rc-name">Associate Prof. Dr. Nurakmal binti Ahmad Mustaffa</span>
+      <span id="ListView1_ctrl0_lblpst_pengajian" class="rc-dept">Othman Yeop Abdullah Graduate School of Business</span>
+      <span class="rc-line"><span id="ListView1_ctrl0_Label2">Othman Yeop Abdullah Graduate School of Business</span></span>
+      <span class="rc-line"><span id="ListView1_ctrl0_lblemail" class="rc-email">nurakmal@uum.edu.my</span></span>
+    </div>
+  </div>
+  <div class="rc-card">
+    <a class="rc-photo" href='researcher_info.aspx?nopkj=860'><img id="ListView1_ctrl1_img_staff" src="image_handlerSQL.ashx?nopkj=860" /></a>
+    <div class="rc-body">
+      <span id="ListView1_ctrl1_lblname" class="rc-name">  Zalinah Bt Ahmad</span>
+      <span id="ListView1_ctrl1_lblpst_pengajian" class="rc-dept">Kerajaan</span>
+      <span id="ListView1_ctrl1_Label2">UUM College of Law, Government and International Studies</span>
+      <span id="ListView1_ctrl1_lblemail" class="rc-email">zalinah@uum.edu.my</span>
+    </div>
+  </div>
+</div>
+"""
+
+
+def test_parse_search_results_html_rc_card_layout():
+    cards = parse_search_results_html(SAMPLE_LIST_HTML_RC_CARD)
+    assert [c["staff_id"] for c in cards] == ["3264", "860"]
+    assert cards[0]["name"] == "Associate Prof. Dr. Nurakmal binti Ahmad Mustaffa"
+    assert cards[0]["school"] == "Othman Yeop Abdullah Graduate School of Business"
+    assert cards[1] == {
+        "staff_id": "860",
+        "name": "Zalinah Bt Ahmad",
+        "department": "Kerajaan",
+        "college": "UUM College of Law, Government and International Studies",
+        "school": "Kerajaan, UUM College of Law, Government and International Studies",
+        "email": "zalinah@uum.edu.my",
+    }

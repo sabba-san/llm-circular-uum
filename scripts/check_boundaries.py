@@ -9,7 +9,7 @@ Rules:
   B004: No silent 'except Exception: pass' in src/, web_app.py, or app.py.
   B005: Every subprocess.run(...) call must pass an explicit timeout= keyword.
   B006: Frontend JavaScript syntax check via `node --check static/app.js`.
-  B007: JS/TS anti-slop rules on static/app.js and tests/bombadil/llm_uum.spec.ts
+  B007: JS/TS anti-slop rules on static/*.js (app, auth, i18n, toast, turn-request) and tests/bombadil/llm_uum.spec.ts
         (no-array-filter-map, no-runtime-typeof, no-known-value-widening,
          require-safety-comment-for-type-assertion).
 """
@@ -121,17 +121,28 @@ def check_js_syntax():
         node = nvm_node if os.path.isfile(nvm_node) and os.access(nvm_node, os.X_OK) else None
     if not node:
         return []
-    js_file = os.path.join(ROOT_DIR, "static", "app.js")
-    proc = subprocess.run([node, "--check", js_file], capture_output=True, text=True, timeout=10)
-    if proc.returncode != 0:
-        msg = (proc.stderr or proc.stdout).strip().splitlines()[0] if (proc.stderr or proc.stdout).strip() else "syntax error"
-        return [f"B006 static/app.js: JavaScript syntax error ({msg}). Fix syntax before restarting Docker."]
-    return []
+    errors = []
+    for rel_js in ("static/app.js", "static/auth.js", "static/i18n.js", "static/toast.js", "static/turn-request.js"):
+        js_file = os.path.join(ROOT_DIR, rel_js)
+        if not os.path.isfile(js_file):
+            continue
+        proc = subprocess.run([node, "--check", js_file], capture_output=True, text=True, timeout=10)
+        if proc.returncode != 0:
+            msg = (proc.stderr or proc.stdout).strip().splitlines()[0] if (proc.stderr or proc.stdout).strip() else "syntax error"
+            errors.append(f"B006 {rel_js}: JavaScript syntax error ({msg}). Fix syntax before restarting Docker.")
+    return errors
 
 
 def check_js_ts_anti_slop():
     errors = []
-    targets = ["static/app.js", "tests/bombadil/llm_uum.spec.ts"]
+    targets = [
+        "static/app.js",
+        "static/auth.js",
+        "static/i18n.js",
+        "static/toast.js",
+        "static/turn-request.js",
+        "tests/bombadil/llm_uum.spec.ts",
+    ]
     filter_map_re = re.compile(r"\.(?:filter|map)\s*\([^;]*?\)\s*\.(?:map|filter)\s*\(", re.DOTALL)
     typeof_re = re.compile(r"\btypeof\s+([A-Za-z0-9_$.]+)\s*([!=]==?)\s*(['\"][A-Za-z]+['\"])")
     widening_re = re.compile(r"\b(?:let|const|var)\s+[A-Za-z0-9_$]+\s*:\s*unknown\[\]\s*=\s*\[\s*\]")

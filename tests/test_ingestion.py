@@ -107,8 +107,94 @@ def test_sqlite_document_chunks_metadata():
 
 def test_sanitize_ocr_text_redacts_password_tokens():
     """Credential tokens printed after 'Password:' on scanned slips must be redacted."""
-    raw = "Username: candidate@example.com\nPassword: MySecret123!\nExam Venue: SOC Lab"
+    raw = "Username: candidate@example.com\nPassword: MySecret123!\nExam Venue: SOC Lab\nPeningkatan RMO.10"
     cleaned = sanitize_ocr_text(raw)
     assert "MySecret123!" not in cleaned
     assert "Password: [REDACTED]" in cleaned
     assert "Exam Venue: SOC Lab" in cleaned
+    assert "RM0.10" in cleaned
+
+
+def test_pb10_2026_full_rates_and_supersession():
+    """PB 10/2026 (CIRC-BEN-018) aligns WP1.4 rate tables, scopes Lampiran D vs E, and supersedes older travel circulars."""
+    con = sqlite3.connect(SQLITE_DB)
+    try:
+        row = con.execute(
+            "SELECT ref_no, title, category, effective_date, status, file_path FROM circulars WHERE id = 'CIRC-BEN-018'"
+        ).fetchone()
+        assert row is not None
+        assert "10/2026" in row[0]
+        assert "WP1.4" in row[1]
+        assert row[2] == "Travel & Mileage Claims"
+        assert row[3] == "17 Ogos 2026"
+        assert row[4] == "Active"
+        assert row[5].endswith("PB10-2026 complete set.pdf")
+
+        # Blank fill-in grid pages (pp. 59-64, 66-73) must be excluded while Lampiran D (p.58) and E (p.65) remain
+        blank_grid_cnt = con.execute(
+            "SELECT count(*) FROM document_chunks WHERE circular_id = 'CIRC-BEN-018' "
+            "AND ((page_number BETWEEN 59 AND 64) OR (page_number BETWEEN 66 AND 73))"
+        ).fetchone()[0]
+        assert blank_grid_cnt == 0
+
+        # Domestic pages (p.13 Elaun Makan, p.16 Sewa Penginapan, p.18 Lojing) must be cleanly aligned and carry Lampiran D ONLY
+        p13_rows = con.execute(
+            "SELECT chunk_text, required_forms FROM document_chunks WHERE circular_id = 'CIRC-BEN-018' AND page_number = 13"
+        ).fetchall()
+        p13_text = "\n".join(r[0] for r in p13_rows)
+        assert "Utama/Khas A dan ke atas | 115 | 165" in p13_text
+        assert "9 dan 10 | 45 | 65" in p13_text
+        assert "SSM 41/42 = SSPA 9" in p13_text
+        assert all("Lampiran D" in r[1] and "Lampiran E" not in r[1] and "RMC 008" not in r[1] for r in p13_rows)
+
+        p16_rows = con.execute(
+            "SELECT section_heading, chunk_text, required_forms FROM document_chunks WHERE circular_id = 'CIRC-BEN-018' AND page_number = 16"
+        ).fetchall()
+        p16_text = "\n".join(r[1] for r in p16_rows)
+        assert any("6.1.3" in r[0] for r in p16_rows)
+        assert "14 dan 15 | Sebenar (Bilik Biasa)" in p16_text
+        assert "9 dan 10 | 220" in p16_text
+        assert "9 hingga 10 | 250" in p16_text
+        assert all("Lampiran D" in r[2] and "Lampiran E" not in r[2] for r in p16_rows)
+
+        p18_forms = [
+            r[0]
+            for r in con.execute(
+                "SELECT required_forms FROM document_chunks WHERE circular_id = 'CIRC-BEN-018' AND page_number = 18"
+            )
+        ]
+        assert all("RMC 008" not in rf and "Lampiran D" in rf and "Lampiran E" not in rf for rf in p18_forms)
+
+        # Older travel / hotel / Tambang Gantian circulars must be Superseded
+        for old_circ in ("CIRC-BEN-030", "CIRC-BEN-050", "CIRC-BEN-069", "CIRC-BEN-097", "CIRC-BEN-100", "CIRC-BEN-101"):
+            st = con.execute("SELECT status FROM circulars WHERE id = ?", (old_circ,)).fetchone()
+            assert st is not None and st[0] == "Superseded", f"{old_circ} should be Superseded by PB 10/2026"
+
+        # PB 2/2025 (CIRC-BEN-095): cover/MOF abolition pages 1-6 Active, attached 2024 WP1.4 pages 7+ Superseded
+        pb2_active_pages = [
+            r[0]
+            for r in con.execute(
+                "SELECT DISTINCT page_number FROM document_chunks WHERE circular_id = 'CIRC-BEN-095' AND status = 'Active'"
+            )
+        ]
+        pb2_sup_pages = [
+            r[0]
+            for r in con.execute(
+                "SELECT DISTINCT page_number FROM document_chunks WHERE circular_id = 'CIRC-BEN-095' AND status = 'Superseded'"
+            )
+        ]
+        assert len(pb2_active_pages) > 0 and all(p <= 6 for p in pb2_active_pages)
+        assert len(pb2_sup_pages) > 0 and all(p >= 7 for p in pb2_sup_pages)
+
+        for old_form in ("FORM-BEN-050", "FORM-BEN-051", "FORM-RMC-067"):
+            sts = {
+                r[0]
+                for r in con.execute("SELECT DISTINCT status FROM document_chunks WHERE circular_id = ?", (old_form,))
+            }
+            assert sts == {"Superseded"}, f"{old_form} chunks should be Superseded, got {sts}"
+
+        # Confirm college_documents remain untouched
+        college_cnt = con.execute("SELECT count(*) FROM college_documents").fetchone()[0]
+        assert college_cnt > 0
+    finally:
+        con.close()

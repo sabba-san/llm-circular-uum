@@ -1,0 +1,282 @@
+/**
+ * Standalone page controller for /welcome, /login, and /register.
+ * Zero inline scripts (CSP script-src 'self'), safe DOM APIs only.
+ */
+(function () {
+  "use strict";
+
+  const EYE_OPEN_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>' +
+    '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>' +
+    '<line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+  function createSvgNode(svgMarkup) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(svgMarkup, "image/svg+xml");
+    return document.importNode(doc.documentElement, true);
+  }
+
+  function applyStandaloneTheme(theme) {
+    const normalized = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", normalized);
+    try {
+      localStorage.setItem("uum_theme", normalized);
+    } catch (_) {
+      // Storage unavailable in restricted browser mode
+    }
+    const label = document.getElementById("standaloneThemeLabel");
+    if (label) {
+      label.textContent = normalized === "dark" ? "Light" : "Dark";
+    }
+  }
+
+  function initTheme() {
+    let saved = "light";
+    try {
+      const stored = localStorage.getItem("uum_theme");
+      if (stored === "dark" || stored === "light") saved = stored;
+    } catch (_) {
+      saved = "light";
+    }
+    applyStandaloneTheme(saved);
+    const btn = document.getElementById("btnStandaloneTheme");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyStandaloneTheme(current === "dark" ? "light" : "dark");
+      });
+    }
+  }
+
+  function initPasswordToggles() {
+    const toggles = document.querySelectorAll("[data-password-target]");
+    for (const btn of toggles) {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-password-target") || "";
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const showing = input.type === "password";
+        input.type = showing ? "text" : "password";
+        btn.setAttribute("aria-pressed", showing ? "true" : "false");
+        btn.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+        btn.replaceChildren(createSvgNode(showing ? EYE_OFF_SVG : EYE_OPEN_SVG));
+      });
+    }
+  }
+
+  function setFieldError(inputEl, errEl, message) {
+    if (!inputEl || !errEl) return;
+    if (message) {
+      inputEl.setAttribute("aria-invalid", "true");
+      errEl.textContent = message;
+      errEl.classList.remove("hidden");
+    } else {
+      inputEl.removeAttribute("aria-invalid");
+      errEl.textContent = "";
+      errEl.classList.add("hidden");
+    }
+  }
+
+  function setBannerError(bannerEl, message) {
+    if (!bannerEl) return;
+    if (message) {
+      bannerEl.textContent = message;
+      bannerEl.classList.remove("hidden");
+    } else {
+      bannerEl.textContent = "";
+      bannerEl.classList.add("hidden");
+    }
+  }
+
+  // Client-side rejection must be obvious: a banner plus focus on the first bad field.
+  function reportInvalid(bannerEl) {
+    setBannerError(bannerEl, "Please fix the highlighted field(s).");
+    const first = document.querySelector('.auth-input[aria-invalid="true"]');
+    if (first) {
+      first.focus();
+      first.scrollIntoView({ block: "center" });
+    }
+  }
+
+  function getCookieValue(name) {
+    const parts = (document.cookie || "").split(";");
+    for (const part of parts) {
+      const idx = part.indexOf("=");
+      if (idx === -1) continue;
+      if (part.slice(0, idx).trim() === name) {
+        return decodeURIComponent(part.slice(idx + 1).trim());
+      }
+    }
+    return "";
+  }
+
+  function getCsrfToken() {
+    const inp = document.getElementById("csrfTokenInput");
+    const fromInput = inp ? String(inp.value || "").trim() : "";
+    return getCookieValue("uum_csrf") || fromInput;
+  }
+
+  function initLoginForm() {
+    const form = document.getElementById("loginForm");
+    if (!form) return;
+    const emailEl = document.getElementById("loginEmail");
+    const pwEl = document.getElementById("loginPassword");
+    const remEl = document.getElementById("loginRemember");
+    const emailErr = document.getElementById("loginEmailError");
+    const pwErr = document.getElementById("loginPasswordError");
+    const banner = document.getElementById("authFormError");
+    const submitBtn = document.getElementById("btnAuthSubmit");
+
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      setBannerError(banner, "");
+      const email = emailEl ? emailEl.value.trim() : "";
+      const password = pwEl ? pwEl.value : "";
+
+      let ok = true;
+      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        setFieldError(emailEl, emailErr, "Enter a valid email address.");
+        ok = false;
+      } else {
+        setFieldError(emailEl, emailErr, "");
+      }
+      if (!password) {
+        setFieldError(pwEl, pwErr, "Enter your password.");
+        ok = false;
+      } else {
+        setFieldError(pwEl, pwErr, "");
+      }
+      if (!ok) {
+        reportInvalid(banner);
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": getCsrfToken(),
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          remember_me: Boolean(remEl && remEl.checked),
+        }),
+      })
+        .then((res) =>
+          res.json().then((data) => ({ ok: res.ok, data }))
+        )
+        .then((result) => {
+          if (!result.ok) {
+            setBannerError(banner, (result.data && result.data.error) || "Sign in failed. Please try again.");
+            return;
+          }
+          window.location.href = "/";
+        })
+        .catch(() => {
+          setBannerError(banner, "Connection failed. Please try again.");
+        })
+        .finally(() => {
+          if (submitBtn) submitBtn.disabled = false;
+        });
+    });
+  }
+
+  function initRegisterForm() {
+    const form = document.getElementById("registerForm");
+    if (!form) return;
+    const nameEl = document.getElementById("regFullName");
+    const emailEl = document.getElementById("regEmail");
+    const roleEl = document.getElementById("regRole");
+    const staffEl = document.getElementById("regStaffId");
+    const ptjEl = document.getElementById("regPtj");
+    const pwEl = document.getElementById("regPassword");
+    const nameErr = document.getElementById("regFullNameError");
+    const emailErr = document.getElementById("regEmailError");
+    const pwErr = document.getElementById("regPasswordError");
+    const banner = document.getElementById("authFormError");
+    const submitBtn = document.getElementById("btnAuthSubmit");
+
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      setBannerError(banner, "");
+      const fullName = nameEl ? nameEl.value.trim() : "";
+      const email = emailEl ? emailEl.value.trim() : "";
+      const password = pwEl ? pwEl.value : "";
+
+      let ok = true;
+      if (fullName.length < 2) {
+        setFieldError(nameEl, nameErr, "Enter your full name.");
+        ok = false;
+      } else {
+        setFieldError(nameEl, nameErr, "");
+      }
+      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        setFieldError(emailEl, emailErr, "Enter a valid email address.");
+        ok = false;
+      } else {
+        setFieldError(emailEl, emailErr, "");
+      }
+      if (password.length < 8) {
+        setFieldError(pwEl, pwErr, "Password must be at least 8 characters.");
+        ok = false;
+      } else {
+        setFieldError(pwEl, pwErr, "");
+      }
+      if (!ok) {
+        reportInvalid(banner);
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": getCsrfToken(),
+        },
+        body: JSON.stringify({
+          full_name: fullName,
+          email,
+          role: roleEl ? roleEl.value : "student",
+          staff_matric_no: staffEl ? staffEl.value.trim() : "",
+          ptj_code: ptjEl ? ptjEl.value : "All",
+          password,
+        }),
+      })
+        .then((res) =>
+          res.json().then((data) => ({ ok: res.ok, data }))
+        )
+        .then((result) => {
+          if (!result.ok) {
+            const msg = (result.data && result.data.error) || "Registration failed. Please check your details.";
+            const fld = result.data && result.data.field;
+            if (fld === "email") setFieldError(emailEl, emailErr, msg);
+            else if (fld === "full_name") setFieldError(nameEl, nameErr, msg);
+            else if (fld === "password") setFieldError(pwEl, pwErr, msg);
+            else setBannerError(banner, msg);
+            return;
+          }
+          window.location.href = "/";
+        })
+        .catch(() => {
+          setBannerError(banner, "Connection failed. Please try again.");
+        })
+        .finally(() => {
+          if (submitBtn) submitBtn.disabled = false;
+        });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initTheme();
+    initPasswordToggles();
+    initLoginForm();
+    initRegisterForm();
+  });
+})();

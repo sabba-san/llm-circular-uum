@@ -123,6 +123,8 @@ def load_tracker_data(excel_path):
 
 def run_college_ingestion(force_reembed=False):
     ai = AIProvider()
+    if force_reembed:
+        ai.require_working_embeddings()
     docs, forms = load_tracker_data(EXCEL_FILE)
     logger.info(f"Loaded {len(docs)} college docs and {len(forms)} college forms from {EXCEL_FILE}")
 
@@ -270,11 +272,14 @@ def run_college_ingestion(force_reembed=False):
     )
 
     persisted_chunk_ids: set[str] = set()
-    new_chunks = [ch for ch in chunks_to_insert if text_hash(ch["chunk_text"]) not in existing_embeddings]
+    new_chunks = [
+        ch for ch in chunks_to_insert
+        if ai.needs_embedding(existing_embeddings.get(text_hash(ch["chunk_text"])), ch["embed_input"])
+    ]
     if new_chunks:
         print(f"[*] Found {len(new_chunks)} new/unembedded chunks out of {total_chunks} total college chunks. Generating embeddings...")
         batch_size = 50
-        delay = 4.0
+        delay = 4.0 if ai.embedding_provider == "gemini" else 0  # Gemini free-tier rate limit
         total_batches = (len(new_chunks) + batch_size - 1) // batch_size
         for b_idx in range(total_batches):
             start = b_idx * batch_size

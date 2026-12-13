@@ -1,0 +1,143 @@
+/* ==========================================================================
+   LLM UUM — Design tokens (v2, "institutional")
+   Source of truth for colour, type, radius and motion.
+
+   Changes from v1:
+   - Neutral cool-grey surfaces (no lavender tint from the Material generator)
+   - IBM Plex Sans for headlines too; Plus Jakarta Sans removed
+   - Gold reserved for evidence (cited highlight, active citation pill)
+   - New: --brand-navy (rail brand block, page titles), --input-border (3:1+)
+   - Darker success / warning text for stronger AA margins
+   All text pairs checked against WCAG 2.2 AA; ratios noted inline.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Brand (from the UUM logo: dark blue, yellow, white) ---- */
+  --brand-navy: #14285C;              /* 13.3:1 on surface — brand block, page titles */
+
+  /* ---- Primary ---- */
+  --primary: #223F99;                 /* 8.8:1 on surface — buttons, links, focus */
+  --on-primary: #FFFFFF;              /* 9.4:1 */
+  --primary-container: #DCE1FF;       /* active nav, citation pills, user bubble, avatar */
+  --on-primary-container: #002780;    /* 10.2:1 */
+
+  /* ---- Evidence gold (one meaning only: "this is the cited source") ---- */
+  --evidence: #FFDFA0;                /* highlight in Viewer, active citation pill */
+  --on-evidence: #402D00;             /* 10.2:1 */
+  --evidence-border: #B8862B;         /* 3.2:1 on white — keeps the chip edge visible */
+
+  /* ---- Surfaces (neutral cool grey) ---- */
+  --surface: #F7F8FA;                 /* page */
+  --surface-low: #EEF1F5;             /* left rail */
+  --surface-container: #FFFFFF;       /* cards, inputs, composer, inspector */
+  --surface-sunken: #E9ECF1;          /* code blocks, table headers, hover rows */
+
+  /* ---- Text ---- */
+  --text: #171B26;                    /* 16.2:1 on surface */
+  --text-muted: #4B5263;              /* 7.4:1 on surface, 6.9:1 on rail */
+
+  /* ---- Lines ---- */
+  --hairline: #D7DBE3;                /* dividers and card edges only */
+  --input-border: #7A8194;            /* 3.9:1 on white — inputs, composer, selects (WCAG 1.4.11) */
+  --outline: #7A8194;
+
+  /* ---- Status ---- */
+  --success: #166534;  --success-container: #DCFCE7;   /* 6.5:1 — "Active circular" */
+  --warning: #92400E;  --warning-container: #FEF3C7;   /* 6.4:1 — "Limited mode", superseded */
+  --danger:  #B3261E;  --danger-container:  #FCE8E6;   /* 5.6:1 */
+
+  /* ---- Toast (inverse) ---- */
+  --toast-bg: #171B26;
+  --toast-text: #E6E8EC;
+  --toast-action: #B6C4FF;
+
+  /* ---- Typography ---- */
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --font-headline: var(--font-sans);  /* was Plus Jakarta Sans */
+
+  --text-body: 15px;      --leading-body: 24px;
+  --text-small: 13px;     --leading-small: 20px;
+  --text-caption: 12px;   --leading-caption: 16px;
+  --text-h3: 17px;        --leading-h3: 24px;
+  --text-h2: 20px;        --leading-h2: 28px;
+  --text-h1: 28px;        --leading-h1: 36px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --tracking-headline: -0.01em;
+  --answer-measure: 65ch;
+  /* Mono is only for things a user can verify or copy:
+     document codes, page refs (p. 4, M/S 18), staff IDs, RM amounts.
+     Nav counts use --font-sans with tabular-nums. */
+
+  /* ---- Radius ---- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* ---- Motion ---- */
+  --ease-state: ease-out;
+  --dur-state: 120ms;
+  --ease-pane: cubic-bezier(.2, 0, 0, 1);
+  --dur-pane: 220ms;
+
+  /* ---- Focus & hit targets ---- */
+  --focus-ring: 2px solid var(--primary);
+  --focus-offset: 2px;
+  --hit-min: 36px;
+  --hit-min-touch: 44px;
+
+  /* ---- Layout ---- */
+  --rail-w: 248px;
+  --drawer-w: 296px;
+  --content-max: 760px;
+  --composer-max: 712px;
+  --inspector-min: 380px;
+  --inspector-max: 440px;
+  --header-h: 48px;
+}
+
+/* ---------------------------- Dark ---------------------------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --brand-navy: #DCE1FF;              /* 13.4:1 on rail */
+
+  --primary: #B6C4FF;                 /* 10.8:1 on surface */
+  --on-primary: #002780;
+  --primary-container: #223F99;
+  --on-primary-container: #E6E8EC;    /* 7.7:1 */
+
+  --evidence: #5C4300;
+  --on-evidence: #FFDFA0;             /* 7.2:1 */
+  --evidence-border: #B8862B;         /* 5.0:1 on container */
+
+  --surface: #121417;
+  --surface-low: #181B20;
+  --surface-container: #1D2026;
+  --surface-sunken: #252932;
+
+  --text: #E6E8EC;                    /* 15.0:1 */
+  --text-muted: #B4BAC5;              /* 8.4:1 on container */
+
+  --hairline: #343A44;
+  --input-border: #6E7685;            /* 3.6:1 on container */
+  --outline: #6E7685;
+
+  --success: #4ADE80;  --success-container: #14532D;   /* 5.2:1 */
+  --warning: #FBBF24;  --warning-container: #451A03;   /* 9.0:1 */
+  --danger:  #F2B8B5;  --danger-container:  #601410;   /* 7.7:1 */
+
+  --toast-bg: #E6E8EC;
+  --toast-text: #171B26;
+  --toast-action: #223F99;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-state: 0ms; --dur-pane: 0ms; }
+}

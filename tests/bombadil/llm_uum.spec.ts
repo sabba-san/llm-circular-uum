@@ -134,11 +134,16 @@ const savedStateConsistent = extract((state) => {
   }
 
   let savedCount = 0;
+  let pinnedCount = 0;
   try {
     const raw = win.localStorage.getItem("uum_saved_items");
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return false;
     savedCount = parsed.length;
+    // The Saved badge also counts pinned chats (sidebar ★ → localStorage["uum_threads"]).
+    const threads = JSON.parse(win.localStorage.getItem("uum_threads") || "[]");
+    if (!Array.isArray(threads)) return false;
+    pinnedCount = threads.filter((t) => t && t.pinned).length;
   } catch {
     return false;
   }
@@ -147,7 +152,7 @@ const savedStateConsistent = extract((state) => {
   if (!badgeEl) return true;
 
   const badgeCount = Number((badgeEl.textContent || "0").trim());
-  if (badgeCount !== savedCount) return false;
+  if (badgeCount !== savedCount + pinnedCount) return false;
 
   const viewSaved = doc.getElementById("viewSaved");
   const savedListEl = doc.getElementById("savedList");

@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Form Workspace — FORM-RMC-073</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#223F99',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#002780',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDFA0',
+        'light-on-secondary-container': '#402D00',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F4F2FB',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface': '#1A1B21',
+        'light-on-surface-variant': '#444652',
+        'light-outline': '#757683',
+        'light-outline-variant': '#C5C5D4',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#15803D',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#B45309',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#223F99',
+        'dark-on-primary-container': '#E3E1EA',
+        'dark-secondary': '#F6BE39',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#5C4300',
+        'dark-on-secondary-container': '#FFDFA0',
+        'dark-surface': '#121319',
+        'dark-surface-container-low': '#1A1B21',
+        'dark-surface-container': '#1E1F25',
+        'dark-on-surface': '#E3E1EA',
+        'dark-on-surface-variant': '#C5C5D4',
+        'dark-outline': '#8E909D',
+        'dark-outline-variant': '#444652',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#121319',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#DCFCE7',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#121319',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pane-transition': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pane-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pane-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Workspace Bar -->
+    <header class="bg-light-surface-container border-b border-light-outline-variant px-xl py-sm flex flex-wrap items-center justify-between gap-md sticky top-0 z-20">
+      <div class="flex items-center gap-md">
+        <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-md">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+          <span data-design-text-token="label-md">Back</span>
+        </button>
+        <div class="flex items-center gap-sm">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Research Grant Application</h1>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container">FORM-RMC-073</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <button type="button" class="px-md py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-sm">
+          <span data-design-text-token="label-sm">View Original</span>
+        </button>
+        <button type="button" class="px-md py-xs rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-sm">
+          <span data-design-text-token="label-sm">Blank Template</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Related Forms Quick-Switcher Strip -->
+    <div class="bg-light-surface border-b border-light-outline-variant px-xl py-sm flex items-center gap-md overflow-x-auto">
+      <button type="button" class="px-sm py-xs rounded-md bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm shrink-0">
+        <span data-design-text-token="mono-sm">RMC-073 · Main Form</span>
+      </button>
+      <button type="button" class="px-sm py-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-mono text-mono-sm shrink-0">
+        <span data-design-text-token="mono-sm">RMC-001 · Concept</span>
+      </button>
+      <button type="button" class="px-sm py-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-mono text-mono-sm shrink-0">
+        <span data-design-text-token="mono-sm">RMC-008 · Circular</span>
+      </button>
+      <button type="button" class="px-sm py-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface font-mono text-mono-sm shrink-0">
+        <span data-design-text-token="mono-sm">BEN-036 · Vot</span>
+      </button>
+    </div>
+
+    <!-- 2-Column Workspace Body -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr] max-w-7xl w-full mx-auto">
+
+      <!-- Sticky Left Column: Steps & Checklist (borderless on surface) -->
+      <aside class="border-r border-light-outline-variant p-xl flex flex-col gap-2xl bg-light-surface">
+        <!-- Steps to Submit -->
+        <details open class="flex flex-col gap-md">
+          <summary class="cursor-pointer flex items-center justify-between font-title text-title-md text-light-on-surface">
+            <span data-design-text-token="title-md">Steps to Submit</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">5</span>
+          </summary>
+          <ol class="mt-md flex flex-col gap-sm list-decimal pl-lg font-body text-body-sm text-light-on-surface-variant">
+            <li><span data-design-text-token="body-sm">Lookup Principal Investigator (No.Per.)</span></li>
+            <li><span data-design-text-token="body-sm">Add Co-Researchers &amp; Next Leader</span></li>
+            <li><span data-design-text-token="body-sm">Plot Q1–Q4 milestones</span></li>
+            <li><span data-design-text-token="body-sm">Verify RM 35,000.00 ceiling</span></li>
+            <li><span data-design-text-token="body-sm">Download filled .docx</span></li>
+          </ol>
+        </details>
+
+        <!-- Supporting Documents Checklist -->
+        <details open class="pt-lg border-t border-light-outline-variant">
+          <summary class="cursor-pointer flex items-center justify-between gap-sm">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Checklist</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums px-sm py-0.5 rounded bg-light-success-container text-light-on-success-container">4/6</span>
+          </summary>
+          <div class="mt-md flex flex-col gap-sm">
+            <label class="flex items-start gap-sm cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Completed FORM-RMC-073</span>
+            </label>
+            <label class="flex items-start gap-sm cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">UUM Experts Record</span>
+            </label>
+            <label class="flex items-start gap-sm cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Vot Breakdown (BEN-036)</span>
+            </label>
+            <label class="flex items-start gap-sm cursor-pointer">
+              <input type="checkbox" checked class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Co-Researcher Letters</span>
+            </label>
+            <label class="flex items-start gap-sm cursor-pointer">
+              <input type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Dean Endorsement</span>
+            </label>
+            <label class="flex items-start gap-sm cursor-pointer">
+              <input type="checkbox" class="mt-0.5 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ethics Clearance</span>
+            </label>
+          </div>
+        </details>
+      </aside>
+
+      <!-- Scrollable Right Editor Column (clean pure sheet) -->
+      <main class="flex flex-col justify-between bg-light-surface-container">
+        <div class="p-2xl flex flex-col gap-2xl max-w-4xl w-full">
+
+          <!-- Collapsed Quick Auto-Fill Strip -->
+          <details class="rounded-lg bg-light-surface-container-low/60 px-lg py-md">
+            <summary class="cursor-pointer flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Quick Auto-Fill</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Official .docx</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Upload PDF/CV or Paste Notes</span>
+            </summary>
+          </details>
+
+          <!-- Section A: Researcher Particulars -->
+          <section class="pb-xl border-b border-light-outline-variant flex flex-col gap-lg">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Section A: Researcher Particulars</h2>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums px-sm py-0.5 rounded bg-light-success-container text-light-on-success-container">6/6 filled</span>
+            </div>
+
+            <!-- UUM Experts Lookup Row -->
+            <div class="p-md rounded-lg bg-light-surface-container-low/70 flex flex-wrap items-end gap-md">
+              <label class="flex flex-col gap-xs w-44">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Staff ID (No.Per.)</span>
+                <input type="text" value="4821" class="px-md py-sm rounded-md bg-light-surface-container border border-light-outline-variant font-mono text-mono-md tabular-nums text-light-on-surface">
+              </label>
+              <button type="button" class="px-md py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-md">
+                <span data-design-text-token="label-md">Lookup Experts</span>
+              </button>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Synced · 14 Scopus/WoS publications, 2 active grants</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+              <label class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Full Name &amp; Title</span>
+                <input type="text" value="Assoc. Prof. Dr. Ahmad Faiz bin Hassan" class="px-md py-sm rounded-md bg-light-surface-container border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">School / College</span>
+                <input type="text" value="School of Computing (SOC), UUM CAS" class="px-md py-sm rounded-md bg-light-surface-container border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+              </label>
+            </div>
+          </section>
+
+          <!-- Co-Researcher Roster Table -->
+          <section class="pb-xl border-b border-light-outline-variant flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Section B: Co-Researcher Roster</h2>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">2 members</span>
+            </div>
+            <div class="overflow-x-auto border border-light-outline-variant rounded-lg">
+              <table class="w-full border-collapse text-left">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th class="px-md py-sm font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">No.Per.</span></th>
+                    <th class="px-md py-sm font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">Name</span></th>
+                    <th class="px-md py-sm font-label text-label-md text-light-on-surface"><span data-design-text-token="label-md">School</span></th>
+                    <th class="px-md py-sm font-label text-label-md text-light-on-surface text-center"><span data-design-text-token="label-md">Next Leader</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="px-md py-sm font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">5104</span></td>
+                    <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">Dr. Nurul Huda binti Ismail</span></td>
+                    <td class="px-md py-sm font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">School of Business Management (UUM COB)</span></td>
+                    <td class="px-md py-sm text-center"><input type="radio" name="next_leader" checked class="text-light-primary focus:ring-light-primary"></td>
+                  </tr>
+                  <tr>
+                    <td class="px-md py-sm font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">6218</span></td>
+                    <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">Ts. Mohd Hafiz bin Razak</span></td>
+                    <td class="px-md py-sm font-body text-body-sm text-light-on-surface-variant"><span data-design-text-token="body-sm">School of Computing (UUM CAS)</span></td>
+                    <td class="px-md py-sm text-center"><input type="radio" name="next_leader" class="text-light-primary focus:ring-light-primary"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Q1-Q4 Milestone Gantt Matrix & Budget Vote Breakdown -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-xl">
+            <!-- Gantt Matrix -->
+            <section class="flex flex-col gap-md">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Milestone Gantt (Q1–Q4)</h2>
+              <div class="border border-light-outline-variant rounded-lg overflow-hidden">
+                <table class="w-full border-collapse text-left">
+                  <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                      <th class="px-md py-sm font-label text-label-sm text-light-on-surface"><span data-design-text-token="label-sm">Activity</span></th>
+                      <th class="px-sm py-sm font-mono text-mono-sm text-center"><span data-design-text-token="mono-sm">Q1</span></th>
+                      <th class="px-sm py-sm font-mono text-mono-sm text-center"><span data-design-text-token="mono-sm">Q2</span></th>
+                      <th class="px-sm py-sm font-mono text-mono-sm text-center"><span data-design-text-token="mono-sm">Q3</span></th>
+                      <th class="px-sm py-sm font-mono text-mono-sm text-center"><span data-design-text-token="mono-sm">Q4</span></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    <tr>
+                      <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">Literature &amp; Instrument</span></td>
+                      <td class="bg-light-primary-container text-center font-mono text-mono-sm text-light-on-primary-container">X</td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">Field Data Collection</span></td>
+                      <td></td>
+                      <td class="bg-light-primary-container text-center font-mono text-mono-sm text-light-on-primary-container">X</td>
+                      <td class="bg-light-primary-container text-center font-mono text-mono-sm text-light-on-primary-container">X</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">Final Report &amp; Manuscript</span></td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td class="bg-light-primary-container text-center font-mono text-mono-sm text-light-on-primary-container">X</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Budget Vote Breakdown -->
+            <section class="flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Budget Vote Breakdown</h2>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-primary">RM 35,000.00</span>
+              </div>
+              <div class="border border-light-outline-variant rounded-lg overflow-hidden">
+                <table class="w-full border-collapse text-left">
+                  <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                      <th class="px-md py-sm font-label text-label-sm text-light-on-surface"><span data-design-text-token="label-sm">Vote</span></th>
+                      <th class="px-md py-sm font-label text-label-sm text-light-on-surface"><span data-design-text-token="label-sm">Description</span></th>
+                      <th class="px-md py-sm font-label text-label-sm text-light-on-surface text-right"><span data-design-text-token="label-sm">RM</span></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    <tr>
+                      <td class="px-md py-sm font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">V11000</span></td>
+                      <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">GRA Allowance</span></td>
+                      <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-right"><span data-design-text-token="mono-sm">18,000.00</span></td>
+                    </tr>
+                    <tr>
+                      <td class="px-md py-sm font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">V27000</span></td>
+                      <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">Research Materials</span></td>
+                      <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-right"><span data-design-text-token="mono-sm">9,500.00</span></td>
+                    </tr>
+                    <tr>
+                      <td class="px-md py-sm font-mono text-mono-sm tabular-nums"><span data-design-text-token="mono-sm">V29000</span></td>
+                      <td class="px-md py-sm font-body text-body-sm"><span data-design-text-token="body-sm">Professional Services</span></td>
+                      <td class="px-md py-sm font-mono text-mono-sm tabular-nums text-right"><span data-design-text-token="mono-sm">7,500.00</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <footer class="bg-light-surface border-t border-light-outline-variant px-2xl py-md flex items-center justify-between gap-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Official OpenXML tables preserved · Auto-saved</span>
+          <div class="flex items-center gap-md">
+            <button type="button" class="px-lg py-sm rounded-lg text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">
+              <span data-design-text-token="label-lg">Preview Proposal</span>
+            </button>
+            <button type="button" class="px-lg py-sm rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95">
+              <span data-design-text-token="label-lg">Download Filled .docx</span>
+            </button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

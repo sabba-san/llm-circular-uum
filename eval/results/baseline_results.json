@@ -10,12 +10,12 @@
       "count": 36,
       "p3": 0.4352,
       "r3": 0.8889,
-      "mrr3": 0.9306,
-      "ndcg3": 0.8897,
+      "mrr3": 0.9352,
+      "ndcg3": 0.8933,
       "p5": 0.2611,
       "r5": 0.8889,
-      "mrr5": 0.9306,
-      "ndcg5": 0.8897
+      "mrr5": 0.9352,
+      "ndcg5": 0.8933
     },
     "en": {
       "count": 12,
@@ -43,23 +43,23 @@
       "count": 6,
       "p3": 0.3889,
       "r3": 0.8333,
-      "mrr3": 0.6944,
-      "ndcg3": 0.7391,
+      "mrr3": 0.6111,
+      "ndcg3": 0.6775,
       "p5": 0.2333,
       "r5": 0.8333,
-      "mrr5": 0.6944,
-      "ndcg5": 0.7391
+      "mrr5": 0.6111,
+      "ndcg5": 0.6775
     },
     "cross_bm_to_en": {
       "count": 6,
       "p3": 0.4444,
       "r3": 1.0,
-      "mrr3": 0.8889,
-      "ndcg3": 0.8828,
+      "mrr3": 1.0,
+      "ndcg3": 0.9661,
       "p5": 0.2667,
       "r5": 1.0,
-      "mrr5": 0.8889,
-      "ndcg5": 0.8828
+      "mrr5": 1.0,
+      "ndcg5": 0.9661
     }
   },
   "ablation_sweep": [
@@ -68,14 +68,14 @@
       "keyword_weight": 1.0,
       "ALL": {
         "count": 36,
-        "p3": 0.4167,
-        "r3": 0.8333,
-        "mrr3": 0.912,
-        "ndcg3": 0.8629,
+        "p3": 0.4259,
+        "r3": 0.875,
+        "mrr3": 0.9028,
+        "ndcg3": 0.8678,
         "p5": 0.2611,
         "r5": 0.8889,
-        "mrr5": 0.9259,
-        "ndcg5": 0.8869
+        "mrr5": 0.9097,
+        "ndcg5": 0.8776
       }
     },
     {
@@ -85,12 +85,12 @@
         "count": 36,
         "p3": 0.4352,
         "r3": 0.8889,
-        "mrr3": 0.9306,
-        "ndcg3": 0.8897,
+        "mrr3": 0.9352,
+        "ndcg3": 0.8933,
         "p5": 0.2611,
         "r5": 0.8889,
-        "mrr5": 0.9306,
-        "ndcg5": 0.8897
+        "mrr5": 0.9352,
+        "ndcg5": 0.8933
       }
     },
     {
@@ -100,12 +100,12 @@
         "count": 36,
         "p3": 0.4259,
         "r3": 0.875,
-        "mrr3": 0.9352,
-        "ndcg3": 0.8895,
+        "mrr3": 0.9491,
+        "ndcg3": 0.8998,
         "p5": 0.2611,
         "r5": 0.8889,
-        "mrr5": 0.9352,
-        "ndcg5": 0.8928
+        "mrr5": 0.9491,
+        "ndcg5": 0.9031
       }
     },
     {
@@ -143,14 +143,14 @@
       "keyword_weight": 0.0,
       "ALL": {
         "count": 36,
-        "p3": 0.3704,
-        "r3": 0.7639,
-        "mrr3": 0.8426,
-        "ndcg3": 0.7977,
+        "p3": 0.3796,
+        "r3": 0.7917,
+        "mrr3": 0.8565,
+        "ndcg3": 0.8162,
         "p5": 0.25,
         "r5": 0.8611,
-        "mrr5": 0.862,
-        "ndcg5": 0.8369
+        "mrr5": 0.8704,
+        "ndcg5": 0.8443
       }
     }
   ],
@@ -191,11 +191,11 @@
         "CIRC-BEN-015": 2
       },
       "retrieved_top5": [
-        "FORM-BEN-051",
         "CIRC-BEN-085",
+        "CIRC-BEN-018",
         "CIRC-BEN-015",
-        "CIRC-BEN-097",
-        "CIRC-BEN-016"
+        "CIRC-BEN-016",
+        "CIRC-BEN-086"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -209,29 +209,30 @@
       }
     },
     {
-      "id": "CROSS-11",
-      "direction": "cross_bm_to_en",
+      "id": "CROSS-06",
+      "direction": "cross_en_to_bm",
       "scope": "CAS",
-      "query": "Apakah struktur kursus Sarjana Muda Teknologi Maklumat dengan Kepujian di SOC sesi 2026/2027?",
+      "query": "What are the graduation requirements for Bachelor with Honours programmes at UUM CAS?",
       "relevant_docs": {
-        "CDOC-CAS-028": 2
+        "CDOC-CAS-010": 2,
+        "CDOC-CAS-001": 1
       },
       "retrieved_top5": [
-        "CDOC-CAS-030",
-        "CDOC-CAS-029",
-        "CDOC-CAS-028",
-        "FORM-CPD-076",
-        "CDOC-CAS-005"
+        "CDOC-CAS-051",
+        "CDOC-CAS-010",
+        "CDOC-CAS-061",
+        "CDOC-CAS-074",
+        "CDOC-CAS-055"
       ],
       "metrics": {
         "p3": 0.3333,
-        "r3": 1.0,
-        "mrr3": 0.3333,
-        "ndcg3": 0.5,
+        "r3": 0.5,
+        "mrr3": 0.5,
+        "ndcg3": 0.5213,
         "p5": 0.2,
-        "r5": 1.0,
-        "mrr5": 0.3333,
-        "ndcg5": 0.5
+        "r5": 0.5,
+        "mrr5": 0.5,
+        "ndcg5": 0.5213
       }
     }
   ],
@@ -247,10 +248,10 @@
       },
       "retrieved_top5": [
         "CIRC-RMC-156",
+        "CIRC-RMC-149",
         "FORM-RMC-060",
-        "CIRC-RMC-167",
-        "CIRC-RMC-170",
-        "CIRC-RMC-169"
+        "CIRC-RMC-169",
+        "CIRC-RMC-165"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -585,9 +586,9 @@
       "retrieved_top5": [
         "CIRC-BEN-015",
         "CIRC-BEN-085",
-        "FORM-BEN-051",
-        "CIRC-BEN-097",
-        "CIRC-BEN-086"
+        "CIRC-BEN-018",
+        "CIRC-BEN-086",
+        "CIRC-BEN-016"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -610,10 +611,10 @@
       },
       "retrieved_top5": [
         "CIRC-BEN-080",
-        "FORM-BEN-051",
         "CIRC-BEN-081",
         "FORM-BEN-040",
-        "CIRC-BEN-095"
+        "CIRC-BEN-018",
+        "CIRC-BEN-079"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -638,8 +639,8 @@
         "CIRC-BEN-012",
         "CIRC-BEN-009",
         "FORM-BEN-026",
-        "CIRC-BEN-036",
-        "CIRC-BEN-018"
+        "CIRC-BEN-018",
+        "CIRC-BEN-036"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -690,8 +691,8 @@
       },
       "retrieved_top5": [
         "CIRC-RMC-165",
-        "CIRC-RMC-164",
         "CIRC-RMC-149",
+        "CIRC-RMC-164",
         "CIRC-RMC-169",
         "CIRC-RMC-171"
       ],
@@ -742,8 +743,8 @@
       "retrieved_top5": [
         "CFORM-UNI-005",
         "CFORM-UNI-006",
-        "CDOC-UNI-005",
         "CFORM-UNI-004",
+        "CDOC-UNI-005",
         "CDOC-UNI-004"
       ],
       "metrics": {
@@ -794,10 +795,10 @@
       },
       "retrieved_top5": [
         "CIRC-BEN-008",
-        "CIRC-BEN-059",
         "CIRC-BEN-090",
-        "CIRC-BEN-018",
-        "CIRC-BEN-012"
+        "CIRC-BEN-059",
+        "CIRC-BEN-012",
+        "CIRC-BEN-048"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -898,11 +899,11 @@
         "CIRC-BEN-015": 2
       },
       "retrieved_top5": [
-        "FORM-BEN-051",
         "CIRC-BEN-085",
+        "CIRC-BEN-018",
         "CIRC-BEN-015",
-        "CIRC-BEN-097",
-        "CIRC-BEN-016"
+        "CIRC-BEN-016",
+        "CIRC-BEN-086"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -951,21 +952,21 @@
         "CIRC-BEN-012": 2
       },
       "retrieved_top5": [
+        "CIRC-BEN-103",
         "CIRC-BEN-012",
-        "FORM-BEN-022",
         "CIRC-BEN-009",
-        "CIRC-BEN-010",
-        "FORM-BEN-026"
+        "FORM-BEN-022",
+        "FORM-BEN-030"
       ],
       "metrics": {
         "p3": 0.3333,
         "r3": 1.0,
-        "mrr3": 1.0,
-        "ndcg3": 1.0,
+        "mrr3": 0.5,
+        "ndcg3": 0.6309,
         "p5": 0.2,
         "r5": 1.0,
-        "mrr5": 1.0,
-        "ndcg5": 1.0
+        "mrr5": 0.5,
+        "ndcg5": 0.6309
       }
     },
     {
@@ -1057,8 +1058,8 @@
         "CIRC-BEN-048",
         "CIRC-BEN-049",
         "CIRC-BEN-080",
-        "CIRC-BEN-096",
-        "CIRC-BEN-081"
+        "CIRC-BEN-081",
+        "CIRC-BEN-096"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -1128,21 +1129,21 @@
         "CDOC-CAS-028": 2
       },
       "retrieved_top5": [
+        "CDOC-CAS-028",
         "CDOC-CAS-030",
         "CDOC-CAS-029",
-        "CDOC-CAS-028",
-        "FORM-CPD-076",
-        "CDOC-CAS-005"
+        "CDOC-CAS-005",
+        "FORM-CPD-076"
       ],
       "metrics": {
         "p3": 0.3333,
         "r3": 1.0,
-        "mrr3": 0.3333,
-        "ndcg3": 0.5,
+        "mrr3": 1.0,
+        "ndcg3": 1.0,
         "p5": 0.2,
         "r5": 1.0,
-        "mrr5": 0.3333,
-        "ndcg5": 0.5
+        "mrr5": 1.0,
+        "ndcg5": 1.0
       }
     },
     {

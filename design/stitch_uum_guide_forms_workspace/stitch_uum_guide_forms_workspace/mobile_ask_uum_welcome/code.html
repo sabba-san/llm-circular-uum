@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Ask UUM — Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#223F99',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#002780',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDFA0',
+        'light-on-secondary-container': '#402D00',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F4F2FB',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface': '#1A1B21',
+        'light-on-surface-variant': '#444652',
+        'light-outline': '#757683',
+        'light-outline-variant': '#C5C5D4',
+        'light-success': '#15803D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#15803D',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#B45309',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#002780',
+        'dark-primary-container': '#223F99',
+        'dark-on-primary-container': '#E3E1EA',
+        'dark-secondary': '#F6BE39',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#5C4300',
+        'dark-on-secondary-container': '#FFDFA0',
+        'dark-surface': '#121319',
+        'dark-surface-container-low': '#1A1B21',
+        'dark-surface-container': '#1E1F25',
+        'dark-on-surface': '#E3E1EA',
+        'dark-on-surface-variant': '#C5C5D4',
+        'dark-outline': '#8E909D',
+        'dark-outline-variant': '#444652',
+        'dark-success': '#4ADE80',
+        'dark-on-success': '#121319',
+        'dark-success-container': '#14532D',
+        'dark-on-success-container': '#DCFCE7',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#121319',
+        'dark-warning-container': '#451A03',
+        'dark-on-warning-container': '#FEF3C7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'pane-transition': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'pane-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'pane-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact 48px Mobile Header -->
+    <header class="h-12 px-md bg-light-surface border-b border-light-outline-variant flex items-center justify-between sticky top-0 z-10">
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Open menu" class="inline-flex items-center justify-center min-h-11 min-w-11 -ml-sm rounded-md text-light-on-surface">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">UUM Guide &amp; Forms</span>
+      </div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">142</span>
+    </header>
+
+    <!-- Asymmetric Left-Aligned Hero & Minimal Hairline Starter List -->
+    <main class="flex-1 px-lg py-2xl flex flex-col gap-2xl">
+      <div class="flex flex-col gap-md">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Universiti Utara Malaysia</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface text-balance">
+          Find UUM procedures, circulars, and official forms
+        </h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+          Cited answers and fillable .docx forms in English or Bahasa Melayu.
+        </p>
+      </div>
+
+      <!-- 4 Clean Hairline-Separated Starter Rows -->
+      <div class="flex flex-col divide-y divide-light-outline-variant border-y border-light-outline-variant">
+        <button type="button" class="w-full min-h-11 py-md text-left flex items-center justify-between gap-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">How do I apply for an RMC internal research grant?</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-primary-container text-light-on-primary-container shrink-0">RMC</span>
+        </button>
+
+        <button type="button" class="w-full min-h-11 py-md text-left flex items-center justify-between gap-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Tarikh akhir pengisytiharan minor pelajar COB?</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-primary-container text-light-on-primary-container shrink-0">COB</span>
+        </button>
+
+        <button type="button" class="w-full min-h-11 py-md text-left flex items-center justify-between gap-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Borang tuntutan perjalanan rasmi luar negara</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-primary-container text-light-on-primary-container shrink-0">Bendahari</span>
+        </button>
+
+        <button type="button" class="w-full min-h-11 py-md text-left flex items-center justify-between gap-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Syarat pertukaran program pengajian prasiswazah</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-sm py-0.5 rounded bg-light-primary-container text-light-on-primary-container shrink-0">HEA</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Composer Dock -->
+    <div class="sticky bottom-0 p-md bg-light-surface">
+      <div class="rounded-lg bg-light-surface-container border border-light-outline-variant p-sm flex flex-col gap-xs">
+        <div class="flex items-center gap-sm">
+          <input type="text" placeholder="Ask UUM in EN or BM..." class="flex-1 min-h-11 border-0 bg-transparent px-sm text-light-on-surface placeholder:text-light-outline font-body text-body-md focus:ring-0 focus:outline-none">
+          <button type="button" aria-label="Send question" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-light-primary text-light-on-primary">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="flex items-center gap-md px-sm pb-xs">
+          <button type="button" class="min-h-11 inline-flex items-center gap-xs text-light-on-surface-variant font-label text-label-sm">
+            <span data-design-text-token="label-sm">All UUM</span>
+          </button>
+          <button type="button" class="min-h-11 inline-flex items-center gap-xs text-light-on-surface-variant font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-success" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Active Docs</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+</body></html>
