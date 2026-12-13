@@ -52,3 +52,10 @@ test("a vote needs a calculation, and multiplied parts must add up", () => {
   // A vote with a bare amount keeps the section incomplete even when the total matches it.
   assert.equal(budgetOk({ vote_11000: "RM 1", requested_budget: "RM 1" }), false);
 });
+
+test("plus sums in a vote must add up too", () => {
+  assert.equal(voteBreakdownIssue("Flights RM 800 + hotel RM 700 = RM 1,500"), "");
+  assert.equal(voteBreakdownIssue("2 x RM 400 + 3 nights x RM 200 = RM 1,400"), "");
+  assert.equal(voteBreakdownIssue("RM 500 + RM 300 = RM 900").key, "budget.voteWrongCalc");
+  assert.equal(voteBreakdownIssue("Flights + RM 300 = RM 800").key, "budget.voteNoCalc");
+});

@@ -2602,22 +2602,31 @@
   }
 
   // Why a vote entry is not a usable breakdown: "" when fine, else a message key + vars.
-  // Each "=" line needs a description on the left; "a x b x c = RM n" must multiply out to n.
+  // Each "=" line needs a description on the left; "a x b + c = RM n" must work out to n.
   function voteBreakdownIssue(rawText) {
     const lines = String(rawText || "").split(/\r?\n/).filter((ln) => ln.includes("="));
     if (lines.length === 0) return { key: "budget.voteNoCalc" };
+    const numberIn = (text) => {
+      const m = /([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/.exec(text);
+      return m ? Number(m[1].replace(/,/g, "")) : null;
+    };
     for (const line of lines) {
       const eq = line.lastIndexOf("=");
       const lhs = line.slice(0, eq).replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "");
       const stated = extractVoteSubtotalJs(line.slice(eq + 1));
       if (!/[A-Za-z0-9]/.test(lhs) || stated === null) return { key: "budget.voteNoCalc" };
-      const factors = lhs.split(/\s[x×*]\s|\s?[×*]\s?/i);
-      if (factors.length < 2) continue;
-      let product = 1;
-      for (const factor of factors) {
-        const m = /([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:\.[0-9]+)?)/.exec(factor);
-        if (!m) return { key: "budget.voteNoCalc" };
-        product *= Number(m[1].replace(/,/g, ""));
+      // Each "+" term is one amount or an "a x b x c" product.
+      const terms = lhs.split("+").map((term) => term.split(/\s[x×*]\s|\s?[×*]\s?/i));
+      if (terms.length < 2 && terms[0].length < 2) continue;
+      let product = 0;
+      for (const factors of terms) {
+        let termValue = 1;
+        for (const factor of factors) {
+          const n = numberIn(factor);
+          if (n === null) return { key: "budget.voteNoCalc" };
+          termValue *= n;
+        }
+        product += termValue;
       }
       if (Math.abs(product - stated) >= 0.005) return { key: "budget.voteWrongCalc", product, stated };
     }
