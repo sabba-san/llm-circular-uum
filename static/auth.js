@@ -92,6 +92,16 @@
     }
   }
 
+  // Client-side rejection must be obvious: a banner plus focus on the first bad field.
+  function reportInvalid(bannerEl) {
+    setBannerError(bannerEl, "Please fix the highlighted field(s).");
+    const first = document.querySelector('.auth-input[aria-invalid="true"]');
+    if (first) {
+      first.focus();
+      first.scrollIntoView({ block: "center" });
+    }
+  }
+
   function getCookieValue(name) {
     const parts = (document.cookie || "").split(";");
     for (const part of parts) {
@@ -140,7 +150,10 @@
       } else {
         setFieldError(pwEl, pwErr, "");
       }
-      if (!ok) return;
+      if (!ok) {
+        reportInvalid(banner);
+        return;
+      }
 
       if (submitBtn) submitBtn.disabled = true;
       fetch("/api/auth/login", {
@@ -209,13 +222,16 @@
       } else {
         setFieldError(emailEl, emailErr, "");
       }
-      if (password.length < 12) {
-        setFieldError(pwEl, pwErr, "Password must be at least 12 characters.");
+      if (password.length < 8) {
+        setFieldError(pwEl, pwErr, "Password must be at least 8 characters.");
         ok = false;
       } else {
         setFieldError(pwEl, pwErr, "");
       }
-      if (!ok) return;
+      if (!ok) {
+        reportInvalid(banner);
+        return;
+      }
 
       if (submitBtn) submitBtn.disabled = true;
       fetch("/api/auth/register", {

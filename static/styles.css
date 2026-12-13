@@ -6603,7 +6603,7 @@ body.page-standalone {
 .auth-field-error {
   font-size: 12px;
   font-weight: 500;
-  color: var(--warning);
+  color: var(--danger);
 }
 
 .auth-checkbox-row {
