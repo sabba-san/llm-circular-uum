@@ -2484,10 +2484,6 @@ body.is-resizing-pane .pdf-iframe {
   background-color: var(--surface-low);
 }
 
-.ref-save-btn.saved {
-  color: var(--primary);
-}
-
 .ref-quote-box {
   background-color: var(--surface);
   border-left: 3px solid var(--input-border);
@@ -5784,9 +5780,25 @@ summary:focus-visible,
   color: var(--text);
 }
 
-.btn-cat-bookmark.saved {
-  color: var(--primary);
-  background-color: var(--primary-container);
+.btn-cat-bookmark.saved,
+.ref-save-btn.saved,
+.btn-action-icon.saved {
+  color: var(--star);
+  background-color: transparent;
+}
+
+.btn-cat-bookmark.saved svg,
+.ref-save-btn.saved svg,
+.btn-action-icon.saved svg {
+  fill: var(--star);
+  stroke: var(--star-edge);
+}
+
+.btn-cat-bookmark.saved:hover,
+.ref-save-btn.saved:hover,
+.btn-action-icon.saved:hover {
+  color: var(--star);
+  background-color: var(--surface-sunken);
 }
 
 .empty-state-actions {
