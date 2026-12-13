@@ -2951,15 +2951,28 @@
         const pill = document.createElement("button");
         pill.type = "button";
         pill.className = `builder-related-pill pkg-${rf.state}${rf.current ? " active" : ""}`;
+        const pillNum = document.createElement("span");
+        pillNum.className = "pkg-step-num";
+        pillNum.setAttribute("aria-hidden", "true");
+        pillNum.textContent = rf.state === "done" ? "✓" : String(rf.step);
+        const pillCode = document.createElement("span");
+        pillCode.className = "pkg-step-code";
+        pillCode.textContent = rf.code;
         const pillTitle = document.createElement("span");
         pillTitle.className = "pkg-step-title";
-        pillTitle.textContent = `${rf.step}. ${rf.code} · ${rf.label}`;
+        pillTitle.textContent = rf.label;
+        const pillStatus = document.createElement("span");
+        pillStatus.className = "pkg-step-status";
+        pillStatus.textContent =
+          rf.state === "done" ? tr("package.done") : rf.state === "partial" ? tr("package.percent", { n: rf.percent }) : tr("package.notStarted");
         const pillMeta = document.createElement("span");
         pillMeta.className = "pkg-step-meta";
-        const statusText =
-          rf.state === "done" ? tr("package.done") : rf.state === "partial" ? tr("package.percent", { n: rf.percent }) : tr("package.notStarted");
-        pillMeta.textContent = `${statusText} · ${tr(`package.when.${rf.stage}`)}`;
-        pill.append(pillTitle, pillMeta);
+        pillMeta.textContent = tr(`package.when.${rf.stage}`);
+        const pillHead = document.createElement("span");
+        pillHead.className = "pkg-step-head";
+        pillHead.append(pillNum, pillCode, pillStatus);
+        pill.setAttribute("aria-label", `${rf.step}. ${rf.code} · ${rf.label} · ${pillStatus.textContent}`);
+        pill.append(pillHead, pillTitle, pillMeta);
         if (rf.current) {
           pill.disabled = true;
           pill.setAttribute("aria-current", "page");

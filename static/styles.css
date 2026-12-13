@@ -5192,66 +5192,144 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
 
 /* ==================== Compact Form Studio Redesign & Related Forms Switcher ==================== */
 .builder-related-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 14px;
-  padding: 10px 14px;
+  padding: 12px 14px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline);
   background: var(--surface-container);
 }
 
 .builder-related-label {
+  grid-column: 1 / -1;
   font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
-  margin-right: 4px;
 }
 
 .builder-related-pill {
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--input-border);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  border-top: 2px solid var(--hairline);
   background: var(--surface);
   color: var(--text);
-  font-size: 11.5px;
-  font-weight: 600;
+  text-align: left;
   cursor: pointer;
   transition: border-color 0.12s ease, background-color 0.12s ease;
 }
 
 .builder-related-pill:hover:not(:disabled) {
   border-color: var(--primary);
-  color: var(--primary);
 }
 
 .builder-related-pill.active {
   border-color: var(--primary);
+  border-top-color: var(--primary);
   background: var(--primary-container);
-  color: var(--primary);
   cursor: default;
 }
 
-.builder-related-pill {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-height: 36px;
-  border-radius: var(--radius-sm);
-  text-align: left;
+.builder-related-pill.pkg-done {
+  border-top-color: var(--success);
 }
 
-.pkg-step-meta {
-  font-size: 11px;
+.pkg-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pkg-step-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--outline);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.builder-related-pill.active .pkg-step-num {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.builder-related-pill.pkg-done .pkg-step-num {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--surface-container);
+}
+
+.pkg-step-code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--text-muted);
 }
 
-.builder-related-pill.pkg-done .pkg-step-meta {
+.pkg-step-status {
+  margin-left: auto;
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.builder-related-pill.pkg-done .pkg-step-status {
   color: var(--success);
+}
+
+.pkg-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.builder-related-pill.active .pkg-step-title {
+  color: var(--on-primary-container);
+}
+
+.pkg-step-meta {
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1023px) {
+  .builder-related-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .builder-related-bar {
+    grid-template-columns: 1fr;
+  }
 }
 
 .builder-next-steps {
