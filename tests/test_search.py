@@ -1,7 +1,7 @@
 """Baseline tests for hybrid search, metadata filtering, and offline extractive mode."""
 
 from concurrent.futures import ThreadPoolExecutor
-from src.search import UUMAssistant, _is_junk_chunk
+from src.search import UUMAssistant, _is_junk_chunk, tidy_display_title
 
 
 _SHARED_ASSISTANT = None
@@ -731,3 +731,16 @@ def test_postgres_search_skips_vector_query_when_query_embedding_failed():
 
     assert assistant.hybrid_search("GRA allowance") == []
     assert not any("<=>" in sql for sql in assistant.pg_con.sql)
+
+
+def test_tidy_display_title_fixes_tracker_casing():
+    assert tidy_display_title("icc 24 persetujuan pencipta selain uum") == "ICC 24 Persetujuan Pencipta Selain UUM"
+    assert tidy_display_title("Icc-24 Persetujuan-Pencipta-Selain-Uum") == "ICC-24 Persetujuan Pencipta Selain UUM"
+    assert tidy_display_title("Icc009 Nda Icc Uum 2022") == "ICC009 NDA ICC UUM 2022"
+    assert tidy_display_title("merged pekeliling bil 5 2026 dan panduan kkk") == "Merged Pekeliling Bil 5 2026 dan Panduan KKK"
+    assert tidy_display_title("Perbendaharaan Wp1.4 Kadar") == "Perbendaharaan WP1.4 Kadar"
+    # Codes, all-caps and brand casing are left alone.
+    assert tidy_display_title("FORM-RMC-073") == "FORM-RMC-073"
+    assert tidy_display_title("PEKELILING BENDAHARI BIL. 8/2023") == "PEKELILING BENDAHARI BIL. 8/2023"
+    assert tidy_display_title("Kursus Persijilan CoPED") == "Kursus Persijilan CoPED"
+    assert tidy_display_title(None) == ""

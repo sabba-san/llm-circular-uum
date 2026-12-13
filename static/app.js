@@ -79,6 +79,7 @@
 
   const MAX_SAVED_THREADS = 25;
   const CATALOG_PAGE_SIZE = 100;
+  const CATALOG_TITLE_COLLATOR = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
   const MOBILE_BREAKPOINT = 900;
   const DEFAULT_RIGHT_PANE_W = 440;
   const MIN_RIGHT_PANE_W = 340;
@@ -5586,6 +5587,8 @@
     }
 
     const query = (dom.catSearchInput ? dom.catSearchInput.value : "").trim().toLowerCase();
+    // "icc24", "ICC-24" and "icc 24" must all match: compare letters and digits only.
+    const queryTokens = query.split(/[^a-z0-9]+/).filter(Boolean);
     const typeFilter = dom.catTypeSelect ? dom.catTypeSelect.value : "all";
     const collegeFilter = dom.catCollegeSelect ? dom.catCollegeSelect.value : "all";
 
@@ -5595,12 +5598,15 @@
         const itemCol = (item.college || item.department || "").toUpperCase();
         if (!itemCol.includes(collegeFilter.toUpperCase())) return false;
       }
-      if (query) {
-        const hay = `${item.doc_id || ""} ${item.title} ${item.circular_ref_no || ""} ${item.code || ""} ${item.department || ""} ${item.scope_keywords || ""}`.toLowerCase();
-        if (!hay.includes(query)) return false;
+      if (queryTokens.length > 0) {
+        const hay = `${item.doc_id || ""} ${item.title} ${item.circular_ref_no || ""} ${item.code || ""} ${item.department || ""} ${item.scope_keywords || ""}`
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "");
+        if (!queryTokens.every((tok) => hay.includes(tok))) return false;
       }
       return true;
     });
+    filtered.sort((a, b) => CATALOG_TITLE_COLLATOR.compare(a.title || a.doc_id || "", b.title || b.doc_id || ""));
 
     const visibleSlice = filtered.slice(0, state.catalogVisibleLimit);
     if (dom.catalogCountBar) {

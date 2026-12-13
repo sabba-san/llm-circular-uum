@@ -209,6 +209,31 @@ _CONTINUATION_OPENER_RE = re.compile(
 )
 
 
+_TITLE_ACRONYMS = {
+    "uum", "icc", "rmc", "nda", "kkk", "qr", "abt", "ptj", "hea", "ra", "gra", "cas", "cob", "colgis",
+    "sop", "phd", "ict", "juu", "cuic", "ace", "cpd", "mou", "moa", "kpt", "kpm", "jpa", "lhdn", "kwsp",
+    "perkeso", "pdpa", "soc", "ben",
+}
+_TITLE_CONNECTORS = {"dan", "bagi", "di", "ke", "untuk", "atau", "yang", "of", "and", "the", "to", "for", "in", "on"}
+
+
+def tidy_display_title(text: str | None) -> str:
+    """Make tracker titles readable: de-slug, title-case all-lowercase text, and capitalise known acronyms."""
+    raw = " ".join(str(text or "").split())
+    if not raw:
+        return ""
+    # Slugs like "Persetujuan-Pencipta-Selain-Uum" join words with hyphens; codes like "FORM-RMC-073" do not match.
+    if len(re.findall(r"(?<=[a-z])-(?=[A-Za-z])", raw)) >= 2:
+        raw = re.sub(r"(?<=[a-z])-(?=[A-Za-z])", " ", raw)
+    if raw == raw.lower():
+        words = raw.split(" ")
+        raw = " ".join(
+            w if i > 0 and w in _TITLE_CONNECTORS else w[:1].upper() + w[1:] for i, w in enumerate(words)
+        )
+    raw = re.sub(r"[A-Za-z]+", lambda m: m.group(0).upper() if m.group(0).lower() in _TITLE_ACRONYMS else m.group(0), raw)
+    return re.sub(r"\b([A-Za-z]{2})(?=\d)", lambda m: m.group(1).upper(), raw)
+
+
 def _format_form_context(form_context: dict[str, Any] | None) -> str:
     """Short 'Form / Section / Fields' block (max 600 chars) for a question asked from inside Form Studio."""
     if not isinstance(form_context, dict) or not (form_context.get("doc_id") or form_context.get("form_code")):
@@ -692,8 +717,8 @@ class UUMAssistant:
                 ext = os.path.splitext(fp)[1].lstrip(".").upper() or "PDF"
                 registry[r["id"]] = {
                     "doc_id": r["id"],
-                    "code": r["ref_no"],
-                    "title": r["title"],
+                    "code": tidy_display_title(r["ref_no"]),
+                    "title": tidy_display_title(r["title"]),
                     "department": r["department"],
                     "category": r["category"] or "Circular",
                     "session": r["effective_date"] or "",
@@ -715,8 +740,8 @@ class UUMAssistant:
                 ext = (r["file_format"] or os.path.splitext(fp)[1].lstrip(".")).upper() or "PDF"
                 entry = {
                     "doc_id": r["id"],
-                    "code": r["form_code"],
-                    "title": r["form_title"],
+                    "code": tidy_display_title(r["form_code"]),
+                    "title": tidy_display_title(r["form_title"]),
                     "department": r["department"],
                     "category": r["project_activity_type"] or "Admin Form",
                     "session": "Current",
@@ -742,7 +767,7 @@ class UUMAssistant:
                 registry[r["id"]] = {
                     "doc_id": r["id"],
                     "code": r["id"],
-                    "title": r["title"],
+                    "title": tidy_display_title(r["title"]),
                     "department": f"{r['college']} — {r['school']}",
                     "category": r["category"] or "Academic Document",
                     "session": r["academic_session"] or "Current",
@@ -764,8 +789,8 @@ class UUMAssistant:
                 ext = (r["file_format"] or os.path.splitext(fp)[1].lstrip(".")).upper() or "PDF"
                 entry = {
                     "doc_id": r["id"],
-                    "code": r["form_code"],
-                    "title": r["form_title"],
+                    "code": tidy_display_title(r["form_code"]),
+                    "title": tidy_display_title(r["form_title"]),
                     "department": f"{r['college']} — {r['school']}",
                     "category": r["form_category"] or "College Form",
                     "session": r["academic_session"] or "Current",
