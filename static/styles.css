@@ -7033,3 +7033,16 @@ body.page-standalone {
   border-radius: var(--radius-sm);
   background: var(--surface-container);
 }
+
+/* "Ask about this section" and the section's single "Draft empty fields with AI" share one row */
+.builder-section-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.builder-section-tools .btn-form-ask {
+  flex: 1 1 220px;
+  margin-bottom: 0;
+}

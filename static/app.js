@@ -2568,6 +2568,39 @@
   const PLACEHOLDER_VALUE_RE = /(?:\b(?:xxx+|tbd|todo|fixme|lorem\s+ipsum)\b|\[\s*(?:insert|fill|tbd|todo|xxx+|enter|replace)[^\]]*\]|(?:^|[^A-Za-z0-9_])(?:\.{5,}|_{4,})(?:$|[^A-Za-z0-9_]))/i;
   const GRANT_VOTE_KEYS = ["vote_11000", "vote_21000", "vote_23000", "vote_24000", "vote_27000", "vote_28000", "vote_29000", "vote_35000", "vote_42000"];
 
+  function extractVoteSubtotalJs(rawText) {
+    const raw = String(rawText || "").trim();
+    if (!raw) return null;
+    const cleaned = raw.replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "").trim();
+    if (!cleaned) return null;
+    const rmRe = /(?:RM|MYR)\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/gi;
+    const numRe = /\b([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/g;
+    const parseTok = (tok) => {
+      const val = Number(String(tok || "").replace(/,/g, "").trim());
+      return Number.isFinite(val) && val >= 0 ? val : null;
+    };
+    const lastMatch = (str, re) => {
+      let m = null;
+      let last = "";
+      re.lastIndex = 0;
+      while ((m = re.exec(str)) !== null) {
+        last = m[1];
+      }
+      return last ? parseTok(last) : null;
+    };
+    const eqIdx = cleaned.lastIndexOf("=");
+    if (eqIdx !== -1) {
+      const rhs = cleaned.slice(eqIdx + 1).trim();
+      const rmVal = lastMatch(rhs, rmRe);
+      if (rmVal !== null) return rmVal;
+      const plainRhs = lastMatch(rhs, numRe);
+      if (plainRhs !== null) return plainRhs;
+    }
+    const rmVal = lastMatch(cleaned, rmRe);
+    if (rmVal !== null) return rmVal;
+    return lastMatch(cleaned, numRe);
+  }
+
   function findPlaceholderMatch(rawVal) {
     const cleaned = String(rawVal || "").trim();
     if (!cleaned) return "";
@@ -2595,6 +2628,8 @@
     const isGrant = String(docId || "").toUpperCase() === "FORM-RMC-073";
     const hasAutoBudget =
       isGrant && GRANT_VOTE_KEYS.some((vk) => /\d/.test(String(vals[vk] || "")));
+    const voteSum = GRANT_VOTE_KEYS.reduce((sum, vk) => sum + (extractVoteSubtotalJs(vals[vk]) || 0), 0);
+    const fmtRm = (n) => n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     let requiredTotal = 0;
     let requiredFilled = 0;
@@ -2628,6 +2663,14 @@
         }
         const isReq = isFormFieldRequired(fld, vals);
         const matched = val && val !== "(Auto-summed from Votes)" ? findPlaceholderMatch(val) : "";
+        let message = matched ? tr("form.placeholderWarn", { text: matched }) : "";
+        // A typed grant total must equal the vote breakdown, or "RM 1" would count as a finished budget.
+        if (!message && isGrant && key === "requested_budget" && val && val !== "(Auto-summed from Votes)") {
+          const typed = extractVoteSubtotalJs(val);
+          if (typed === null || voteSum <= 0 || Math.abs(typed - voteSum) >= 0.005) {
+            message = tr("budget.mismatch", { total: fmtRm(typed || 0), votes: fmtRm(voteSum) });
+          }
+        }
         requiredByKey[key] = isReq;
 
         totalFields += 1;
@@ -2636,22 +2679,22 @@
           totalFilled += 1;
           secFilled += 1;
         }
-        if (matched) {
+        if (message) {
           secWarnings += 1;
-          warningByKey[key] = matched;
+          warningByKey[key] = message;
           placeholderWarnings.push({
             key,
             label,
             sectionIndex: secIdx,
             sectionTitle: secTitle,
-            matched,
+            message,
           });
           if (!firstIssueKey) firstIssueKey = key;
         }
         if (isReq) {
           requiredTotal += 1;
           secReqTotal += 1;
-          if (val && !matched) {
+          if (val && !message) {
             requiredFilled += 1;
             secReqFilled += 1;
           } else if (!val) {
@@ -2777,7 +2820,7 @@
       parts.push(`${report.missingRequired.length} required field${report.missingRequired.length === 1 ? "" : "s"} missing`);
     }
     if (report.placeholderWarnings.length > 0) {
-      parts.push(`${report.placeholderWarnings.length} placeholder${report.placeholderWarnings.length === 1 ? "" : "s"} detected`);
+      parts.push(`${report.placeholderWarnings.length} field${report.placeholderWarnings.length === 1 ? "" : "s"} to fix`);
     }
     sub.textContent = `${parts.join(" • ")} (${report.completionPct}% required ready). Click any item to jump straight to it, or download a partial draft anyway.`;
     titleWrap.appendChild(h3);
@@ -2826,7 +2869,7 @@
         const metaSpan = document.createElement("div");
         metaSpan.className = "preexport-issue-meta";
         metaSpan.textContent = isPlaceholder
-          ? `${item.sectionTitle} • Flagged text: "${item.matched}"`
+          ? `${item.sectionTitle} • ${item.message}`
           : item.sectionTitle;
         info.appendChild(lblSpan);
         info.appendChild(metaSpan);
@@ -2847,7 +2890,7 @@
     };
 
     addIssueGroup(
-      "Leftover Placeholders Detected",
+      "Fields to Fix",
       `${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`,
       "warn",
       report.placeholderWarnings,
@@ -3226,11 +3269,18 @@
 
       const inputMap = {};
       const fieldWrapMap = {};
-      const draftFieldWithAi = (field, btn) => {
+      // Draft every empty free-text field of one section in a single request; one Undo restores them all.
+      const draftFieldsWithAi = (fieldsToDraft, btn) => {
+        const targets = fieldsToDraft.filter((fld) => !String(draft.values[fld.key] || "").trim());
+        if (targets.length === 0) {
+          showToast(tr("draftAi.allFilled"));
+          return;
+        }
+        const targetKeys = targets.map((fld) => fld.key);
         const filledLines = [];
         for (const k of Object.keys(draft.values)) {
           const v = String(draft.values[k] || "").trim();
-          if (k !== field.key && v) filledLines.push(`${k}: ${v.slice(0, 300)}`);
+          if (v) filledLines.push(`${k}: ${v.slice(0, 300)}`);
         }
         const contextText = [String(draft.contextNote || ""), filledLines.join("\n")].filter(Boolean).join("\n\n").slice(0, 6000);
         if (!contextText.trim()) {
@@ -3242,30 +3292,34 @@
         fetch("/api/form-autofill", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ doc_id: docId, context_text: contextText, only_keys: [field.key] }),
+          body: JSON.stringify({ doc_id: docId, context_text: contextText, only_keys: targetKeys }),
         })
           .then((res) => (res.ok ? res.json() : { values: {} }))
           .then((resp) => {
-            const value = String(((resp && resp.values) || {})[field.key] || "").trim();
-            if (!value || !inputMap[field.key]) {
+            const got = (resp && resp.values) || {};
+            const drafted = targetKeys.filter((k) => String(got[k] || "").trim() && inputMap[k]);
+            if (drafted.length === 0) {
               showToast(tr("draftAi.nothing"));
               return;
             }
-            const before = draft.values[field.key] || "";
-            const wasAi = Boolean(draft.aiFilled && draft.aiFilled[field.key]);
             draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
-            draft.values[field.key] = value;
-            draft.aiFilled[field.key] = true;
-            inputMap[field.key].value = value;
-            markAiFilled(field.key, true);
+            for (const k of drafted) {
+              draft.values[k] = String(got[k]).trim();
+              draft.aiFilled[k] = true;
+              inputMap[k].value = draft.values[k];
+              markAiFilled(k, true);
+            }
             draft.updatedAt = Date.now();
             persistFormDrafts();
             refreshAllSectionCounters();
-            showUndoToast(tr("draftAi.done", { field: field.label }), () => {
-              draft.values[field.key] = before;
-              if (inputMap[field.key]) inputMap[field.key].value = before;
-              if (!wasAi) delete draft.aiFilled[field.key];
-              markAiFilled(field.key, wasAi);
+            showUndoToast(tr("draftAi.done", { n: drafted.length }), () => {
+              // Targets were empty before drafting, so undo empties them again.
+              for (const k of drafted) {
+                draft.values[k] = "";
+                if (inputMap[k]) inputMap[k].value = "";
+                delete draft.aiFilled[k];
+                markAiFilled(k, false);
+              }
               draft.updatedAt = Date.now();
               persistFormDrafts();
               refreshAllSectionCounters();
@@ -3395,7 +3449,7 @@
           metaParts.push(`${report.totalFilled}/${report.totalFields} fields filled`);
         }
         if (report.placeholderWarnings.length > 0) {
-          metaParts.push(`${report.placeholderWarnings.length} placeholder warning${report.placeholderWarnings.length === 1 ? "" : "s"}`);
+          metaParts.push(`${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`);
         }
         progMeta.textContent = metaParts.join(" • ");
         progMeta.classList.toggle("has-warnings", report.placeholderWarnings.length > 0);
@@ -3403,8 +3457,8 @@
         const nextIssue = report.placeholderWarnings[0] || report.missingRequired[0];
         if (nextIssue) {
           btnNextIncomplete.classList.remove("hidden");
-          btnNextIncomplete.textContent = nextIssue.matched
-            ? `Fix Placeholder: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`
+          btnNextIncomplete.textContent = nextIssue.message
+            ? `Fix: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`
             : `Next Incomplete: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`;
           btnNextIncomplete.onclick = () => jumpToFormField(nextIssue.key, nextIssue.sectionIndex);
         } else {
@@ -3461,14 +3515,14 @@
         }
 
         for (const k of Object.keys(fieldWrapMap)) {
-          const matched = report.warningByKey[k] || "";
+          const warning = report.warningByKey[k] || "";
           const wrap = fieldWrapMap[k];
           const warnEl = fieldWarnMap[k];
           const reqEl = fieldReqTagMap[k];
-          if (wrap) wrap.classList.toggle("field-has-placeholder", Boolean(matched));
+          if (wrap) wrap.classList.toggle("field-has-placeholder", Boolean(warning));
           if (warnEl) {
-            if (matched) {
-              warnEl.textContent = `Placeholder detected ("${matched}") — replace before submitting`;
+            if (warning) {
+              warnEl.textContent = warning;
               warnEl.classList.remove("hidden");
             } else {
               warnEl.textContent = "";
@@ -3793,39 +3847,6 @@
         return lines.join("\n");
       };
 
-      const extractVoteSubtotalJs = (rawText) => {
-        const raw = String(rawText || "").trim();
-        if (!raw) return null;
-        const cleaned = raw.replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "").trim();
-        if (!cleaned) return null;
-        const rmRe = /(?:RM|MYR)\s*([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/gi;
-        const numRe = /\b([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\b/g;
-        const parseTok = (tok) => {
-          const val = Number(String(tok || "").replace(/,/g, "").trim());
-          return Number.isFinite(val) && val >= 0 ? val : null;
-        };
-        const lastMatch = (str, re) => {
-          let m = null;
-          let last = "";
-          re.lastIndex = 0;
-          while ((m = re.exec(str)) !== null) {
-            last = m[1];
-          }
-          return last ? parseTok(last) : null;
-        };
-        const eqIdx = cleaned.lastIndexOf("=");
-        if (eqIdx !== -1) {
-          const rhs = cleaned.slice(eqIdx + 1).trim();
-          const rmVal = lastMatch(rhs, rmRe);
-          if (rmVal !== null) return rmVal;
-          const plainRhs = lastMatch(rhs, numRe);
-          if (plainRhs !== null) return plainRhs;
-        }
-        const rmVal = lastMatch(cleaned, rmRe);
-        if (rmVal !== null) return rmVal;
-        return lastMatch(cleaned, numRe);
-      };
-
       const parseGanttRowsForWidget = (rawVal) => {
         const lines = String(rawVal || "").split(/\r?\n/);
         const parsed = [];
@@ -3943,7 +3964,23 @@
             { title: sec.title || "", labels: fields.map((fld) => fld.label) }
           );
         });
-        secInner.appendChild(askBtn);
+        const draftable = fields.filter(
+          (fld) => fld.type === "textarea" && !fld.widget && !fld.sensitive && !String(fld.key).endsWith("_rows")
+        );
+        if (draftable.length > 0) {
+          const toolRow = document.createElement("div");
+          toolRow.className = "builder-section-tools";
+          const draftBtn = document.createElement("button");
+          draftBtn.type = "button";
+          draftBtn.className = "btn-draft-ai";
+          draftBtn.textContent = tr("draftAi.button");
+          draftBtn.setAttribute("aria-label", tr("draftAi.label", { section: sec.title || "" }));
+          draftBtn.addEventListener("click", () => draftFieldsWithAi(draftable, draftBtn));
+          toolRow.append(askBtn, draftBtn);
+          secInner.appendChild(toolRow);
+        } else {
+          secInner.appendChild(askBtn);
+        }
 
         if (sec.hint) {
           const hintBox = document.createElement("div");
@@ -4087,17 +4124,6 @@
           }
           fieldWrap.appendChild(labelRow);
           fieldWrapMap[f.key] = fieldWrap;
-
-          // Free-text fields only: tables (*_rows), widgets and private fields keep their own tools.
-          if (f.type === "textarea" && !f.widget && !f.sensitive && !String(f.key).endsWith("_rows")) {
-            const draftBtn = document.createElement("button");
-            draftBtn.type = "button";
-            draftBtn.className = "btn-draft-ai";
-            draftBtn.textContent = tr("draftAi.button");
-            draftBtn.setAttribute("aria-label", tr("draftAi.label", { field: f.label }));
-            draftBtn.addEventListener("click", () => draftFieldWithAi(f, draftBtn));
-            labelRow.appendChild(draftBtn);
-          }
 
           if (f.expert_lookup) {
             const lookupMode = f.expert_lookup;
