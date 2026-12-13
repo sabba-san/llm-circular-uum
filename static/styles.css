@@ -6609,8 +6609,8 @@ body.page-standalone {
 .auth-error-banner {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background-color: var(--warning-container);
-  color: var(--warning);
+  background-color: var(--danger-container);
+  color: var(--danger);
   font-size: 13px;
   font-weight: 500;
 }
