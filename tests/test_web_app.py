@@ -654,3 +654,10 @@ def test_api_form_autofill_passes_only_keys(monkeypatch):
     assert seen["only_keys"] == ["research_objectives"]
     client.post("/api/form-autofill", json={"doc_id": "FORM-RMC-073", "context_text": "notes"})
     assert seen["only_keys"] is None
+
+
+def test_static_assets_revalidate_so_deploys_reach_browsers():
+    client = TestClient(web_app.app)
+    resp = client.get("/static/auth.js")
+    assert resp.status_code == 200
+    assert resp.headers["cache-control"] == "no-cache"

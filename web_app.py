@@ -990,6 +990,9 @@ class SecurityHeadersMiddleware:
                     (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
                     (b"content-security-policy", csp_val.encode("ascii")),
                 ]
+                # Unversioned /static assets must revalidate, or browsers keep running old JS after a deploy.
+                if path.startswith("/static/"):
+                    defaults.append((b"cache-control", b"no-cache"))
                 for key, val in defaults:
                     if key not in existing:
                         raw_headers.append((key, val))
