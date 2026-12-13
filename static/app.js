@@ -3593,6 +3593,83 @@
         return m ? m[1] : "";
       };
 
+      // Shared UUM Experts search: shows matches in `resultsContainer`; picking one hides the list and calls onPick(item).
+      const searchExpertsInto = (q, resultsContainer, searchBtn, onPick) => {
+        const extractedSid = extractStaffIdInput(q);
+        const isNumericId = Boolean(extractedSid);
+        searchBtn.disabled = true;
+        resultsContainer.classList.remove("hidden");
+        resultsContainer.replaceChildren();
+        const statusEl = document.createElement("div");
+        statusEl.className = "expert-results-status";
+        statusEl.textContent = isNumericId
+          ? `Looking up Staff ID ${extractedSid} on UUM Experts...`
+          : "Searching UUM Experts...";
+        resultsContainer.appendChild(statusEl);
+
+        fetch(`/api/uum-experts/search?q=${encodeURIComponent(q)}`)
+          .then((res) =>
+            res.json().then((payload) => {
+              if (!res.ok) {
+                throw new Error((payload && payload.error) || "UUM Experts search failed");
+              }
+              return payload;
+            })
+          )
+          .then((data) => {
+            const items = Array.isArray(data && data.results) ? data.results : [];
+            resultsContainer.replaceChildren();
+            if (items.length === 0) {
+              const emptyEl = document.createElement("div");
+              emptyEl.className = "expert-results-status";
+              emptyEl.textContent = `No matching UUM staff found for "${q}".`;
+              resultsContainer.appendChild(emptyEl);
+              return;
+            }
+            for (const item of items) {
+              const itemBtn = document.createElement("button");
+              itemBtn.type = "button";
+              itemBtn.className = "expert-result-item";
+              const topRow = document.createElement("div");
+              topRow.className = "expert-result-top";
+              const nameSpan = document.createElement("span");
+              nameSpan.className = "expert-result-name";
+              nameSpan.textContent = item.name || "";
+              const idSpan = document.createElement("span");
+              idSpan.className = "expert-result-id";
+              idSpan.textContent = `Staff ID: ${item.staff_id || ""}`;
+              topRow.appendChild(nameSpan);
+              topRow.appendChild(idSpan);
+
+              const metaParts = [];
+              if (item.school) metaParts.push(item.school);
+              if (item.email) metaParts.push(item.email);
+              const metaDiv = document.createElement("div");
+              metaDiv.className = "expert-result-meta";
+              metaDiv.textContent = metaParts.join(" • ") || "UUM Academic Staff";
+
+              itemBtn.appendChild(topRow);
+              itemBtn.appendChild(metaDiv);
+              itemBtn.addEventListener("click", () => {
+                resultsContainer.classList.add("hidden");
+                resultsContainer.replaceChildren();
+                onPick(item);
+              });
+              resultsContainer.appendChild(itemBtn);
+            }
+          })
+          .catch((err) => {
+            resultsContainer.replaceChildren();
+            const errEl = document.createElement("div");
+            errEl.className = "expert-results-status";
+            errEl.textContent = (err && err.message) || "Could not reach UUM Experts right now.";
+            resultsContainer.appendChild(errEl);
+          })
+          .finally(() => {
+            searchBtn.disabled = false;
+          });
+      };
+
       const buildExpertSearchWidget = (placeholderText, onSelectResult, onDirectStaffId = null) => {
         const box = document.createElement("div");
         box.className = "builder-expert-lookup";
@@ -3646,78 +3723,10 @@
             onDirectStaffId(extractedSid, searchBtn);
             return;
           }
-          searchBtn.disabled = true;
-          resultsContainer.classList.remove("hidden");
-          resultsContainer.replaceChildren();
-          const statusEl = document.createElement("div");
-          statusEl.className = "expert-results-status";
-          statusEl.textContent = isNumericId
-            ? `Looking up Staff ID ${extractedSid} on UUM Experts...`
-            : "Searching UUM Experts...";
-          resultsContainer.appendChild(statusEl);
-
-          fetch(`/api/uum-experts/search?q=${encodeURIComponent(q)}`)
-            .then((res) =>
-              res.json().then((payload) => {
-                if (!res.ok) {
-                  throw new Error((payload && payload.error) || "UUM Experts search failed");
-                }
-                return payload;
-              })
-            )
-            .then((data) => {
-              const items = Array.isArray(data && data.results) ? data.results : [];
-              resultsContainer.replaceChildren();
-              if (items.length === 0) {
-                const emptyEl = document.createElement("div");
-                emptyEl.className = "expert-results-status";
-                emptyEl.textContent = `No matching UUM staff found for "${q}".`;
-                resultsContainer.appendChild(emptyEl);
-                return;
-              }
-              for (const item of items) {
-                const itemBtn = document.createElement("button");
-                itemBtn.type = "button";
-                itemBtn.className = "expert-result-item";
-                const topRow = document.createElement("div");
-                topRow.className = "expert-result-top";
-                const nameSpan = document.createElement("span");
-                nameSpan.className = "expert-result-name";
-                nameSpan.textContent = item.name || "";
-                const idSpan = document.createElement("span");
-                idSpan.className = "expert-result-id";
-                idSpan.textContent = `Staff ID: ${item.staff_id || ""}`;
-                topRow.appendChild(nameSpan);
-                topRow.appendChild(idSpan);
-
-                const metaParts = [];
-                if (item.school) metaParts.push(item.school);
-                if (item.email) metaParts.push(item.email);
-                const metaDiv = document.createElement("div");
-                metaDiv.className = "expert-result-meta";
-                metaDiv.textContent = metaParts.join(" • ") || "UUM Academic Staff";
-
-                itemBtn.appendChild(topRow);
-                itemBtn.appendChild(metaDiv);
-                itemBtn.addEventListener("click", () => {
-                  resultsContainer.classList.add("hidden");
-                  resultsContainer.replaceChildren();
-                  searchInput.value = "";
-                  onSelectResult(item, searchBtn);
-                });
-                resultsContainer.appendChild(itemBtn);
-              }
-            })
-            .catch((err) => {
-              resultsContainer.replaceChildren();
-              const errEl = document.createElement("div");
-              errEl.className = "expert-results-status";
-              errEl.textContent = (err && err.message) || "Could not reach UUM Experts right now.";
-              resultsContainer.appendChild(errEl);
-            })
-            .finally(() => {
-              searchBtn.disabled = false;
-            });
+          searchExpertsInto(q, resultsContainer, searchBtn, (item) => {
+            searchInput.value = "";
+            onSelectResult(item, searchBtn);
+          });
         };
 
         searchBtn.addEventListener("click", runExpertSearch);
@@ -4256,7 +4265,7 @@
                 const idInp = document.createElement("input");
                 idInp.type = "text";
                 idInp.className = "builder-input co-col-input co-col-id";
-                idInp.placeholder = "No.Per.";
+                idInp.placeholder = "ID or name";
                 idInp.value = rowObj.staff_id;
                 idInp.addEventListener("input", () => {
                   rowObj.staff_id = idInp.value;
@@ -4266,13 +4275,28 @@
                 const idFindBtn = document.createElement("button");
                 idFindBtn.type = "button";
                 idFindBtn.className = "btn-co-id-lookup";
-                idFindBtn.title = "Lookup co-researcher name by Staff ID (No.Per.)";
+                idFindBtn.title = "Look up co-researcher by Staff ID (No.Per.) or name";
                 idFindBtn.textContent = "ID→";
 
+                const coResults = document.createElement("div");
+                coResults.className = "expert-results-list co-id-results hidden";
+                const fillCoRow = (item) => {
+                  rowObj.name = item.name;
+                  rowObj.staff_id = item.staff_id;
+                  nameInp.value = rowObj.name;
+                  idInp.value = rowObj.staff_id;
+                  commitCoRows();
+                  showToast(`Filled co-researcher: ${rowObj.name} (${rowObj.staff_id})`);
+                };
                 const lookupCoById = () => {
-                  const sid = idInp.value.trim();
-                  if (!/^\d{1,10}$/.test(sid)) {
-                    showToast("Enter a numeric Staff ID (No.Per.) in this row first");
+                  const raw = idInp.value.trim() || nameInp.value.trim();
+                  const sid = extractStaffIdInput(raw);
+                  if (!sid) {
+                    if (raw.length < 2) {
+                      showToast("Enter a Staff ID (No.Per.) or at least 2 letters of a name in this row first");
+                      return;
+                    }
+                    searchExpertsInto(raw, coResults, idFindBtn, fillCoRow);
                     return;
                   }
                   idFindBtn.disabled = true;
@@ -4284,12 +4308,7 @@
                         showToast(`No UUM staff found for Staff ID ${sid}`);
                         return;
                       }
-                      rowObj.name = first.name;
-                      rowObj.staff_id = first.staff_id || sid;
-                      nameInp.value = rowObj.name;
-                      idInp.value = rowObj.staff_id;
-                      commitCoRows();
-                      showToast(`Filled co-researcher: ${rowObj.name} (${rowObj.staff_id})`);
+                      fillCoRow({ name: first.name, staff_id: first.staff_id || sid });
                     })
                     .catch(() => {
                       showToast("UUM Experts lookup unavailable right now");
@@ -4308,6 +4327,7 @@
                 });
                 idWrap.appendChild(idInp);
                 idWrap.appendChild(idFindBtn);
+                idWrap.appendChild(coResults);
 
                 const tickWrap = document.createElement("label");
                 tickWrap.className = "co-col-tick";
@@ -4545,14 +4565,23 @@
             lookupBtn.type = "button";
             lookupBtn.className = "btn-staff-id-lookup";
             lookupBtn.textContent = "Retrieve & Autofill";
-            lookupBtn.title = "Retrieve lecturer details & 3-year track record directly by Staff ID (No.Per.)";
+            lookupBtn.title = "Retrieve lecturer details & 3-year track record by Staff ID (No.Per.) or name";
+            const staffResults = document.createElement("div");
+            staffResults.className = "expert-results-list hidden";
             const triggerStaffIdAutofill = () => {
-              const sid = control.value.trim();
-              if (!/^\d{1,10}$/.test(sid)) {
-                showToast("Enter a numeric Staff ID (No.Per.), e.g. 2822, then click Retrieve & Autofill");
+              const raw = control.value.trim();
+              const sid = extractStaffIdInput(raw);
+              if (sid) {
+                fetchAndApplyExpertProfile(sid, f.staff_id_lookup, null, lookupBtn);
                 return;
               }
-              fetchAndApplyExpertProfile(sid, f.staff_id_lookup, null, lookupBtn);
+              if (raw.length < 2) {
+                showToast("Enter a Staff ID (No.Per.) or at least 2 letters of a name");
+                return;
+              }
+              searchExpertsInto(raw, staffResults, lookupBtn, (item) => {
+                fetchAndApplyExpertProfile(item.staff_id, f.staff_id_lookup, null, lookupBtn);
+              });
             };
             lookupBtn.addEventListener("click", triggerStaffIdAutofill);
             control.addEventListener("keydown", (ev) => {
@@ -4564,6 +4593,7 @@
             staffRow.appendChild(control);
             staffRow.appendChild(lookupBtn);
             fieldWrap.appendChild(staffRow);
+            fieldWrap.appendChild(staffResults);
           } else {
             if (f.key === "staff_id" && sectionExpertLookupMode) {
               control.addEventListener("keydown", (ev) => {

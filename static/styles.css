@@ -6925,3 +6925,20 @@ body.page-standalone {
 .turn-assistant.is-revealing .followup-section {
   visibility: hidden;
 }
+
+/* Co-researcher name matches open as a dropdown under the ID cell */
+.co-id-cell-wrap {
+  position: relative;
+}
+
+.co-id-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  width: min(340px, 80vw);
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-container);
+}

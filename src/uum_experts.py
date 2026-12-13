@@ -157,21 +157,26 @@ def parse_search_results_html(doc_html: str, limit: int = 8) -> list[dict[str, s
     results: list[dict[str, str]] = []
     seen_ids: set[str] = set()
 
-    # Each card sits in a <td> containing spans with ListView1_ctrl*_ctl*_* and researcher_info.aspx?nopkj=<id>
-    td_pattern = re.compile(
-        r"<td\b[^>]*>(?:(?!</td\b).)*?researcher_info\.aspx\?nopkj=(\d+)(?:(?!</td\b).)*?</td>",
-        flags=re.IGNORECASE | re.DOTALL,
-    )
-    for m in td_pattern.finditer(doc_html):
-        staff_id = m.group(1).strip()
+    # Card markup changes (old <td> tables, newer <div class="rc-card">), but every card's spans share an
+    # id prefix like ListView1_ctrl0[_ctl01]_ and its photo src carries nopkj=<staff id>.
+    def span_text(prefix: str, suffix: str) -> re.Match[str] | None:
+        return re.search(
+            rf'id=["\']{re.escape(prefix)}_{suffix}["\'][^>]*>(.*?)</span>', doc_html, flags=re.IGNORECASE | re.DOTALL
+        )
+
+    for prefix_m in re.finditer(r'id=["\'](ListView1_[A-Za-z0-9_]+?)_lblname["\']', doc_html, flags=re.IGNORECASE):
+        prefix = prefix_m.group(1)
+        sid_m = re.search(
+            rf'id=["\']{re.escape(prefix)}_img_staff["\'][^>]*?nopkj=(\d+)', doc_html, flags=re.IGNORECASE
+        )
+        staff_id = sid_m.group(1) if sid_m else ""
         if not staff_id or staff_id in seen_ids:
             continue
-        card_html = m.group(0)
 
-        name_m = re.search(r'id=["\'][^"\']*lblname["\'][^>]*>(.*?)</span>', card_html, flags=re.IGNORECASE | re.DOTALL)
-        dept_m = re.search(r'id=["\'][^"\']*lblpst_pengajian["\'][^>]*>(.*?)</span>', card_html, flags=re.IGNORECASE | re.DOTALL)
-        col_m = re.search(r'id=["\'][^"\']*Label2["\'][^>]*>(.*?)</span>', card_html, flags=re.IGNORECASE | re.DOTALL)
-        email_m = re.search(r'id=["\'][^"\']*lblemail["\'][^>]*>(.*?)</span>', card_html, flags=re.IGNORECASE | re.DOTALL)
+        name_m = span_text(prefix, "lblname")
+        dept_m = span_text(prefix, "lblpst_pengajian")
+        col_m = span_text(prefix, "Label2")
+        email_m = span_text(prefix, "lblemail")
 
         name = _clean_text(name_m.group(1)) if name_m else ""
         if not name:
@@ -179,7 +184,7 @@ def parse_search_results_html(doc_html: str, limit: int = 8) -> list[dict[str, s
         dept = _clean_text(dept_m.group(1)) if dept_m else ""
         college = _clean_text(col_m.group(1)) if col_m else ""
         email = _clean_text(email_m.group(1)) if email_m else ""
-        school_parts = [p for p in (dept, college) if p and p != "-"]
+        school_parts = list(dict.fromkeys(p for p in (dept, college) if p and p != "-"))
 
         seen_ids.add(staff_id)
         results.append(
@@ -399,7 +404,7 @@ def parse_expert_profile_html(
     phone = _extract_span_by_id(info_html, "lblphone") or _extract_span_by_id(print_html, "lblphone")
     subs_post = _extract_span_by_id(print_html, "lblsubs_post") if print_html else ""
 
-    school_parts = [p for p in (dept, college) if p and p != "-"]
+    school_parts = list(dict.fromkeys(p for p in (dept, college) if p and p != "-"))
     school_combined = ", ".join(school_parts)
     position = infer_grant_position(gelaran, full_name, subs_post)
 
@@ -546,7 +551,7 @@ def search_uum_experts(query: str, limit: int = 8) -> list[dict[str, str]]:
         dept = _extract_span_by_id(info_html, "lblcurrent_dept")
         college = _extract_span_by_id(info_html, "lblschool")
         email = _extract_span_by_id(info_html, "lblemail")
-        school_parts = [p for p in (dept, college) if p and p != "-"]
+        school_parts = list(dict.fromkeys(p for p in (dept, college) if p and p != "-"))
         single = [
             {
                 "staff_id": sid,
