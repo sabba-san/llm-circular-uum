@@ -67,3 +67,12 @@ test("minus sums in a vote must add up, and hyphens in descriptions are not minu
   assert.equal(voteBreakdownIssue("KL - Penang return flight = RM 450"), "");
   assert.equal(voteBreakdownIssue("e-Pay fee = RM 10"), "");
 });
+
+test("division in a vote must work out, and rates or dates with / are not division", () => {
+  assert.equal(voteBreakdownIssue("Shared server RM 3,000 / 2 universities = RM 1,500"), "");
+  assert.equal(voteBreakdownIssue("RM 12,000 ÷ 12 months x 6 = RM 6,000"), "");
+  assert.equal(voteBreakdownIssue("RM 3,000 / 3 = RM 1,500").key, "budget.voteWrongCalc");
+  assert.equal(voteBreakdownIssue("RM 1,500 / 0 = RM 1,500").key, "budget.voteNoCalc");
+  assert.equal(voteBreakdownIssue("1 GRA x RM 1,500/month x 10 months = RM 15,000"), "");
+  assert.equal(voteBreakdownIssue("Rental 12/2025 to 06/2026 = RM 600"), "");
+});
