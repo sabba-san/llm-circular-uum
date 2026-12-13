@@ -2602,7 +2602,7 @@
   }
 
   // Why a vote entry is not a usable breakdown: "" when fine, else a message key + vars.
-  // Each "=" line needs a description on the left; "a x b + c = RM n" must work out to n.
+  // Each "=" line needs a description on the left; "a x b + c - d = RM n" must work out to n.
   function voteBreakdownIssue(rawText) {
     const lines = String(rawText || "").split(/\r?\n/).filter((ln) => ln.includes("="));
     if (lines.length === 0) return { key: "budget.voteNoCalc" };
@@ -2615,18 +2615,24 @@
       const lhs = line.slice(0, eq).replace(/\b(?:vote|vot)\s*\d{5}\b/gi, "");
       const stated = extractVoteSubtotalJs(line.slice(eq + 1));
       if (!/[A-Za-z0-9]/.test(lhs) || stated === null) return { key: "budget.voteNoCalc" };
-      // Each "+" term is one amount or an "a x b x c" product.
-      const terms = lhs.split("+").map((term) => term.split(/\s[x×*]\s|\s?[×*]\s?/i));
-      if (terms.length < 2 && terms[0].length < 2) continue;
+      // Each "+"/"-" term is one amount or an "a x b x c" product. A "-" is minus only when spaced
+      // before and followed by an amount, so "KL - Penang trip" stays a description.
+      const parts = lhs.split(/(\+|\s[-−]\s*(?=RM\b|\d))/i);
+      const terms = [];
+      for (let i = 0; i < parts.length; i += 2) {
+        const sign = i > 0 && parts[i - 1].trim() !== "+" ? -1 : 1;
+        terms.push({ sign, factors: parts[i].split(/\s[x×*]\s|\s?[×*]\s?/i) });
+      }
+      if (terms.length < 2 && terms[0].factors.length < 2) continue;
       let product = 0;
-      for (const factors of terms) {
+      for (const { sign, factors } of terms) {
         let termValue = 1;
         for (const factor of factors) {
           const n = numberIn(factor);
           if (n === null) return { key: "budget.voteNoCalc" };
           termValue *= n;
         }
-        product += termValue;
+        product += sign * termValue;
       }
       if (Math.abs(product - stated) >= 0.005) return { key: "budget.voteWrongCalc", product, stated };
     }

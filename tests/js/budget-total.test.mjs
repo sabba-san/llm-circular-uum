@@ -59,3 +59,11 @@ test("plus sums in a vote must add up too", () => {
   assert.equal(voteBreakdownIssue("RM 500 + RM 300 = RM 900").key, "budget.voteWrongCalc");
   assert.equal(voteBreakdownIssue("Flights + RM 300 = RM 800").key, "budget.voteNoCalc");
 });
+
+test("minus sums in a vote must add up, and hyphens in descriptions are not minus", () => {
+  assert.equal(voteBreakdownIssue("Laptop RM 3,000 - discount RM 200 = RM 2,800"), "");
+  assert.equal(voteBreakdownIssue("2 x RM 1,500 - RM 500 + RM 100 = RM 2,600"), "");
+  assert.equal(voteBreakdownIssue("RM 1,000 - RM 200 = RM 900").key, "budget.voteWrongCalc");
+  assert.equal(voteBreakdownIssue("KL - Penang return flight = RM 450"), "");
+  assert.equal(voteBreakdownIssue("e-Pay fee = RM 10"), "");
+});
