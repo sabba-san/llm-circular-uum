@@ -159,7 +159,7 @@ const FULL_VALUES = {
   leader_name: "Dr. Ahmad Faiz",
   staff_id: "4821",
   school: "SOC",
-  ic_no: "850101-02-5123",
+  ic_no: "900101-02-5678",
   employment_status: "Permanent / Tetap",
   retirement_date: "01/01/2045",
   position: "Senior Lecturer",
@@ -273,15 +273,33 @@ test("checklist: 'section' rule follows a fully filled section; an attached file
       },
     ],
   };
-  const partial = computeProgress({ bank_account_no: "0201102034" }, schema, schema.doc_id);
+  const partial = computeProgress({ bank_account_no: "1234567890" }, schema, schema.doc_id);
   const clPartial = computeSupportingChecklist(partial, schema, {});
   assert.equal(clPartial.items[1].checked, false);
   assert.equal(clPartial.items[1].jumpSectionIndex, 1);
 
-  const full = computeProgress({ bank_account_no: "0201102034", bank_name_branch: "Bank Islam" }, schema, schema.doc_id);
+  const full = computeProgress({ bank_account_no: "1234567890", bank_name_branch: "Bank Islam" }, schema, schema.doc_id);
   const attached = { "Certified IC copy": { name: "ic.pdf", size: 120000, at: 1 } };
   const clFull = computeSupportingChecklist(full, schema, attached);
   assert.equal(clFull.items[1].checked, true);
   assert.equal(clFull.items[0].checked, true);
   assert.equal(clFull.readyCount, 2);
+});
+
+test("checklist: an attachment never ticks a computed item; it only ticks paper documents", () => {
+  const empty = computeProgress({}, RMC_SCHEMA, "FORM-RMC-073");
+  const file = { name: "proposal.pdf", size: 2048, at: 1 };
+  const attachedEverywhere = Object.fromEntries(RMC_SCHEMA.checklist.map((text) => [text, file]));
+  const cl = computeSupportingChecklist(empty, RMC_SCHEMA, attachedEverywhere);
+  for (const item of cl.items.filter((it) => it.mode === "computed")) {
+    assert.equal(item.checked, false, `computed item ticked by attachment: ${item.text}`);
+    assert.equal(item.attachment, null);
+  }
+  // Item 5 (Dean endorsement) is signed after download, so it takes no attachment either.
+  assert.equal(cl.items[4].attachment, null);
+
+  const paperSchema = { ...RMC_SCHEMA, checklist: [...RMC_SCHEMA.checklist, "Certified IC copy"] };
+  const clPaper = computeSupportingChecklist(empty, paperSchema, { "Certified IC copy": file });
+  assert.equal(clPaper.items[5].checked, true);
+  assert.deepEqual(clPaper.items[5].attachment, file);
 });

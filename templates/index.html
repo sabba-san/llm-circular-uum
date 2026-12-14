@@ -283,6 +283,9 @@
         <div class="form-studio-container">
           <div class="form-studio-topbar">
             <div class="form-studio-topbar-left">
+              <button type="button" class="btn-mobile-menu" id="btnFormStudioMenu" title="Open navigation" aria-label="Open navigation" data-i18n-attr="title:rail.openMenu;aria-label:rail.openMenu" aria-expanded="false" aria-controls="leftSidebar">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              </button>
               <button type="button" class="btn-form-back" id="btnFormStudioBack" title="Back to Chat (Esc)">
                 <svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 <span>Back to Chat</span>
@@ -293,6 +296,11 @@
               </div>
             </div>
             <div class="form-studio-actions">
+              <button type="button" class="btn-header-pill hidden" id="btnFormStudioSources" title="Toggle Sources Panel">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Sources</span>
+                <span class="header-badge-count" id="formStudioRefsCount">0</span>
+              </button>
               <button type="button" class="btn-form-studio-action" id="btnFormStudioOriginal" title="Inspect original official file">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>View Original</span>
@@ -316,7 +324,7 @@
             </div>
           </div>
           <div class="guest-banner-inline guest-form-notice" id="guestFormNotice">
-            <span>Temporary session draft: sign in to keep this proposal synced across devices (guest edits merge automatically).</span>
+            <span data-i18n="draft.privateGuestNotice">Private fields aren't kept after you close this tab — sign in to save them.</span>
             <a href="/login">Sign in to save</a>
           </div>
           <div class="form-studio-body" id="formStudioBody"></div>

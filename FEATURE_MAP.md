@@ -48,7 +48,7 @@ Compact index of user-facing views, HTTP routes, webhooks, CLIs, and core module
 - `scripts/word_mcp_server.py`: Standalone stdio MS Word MCP server (`./venv/bin/python scripts/word_mcp_server.py`; guide in `docs/WORD_MCP_GUIDE.md`)
 - `eval/run_ir_eval.py`: Phase 5 IR benchmark (`P@K`, `R@K`, `MRR@K`, `nDCG@K`, weight ablation) against `eval/datasets/bilingual_eval_set.json` -> `eval/results/baseline_results.json`
 - `eval/run_gen_eval.py`: End-to-end generation benchmark (20 cases, 4 deterministic checks + cross-provider LLM-as-a-Judge) against `eval/datasets/generation_eval_set.json` -> `eval/results/gen_eval_results.json` & `eval/results/GEN_EVAL_ANALYSIS.md`
-- `scripts/verify`: Unified verification CLI (`--eval`, `--ui-fuzz`, `--ui-fuzz-offline`, `--verbose`)
+- `scripts/verify`: Unified verification CLI (`--eval`, `--render` page-count check of filled vs blank forms via LibreOffice or Word-on-WSL in `tests/test_page_count.py`, `--ui-fuzz`, `--ui-fuzz-offline`, `--verbose`)
 
 ## 5. Core Domain Package (`src/`)
 - `src/search.py`: `UUMAssistant` (40:60 hybrid BM25 + vector search, `expand_query_tokens`, `_should_carry_previous_query`, `_extract_reference_codes`, `_generate_follow_up_questions`, `_ensure_fresh_sqlite`)

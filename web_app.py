@@ -631,6 +631,8 @@ async def api_form_fill_official(request):
         "X-Filled-Fields": str(len(report.get("filled", []))),
         "X-Auto-Propagated": str(len(report.get("auto_propagated", []))),
         "X-Fill-Mode": str(report.get("fill_mode", "curated_mcp")),
+        # Fields shortened or set 1pt smaller to fit their box; keys only, values stay out of headers.
+        "X-Fit-Notices": ",".join(str(n.get("key", "")) for n in report.get("fit_notices", [])),
     }
     return Response(
         content=docx_bytes,

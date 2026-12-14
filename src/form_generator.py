@@ -47,7 +47,7 @@ from src.word_mcp import (
     build_dynamic_docx_schema_and_mapping,
     clean_xml_text,
     compact_bank_account_individu_layout,
-    compact_rmc008_coi_layout,
+    keep_heading_rows_with_next,
     extract_docx_sections_preview,
     parse_docx_xml,
     parse_gantt_milestones,
@@ -317,6 +317,8 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "anchor": "School/Pusat Pengajian",
             "col_offset": 0,
             "mode": "append_para",
+            # Page 1 has room for 2 lines here; more pushes Fax/Email onto an extra page.
+            "fit_lines": 2,
         },
         {
             "key": "ic_no",
@@ -859,7 +861,8 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
         {
             "key": "cv_ethnicity",
             "table_anchor": "BUTIRAN DIRI PEMOHON",
-            "anchor": "Bangsa",
+            # Plain "Bangsa" also matches "Antarabangsa" in the COI page's cell.
+            "anchor": "Bangsa Ethnicity",
             "col_offset": 0,
             "mode": "append_para",
         },
@@ -2241,6 +2244,34 @@ def build_complete_proposal_preview(
     }
 
 
+# Section E prose that Appendix A carries in full; with the appendix included, the form shows a summary.
+SECTION_E_SUMMARY_KEYS = ("research_background", "research_objectives", "research_methodology", "expected_results")
+SECTION_E_SUMMARY_CHARS = 160  # about 2 lines in the Section E box at 10pt
+APPENDIX_A_POINTER = "(Full text in Appendix A / Teks penuh di Lampiran A)"
+
+
+def summarise_for_form(text: str, max_chars: int = SECTION_E_SUMMARY_CHARS) -> str:
+    """Opening sentences (or list items) up to max_chars plus a pointer to Appendix A.
+
+    Never cuts inside a sentence or list item: the first one is kept whole even when longer.
+    """
+    text = text.strip()
+    if len(text) <= max_chars:
+        return text
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    is_list = len(lines) > 1
+    units = lines if is_list else re.split(r"(?<=[.!?])\s+", text)
+    joiner = "\n" if is_list else " "
+    kept = [units[0]]
+    for unit in units[1:]:
+        if len(joiner.join([*kept, unit])) > max_chars:
+            break
+        kept.append(unit)
+    if len(kept) == len(units):
+        return text
+    return f"{joiner.join(kept)}{joiner}{APPENDIX_A_POINTER}"
+
+
 def fill_official_docx(
     original_path: str,
     doc_id: str,
@@ -2266,15 +2297,30 @@ def fill_official_docx(
         orig_doc_xml = zin.read("word/document.xml")
 
     root, ns_pairs, root_attrs = parse_docx_xml(orig_doc_xml)
-    exec_report = apply_mapping_specs(root, mapping, resolved_values)
+    include_appendix = did == "FORM-RMC-073" and resolved_values.get("include_full_appendix", "") != "Form Only (Sections A–H)"
+    form_values = resolved_values
+    if include_appendix:
+        form_values = {
+            **resolved_values,
+            **{
+                k: summarise_for_form(str(resolved_values[k]))
+                for k in SECTION_E_SUMMARY_KEYS
+                if str(resolved_values.get(k) or "").strip()
+            },
+        }
+    exec_report = apply_mapping_specs(root, mapping, form_values)
 
     if did in ("FORM-BEN-036", "FORM-RMC-060"):
         compact_bank_account_individu_layout(root, resolved_values)
     if did == "FORM-RMC-060":
-        compact_rmc008_coi_layout(root)
+        keep_heading_rows_with_next(
+            root,
+            # Not Bahagian D/E/F: those are RMC office-use regions and must stay byte-identical to the template.
+            ("BAHAGIAN C", "PENGALAMAN KERJA", "KETERANGAN LAIN", "PENYOKONG", "MAKLUMAT KURSUS"),
+        )
 
     appendix_appended = False
-    if did == "FORM-RMC-073" and resolved_values.get("include_full_appendix", "") != "Form Only (Sections A–H)":
+    if include_appendix:
         vote_rows = _collect_grant_vote_rows(resolved_values)
         appendix_appended = append_proposal_appendix_to_docx(root, resolved_values, vote_rows)
 
@@ -2284,6 +2330,7 @@ def fill_official_docx(
     report: dict[str, Any] = {
         "filled": exec_report["filled"],
         "skipped": exec_report["skipped"],
+        "fit_notices": exec_report.get("fit_notices", []),
         "auto_propagated": auto_propagated,
         "fill_mode": fill_mode,
         "appendix_appended": appendix_appended,

@@ -4380,6 +4380,13 @@ html[data-theme="dark"] .expert-result-id {
   flex-shrink: 0;
 }
 
+@media (max-width: 640px) {
+  .form-studio-actions {
+    flex-shrink: 1;
+    width: 100%;
+  }
+}
+
 .btn-form-studio-action,
 .btn-form-studio-primary {
   display: inline-flex;

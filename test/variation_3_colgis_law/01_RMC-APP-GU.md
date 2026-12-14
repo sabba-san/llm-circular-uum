@@ -5,7 +5,7 @@
 - Name of Project Leader: Mumtaj Hassan
 - Staff ID: 1032
 - School: School of Law (Pusat Pengajian Undang-Undang), UUM College of Law, Government and International Studies (UUM COLGIS)
-- I/C No. (Fake Test IC): 760422-02-5318
+- I/C No. (Fake Test IC): 900101-02-5678
 - Employment Status: Contract / Kontrak
 - Contract Expiry Date: 31/12/2028
 - Position: Senior Lecturer / Pensyarah Kanan
@@ -82,7 +82,7 @@ Copy the entire JSON block below into **Quick Auto-Fill -> Paste Notes** and cli
   "leader_name": "Mumtaj Hassan",
   "staff_id": "1032",
   "school": "School of Law (Pusat Pengajian Undang-Undang), UUM College of Law, Government and International Studies (UUM COLGIS)",
-  "ic_no": "760422-02-5318",
+  "ic_no": "900101-02-5678",
   "employment_status": "Contract / Kontrak",
   "contract_expiry_date": "31/12/2028",
   "position": "Senior Lecturer / Pensyarah Kanan",

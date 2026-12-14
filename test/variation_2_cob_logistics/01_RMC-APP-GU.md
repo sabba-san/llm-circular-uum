@@ -5,7 +5,7 @@
 - Name of Project Leader: Associate Prof. Dr. Noor Hidayah Binti Abu
 - Staff ID: 2241
 - School: School of Technology Management and Logistics (STML), UUM College of Business (UUM COB)
-- I/C No. (Fake Test IC): 791108-02-5442
+- I/C No. (Fake Test IC): 900101-02-5678
 - Employment Status: Permanent / Tetap
 - Expected Retirement Date: 08/11/2039
 - Position: Associate Professor / Prof. Madya
@@ -82,7 +82,7 @@ Copy the entire JSON block below into **Quick Auto-Fill -> Paste Notes** and cli
   "leader_name": "Associate Prof. Dr. Noor Hidayah Binti Abu",
   "staff_id": "2241",
   "school": "School of Technology Management and Logistics (STML), UUM College of Business (UUM COB)",
-  "ic_no": "791108-02-5442",
+  "ic_no": "900101-02-5678",
   "employment_status": "Permanent / Tetap",
   "retirement_date": "08/11/2039",
   "position": "Associate Professor / Prof. Madya",

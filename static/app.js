@@ -86,6 +86,15 @@
   const LAST_SESSION_KEY = "uum_last_session";
   const FORM_DRAFTS_KEY = "uum_form_drafts";
   const FORM_DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  // Guest drafts keep private fields in sessionStorage only, so they are gone when the tab closes.
+  const FORM_DRAFTS_PRIVATE_KEY = "uum_form_drafts_private";
+  const GUEST_PRIVATE_FIELD_KEYS = new Set([
+    "ic_no", "cv_ic_no", "bank_ic_no",
+    "phone", "bank_phone", "office_phone",
+    "email", "pi_email", "bank_email",
+    "staff_id",
+    "bank_account", "bank_account_no",
+  ]);
 
   // SVG Icon Templates
   const ICONS = {
@@ -357,6 +366,16 @@
           mutated = true;
           continue;
         }
+        const legacyValues = isPlainRecord(entry.data.values) ? entry.data.values : {};
+        if (
+          Object.keys(legacyValues).some((k) => GUEST_PRIVATE_FIELD_KEYS.has(k)) ||
+          entry.data.contextNote ||
+          entry.data.expertLeaderStaffId ||
+          entry.data.expertTrackStats
+        ) {
+          // Saved before private fields moved to sessionStorage: rewrite below to take them out of localStorage.
+          mutated = true;
+        }
         out[docId] = {
           values: isPlainRecord(entry.data.values) ? { ...entry.data.values } : {},
           contextNote: String(entry.data.contextNote || ""),
@@ -374,15 +393,23 @@
     } catch (_) {
       return {};
     }
-    if (mutated) {
-      try {
-        const cleaned = {};
-        for (const k of Object.keys(out)) {
-          cleaned[k] = { updatedAt: out[k].updatedAt || Date.now(), data: out[k] };
-        }
-        localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: cleaned }));
-      } catch (_) {}
+    let privateMap = {};
+    try {
+      privateMap = JSON.parse(sessionStorage.getItem(FORM_DRAFTS_PRIVATE_KEY) || "{}");
+    } catch (_) {
+      privateMap = {};
     }
+    if (isPlainRecord(privateMap)) {
+      for (const docId of Object.keys(out)) {
+        const p = privateMap[docId];
+        if (!isPlainRecord(p)) continue;
+        if (isPlainRecord(p.values)) Object.assign(out[docId].values, p.values);
+        if (p.contextNote) out[docId].contextNote = String(p.contextNote);
+        if (p.expertLeaderStaffId) out[docId].expertLeaderStaffId = String(p.expertLeaderStaffId);
+        if (isPlainRecord(p.expertTrackStats)) out[docId].expertTrackStats = { ...p.expertTrackStats };
+      }
+    }
+    if (mutated) writeGuestDraftStores(out);
     return out;
   }
 
@@ -446,6 +473,9 @@
     sidebarBackdrop: document.getElementById("sidebarBackdrop"),
     centerPane: document.getElementById("centerPane"),
     btnMobileMenu: document.getElementById("btnMobileMenu"),
+    btnFormStudioMenu: document.getElementById("btnFormStudioMenu"),
+    btnFormStudioSources: document.getElementById("btnFormStudioSources"),
+    formStudioRefsCount: document.getElementById("formStudioRefsCount"),
     btnCollapseSidebar: document.getElementById("btnCollapseSidebar"),
     btnCloseMobileSidebar: document.getElementById("btnCloseMobileSidebar"),
     btnNewThread: document.getElementById("btnNewThread"),
@@ -824,6 +854,9 @@
         localStorage.removeItem(key);
       } catch (_) {}
     }
+    try {
+      sessionStorage.removeItem(FORM_DRAFTS_PRIVATE_KEY);
+    } catch (_) {}
   }
 
   function readCookieValue(name) {
@@ -1185,9 +1218,12 @@
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.add("hidden");
     if (dom.centerPane) dom.centerPane.inert = false;
     if (dom.rightPane) dom.rightPane.inert = false;
-    if (dom.btnMobileMenu) {
-      dom.btnMobileMenu.setAttribute("aria-expanded", "false");
-      if (restoreFocus) dom.btnMobileMenu.focus();
+    // The page header and the Form Studio title row each have a menu button; focus the one on screen.
+    const menuButtons = [dom.btnMobileMenu, dom.btnFormStudioMenu].filter(Boolean);
+    for (const btn of menuButtons) btn.setAttribute("aria-expanded", "false");
+    if (restoreFocus) {
+      const visibleBtn = menuButtons.find((btn) => btn.offsetParent !== null);
+      if (visibleBtn) visibleBtn.focus();
     }
   }
 
@@ -1198,8 +1234,8 @@
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.toggle("hidden", !willOpen);
     if (dom.centerPane) dom.centerPane.inert = willOpen;
     if (dom.rightPane) dom.rightPane.inert = willOpen;
-    if (dom.btnMobileMenu) {
-      dom.btnMobileMenu.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    for (const btn of [dom.btnMobileMenu, dom.btnFormStudioMenu]) {
+      if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     }
     if (willOpen && dom.btnCloseMobileSidebar) {
       dom.btnCloseMobileSidebar.focus();
@@ -1269,6 +1305,7 @@
     if (dom.btnToggleRightPane) {
       const showSourcesBtn = (onSearch && hasSources) || Boolean(state.currentDocInViewer);
       dom.btnToggleRightPane.classList.toggle("hidden", !showSourcesBtn);
+      if (dom.btnFormStudioSources) dom.btnFormStudioSources.classList.toggle("hidden", !showSourcesBtn);
     }
   }
 
@@ -1673,6 +1710,7 @@
     const citedCount = citedIndexes ? citedIndexes.length : checkedCount;
     if (dom.refsCountPill) dom.refsCountPill.textContent = citedCount;
     if (dom.headerRefsCount) dom.headerRefsCount.textContent = citedCount;
+    if (dom.formStudioRefsCount) dom.formStudioRefsCount.textContent = citedCount;
     if (dom.rightMetaLabel) {
       dom.rightMetaLabel.textContent = citedIndexes
         ? `${citedCount} cited · ${checkedCount} checked`
@@ -2067,44 +2105,76 @@
     } catch (_) {}
   }
 
-  function persistFormDrafts() {
-    if (state.authUser) {
-      scheduleServerUserSync();
-      renderSavedDraftsList();
-      return;
+  // Private fields, pasted notes (they often hold the same IC/bank numbers) and the looked-up
+  // Staff ID stay in this tab only; everything else may go to localStorage.
+  function splitGuestPrivateDraft(d) {
+    const shared = {};
+    const privateValues = {};
+    const values = isPlainRecord(d && d.values) ? d.values : {};
+    for (const k of Object.keys(values)) {
+      if (GUEST_PRIVATE_FIELD_KEYS.has(k)) privateValues[k] = values[k];
+      else shared[k] = values[k];
     }
+    return {
+      shared,
+      private: {
+        values: privateValues,
+        contextNote: String((d && d.contextNote) || ""),
+        expertLeaderStaffId: String((d && d.expertLeaderStaffId) || ""),
+        expertTrackStats: (d && d.expertTrackStats) || null,
+      },
+    };
+  }
+
+  function writeGuestDraftStores(drafts) {
     const wrapped = {};
+    const privateMap = {};
     const now = Date.now();
-    for (const docId of Object.keys(state.formDraftByDoc)) {
-      const d = state.formDraftByDoc[docId];
+    for (const docId of Object.keys(drafts || {})) {
+      const d = drafts[docId];
       if (!isPlainRecord(d)) continue;
       const hasValues = isPlainRecord(d.values) && Object.keys(d.values).some((k) => String(d.values[k] || "").trim() !== "");
       const hasNote = Boolean(String(d.contextNote || "").trim());
       if (!hasValues && !hasNote) continue;
       const ts = Number.isFinite(Number(d.updatedAt)) ? Number(d.updatedAt) : now;
       d.updatedAt = ts;
+      const split = splitGuestPrivateDraft(d);
       wrapped[docId] = {
         updatedAt: ts,
         data: {
-          values: isPlainRecord(d.values) ? d.values : {},
-          contextNote: String(d.contextNote || ""),
+          values: split.shared,
+          contextNote: "",
           uploadedFileName: String(d.uploadedFileName || ""),
           includeOlderExpertRecords: Boolean(d.includeOlderExpertRecords),
-          expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
+          expertLeaderStaffId: "",
           expertLeaderName: String(d.expertLeaderName || ""),
-          expertTrackStats: d.expertTrackStats || null,
+          expertTrackStats: null,
           aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
           completion: Number(d.completion) || 0,
           carryDeclined: Boolean(d.carryDeclined),
         },
       };
+      const p = split.private;
+      if (Object.keys(p.values).length > 0 || p.contextNote || p.expertLeaderStaffId || p.expertTrackStats) {
+        privateMap[docId] = p;
+      }
     }
-    let saved = true;
     try {
       localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: wrapped }));
+      sessionStorage.setItem(FORM_DRAFTS_PRIVATE_KEY, JSON.stringify(privateMap));
+      return true;
     } catch (_) {
-      saved = false;
+      return false;
     }
+  }
+
+  function persistFormDrafts() {
+    if (state.authUser) {
+      scheduleServerUserSync();
+      renderSavedDraftsList();
+      return;
+    }
+    const saved = writeGuestDraftStores(state.formDraftByDoc);
     setDraftSaveStatus(saved ? "draft.savedLocal" : "draft.saveFailed");
     renderSavedDraftsList();
     return saved;
@@ -2122,6 +2192,7 @@
     } else {
       try {
         localStorage.removeItem(FORM_DRAFTS_KEY);
+        sessionStorage.removeItem(FORM_DRAFTS_PRIVATE_KEY);
       } catch (_) {}
     }
     renderSavedDraftsList();
@@ -3069,6 +3140,9 @@
       } else {
         checked = Boolean(checkedStore[text]);
       }
+      // Attachments only count for paper documents; computed items always follow the form state.
+      const stored = checkedStore[text];
+      const attachment = mode === "manual" && !afterDownload && isPlainRecord(stored) ? stored : null;
 
       items.push({
         index: idx,
@@ -3079,6 +3153,7 @@
         afterDownload,
         tag,
         blocking: mode === "computed" && !afterDownload,
+        attachment,
         jumpSectionIndex,
         jumpKey,
       });
@@ -3522,10 +3597,12 @@
           entry.cb.checked = itemState.checked;
           entry.row.classList.toggle("checked", itemState.checked);
           if (entry.fileLine) {
-            const att = isPlainRecord(checkedMap[itemState.text]) ? checkedMap[itemState.text] : null;
+            const att = itemState.attachment;
             const [, attachBtn, fileName, removeBtn] = entry.fileLine.children;
             attachBtn.textContent = att ? tr("checklist.replaceFile") : tr("checklist.attach");
-            fileName.textContent = att ? `📎 ${att.name} · ${Math.max(1, Math.round(Number(att.size) / 1024))} KB` : "";
+            fileName.textContent = att
+              ? `📎 ${att.name} · ${Math.max(1, Math.round(Number(att.size) / 1024))} KB · ${tr("checklist.attachedHere")}`
+              : "";
             removeBtn.classList.toggle("hidden", !att);
           }
         }
@@ -5761,6 +5838,12 @@
             if (!res.ok) throw new Error("Failed to fill official .docx");
             const disp = res.headers.get("Content-Disposition") || "";
             downloadFilename = parseDispositionFilename(disp, downloadFilename);
+            const fitKeys = (res.headers.get("X-Fit-Notices") || "").split(",").filter(Boolean);
+            if (fitKeys.length > 0) {
+              const schemaFields = (schema.sections || []).flatMap((sec) => sec.fields || []);
+              const labels = fitKeys.map((k) => (schemaFields.find((f) => f.key === k) || { label: k }).label);
+              showToast(tr("download.fitNotice", { fields: labels.join(", ") }));
+            }
             return res.blob();
           })
           .then((blob) => {
@@ -7331,6 +7414,7 @@
     }
 
     if (dom.btnMobileMenu) dom.btnMobileMenu.addEventListener("click", toggleMobileSidebar);
+    if (dom.btnFormStudioMenu) dom.btnFormStudioMenu.addEventListener("click", toggleMobileSidebar);
     if (dom.btnCloseMobileSidebar) dom.btnCloseMobileSidebar.addEventListener("click", () => closeMobileSidebar(true));
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.addEventListener("click", () => closeMobileSidebar(true));
 
@@ -7343,10 +7427,8 @@
       });
     }
 
-    if (dom.btnToggleRightPane) {
-      dom.btnToggleRightPane.addEventListener("click", () => {
-        dom.rightPane.classList.toggle("collapsed");
-      });
+    for (const btn of [dom.btnToggleRightPane, dom.btnFormStudioSources]) {
+      if (btn) btn.addEventListener("click", () => dom.rightPane.classList.toggle("collapsed"));
     }
 
     if (dom.btnCloseRightPane) dom.btnCloseRightPane.addEventListener("click", closeInspectorPane);
