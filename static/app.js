@@ -476,6 +476,10 @@
     btnFormStudioOriginal: document.getElementById("btnFormStudioOriginal"),
     btnFormStudioNewTab: document.getElementById("btnFormStudioNewTab"),
     btnFormStudioDownload: document.getElementById("btnFormStudioDownload"),
+    btnFormStudioDownloadFilled: document.getElementById("btnFormStudioDownloadFilled"),
+    btnFormStudioSave: document.getElementById("btnFormStudioSave"),
+    formStudioSaveStatus: document.getElementById("formStudioSaveStatus"),
+    btnFormStudioDownloadFilledLabel: document.getElementById("btnFormStudioDownloadFilledLabel"),
     formStudioBody: document.getElementById("formStudioBody"),
     currentThreadTitle: document.getElementById("currentThreadTitle"),
     activeScopeBadge: document.getElementById("activeScopeBadge"),
@@ -877,7 +881,34 @@
         saved_items: state.savedItems,
         form_drafts: buildFormDraftSyncMap(),
       }),
-    }).catch(() => {});
+    })
+      .then((res) => {
+        setDraftSaveStatus(res.ok ? "draft.savedAccount" : "draft.saveFailed");
+        return res.ok;
+      })
+      .catch(() => {
+        setDraftSaveStatus("draft.saveFailed");
+        return false;
+      });
+  }
+
+  function setDraftSaveStatus(key) {
+    if (!dom.formStudioSaveStatus) return;
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    dom.formStudioSaveStatus.textContent = tr(key, { time });
+    dom.formStudioSaveStatus.classList.toggle("is-error", key === "draft.saveFailed");
+  }
+
+  // Drafts already autosave; this flushes now and tells the user where the draft is kept.
+  function saveFormDraftNow() {
+    if (state.authUser) {
+      if (state.syncTimerId) clearTimeout(state.syncTimerId);
+      state.syncTimerId = null;
+      renderSavedDraftsList();
+      pushUserStateToServer().then((ok) => showToast(tr(ok ? "draft.savedAccountToast" : "draft.saveFailed")));
+      return;
+    }
+    if (persistFormDrafts()) showToast(tr("draft.savedLocalToast"));
   }
 
   function scheduleServerUserSync() {
@@ -1208,6 +1239,9 @@
       } else {
         dom.currentThreadTitle.textContent = hasTurns ? state.activeThreadTitle : "UUM Guide & Forms";
       }
+      // The form workspace has its own title bar, so the page header is hidden there.
+      const header = dom.currentThreadTitle.closest(".center-header");
+      if (header) header.classList.toggle("hidden", state.activeView === "form");
     }
 
     if (dom.activeScopeBadge) {
@@ -2065,10 +2099,15 @@
         },
       };
     }
+    let saved = true;
     try {
       localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: wrapped }));
-    } catch (_) {}
+    } catch (_) {
+      saved = false;
+    }
+    setDraftSaveStatus(saved ? "draft.savedLocal" : "draft.saveFailed");
     renderSavedDraftsList();
+    return saved;
   }
 
   function clearAllFormDrafts() {
@@ -2519,6 +2558,12 @@
       if (dom.btnFormStudioDownload) {
         dom.btnFormStudioDownload.href = `/api/document/${encodeURIComponent(docId)}/download`;
       }
+      if (dom.btnFormStudioDownloadFilled) {
+        dom.btnFormStudioDownloadFilled.classList.add("hidden");
+        dom.btnFormStudioDownloadFilled.onclick = null;
+      }
+      if (dom.btnFormStudioSave) dom.btnFormStudioSave.classList.add("hidden");
+      if (dom.formStudioSaveStatus) dom.formStudioSaveStatus.textContent = "";
       if (dom.btnFormStudioOriginal) {
         dom.btnFormStudioOriginal.onclick = () => {
           openDocumentInInspector(docMeta, null, true, true);
@@ -2703,14 +2748,34 @@
     return false;
   }
 
-  function evaluateFormState(docId, schema, values) {
-    const vals = isPlainRecord(values) ? values : {};
+  function isConditionalFieldVisible(field, values) {
+    if (!isPlainRecord(field && field.required_if)) return true;
+    return isFormFieldRequired(field, values);
+  }
+
+  function computeProgress(formState, schema, docId = "") {
+    const vals = isPlainRecord(formState) ? formState : {};
     const sections = Array.isArray(schema && schema.sections) ? schema.sections : [];
-    const isGrant = String(docId || "").toUpperCase() === "FORM-RMC-073";
-    const hasAutoBudget =
-      isGrant && GRANT_VOTE_KEYS.some((vk) => /\d/.test(String(vals[vk] || "")));
-    const voteSum = GRANT_VOTE_KEYS.reduce((sum, vk) => sum + (extractVoteSubtotalJs(vals[vk]) || 0), 0);
+    const resolvedDocId = String(docId || (schema && schema.doc_id) || "").trim().toUpperCase();
+    const isGrant = resolvedDocId === "FORM-RMC-073";
+    const budgetCfg = isPlainRecord(schema && schema.budget_ceiling) ? schema.budget_ceiling : null;
     const fmtRm = (n) => n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const voteSubtotals = {};
+    let voteSum = 0;
+    let filledVoteCount = 0;
+    if (isGrant) {
+      for (const vk of GRANT_VOTE_KEYS) {
+        const rawV = String(vals[vk] || "").trim();
+        if (!rawV) continue;
+        const sub = extractVoteSubtotalJs(rawV);
+        if (sub !== null && sub > 0) {
+          voteSubtotals[vk] = sub;
+          voteSum += sub;
+          filledVoteCount += 1;
+        }
+      }
+    }
 
     let requiredTotal = 0;
     let requiredFilled = 0;
@@ -2722,6 +2787,7 @@
     const placeholderWarnings = [];
     const warningByKey = {};
     const requiredByKey = {};
+    const visibleByKey = {};
     const sectionsSummary = [];
 
     sections.forEach((sec, secIdx) => {
@@ -2729,35 +2795,90 @@
       const fields = Array.isArray(sec.fields) ? sec.fields : [];
       let secReqTotal = 0;
       let secReqFilled = 0;
+      let secOptTotal = 0;
+      let secOptFilled = 0;
       let secFilled = 0;
       let secTotal = 0;
       let secWarnings = 0;
       let firstIssueKey = "";
+      const secFieldKeys = [];
 
+      const condGroupsSeen = {};
+      const condGroupMatched = {};
       for (const fld of fields) {
-        const key = String(fld.key || "");
+        const key = String((fld && fld.key) || "");
         if (!key) continue;
-        const label = String(fld.label || key);
-        let val = String(vals[key] || "").trim();
-        if (!val && key === "requested_budget" && hasAutoBudget) {
-          val = "(Auto-summed from Votes)";
-        }
-        const isReq = isFormFieldRequired(fld, vals);
-        const matched = val && val !== "(Auto-summed from Votes)" ? findPlaceholderMatch(val) : "";
-        let message = matched ? tr("form.placeholderWarn", { text: matched }) : "";
-        // A typed grant total must equal the vote breakdown, or "RM 1" would count as a finished budget.
-        if (!message && isGrant && key === "requested_budget" && val && val !== "(Auto-summed from Votes)") {
-          const typed = extractVoteSubtotalJs(val);
-          if (typed === null || voteSum <= 0 || Math.abs(typed - voteSum) >= 0.005) {
-            message = tr("budget.mismatch", { total: fmtRm(typed || 0), votes: fmtRm(voteSum) });
+        secFieldKeys.push(key);
+        const grp = fld && fld.conditional_group;
+        if (isPlainRecord(grp) && grp.id) {
+          const gid = String(grp.id);
+          if (!condGroupsSeen[gid]) condGroupsSeen[gid] = grp;
+          if (isConditionalFieldVisible(fld, vals)) {
+            condGroupMatched[gid] = true;
           }
         }
+      }
+
+      for (const fld of fields) {
+        const key = String((fld && fld.key) || "");
+        if (!key) continue;
+        const isVisible = isConditionalFieldVisible(fld, vals);
+        visibleByKey[key] = isVisible;
+        if (!isVisible) {
+          requiredByKey[key] = false;
+          continue;
+        }
+
+        const label = String(fld.label || key);
+        let val = String(vals[key] || "").trim();
+        // Section F single source of truth: requested_budget is strictly derived from vot lines.
+        if (isGrant && key === "requested_budget") {
+          val = filledVoteCount > 0 && voteSum > 0 ? `RM ${fmtRm(voteSum)}` : "";
+        }
+
+        const isReq = isFormFieldRequired(fld, vals);
+        const matched = val ? findPlaceholderMatch(val) : "";
+        let message = matched ? tr("form.placeholderWarn", { text: matched }) : "";
+
         if (!message && isGrant && GRANT_VOTE_KEYS.includes(key) && val) {
           const issue = voteBreakdownIssue(val);
-          if (issue) message = tr(issue.key, { product: fmtRm(issue.product || 0), stated: fmtRm(issue.stated || 0) });
+          if (issue) {
+            message = tr(issue.key, { product: fmtRm(issue.product || 0), stated: fmtRm(issue.stated || 0) });
+          } else if (budgetCfg && isPlainRecord(budgetCfg.vot_caps) && voteSum > 0) {
+            const votCode = key.replace(/^vote_/, "");
+            const capInfo = budgetCfg.vot_caps[votCode];
+            const sub = voteSubtotals[key] || 0;
+            if (isPlainRecord(capInfo) && sub > 0) {
+              const maxRatio = Number(capInfo.ratio || 0);
+              if (maxRatio > 0 && sub / voteSum > maxRatio + 1e-9) {
+                message = tr("budget.votCapExceeded", {
+                  vot: votCode,
+                  pct: Math.round((sub / voteSum) * 100),
+                  cap: Math.round(maxRatio * 100),
+                  source: String(capInfo.source_code || "CIRC-RMC-165"),
+                  section: String(capInfo.section || ""),
+                  page: String(capInfo.page || 3),
+                });
+              }
+            }
+          }
         }
-        requiredByKey[key] = isReq;
 
+        if (!message && isGrant && key === "requested_budget" && budgetCfg && voteSum > 0) {
+          const minRm = budgetCfg.min_rm;
+          if (minRm != null && voteSum < Number(minRm)) {
+            const mref = isPlainRecord(budgetCfg.min_ref) ? budgetCfg.min_ref : {};
+            message = tr("budget.belowMin", {
+              total: fmtRm(voteSum),
+              min: fmtRm(Number(minRm)),
+              source: String(mref.source_code || "CIRC-RMC-165"),
+              section: String(mref.section || "§5.1"),
+              page: String(mref.page || 3),
+            });
+          }
+        }
+
+        requiredByKey[key] = isReq;
         totalFields += 1;
         secTotal += 1;
         if (val) {
@@ -2779,45 +2900,87 @@
         if (isReq) {
           requiredTotal += 1;
           secReqTotal += 1;
-          if (val && !message) {
+          const secFHasVotWarning = isGrant && key === "requested_budget" && secWarnings > 0;
+          if (val && !message && !secFHasVotWarning) {
             requiredFilled += 1;
             secReqFilled += 1;
           } else if (!val) {
             missingRequired.push({
-              key,
-              label,
+              key: isGrant && key === "requested_budget" ? "vote_11000" : key,
+              label: isGrant && key === "requested_budget" ? "Section F Budget (at least one Vot line with RM > 0)" : label,
               sectionIndex: secIdx,
               sectionTitle: secTitle,
             });
-            if (!firstIssueKey) firstIssueKey = key;
+            if (!firstIssueKey) firstIssueKey = isGrant && key === "requested_budget" ? "vote_11000" : key;
           }
         } else {
           optionalTotal += 1;
-          if (val) optionalFilled += 1;
+          secOptTotal += 1;
+          if (val) {
+            optionalFilled += 1;
+            secOptFilled += 1;
+          }
         }
       }
 
-      let status = "empty";
-      if (secReqTotal > 0) {
-        if (secReqFilled === secReqTotal && secWarnings === 0) status = "complete";
-        else if (secFilled > 0 || secWarnings > 0) status = "in_progress";
-      } else {
-        if (secFilled > 0 && secWarnings === 0) status = "complete";
-        else if (secFilled > 0 || secWarnings > 0) status = "in_progress";
+      // Unmatched conditional_group still reserves 1 required slot so denominator never shifts.
+      for (const gid of Object.keys(condGroupsSeen)) {
+        if (!condGroupMatched[gid]) {
+          const grp = condGroupsSeen[gid];
+          const jumpKey = String(grp.jump_key || "");
+          requiredTotal += 1;
+          secReqTotal += 1;
+          missingRequired.push({
+            key: jumpKey,
+            label: String(grp.label || gid),
+            sectionIndex: secIdx,
+            sectionTitle: secTitle,
+          });
+          if (!firstIssueKey && jumpKey) firstIssueKey = jumpKey;
+        }
       }
+
+      const optionalLeft = Math.max(0, secOptTotal - secOptFilled);
+      const isComplete =
+        secReqTotal > 0
+          ? secReqFilled === secReqTotal && secWarnings === 0
+          : secOptFilled > 0 && secWarnings === 0;
+      const status = isComplete ? "complete" : secFilled > 0 || secWarnings > 0 ? "in_progress" : "empty";
 
       sectionsSummary.push({
         index: secIdx,
         title: secTitle,
         status,
+        isComplete,
+        requiredFilled: secReqFilled,
+        requiredTotal: secReqTotal,
         reqFilled: secReqFilled,
         reqTotal: secReqTotal,
+        optionalFilled: secOptFilled,
+        optionalTotal: secOptTotal,
+        optionalLeft,
         filled: secFilled,
         total: secTotal,
         warningCount: secWarnings,
         firstIssueKey,
+        fieldKeys: secFieldKeys,
       });
     });
+
+    let sumReqFilled = 0;
+    let sumReqTotal = 0;
+    for (const s of sectionsSummary) {
+      sumReqFilled += s.requiredFilled;
+      sumReqTotal += s.requiredTotal;
+    }
+    if (sumReqFilled !== requiredFilled || sumReqTotal !== requiredTotal) {
+      const msg = `computeProgress invariant failed: overall ${requiredFilled}/${requiredTotal} != rows ${sumReqFilled}/${sumReqTotal}`;
+      if (typeof console !== "undefined" && console.assert) console.assert(false, msg);
+      const isDevHost =
+        typeof window === "undefined" ||
+        (window.location && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"));
+      if (isDevHost) throw new Error(msg);
+    }
 
     const completionPct =
       requiredTotal > 0
@@ -2835,11 +2998,100 @@
       optionalTotal,
       totalFilled,
       totalFields,
+      voteSum,
+      filledVoteCount,
       missingRequired,
       placeholderWarnings,
       warningByKey,
       requiredByKey,
+      visibleByKey,
       sections: sectionsSummary,
+    };
+  }
+
+  function computeSupportingChecklist(progress, schema, checkedMap) {
+    const checklist = Array.isArray(schema && schema.checklist) ? schema.checklist : [];
+    const metaList = Array.isArray(schema && schema.checklist_meta) ? schema.checklist_meta : [];
+    const checkedStore = isPlainRecord(checkedMap) ? checkedMap : {};
+    const sections = Array.isArray(progress && progress.sections) ? progress.sections : [];
+
+    const findSectionByKey = (fieldKey) =>
+      sections.find((s) => Array.isArray(s.fieldKeys) && s.fieldKeys.includes(fieldKey)) || null;
+
+    const secD = findSectionByKey("grant_track_rows");
+    const secE = findSectionByKey("proposal_flowchart");
+    const secF = findSectionByKey("requested_budget");
+
+    const items = [];
+    for (let idx = 0; idx < checklist.length; idx += 1) {
+      const text = String(checklist[idx] || "");
+      const meta = metaList.find((m) => isPlainRecord(m) && m.index === idx) || null;
+      const mode = meta && meta.mode === "computed" ? "computed" : "manual";
+      const rule = meta && meta.rule ? String(meta.rule) : "";
+      const afterDownload = Boolean(meta && meta.after_download);
+      const tag = meta && meta.tag ? String(meta.tag) : afterDownload ? tr("form.afterDownloadTag") : "";
+
+      let checked = false;
+      let jumpSectionIndex = 0;
+      let jumpKey = "";
+
+      if (mode === "computed") {
+        if (rule === "sections_a_to_g") {
+          checked =
+            Boolean(progress) &&
+            progress.requiredTotal > 0 &&
+            progress.requiredFilled === progress.requiredTotal &&
+            progress.placeholderWarnings.length === 0;
+          const firstIssue =
+            (progress && (progress.placeholderWarnings[0] || progress.missingRequired[0])) || null;
+          if (firstIssue) {
+            jumpSectionIndex = firstIssue.sectionIndex;
+            jumpKey = firstIssue.key || "";
+          }
+        } else if (rule === "appendix_a") {
+          checked = Boolean(secE && secE.isComplete);
+          jumpSectionIndex = secE ? secE.index : 0;
+          jumpKey = (secE && secE.firstIssueKey) || "proposal_flowchart";
+        } else if (rule === "budget_rules") {
+          checked = Boolean(secF && secF.isComplete);
+          jumpSectionIndex = secF ? secF.index : 0;
+          jumpKey = (secF && secF.firstIssueKey) || "vote_11000";
+        } else if (rule === "section_d") {
+          checked = Boolean(secD && secD.isComplete);
+          jumpSectionIndex = secD ? secD.index : 0;
+          jumpKey = (secD && secD.firstIssueKey) || "grant_track_rows";
+        } else if (rule === "section") {
+          const sec = sections.find((s) => s.title === String(meta.section_title || "")) || null;
+          checked = Boolean(sec && sec.total > 0 && sec.filled === sec.total && sec.warningCount === 0);
+          jumpSectionIndex = sec ? sec.index : 0;
+          jumpKey = (sec && sec.firstIssueKey) || "";
+        }
+      } else {
+        checked = Boolean(checkedStore[text]);
+      }
+
+      items.push({
+        index: idx,
+        text,
+        checked,
+        mode,
+        rule,
+        afterDownload,
+        tag,
+        blocking: mode === "computed" && !afterDownload,
+        jumpSectionIndex,
+        jumpKey,
+      });
+    }
+
+    let readyCount = 0;
+    for (const it of items) {
+      if (it.checked) readyCount += 1;
+    }
+    return {
+      items,
+      readyCount,
+      totalCount: items.length,
     };
   }
 
@@ -2865,6 +3117,11 @@
         return;
       }
     }
+    if (e.key === "s" && (e.ctrlKey || e.metaKey) && state.activeView === "form" && dom.btnFormStudioSave && !dom.btnFormStudioSave.classList.contains("hidden")) {
+      e.preventDefault();
+      saveFormDraftNow();
+      return;
+    }
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -2875,158 +3132,122 @@
     }
   }
 
-  function openPreExportCheckModal(report, opts) {
-    // A closed dialog stays in the DOM so its exit transition can finish; replace it on the next open.
-    const existing = document.getElementById("preExportCheckModal");
-    if (existing) existing.remove();
+  function buildInlineMissingNotice(report, checklistState, opts) {
+    const notice = document.createElement("section");
+    notice.id = "builderMissingNotice";
+    notice.className = "builder-missing-notice";
+    notice.setAttribute("role", "region");
+    notice.setAttribute("aria-label", tr("form.missingNoticeTitle"));
+    notice.tabIndex = -1;
 
-    const dialog = document.createElement("dialog");
-    dialog.id = "preExportCheckModal";
-    dialog.className = "preexport-modal-dialog";
-    dialog.setAttribute("aria-labelledby", "preExportModalTitle");
+    const issues = [];
+    for (const w of report.placeholderWarnings || []) {
+      issues.push({
+        key: w.key,
+        sectionIndex: w.sectionIndex,
+        label: w.label,
+        meta: `${w.sectionTitle} · ${w.message}`,
+        isWarning: true,
+      });
+    }
+    for (const m of report.missingRequired || []) {
+      issues.push({
+        key: m.key,
+        sectionIndex: m.sectionIndex,
+        label: m.label,
+        meta: `${m.sectionTitle} · Required`,
+        isWarning: false,
+      });
+    }
+    const checkItems = (checklistState && checklistState.items) || [];
+    for (const ci of checkItems) {
+      if (ci.blocking && !ci.checked && ci.rule !== "sections_a_to_g") {
+        const alreadyListed = issues.some((it) => it.sectionIndex === ci.jumpSectionIndex);
+        if (!alreadyListed) {
+          issues.push({
+            key: ci.jumpKey,
+            sectionIndex: ci.jumpSectionIndex,
+            label: ci.text,
+            meta: "Supporting Docs Checklist",
+            isWarning: false,
+          });
+        }
+      }
+    }
 
-    const closeModal = () => dialog.close();
-    // Clicks on ::backdrop target the dialog itself; clicks inside land on its children.
-    dialog.addEventListener("click", (ev) => {
-      if (ev.target === dialog) closeModal();
-    });
-
-    const header = document.createElement("div");
-    header.className = "preexport-modal-header";
+    const head = document.createElement("div");
+    head.className = "missing-notice-head";
     const titleWrap = document.createElement("div");
     const h3 = document.createElement("h3");
-    h3.id = "preExportModalTitle";
-    h3.className = "preexport-modal-title";
-    h3.textContent = "Pre-Export Requirement Check";
+    h3.className = "missing-notice-title";
+    h3.textContent = tr("form.missingNoticeTitle");
     const sub = document.createElement("p");
-    sub.className = "preexport-modal-sub";
-    const parts = [];
-    if (report.missingRequired.length > 0) {
-      parts.push(`${report.missingRequired.length} required field${report.missingRequired.length === 1 ? "" : "s"} missing`);
-    }
-    if (report.placeholderWarnings.length > 0) {
-      parts.push(`${report.placeholderWarnings.length} field${report.placeholderWarnings.length === 1 ? "" : "s"} to fix`);
-    }
-    sub.textContent = `${parts.join(" • ")} (${report.completionPct}% required ready). Click any item to jump straight to it, or download a partial draft anyway.`;
-    titleWrap.appendChild(h3);
-    titleWrap.appendChild(sub);
+    sub.className = "missing-notice-sub";
+    sub.textContent = tr("form.missingNoticeSub", { n: issues.length });
+    titleWrap.append(h3, sub);
 
-    const btnClose = document.createElement("button");
-    btnClose.type = "button";
-    btnClose.className = "preexport-modal-close";
-    btnClose.setAttribute("aria-label", "Close pre-export check");
-    btnClose.textContent = "×";
-    btnClose.addEventListener("click", closeModal);
-    header.appendChild(titleWrap);
-    header.appendChild(btnClose);
-    dialog.appendChild(header);
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "missing-notice-close";
+    closeBtn.setAttribute("aria-label", "Dismiss notice");
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", () => {
+      if (opts && opts.onDismiss) opts.onDismiss();
+    });
+    head.append(titleWrap, closeBtn);
+    notice.appendChild(head);
 
-    const body = document.createElement("div");
-    body.className = "preexport-modal-body";
-
-    const addIssueGroup = (headingText, badgeText, badgeClass, items, isPlaceholder) => {
-      if (!items.length) return;
-      const grp = document.createElement("div");
-      grp.className = "preexport-issue-group";
-
-      const grpHead = document.createElement("div");
-      grpHead.className = "preexport-issue-group-head";
-      const grpTitle = document.createElement("span");
-      grpTitle.textContent = headingText;
-      const grpBadge = document.createElement("span");
-      grpBadge.className = `preexport-issue-badge ${badgeClass}`;
-      grpBadge.textContent = badgeText;
-      grpHead.appendChild(grpTitle);
-      grpHead.appendChild(grpBadge);
-      grp.appendChild(grpHead);
-
-      const list = document.createElement("div");
-      list.className = "preexport-issue-list";
-      for (const item of items) {
-        const rowBtn = document.createElement("button");
-        rowBtn.type = "button";
-        rowBtn.className = "preexport-issue-row";
-        const info = document.createElement("div");
-        info.className = "preexport-issue-info";
-        const lblSpan = document.createElement("div");
-        lblSpan.className = "preexport-issue-label";
-        lblSpan.textContent = item.label;
-        const metaSpan = document.createElement("div");
-        metaSpan.className = "preexport-issue-meta";
-        metaSpan.textContent = isPlaceholder
-          ? `${item.sectionTitle} • ${item.message}`
-          : item.sectionTitle;
-        info.appendChild(lblSpan);
-        info.appendChild(metaSpan);
-
-        const jumpSpan = document.createElement("span");
-        jumpSpan.className = "preexport-issue-jump";
-        jumpSpan.textContent = "Jump →";
-        rowBtn.appendChild(info);
-        rowBtn.appendChild(jumpSpan);
-        rowBtn.addEventListener("click", () => {
-          closeModal();
-          if (opts && opts.onJump) opts.onJump(item.key, item.sectionIndex);
-        });
-        list.appendChild(rowBtn);
-      }
-      grp.appendChild(list);
-      body.appendChild(grp);
-    };
-
-    addIssueGroup(
-      "Fields to Fix",
-      `${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`,
-      "warn",
-      report.placeholderWarnings,
-      true
-    );
-    addIssueGroup(
-      "Missing Required Fields",
-      `${report.missingRequired.length} missing`,
-      "missing",
-      report.missingRequired,
-      false
-    );
-    dialog.appendChild(body);
-
-    const footer = document.createElement("div");
-    footer.className = "preexport-modal-footer";
-
-    const firstIssue = report.placeholderWarnings[0] || report.missingRequired[0];
-    if (firstIssue) {
-      const btnFixFirst = document.createElement("button");
-      btnFixFirst.type = "button";
-      btnFixFirst.className = "preexport-btn-primary";
-      btnFixFirst.textContent = "Jump to First Issue";
-      btnFixFirst.addEventListener("click", () => {
-        closeModal();
-        if (opts && opts.onJump) opts.onJump(firstIssue.key, firstIssue.sectionIndex);
+    const list = document.createElement("div");
+    list.className = "missing-notice-list";
+    for (const item of issues) {
+      const rowBtn = document.createElement("button");
+      rowBtn.type = "button";
+      rowBtn.className = `missing-notice-row${item.isWarning ? " is-warning" : ""}`;
+      const info = document.createElement("div");
+      info.className = "missing-notice-info";
+      const lbl = document.createElement("div");
+      lbl.className = "missing-notice-label";
+      lbl.textContent = item.label;
+      const meta = document.createElement("div");
+      meta.className = "missing-notice-meta";
+      meta.textContent = item.meta;
+      info.append(lbl, meta);
+      const jump = document.createElement("span");
+      jump.className = "missing-notice-jump";
+      jump.textContent = "Jump →";
+      rowBtn.append(info, jump);
+      rowBtn.addEventListener("click", () => {
+        if (opts && opts.onJump) opts.onJump(item.key, item.sectionIndex);
       });
-      footer.appendChild(btnFixFirst);
+      list.appendChild(rowBtn);
     }
+    notice.appendChild(list);
 
-    const btnCancel = document.createElement("button");
-    btnCancel.type = "button";
-    btnCancel.className = "preexport-btn-ghost";
-    btnCancel.textContent = "Cancel";
-    btnCancel.addEventListener("click", closeModal);
-    footer.appendChild(btnCancel);
+    const actions = document.createElement("div");
+    actions.className = "missing-notice-actions";
+    const firstIssue = issues[0] || null;
+    const btnKeep = document.createElement("button");
+    btnKeep.type = "button";
+    btnKeep.className = "missing-notice-btn-primary";
+    btnKeep.textContent = tr("form.keepFilling");
+    btnKeep.addEventListener("click", () => {
+      if (opts && opts.onDismiss) opts.onDismiss();
+      if (firstIssue && opts && opts.onJump) opts.onJump(firstIssue.key, firstIssue.sectionIndex);
+    });
 
     const btnAnyway = document.createElement("button");
     btnAnyway.type = "button";
-    btnAnyway.className = "preexport-btn-secondary";
-    btnAnyway.id = "btnPreExportDownloadAnyway";
-    btnAnyway.textContent = "Download Draft Anyway (.docx)";
+    btnAnyway.className = "missing-notice-btn-secondary";
+    btnAnyway.id = "btnMissingNoticeDownloadAnyway";
+    btnAnyway.textContent = tr("form.downloadAnyway");
     btnAnyway.addEventListener("click", () => {
-      closeModal();
+      if (opts && opts.onDismiss) opts.onDismiss();
       if (opts && opts.onDownloadAnyway) opts.onDownloadAnyway();
     });
-    footer.appendChild(btnAnyway);
 
-    dialog.appendChild(footer);
-    document.body.appendChild(dialog);
-    dialog.showModal();
+    actions.append(btnAnyway, btnKeep);
+    notice.appendChild(actions);
+    return notice;
   }
 
   function renderFormBuilderSchema(schema, docMeta) {
@@ -3170,8 +3391,10 @@
       leftCol.appendChild(stepsCard);
     }
 
-    // 2. Supporting Documents Checklist (collapsible <details>, live pill visible even when closed)
+    // 2. Supporting Documents Checklist (collapsible <details>, derived live from form state for computed items)
     const checklist = Array.isArray(schema.checklist) ? schema.checklist : [];
+    let syncChecklistUI = () => {};
+    let jumpToFormField = () => {};
     if (checklist.length > 0) {
       const checkCard = document.createElement("details");
       checkCard.className = "builder-section-card builder-collapsible-card";
@@ -3205,15 +3428,109 @@
 
       const listWrap = document.createElement("div");
       listWrap.className = "builder-checklist-list";
-      const checkboxes = [];
+      const checkRowEntries = [];
 
-      const updateProgress = () => {
-        let done = 0;
-        for (const entry of checkboxes) {
-          if (entry.cb.checked) done += 1;
-          entry.row.classList.toggle("checked", entry.cb.checked);
+      const renderChecklistRows = (progressReport) => {
+        const clState = computeSupportingChecklist(progressReport, schema, checkedMap);
+        if (checkRowEntries.length === 0) {
+          for (const itemState of clState.items) {
+            const row = document.createElement("label");
+            row.className = `builder-check-row${itemState.mode === "computed" ? " is-computed" : ""}`;
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = itemState.checked;
+            if (itemState.mode === "computed") {
+              cb.disabled = true;
+              cb.setAttribute("aria-disabled", "true");
+              row.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                const latest = entry.latest;
+                if (latest && !latest.checked) {
+                  jumpToFormField(latest.jumpKey, latest.jumpSectionIndex);
+                }
+              });
+            } else {
+              cb.addEventListener("change", () => {
+                checkedMap[itemState.text] = cb.checked;
+                persistFormChecklists();
+                renderChecklistRows(lastProgressReport);
+              });
+            }
+            const textWrap = document.createElement("span");
+            textWrap.className = "builder-check-text-wrap";
+            const span = document.createElement("span");
+            span.textContent = itemState.text;
+            textWrap.appendChild(span);
+            if (itemState.tag) {
+              const tagEl = document.createElement("span");
+              tagEl.className = "builder-check-tag";
+              tagEl.textContent = itemState.tag;
+              textWrap.appendChild(tagEl);
+            }
+            // Manual items: attach a file to mark it ready. Only name and size are kept; the file never leaves the browser.
+            let fileLine = null;
+            if (itemState.mode !== "computed" && !itemState.afterDownload) {
+              fileLine = document.createElement("span");
+              fileLine.className = "builder-check-file";
+              const fileIn = document.createElement("input");
+              fileIn.type = "file";
+              fileIn.className = "hidden";
+              fileIn.accept = ".pdf,.jpg,.jpeg,.png,.docx,.doc";
+              fileIn.addEventListener("change", () => {
+                const picked = fileIn.files && fileIn.files[0];
+                fileIn.value = "";
+                if (!picked) return;
+                checkedMap[itemState.text] = { name: picked.name, size: picked.size, at: Date.now() };
+                persistFormChecklists();
+                renderChecklistRows(lastProgressReport);
+              });
+              const attachBtn = document.createElement("button");
+              attachBtn.type = "button";
+              attachBtn.className = "builder-check-attach";
+              attachBtn.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                fileIn.click();
+              });
+              const fileName = document.createElement("span");
+              fileName.className = "builder-check-file-name";
+              const removeBtn = document.createElement("button");
+              removeBtn.type = "button";
+              removeBtn.className = "builder-check-file-remove";
+              removeBtn.textContent = "×";
+              removeBtn.setAttribute("aria-label", tr("checklist.removeFile"));
+              removeBtn.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                checkedMap[itemState.text] = false;
+                persistFormChecklists();
+                renderChecklistRows(lastProgressReport);
+              });
+              fileLine.append(fileIn, attachBtn, fileName, removeBtn);
+              textWrap.appendChild(fileLine);
+            }
+            row.appendChild(cb);
+            row.appendChild(textWrap);
+            listWrap.appendChild(row);
+            const entry = { itemText: itemState.text, cb, row, fileLine, latest: itemState };
+            checkRowEntries.push(entry);
+          }
         }
-        const total = checkboxes.length;
+        for (let i = 0; i < checkRowEntries.length; i += 1) {
+          const entry = checkRowEntries[i];
+          const itemState = clState.items[i];
+          if (!itemState) continue;
+          entry.latest = itemState;
+          entry.cb.checked = itemState.checked;
+          entry.row.classList.toggle("checked", itemState.checked);
+          if (entry.fileLine) {
+            const att = isPlainRecord(checkedMap[itemState.text]) ? checkedMap[itemState.text] : null;
+            const [, attachBtn, fileName, removeBtn] = entry.fileLine.children;
+            attachBtn.textContent = att ? tr("checklist.replaceFile") : tr("checklist.attach");
+            fileName.textContent = att ? `📎 ${att.name} · ${Math.max(1, Math.round(Number(att.size) / 1024))} KB` : "";
+            removeBtn.classList.toggle("hidden", !att);
+          }
+        }
+        const total = clState.totalCount;
+        const done = clState.readyCount;
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         const isDone = total > 0 && done === total;
         progressPill.textContent = `${done} / ${total} ready`;
@@ -3222,25 +3539,12 @@
         fillBar.classList.toggle("complete", isDone);
       };
 
-      for (const itemText of checklist) {
-        const row = document.createElement("label");
-        row.className = "builder-check-row";
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = Boolean(checkedMap[itemText]);
-        cb.addEventListener("change", () => {
-          checkedMap[itemText] = cb.checked;
-          persistFormChecklists();
-          updateProgress();
-        });
-        const span = document.createElement("span");
-        span.textContent = itemText;
-        row.appendChild(cb);
-        row.appendChild(span);
-        listWrap.appendChild(row);
-        checkboxes.push({ itemText, cb, row });
-      }
-      updateProgress();
+      let lastProgressReport = isFillableForm ? computeProgress(draft.values, schema, docId) : null;
+      syncChecklistUI = (progressReport) => {
+        lastProgressReport = progressReport;
+        renderChecklistRows(progressReport);
+      };
+      renderChecklistRows(lastProgressReport);
       checkCard.appendChild(listWrap);
       leftCol.appendChild(checkCard);
     }
@@ -3322,6 +3626,9 @@
             <button type="button" class="btn-builder-clear" id="btnBuilderClearDrafts" title="Delete all saved form drafts across all forms">Clear drafts</button>
           </div>
         </div>
+        <div class="builder-autofill-status hidden" id="builderAutoFillStatus" role="status" aria-live="polite">
+          <span class="spinner-inline"></span><span id="builderAutoFillStatusText"></span>
+        </div>
         <input type="file" id="builderCvFileInput" class="hidden" accept=".pdf,.docx,.txt,.md" />
         <div class="builder-uploaded-chip ${uploadedName ? "" : "hidden"}" id="builderUploadedFileChip">
           <span class="builder-uploaded-chip-name" id="builderUploadedFileName">${escapeHtml(uploadedName)}</span>
@@ -3367,7 +3674,7 @@
           const v = String(draft.values[k] || "").trim();
           if (v) filledLines.push(`${k}: ${v.slice(0, 300)}`);
         }
-        const contextText = [String(draft.contextNote || ""), filledLines.join("\n")].filter(Boolean).join("\n\n").slice(0, 6000);
+        const contextText = [String(draft.contextNote || ""), filledLines.join("\n")].filter(Boolean).join("\n\n").slice(0, 12000);
         if (!contextText.trim()) {
           showToast(tr("draftAi.needNotes"));
           return;
@@ -3490,7 +3797,7 @@
 
       leftCol.prepend(progressCard);
 
-      const jumpToFormField = (fieldKey, secIdx) => {
+      jumpToFormField = (fieldKey, secIdx) => {
         const targetSec = Number.isInteger(secIdx) ? sectionDetailsEls[secIdx] : null;
         if (targetSec && !targetSec.open) {
           targetSec.open = true;
@@ -3514,8 +3821,23 @@
         }
       };
 
+      const isGrantForm = String(docId || "").toUpperCase() === "FORM-RMC-073";
+
       const refreshFormProgress = () => {
-        const report = evaluateFormState(docId, schema, draft.values);
+        const report = computeProgress(draft.values, schema, docId);
+        if (isGrantForm && inputMap.requested_budget) {
+          const sumFormatted =
+            report.filledVoteCount > 0 && report.voteSum > 0
+              ? `RM ${report.voteSum.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              : "";
+          if (inputMap.requested_budget.value !== sumFormatted) {
+            inputMap.requested_budget.value = sumFormatted;
+          }
+          if ((draft.values.requested_budget || "") !== sumFormatted) {
+            draft.values.requested_budget = sumFormatted;
+          }
+        }
+
         const isReady = report.ready;
         draft.completion = isReady ? 100 : Math.min(report.completionPct, 99);
         btnNextForm.classList.toggle("hidden", !(isReady && packageNext));
@@ -3536,7 +3858,7 @@
         if (report.placeholderWarnings.length > 0) {
           metaParts.push(`${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`);
         }
-        progMeta.textContent = metaParts.join(" • ");
+        progMeta.textContent = metaParts.join(" · ");
         progMeta.classList.toggle("has-warnings", report.placeholderWarnings.length > 0);
 
         const nextIssue = report.placeholderWarnings[0] || report.missingRequired[0];
@@ -3558,19 +3880,20 @@
           itemBtn.className = `builder-prog-sec-btn status-${secInfo.status}`;
           const dot = document.createElement("span");
           dot.className = "builder-prog-sec-dot";
-          dot.textContent = secInfo.status === "complete" ? "✓" : secInfo.warningCount > 0 ? "!" : "";
+          const optionalOnly = secInfo.requiredTotal === 0 && secInfo.optionalTotal > 0;
+          const showCheck = optionalOnly
+            ? secInfo.optionalLeft === 0 && secInfo.warningCount === 0
+            : secInfo.requiredTotal > 0 && secInfo.requiredFilled === secInfo.requiredTotal && secInfo.warningCount === 0;
+          const countText = optionalOnly
+            ? tr("form.optionalOnly", { filled: secInfo.optionalFilled, total: secInfo.optionalTotal })
+            : `${secInfo.requiredFilled}/${secInfo.requiredTotal}`;
+          dot.textContent = showCheck ? "✓" : secInfo.warningCount > 0 ? "!" : "";
           const nameSpan = document.createElement("span");
           nameSpan.className = "builder-prog-sec-name";
           nameSpan.textContent = secInfo.title;
           const badge = document.createElement("span");
           badge.className = "builder-prog-sec-stat";
-          if (secInfo.warningCount > 0) {
-            badge.textContent = `${secInfo.warningCount} warn`;
-          } else if (secInfo.reqTotal > 0) {
-            badge.textContent = `${secInfo.reqFilled}/${secInfo.reqTotal}`;
-          } else {
-            badge.textContent = `${secInfo.filled}/${secInfo.total}`;
-          }
+          badge.textContent = countText;
           itemBtn.appendChild(dot);
           itemBtn.appendChild(nameSpan);
           itemBtn.appendChild(badge);
@@ -3582,19 +3905,21 @@
           const pill = sectionCountPills[secInfo.index];
           if (pill) {
             pill.classList.remove("has-values", "sec-complete", "sec-warning");
+            pill.replaceChildren();
+            const mainText = `${showCheck ? "✓ " : ""}${countText}`;
+            pill.appendChild(document.createTextNode(mainText));
+            if (secInfo.optionalLeft > 0 && !optionalOnly) {
+              const optSpan = document.createElement("span");
+              optSpan.className = "sec-count-opt";
+              optSpan.textContent = ` · ${tr("form.optionalLeft", { n: secInfo.optionalLeft })}`;
+              pill.appendChild(optSpan);
+            }
             if (secInfo.warningCount > 0) {
-              pill.textContent = `${secInfo.warningCount} placeholder • ${secInfo.filled}/${secInfo.total}`;
               pill.classList.add("sec-warning");
-            } else if (secInfo.status === "complete") {
-              pill.textContent = `✓ ${secInfo.filled}/${secInfo.total}`;
+            } else if (showCheck) {
               pill.classList.add("sec-complete");
-            } else if (secInfo.reqTotal > 0) {
-              const missingCnt = secInfo.reqTotal - secInfo.reqFilled;
-              pill.textContent = `${missingCnt} req left • ${secInfo.filled}/${secInfo.total}`;
-              pill.classList.toggle("has-values", secInfo.filled > 0);
-            } else {
-              pill.textContent = `${secInfo.filled}/${secInfo.total}`;
-              pill.classList.toggle("has-values", secInfo.filled > 0);
+            } else if (secInfo.requiredFilled > 0 || (optionalOnly && secInfo.optionalFilled > 0)) {
+              pill.classList.add("has-values");
             }
           }
         }
@@ -3604,9 +3929,13 @@
           const wrap = fieldWrapMap[k];
           const warnEl = fieldWarnMap[k];
           const reqEl = fieldReqTagMap[k];
-          if (wrap) wrap.classList.toggle("field-has-placeholder", Boolean(warning));
+          const isVisible = report.visibleByKey[k] !== false;
+          if (wrap) {
+            wrap.classList.toggle("hidden", !isVisible);
+            wrap.classList.toggle("field-has-placeholder", isVisible && Boolean(warning));
+          }
           if (warnEl) {
-            if (warning) {
+            if (isVisible && warning) {
               warnEl.textContent = warning;
               warnEl.classList.remove("hidden");
             } else {
@@ -3617,6 +3946,13 @@
           if (reqEl) {
             reqEl.classList.toggle("hidden", !report.requiredByKey[k]);
           }
+        }
+
+        syncChecklistUI(report);
+
+        const openNotice = document.getElementById("builderMissingNotice");
+        if (openNotice && isReady) {
+          openNotice.remove();
         }
       };
 
@@ -4141,38 +4477,20 @@
         const stack = document.createElement("div");
         stack.className = "builder-fields-stack";
 
-        let totalControl = null;
-        let totalPlaceholder = "";
         const updateSecCount = () => {
-          let filledCount = 0;
+          if (!hasVoteFields || !budgetSubtotalPill) return;
           let budgetTotal = 0;
           for (const fld of fields) {
             const v = String(draft.values[fld.key] || "").trim();
-            if (v) filledCount += 1;
-            if (hasVoteFields && GRANT_VOTE_KEYS.includes(fld.key) && v) {
+            if (GRANT_VOTE_KEYS.includes(fld.key) && v) {
               const sub = extractVoteSubtotalJs(v);
-              if (sub !== null) budgetTotal += sub;
+              if (sub !== null && sub > 0) budgetTotal += sub;
             }
           }
-          secCountPill.textContent = `${filledCount}/${fields.length}`;
-          secCountPill.classList.toggle("has-values", filledCount > 0);
-          if (budgetSubtotalPill) {
-            budgetSubtotalPill.textContent = `RM ${budgetTotal.toLocaleString("en-MY", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}`;
-          }
-          if (totalControl) {
-            // The Word file auto-sums a blank total (form_generator), so show that figure and drop "Required".
-            const autoSum = !String(draft.values.requested_budget || "").trim() && budgetTotal > 0;
-            totalControl.placeholder = autoSum
-              ? tr("budget.autoSum", {
-                  amount: budgetTotal.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                })
-              : totalPlaceholder;
-            const reqEl = fieldReqTagMap.requested_budget;
-            if (autoSum && reqEl) reqEl.classList.add("hidden");
-          }
+          budgetSubtotalPill.textContent = `RM ${budgetTotal.toLocaleString("en-MY", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`;
         };
         sectionCounterUpdaters.push(updateSecCount);
 
@@ -4206,6 +4524,11 @@
             badge.className = "builder-sensitive-tag";
             badge.textContent = f.required || f.required_if ? "Private · Not AI-Guessed" : "Optional / Private";
             labelRow.appendChild(badge);
+          } else if (f.optional_tag && !f.required && !f.required_if) {
+            const optBadge = document.createElement("span");
+            optBadge.className = "builder-sensitive-tag";
+            optBadge.textContent = "Optional";
+            labelRow.appendChild(optBadge);
           }
           fieldWrap.appendChild(labelRow);
           fieldWrapMap[f.key] = fieldWrap;
@@ -4261,9 +4584,9 @@
             control.value = savedVal;
           }
           control.id = inputId;
-          if (hasVoteFields && f.key === "requested_budget") {
-            totalControl = control;
-            totalPlaceholder = control.placeholder;
+          if (f.readonly) {
+            control.readOnly = true;
+            control.setAttribute("aria-readonly", "true");
           }
           control.dataset.fieldKey = f.key;
           const syncVal = () => {
@@ -4339,6 +4662,7 @@
               draft.updatedAt = Date.now();
               persistFormDrafts();
               updateSecCount();
+              refreshFormProgress();
             };
 
             const renderCoTable = () => {
@@ -4783,13 +5107,34 @@
 
       // Wire Auto-Fill (reusable by manual button click and CV/PDF upload)
       const btnAuto = autoCard.querySelector("#btnBuilderAutoFill");
+      const autoStatus = autoCard.querySelector("#builderAutoFillStatus");
+      const autoStatusText = autoCard.querySelector("#builderAutoFillStatusText");
+      let autoStatusTimer = null;
+      // Shows the current step with elapsed seconds; text=null hides it and re-enables the buttons.
+      const setAutoFillStatus = (text) => {
+        if (autoStatusTimer) clearInterval(autoStatusTimer);
+        autoStatusTimer = null;
+        const busy = text !== null;
+        autoStatus.classList.toggle("hidden", !busy);
+        autoCard.setAttribute("aria-busy", String(busy));
+        if (btnAuto) btnAuto.disabled = busy;
+        if (btnUploadCv) btnUploadCv.disabled = busy;
+        if (!busy) return;
+        const started = Date.now();
+        const tick = () => {
+          autoStatusText.textContent = `${text} ${Math.floor((Date.now() - started) / 1000)}s`;
+        };
+        tick();
+        autoStatusTimer = setInterval(tick, 1000);
+      };
       const runAutoFill = (overrideText) => {
         const ctxText = String(overrideText || (ctxTextarea ? ctxTextarea.value : "") || "").trim();
         if (!ctxText) {
+          setAutoFillStatus(null);
           showToast("Upload a CV/PDF or enter brief notes above first to Auto-Fill");
           return;
         }
-        if (btnAuto) btnAuto.disabled = true;
+        setAutoFillStatus(tr("autofill.working"));
         fetch("/api/form-autofill", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -4842,7 +5187,7 @@
             showToast("Auto-Fill unavailable offline — extracted notes are ready below for copy/paste");
           })
           .finally(() => {
-            if (btnAuto) btnAuto.disabled = false;
+            setAutoFillStatus(null);
           });
       };
 
@@ -4858,7 +5203,7 @@
         cvFileInput.addEventListener("change", () => {
           const picked = cvFileInput.files && cvFileInput.files[0];
           if (!picked) return;
-          btnUploadCv.disabled = true;
+          setAutoFillStatus(tr("autofill.reading", { file: picked.name }));
           fetch("/api/form-extract-file", {
             method: "POST",
             headers: {
@@ -4894,21 +5239,20 @@
               const fname = String((data && data.filename) || picked.name);
               const existingNote = (ctxTextarea ? ctxTextarea.value : "").trim();
               const combined = existingNote && !existingNote.includes(extractedText.slice(0, 60))
-                ? `${existingNote}\n\n--- Extracted from ${fname} ---\n${extractedText}`.slice(0, 6000)
+                ? `${existingNote}\n\n--- Extracted from ${fname} ---\n${extractedText}`.slice(0, 12000)
                 : extractedText;
               if (ctxTextarea) ctxTextarea.value = combined;
               draft.contextNote = combined;
               draft.uploadedFileName = `${fname} (${extractedText.length} chars)`;
               if (uploadedChipName) uploadedChipName.textContent = `Attached: ${draft.uploadedFileName}`;
               if (uploadedChip) uploadedChip.classList.remove("hidden");
-              showToast(`Extracted text from ${fname} — running Auto-Fill...`);
               runAutoFill(combined);
             })
             .catch((err) => {
+              setAutoFillStatus(null);
               showToast((err && err.message) || "Failed to read uploaded PDF/DOCX");
             })
             .finally(() => {
-              btnUploadCv.disabled = false;
               cvFileInput.value = "";
             });
         });
@@ -5396,9 +5740,14 @@
         card.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
       };
 
-      // Wire Download Filled Official Form (.docx) with Pre-Export Requirement Checker
+      // Wire Download Filled Official Form (.docx) for both topbar and bottom buttons with inline notice
+      const setDownloadButtonsDisabled = (disabled) => {
+        btnExportOfficial.disabled = disabled;
+        if (dom.btnFormStudioDownloadFilled) dom.btnFormStudioDownloadFilled.disabled = disabled;
+      };
+
       const executeOfficialDocxDownload = () => {
-        btnExportOfficial.disabled = true;
+        setDownloadButtonsDisabled(true);
         let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}_filled.docx`;
         fetch("/api/form-fill-official", {
           method: "POST",
@@ -5426,25 +5775,57 @@
             showNextStepsCard();
           })
           .catch(() => {
-            showToast("Could not fill official .docx — use Download Official Form above");
+            showToast("Could not fill official .docx — use Blank Template above");
           })
           .finally(() => {
-            btnExportOfficial.disabled = false;
+            setDownloadButtonsDisabled(false);
           });
       };
 
-      btnExportOfficial.addEventListener("click", () => {
-        const report = evaluateFormState(docId, schema, draft.values);
-        if (report.ready) {
+      const handleOfficialDownloadClick = (placement) => {
+        const existingNotice = document.getElementById("builderMissingNotice");
+        if (existingNotice) existingNotice.remove();
+
+        const report = computeProgress(draft.values, schema, docId);
+        const clState = computeSupportingChecklist(report, schema, checkedMap);
+        const hasBlockingChecklistIncomplete = clState.items.some((ci) => ci.blocking && !ci.checked);
+        if (report.ready && !hasBlockingChecklistIncomplete) {
           executeOfficialDocxDownload();
           return;
         }
-        openPreExportCheckModal(report, {
+
+        const noticeEl = buildInlineMissingNotice(report, clState, {
+          onDismiss: () => {
+            noticeEl.remove();
+          },
           onJump: (fieldKey, secIdx) => jumpToFormField(fieldKey, secIdx),
           onDownloadAnyway: () => executeOfficialDocxDownload(),
         });
-      });
+        if (placement === "top") {
+          optBody.prepend(noticeEl);
+        } else {
+          exportRow.before(noticeEl);
+        }
+        noticeEl.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
+        noticeEl.focus({ preventScroll: true });
+      };
+
+      btnExportOfficial.addEventListener("click", () => handleOfficialDownloadClick("bottom"));
+      if (dom.btnFormStudioDownloadFilled) {
+        dom.btnFormStudioDownloadFilled.classList.remove("hidden");
+        if (dom.btnFormStudioDownloadFilledLabel) {
+          dom.btnFormStudioDownloadFilledLabel.textContent = isGrantProposal
+            ? "Download Complete Proposal"
+            : "Download Filled Form";
+        }
+        dom.btnFormStudioDownloadFilled.onclick = () => handleOfficialDownloadClick("top");
+      }
+      if (dom.btnFormStudioSave) dom.btnFormStudioSave.classList.remove("hidden");
     } else {
+      if (dom.btnFormStudioDownloadFilled) {
+        dom.btnFormStudioDownloadFilled.classList.add("hidden");
+        dom.btnFormStudioDownloadFilled.onclick = null;
+      }
       const infoCard = document.createElement("div");
       infoCard.className = "builder-section-card";
       infoCard.innerHTML = `
@@ -6999,6 +7380,7 @@
       }
     });
 
+    if (dom.btnFormStudioSave) dom.btnFormStudioSave.addEventListener("click", saveFormDraftNow);
     if (dom.btnFormStudioBack) {
       dom.btnFormStudioBack.addEventListener("click", () => {
         closeFormWorkspace();

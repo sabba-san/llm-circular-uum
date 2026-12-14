@@ -1927,7 +1927,6 @@ html[data-theme="dark"] .scope-clear-pill {
 .prompt-dock {
   flex-shrink: 0;
   background: var(--surface);
-  border-top: 1px solid var(--hairline);
   padding: 10px 24px 18px 24px;
   position: sticky;
   bottom: 0;
@@ -2981,6 +2980,91 @@ html[data-theme="dark"] .btn-cat-fill {
   outline-offset: 2px;
 }
 
+.builder-input[readonly] {
+  background-color: var(--surface-low);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.sec-count-opt {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.builder-check-row.is-computed {
+  cursor: pointer;
+}
+
+.builder-check-row.is-computed input[type="checkbox"] {
+  pointer-events: none;
+}
+
+.builder-check-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.builder-check-tag {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-low);
+  color: var(--text-muted);
+}
+
+.builder-check-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.builder-check-attach,
+.builder-check-file-remove {
+  font: inherit;
+  font-weight: 600;
+  padding: 2px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.builder-check-file-remove {
+  padding: 0 6px;
+  color: var(--text-muted);
+}
+
+.builder-autofill-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.form-studio-save-status {
+  align-self: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.form-studio-save-status.is-error {
+  color: var(--danger);
+}
+
 .builder-checklist-header {
   display: flex;
   align-items: center;
@@ -3182,7 +3266,7 @@ html[data-theme="dark"] .builder-optional-badge {
   cursor: pointer;
 }
 
-.builder-check-row.checked span {
+.builder-check-row.checked .builder-check-text-wrap > span:first-child {
   text-decoration: line-through;
   color: var(--text-muted);
 }
@@ -4975,216 +5059,146 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   }
 }
 
-/* Native <dialog>: top layer, focus trap and Escape come from the browser. */
-.preexport-modal-dialog {
-  width: calc(100% - 40px);
-  max-width: 560px;
-  max-height: 82vh;
-  padding: 0;
-  color: var(--text);
-  flex-direction: column;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity var(--dur-exit) var(--ease-exit), transform var(--dur-exit) var(--ease-exit),
-              overlay var(--dur-exit) allow-discrete, display var(--dur-exit) allow-discrete;
+/* Inline pre-download missing-items notice (replaces modal dialog) */
+.builder-missing-notice {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--warning);
   background: var(--surface-container);
-  border: 1px solid var(--input-border);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.preexport-modal-dialog[open] {
   display: flex;
-  opacity: 1;
-  transform: none;
-  transition-duration: var(--dur-pane);
-  transition-timing-function: var(--ease-pane);
-  @starting-style { opacity: 0; transform: translateY(8px); }
+  flex-direction: column;
+  gap: 10px;
 }
 
-.preexport-modal-dialog::backdrop {
-  /* Fallback = light --scrim, for engines that don't inherit custom properties into ::backdrop. */
-  background: var(--scrim, rgb(23 27 38 / 0.5));
-  opacity: 0;
-  transition: opacity var(--dur-exit) var(--ease-exit), overlay var(--dur-exit) allow-discrete,
-              display var(--dur-exit) allow-discrete;
-}
-
-.preexport-modal-dialog[open]::backdrop {
-  opacity: 1;
-  transition-duration: var(--dur-pane);
-  @starting-style { opacity: 0; }
-}
-
-.preexport-modal-header {
+.missing-notice-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px 12px;
-  border-bottom: 1px solid var(--hairline);
+  gap: 10px;
 }
 
-.preexport-modal-title {
+.missing-notice-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text);
 }
 
-.preexport-modal-sub {
-  margin: 4px 0 0;
-  font-size: 12.5px;
+.missing-notice-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
-.preexport-modal-close {
+.missing-notice-close {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   padding: 2px 6px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
 }
 
-.preexport-modal-close:hover {
-  background: var(--surface);
+.missing-notice-close:hover {
+  background: var(--surface-low);
   color: var(--text);
 }
 
-.preexport-modal-body {
-  padding: 14px 18px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.preexport-issue-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 8px;
-}
-
-.preexport-issue-badge {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.preexport-issue-badge.warn {
-  background: var(--warning-container);
-  color: var(--warning);
-}
-
-.preexport-issue-badge.missing {
-  background: var(--danger-container);
-  color: var(--danger);
-}
-
-.preexport-issue-list {
+.missing-notice-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
 }
 
-.preexport-issue-row {
+.missing-notice-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: var(--radius-xs);
   border: 1px solid var(--hairline);
   background: var(--surface);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: border-color var(--dur-state) var(--ease-state), background-color var(--dur-state) var(--ease-state);
 }
 
-.preexport-issue-row:hover {
+.missing-notice-row:hover {
   border-color: var(--primary);
   background: var(--surface-container);
 }
 
-.preexport-issue-info {
+.missing-notice-info {
   min-width: 0;
   flex: 1;
 }
 
-.preexport-issue-label {
+.missing-notice-label {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
 }
 
-.preexport-issue-meta {
+.missing-notice-meta {
   font-size: 11px;
   color: var(--text-muted);
   margin-top: 2px;
 }
 
-.preexport-issue-jump {
+.missing-notice-row.is-warning .missing-notice-meta {
+  color: var(--warning);
+}
+
+.missing-notice-jump {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--primary);
   flex-shrink: 0;
 }
 
-.preexport-modal-footer {
+.missing-notice-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--hairline);
-  background: var(--surface);
+  padding-top: 4px;
 }
 
-.preexport-btn-primary,
-.preexport-btn-secondary,
-.preexport-btn-ghost {
-  padding: 8px 14px;
+.missing-notice-btn-primary,
+.missing-notice-btn-secondary {
+  padding: 7px 13px;
   border-radius: var(--radius-xs);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color var(--dur-state) var(--ease-state), background-color var(--dur-state) var(--ease-state);
 }
 
-.preexport-btn-primary {
+.missing-notice-btn-primary {
   border: 1px solid var(--primary);
   background: var(--primary);
   color: var(--on-primary);
 }
 
-.preexport-btn-secondary {
+.missing-notice-btn-secondary {
   border: 1px solid var(--input-border);
   background: var(--surface-container);
   color: var(--text);
 }
 
-.preexport-btn-secondary:hover {
+.missing-notice-btn-secondary:hover {
   border-color: var(--primary);
-}
-
-.preexport-btn-ghost {
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-}
-
-.preexport-btn-ghost:hover {
-  color: var(--text);
+  color: var(--primary);
 }
 
 /* ==================== Compact Form Studio Redesign & Related Forms Switcher ==================== */

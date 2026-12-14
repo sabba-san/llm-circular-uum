@@ -627,7 +627,8 @@ def _inject_table_rows(
         tcs = rows_els[r_idx].findall(f"{W}tc")
         if auto_number_col is not None and 0 <= auto_number_col < len(tcs):
             existing_num = _direct_cell_text(tcs[auto_number_col])
-            if not existing_num:
+            # Cells using Word list numbering (w:numPr) already render "1.", "2."; writing text would double it.
+            if not existing_num and tcs[auto_number_col].find(f".//{W}numPr") is None:
                 _inject_replace(tcs[auto_number_col], f"{offset + 1}.")
         for field_pos, c_idx in enumerate(col_indices):
             if field_pos >= len(cols_data):

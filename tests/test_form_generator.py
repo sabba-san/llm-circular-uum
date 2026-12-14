@@ -839,20 +839,43 @@ def test_validate_form_values_tracks_required_conditional_budget_and_preview():
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
     schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
 
+    assert "Vot codes 11000–35000" in schema["steps"][1]
+    assert schema["budget_ceiling"] == {
+        "max_rm": None,
+        "min_rm": 5000.0,
+        "min_ref": {"source_code": "CIRC-RMC-165", "section": "§5.1", "page": 3},
+        "vot_caps": {
+            "21000": {"ratio": 0.40, "source_code": "CIRC-RMC-165", "section": "§7.2(f)", "page": 3},
+            "35000": {"ratio": 0.40, "source_code": "CIRC-RMC-165", "section": "§7.7", "page": 4},
+        },
+    }
+    fax_field = next(f for f in schema["sections"][0]["fields"] if f["key"] == "fax")
+    assert fax_field.get("optional_tag") is True
+    budget_field = next(f for f in schema["sections"][4]["fields"] if f["key"] == "requested_budget")
+    assert budget_field.get("readonly") is True
+
     empty_res = validate_form_values("FORM-RMC-073", schema, {})
     assert empty_res["ready"] is False
     assert empty_res["completion_pct"] == 0
-    assert empty_res["required_total"] >= 20
+    assert empty_res["required_total"] == 28
+    assert sum(s["req_total"] for s in empty_res["sections"]) == empty_res["required_total"]
     missing_keys = {m["key"] for m in empty_res["missing_required"]}
     assert "project_title" in missing_keys
     assert "retirement_date" not in missing_keys
     assert "contract_expiry_date" not in missing_keys
 
-    # Selecting Permanent activates retirement_date via required_if
+    # Selecting Permanent or Contract keeps the required denominator identical (28)
     perm_res = validate_form_values("FORM-RMC-073", schema, {"employment_status": "Permanent / Tetap"})
+    assert perm_res["required_total"] == 28
     perm_missing = {m["key"] for m in perm_res["missing_required"]}
     assert "retirement_date" in perm_missing
     assert "contract_expiry_date" not in perm_missing
+
+    contract_res = validate_form_values("FORM-RMC-073", schema, {"employment_status": "Contract / Kontrak"})
+    assert contract_res["required_total"] == 28
+    contract_missing = {m["key"] for m in contract_res["missing_required"]}
+    assert "contract_expiry_date" in contract_missing
+    assert "retirement_date" not in contract_missing
 
     complete_vals = {
         "project_title": "AI-Driven Cybersecurity Circular System",
@@ -872,9 +895,13 @@ def test_validate_form_values_tracks_required_conditional_budget_and_preview():
         "duration_months": "12 Months",
         "duration_from": "01/01/2027",
         "duration_to": "31/12/2027",
+        "grant_track_rows": "Tiada",
+        "publication_rows": "None",
         "research_background": "Addresses fragmented retrieval of UUM circulars and grant forms.",
         "research_objectives": "i) Build hybrid bilingual RAG.\nii) Validate form completion accuracy.",
         "research_methodology": "Iterative corpus indexing, OpenXML mapping, and empirical evaluation.",
+        "proposal_flowchart": "Stage 1: Review\nStage 2: Prototype",
+        "gantt_milestones_rows": "Literature Review | Review Matrix | Q1",
         "expected_results": "2 Scopus journal articles and 1 MSc student trained.",
         "vote_11000": "1 GRA x RM 1,500 x 10 months = RM 15,000.00",
         "declaration_accurate": "Yes — Tick (√) Accurate Information Declaration",
@@ -883,8 +910,41 @@ def test_validate_form_values_tracks_required_conditional_budget_and_preview():
     ok_res = validate_form_values("FORM-RMC-073", schema, complete_vals)
     assert ok_res["ready"] is True
     assert ok_res["completion_pct"] == 100
+    assert ok_res["required_filled"] == 28
+    assert ok_res["required_total"] == 28
     assert ok_res["missing_required"] == []
     assert ok_res["placeholder_warnings"] == []
+
+    # Typed requested_budget with zero vot lines leaves Section F incomplete
+    no_vot_vals = dict(complete_vals, vote_11000="", requested_budget="RM 22,500.00")
+    no_vot_res = validate_form_values("FORM-RMC-073", schema, no_vot_vals)
+    assert no_vot_res["ready"] is False
+    assert no_vot_res["sections"][4]["status"] != "complete"
+
+    # Below RM 5,000 minimum cites CIRC-RMC-165 §5.1, PDF p. 3
+    low_vals = dict(complete_vals, vote_11000="1 GRA x RM 1,000 x 4 months = RM 4,000.00")
+    low_res = validate_form_values("FORM-RMC-073", schema, low_vals)
+    assert low_res["ready"] is False
+    assert any("CIRC-RMC-165 §5.1, PDF p. 3" in w["message"] for w in low_res["placeholder_warnings"])
+
+    # Vot 21000 at 50% cites CIRC-RMC-165 §7.2(f), PDF p. 3; Vot 35000 at 50% cites §7.7, PDF p. 4
+    cap21_vals = dict(
+        complete_vals,
+        vote_11000="1 GRA x RM 1,000 x 10 months = RM 10,000.00",
+        vote_21000="Fieldwork travel = RM 10,000.00",
+    )
+    cap21_res = validate_form_values("FORM-RMC-073", schema, cap21_vals)
+    assert cap21_res["ready"] is False
+    assert any("CIRC-RMC-165 §7.2(f), PDF p. 3" in w["message"] for w in cap21_res["placeholder_warnings"])
+
+    cap35_vals = dict(
+        complete_vals,
+        vote_11000="1 GRA x RM 1,000 x 10 months = RM 10,000.00",
+        vote_35000="GPU workstation = RM 10,000.00",
+    )
+    cap35_res = validate_form_values("FORM-RMC-073", schema, cap35_vals)
+    assert cap35_res["ready"] is False
+    assert any("CIRC-RMC-165 §7.7, PDF p. 4" in w["message"] for w in cap35_res["placeholder_warnings"])
 
     # Introducing an "xxx" placeholder marks form not ready and flags warning
     flagged_vals = dict(complete_vals, project_title="AI Governance xxx")
@@ -970,6 +1030,21 @@ def test_rmc_073_keeps_subtables_together_strips_journal_italic_and_lists_relate
             paras = [p for tc in rows[r_idx].findall(f"{W}tc") for p in tc.findall(f"{W}p")]
             assert paras
             assert all(p.find(f"{W}pPr") is not None and p.find(f"{W}pPr").find(f"{W}keepNext") is not None for p in paras)
+
+
+def test_rmc_073_co_researcher_rows_keep_word_list_numbering_without_duplicate_number():
+    orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
+    filled_bytes, _report = fill_official_docx(
+        orig_path, "FORM-RMC-073", {"co_researchers_rows": "Dr. Ali Ahmad | 4120 | Yes"}
+    )
+    root = _assert_zip_parts_preserved(orig_path, filled_bytes)
+    main_tbl = next(t for t in root.iter(f"{W}tbl") if "Other Researchers (Maximum of five researchers)" in _all_text(t))
+    row = next(r for r in main_tbl.findall(f"{W}tr") if "Dr. Ali Ahmad" in _all_text(r))
+    tcs = row.findall(f"{W}tc")
+    # BIL cell numbers itself via w:numPr; the filler must not add a second "1."
+    assert tcs[1].find(f".//{W}numPr") is not None
+    assert _all_text(tcs[1]).strip() == ""
+    assert "Dr. Ali Ahmad" in _all_text(tcs[2])
 
 
 def test_autofill_detects_4digit_staff_id_offline_and_enriches_from_uum_experts(monkeypatch):
@@ -1113,6 +1188,66 @@ def test_bank_account_individu_and_rmc008_coi_layout_compaction():
     saya_idx = sibs.index(saya_p)
     next_txt = _all_text(sibs[saya_idx + 1]).strip()
     assert not (next_txt and set(next_txt) <= {".", " ", "…"})
+
+
+def test_autofill_markdown_test_pack_fills_all_fields_in_one_shot(monkeypatch):
+    import pathlib
+    import re
+    from src.form_generator import _curated_schemas, find_placeholder_match
+
+    ai_offline = AIProvider()
+    ai_offline.gemini_key = None
+    ai_offline.groq_key = None
+    ai_offline.openrouter_key = None
+    ai_offline.primary_provider = "gemini"
+
+    def _forbid_llm(*_a, **_kw):
+        raise AssertionError("Structured Auto-Fill block must fill deterministically without calling LLM")
+
+    monkeypatch.setattr("src.form_generator._call_autofill_llm", _forbid_llm)
+    monkeypatch.setattr("src.uum_experts.resolve_uum_expert_identity", lambda **_kw: None)
+
+    schemas = _curated_schemas()
+    file_map = {
+        "01_RMC-APP-GU.md": ("grant_gu", 40),
+        "02_RMC-001.md": ("rmc_001", 13),
+        "03_RMC-008.md": ("rmc_008", 41),
+        "04_BEN-EFT-IND.md": ("ben_eft_individu", 9),
+    }
+
+    repo_root = pathlib.Path(__file__).resolve().parents[1]
+    md_files = sorted(p for p in (repo_root / "test").rglob("*.md") if p.name != "README.md")
+    assert len(md_files) == 12
+
+    fence_re = re.compile(r"```json\s*(\{[\s\S]*?\})\s*```")
+    for p in md_files:
+        schema_key, min_expected = file_map[p.name]
+        schema = schemas[schema_key]
+        uploaded = extract_uploaded_document_text(p.name, p.read_bytes())
+        assert uploaded["truncated"] is False
+
+        m = fence_re.search(uploaded["text"])
+        assert m is not None, f"Missing fenced Auto-Fill JSON block in {p}"
+        json_only = m.group(1)
+
+        for mode_name, ctx in (("full_upload", uploaded["text"]), ("pasted_block", json_only)):
+            filled = autofill_form_fields(ai_offline, schema, ctx)
+            assert len(filled) >= min_expected, f"{p} ({mode_name}): got {len(filled)} < {min_expected}"
+            assert "requested_budget" not in filled
+            for val in filled.values():
+                assert find_placeholder_match(val) == ""
+            for sec in schema["sections"]:
+                for fld in sec["fields"]:
+                    if fld.get("readonly"):
+                        continue
+                    req_if = fld.get("required_if")
+                    if isinstance(req_if, dict):
+                        active = filled.get(req_if["key"]) in req_if["in"]
+                        if active:
+                            assert filled.get(fld["key"]), f"{p} ({mode_name}): missing active conditional {fld['key']}"
+                    elif fld.get("required"):
+                        assert filled.get(fld["key"]), f"{p} ({mode_name}): missing required {fld['key']}"
+
 
 
 
