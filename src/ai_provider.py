@@ -394,6 +394,8 @@ class AIProvider:
         self.ollama_chat_model = os.environ.get("OLLAMA_CHAT_MODEL", "llama3.1").strip()
         self.ollama_num_ctx = int(os.environ.get("OLLAMA_NUM_CTX", "8192"))
         self.ollama_timeout = float(os.environ.get("OLLAMA_TIMEOUT", "120"))
+        # OLLAMA_FALLBACK=1: when every cloud provider fails, answer locally before the offline engine.
+        self.ollama_fallback = os.environ.get("OLLAMA_FALLBACK", "").strip() == "1"
 
     def _live_embeddings(self) -> bool:
         return self.embedding_provider == "ollama" or bool(self.gemini_key)
@@ -780,7 +782,13 @@ class AIProvider:
             if res_text:
                 return res_text, f"OpenRouter ({OPENROUTER_MODEL})"
 
-        # 4. Fallback Extractive Synthesizer (when no API key configured yet)
+        # 4. Local Ollama model, so a cloud outage still gets a written answer
+        if self.ollama_fallback:
+            res_text = self._call_ollama(sys_instruction, user_prompt)
+            if res_text:
+                return res_text, f"Ollama ({self.ollama_chat_model})"
+
+        # 5. Fallback Extractive Synthesizer (when no API key configured yet)
         return self._extractive_fallback(user_query, retrieved_chunks)
 
     def _call_gemini(self, prompt, handoff_on_429: bool = False):
@@ -893,6 +901,10 @@ class AIProvider:
             ],
             # The default context window would silently truncate the ~5k-token prompt.
             "options": {"num_ctx": self.ollama_num_ctx, "temperature": 0.2},
+            # Keep the model in VRAM between questions; a cold load adds several seconds.
+            "keep_alive": "30m",
+            # Thinking models (qwen3) would spend the timeout reasoning; RAG answers don't need it.
+            "think": False,
         }
         try:
             res = requests.post(f"{self.ollama_url}/api/chat", json=payload, timeout=self.ollama_timeout)

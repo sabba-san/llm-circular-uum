@@ -505,3 +505,32 @@ def test_ollama_answers_locally_and_never_falls_back_to_cloud(monkeypatch):
     _answer, label = provider.generate_chat_response("What is the mileage rate?", chunk)
     assert label == OFFLINE_PROVIDER_NAME
     assert all("ollama.test" in url for url in calls)
+
+
+def test_ollama_fallback_answers_only_after_cloud_providers_fail(monkeypatch):
+    """OLLAMA_FALLBACK=1 keeps Gemini/Groq first; Ollama answers only when both fail."""
+    monkeypatch.setenv("AI_PRIMARY_PROVIDER", "gemini")
+    monkeypatch.setenv("OLLAMA_FALLBACK", "1")
+    monkeypatch.setenv("OLLAMA_CHAT_MODEL", "qwen2.5:7b")
+    monkeypatch.setenv("OLLAMA_URL", "http://ollama.test:11434")
+    monkeypatch.setenv("GEMINI_API_KEY", "gem_test")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    provider = AIProvider()
+    monkeypatch.setattr(provider, "_call_gemini", lambda *a, **kw: (None, None))
+    monkeypatch.setattr(provider, "_call_groq", lambda *a, **kw: (None, None))
+    chunk = [{"circular_ref_no": "PB 10/2026", "chunk_text": "500 km pertama RM1.00/km.", "page_number": 19}]
+
+    def fake_post(url, json=None, timeout=None, **kw):
+        assert url == "http://ollama.test:11434/api/chat"
+        res = MagicMock(status_code=200)
+        res.json.return_value = {"message": {"content": "**Key Takeaway:** RM1.00 per km for the first 500 km [Source 1]."}}
+        return res
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    _answer, label = provider.generate_chat_response("What is the mileage rate?", chunk)
+    assert label == "Ollama (qwen2.5:7b)"
+
+    monkeypatch.setattr(provider, "_call_gemini", lambda *a, **kw: ("Gemini answer with enough length to pass [Source 1].", "gemini-x"))
+    _answer, label = provider.generate_chat_response("What is the mileage rate?", chunk)
+    assert label == "Google Gemini (gemini-x)"
