@@ -846,14 +846,14 @@ async def api_serve_file(request):
     meta = ast.doc_registry.get(doc_id)
     if not meta:
         for v in ast.doc_registry.values():
-            if v.get("code") == doc_id or v.get("file_path") == doc_id:
+            if doc_id in (v.get("code"), v.get("file_path"), v.get("source_file_path")):
                 meta = v
                 break
 
     if not meta:
         return JSONResponse({"error": "Document ID not found."}, status_code=404)
 
-    rel_path = meta.get("file_path", "")
+    rel_path = meta.get("source_file_path") or meta.get("file_path", "")
     if not rel_path:
         return JSONResponse({"error": "No file path associated with document."}, status_code=404)
 

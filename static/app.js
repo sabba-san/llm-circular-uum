@@ -3668,7 +3668,9 @@
       autoSumRight.className = "builder-collapsible-meta";
       const mcpBadge = document.createElement("span");
       mcpBadge.className = "builder-optional-badge builder-mcp-badge";
-      mcpBadge.textContent = schema.fill_mode === "dynamic_mcp" ? "Dynamic .docx" : "Official .docx";
+      mcpBadge.textContent = schema.converted_from
+        ? `Word copy of ${schema.converted_from}`
+        : schema.fill_mode === "dynamic_mcp" ? "Dynamic .docx" : "Official .docx";
       const autoChev = document.createElement("span");
       autoChev.className = "builder-collapsible-chev";
       autoChev.textContent = "▾";

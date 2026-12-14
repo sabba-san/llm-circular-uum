@@ -744,3 +744,34 @@ def test_tidy_display_title_fixes_tracker_casing():
     assert tidy_display_title("PEKELILING BENDAHARI BIL. 8/2023") == "PEKELILING BENDAHARI BIL. 8/2023"
     assert tidy_display_title("Kursus Persijilan CoPED") == "Kursus Persijilan CoPED"
     assert tidy_display_title(None) == ""
+
+
+def test_doc_registry_points_fillers_at_word_copy_but_keeps_official_source(monkeypatch, tmp_path):
+    """A .pdf form with a converted Word copy is filled from the .docx; preview/download keep the PDF."""
+    import sqlite3
+
+    import src.search as search_mod
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute(
+        "CREATE TABLE required_documents_forms (id, form_code, form_title, department, related_circular,"
+        " project_activity_type, is_mandatory, file_path, file_format)"
+    )
+    pdf = "circular_forms/RMC/01_Forms/Borang Ujian.pdf"
+    con.execute("INSERT INTO required_documents_forms VALUES ('FORM-T-1','T-1','Borang Ujian','RMC','','','',?, 'PDF')", (pdf,))
+    con.execute("INSERT INTO required_documents_forms VALUES ('FORM-T-2','T-2','Tiada Salinan','RMC','','','','circular_forms/x.pdf','PDF')")
+    converted = tmp_path / search_mod.converted_docx_rel_path(pdf)
+    converted.parent.mkdir(parents=True)
+    converted.write_bytes(b"docx")
+    monkeypatch.setattr(search_mod, "ROOT_DIR", str(tmp_path))
+
+    assistant = object.__new__(UUMAssistant)
+    assistant.sqlite_con = con
+    registry, _forms = assistant._load_doc_registry()
+
+    assert registry["FORM-T-1"]["file_path"] == "circular_forms/.word_converted/RMC/01_Forms/Borang Ujian.pdf.docx"
+    assert registry["FORM-T-1"]["source_file_path"] == pdf
+    assert registry["FORM-T-1"]["converted_from"] == "PDF"
+    assert registry["FORM-T-2"]["file_path"] == "circular_forms/x.pdf"
+    assert "source_file_path" not in registry["FORM-T-2"]

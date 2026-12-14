@@ -32,6 +32,12 @@ logger = logging.getLogger("SearchEngine")
 
 ROOT_DIR = find_root_dir()
 SQLITE_DB = get_sqlite_path()
+CONVERTED_FORMS_PREFIX = "circular_forms/.word_converted/"
+
+
+def converted_docx_rel_path(rel_path: str) -> str:
+    """Where scripts/convert_forms_to_docx.py keeps the fillable Word copy of a .pdf/.doc form."""
+    return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".docx"
 
 ENGLISH_TO_MALAY_EXPANSION = {
     "gra": ["gra", "pembantu", "penyelidik", "siswazah", "lantikan", "rmc008"],
@@ -808,6 +814,16 @@ class UUMAssistant:
         except sqlite3.OperationalError as exc:
             logger.debug(f"college_forms table unavailable: {exc}")
 
+        # Point fillers at the Word copy; source_file_path keeps preview/download on the official file.
+        for entry in forms_list:
+            fp = entry["file_path"]
+            if fp and not fp.lower().endswith(".docx"):
+                converted = converted_docx_rel_path(fp)
+                if os.path.isfile(os.path.join(ROOT_DIR, converted)):
+                    entry["source_file_path"] = fp
+                    entry["file_path"] = converted
+                    entry["converted_from"] = os.path.splitext(fp)[1].lstrip(".").upper()
+
         return registry, forms_list
 
     def _match_Scope(self, chunk_row, scope):
@@ -893,7 +909,7 @@ class UUMAssistant:
         meta = self.doc_registry.get(cid, {})
         chk["doc_id"] = cid or chk.get("chunk_id", "")
         chk["title"] = meta.get("title") or chk.get("circular_ref_no") or "UUM Document"
-        chk["file_path"] = meta.get("file_path", "")
+        chk["file_path"] = meta.get("source_file_path") or meta.get("file_path", "")
         chk["file_format"] = meta.get("file_format", "PDF")
         chk["doc_type"] = chk.get("doc_type") or meta.get("doc_type", "circular")
         chk["college"] = chk.get("college") or meta.get("college") or chk.get("department", "UUM")
@@ -1414,7 +1430,7 @@ class UUMAssistant:
         meta = self.doc_registry.get(doc_id)
         if not meta:
             for k, v in self.doc_registry.items():
-                if v.get("code") == doc_id or v.get("file_path") == doc_id:
+                if doc_id in (v.get("code"), v.get("file_path"), v.get("source_file_path")):
                     meta = v
                     doc_id = k
                     break
@@ -1441,8 +1457,9 @@ class UUMAssistant:
                     "text": r["chunk_text"],
                 })
 
-        if not sections and meta.get("file_path"):
-            full_path = os.path.join(ROOT_DIR, meta["file_path"])
+        source_path = meta.get("source_file_path") or meta.get("file_path")
+        if not sections and source_path:
+            full_path = os.path.join(ROOT_DIR, source_path)
             if os.path.exists(full_path):
                 try:
                     from src.college_extractor import extract_document_chunks

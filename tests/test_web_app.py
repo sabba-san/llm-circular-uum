@@ -14,6 +14,7 @@ def _disable_llm_keys(monkeypatch):
     ast.ai.gemini_key = ""
     ast.ai.groq_key = ""
     ast.ai.openrouter_key = ""
+    ast.ai.ollama_fallback = False  # .env may enable the local backup; tests expect the offline engine
     ast.ai.embedding_provider = "gemini"  # no key -> offline vectors, even if .env selects ollama
 
 
@@ -141,14 +142,19 @@ def test_form_checklist_and_official_docx_fill_endpoints(monkeypatch):
     assert len(tpl["steps"]) >= 3
     assert len(tpl["checklist"]) >= 4
 
-    # 2. Non-mapped PDF form returns fillable=False and HTTP 400 on /api/form-fill-official
-    pdf_tpl = client.get("/api/form-template/FORM-BEN-051")
+    # 2. A PDF form without a Word copy returns fillable=False and HTTP 400 on /api/form-fill-official
+    pdf_form_id = next(
+        doc_id
+        for doc_id, meta in web_app.get_assistant().doc_registry.items()
+        if doc_id.startswith("FORM-") and (meta.get("file_path") or "").lower().endswith(".pdf")
+    )
+    pdf_tpl = client.get(f"/api/form-template/{pdf_form_id}")
     assert pdf_tpl.status_code == 200
     assert pdf_tpl.json()["fillable"] is False
 
     bad_fill = client.post(
         "/api/form-fill-official",
-        json={"doc_id": "FORM-BEN-051", "values": {"applicant_name": "Test"}},
+        json={"doc_id": pdf_form_id, "values": {"applicant_name": "Test"}},
     )
     assert bad_fill.status_code == 400
 
@@ -671,3 +677,17 @@ def test_form_studio_topbar_has_secondary_blank_template_and_primary_download_pr
     assert 'class="btn-form-studio-action" id="btnFormStudioDownload"' in html
     assert 'class="btn-form-studio-primary hidden" id="btnFormStudioDownloadFilled"' in html
     assert "Download Complete Proposal" in html
+
+
+def test_download_serves_official_file_for_form_with_word_copy(monkeypatch):
+    """Forms filled from a converted Word copy still download/preview as the official original."""
+    ast = web_app.get_assistant()
+    pdf_meta = next(m for m in ast.doc_registry.values() if (m.get("file_path") or "").lower().endswith(".pdf"))
+    monkeypatch.setitem(
+        ast.doc_registry,
+        "FORM-TEST-CONVERTED",
+        {**pdf_meta, "source_file_path": pdf_meta["file_path"], "file_path": "circular_forms/.word_converted/missing.pdf.docx"},
+    )
+    resp = TestClient(web_app.app).get("/api/document/FORM-TEST-CONVERTED/download")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"] == "application/pdf"

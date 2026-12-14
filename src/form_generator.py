@@ -1720,6 +1720,7 @@ def get_form_template_schema(
         "fillable": is_dyn_fillable,
         "fill_mode": "dynamic_mcp" if is_dyn_fillable else "download_only",
         "mcp_enabled": is_dyn_fillable,
+        "converted_from": doc_meta.get("converted_from"),
         "steps": [
             f"Download the official {file_format} file ({title}) directly using the button below."
             + (" Or expand 'Help me fill' to populate detected Word cells via MS Word MCP." if is_dyn_fillable else ""),

@@ -45,6 +45,7 @@ Compact index of user-facing views, HTTP routes, webhooks, CLIs, and core module
 - `scripts/ingest.py`: Chunking & vector indexing CLI (`--circulars-only`, `--college-only`, `--force-reembed`)
 - `scripts/sort.py`: PTJ circular/form metadata & OCR scanner (`src.tracker_sorter.main`)
 - `scripts/ask.py`: CLI Q&A assistant (one-shot & `-i` interactive mode)
+- `scripts/convert_forms_to_docx.py`: Makes fillable Word copies of `.pdf`/`.doc` forms via Microsoft Word on the Windows host (WSL, `powershell.exe`); keeps a copy in `circular_forms/.word_converted/<rel path>.docx` only when the Word MCP inspector finds >= `MIN_FIELDS` fields (`--dry-run`, `--limit`, `--force`)
 - `scripts/word_mcp_server.py`: Standalone stdio MS Word MCP server (`./venv/bin/python scripts/word_mcp_server.py`; guide in `docs/WORD_MCP_GUIDE.md`)
 - `eval/run_ir_eval.py`: Phase 5 IR benchmark (`P@K`, `R@K`, `MRR@K`, `nDCG@K`, weight ablation) against `eval/datasets/bilingual_eval_set.json` -> `eval/results/baseline_results.json`
 - `eval/run_gen_eval.py`: End-to-end generation benchmark (20 cases, 4 deterministic checks + cross-provider LLM-as-a-Judge) against `eval/datasets/generation_eval_set.json` -> `eval/results/gen_eval_results.json` & `eval/results/GEN_EVAL_ANALYSIS.md`
@@ -65,6 +66,7 @@ Compact index of user-facing views, HTTP routes, webhooks, CLIs, and core module
 
 ## 6. Data, Config & Tests
 - `data/uum_knowledge.db`: Local SQLite FTS5 + vector knowledge base (also supports `DATABASE_URL` PostgreSQL + `pgvector`)
+- `circular_forms/.word_converted/`: Fillable Word copies of PDF/.doc forms. `UUMAssistant._load_doc_registry` points `file_path` at the copy (fillers use it) and keeps the official file in `source_file_path` (preview, download, chunk metadata); the schema's `converted_from` labels it "Word copy of PDF" in Form Studio
 - `data/trackers/`: Master Excel trackers (`circular_Forms_tracker.xlsx`, `college_documents_tracker.xlsx`)
 - `tests/`: `pytest` suite (`test_search.py`, `test_ai_provider.py`, `test_ingestion.py`, `test_web_app.py`) and Bombadil property-based UI specification (`tests/bombadil/llm_uum.spec.ts`)
 - `docker-compose.yml`, `Dockerfile`, `scripts/docker-entrypoint.sh`: Containerized `llm-uum` (`:8000`) and `n8n` (`:5678`) stack
