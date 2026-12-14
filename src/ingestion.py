@@ -491,6 +491,9 @@ def run_ingestion(force_reembed=False):
     print("[*] Ingesting required forms & checklists...")
     for f in forms:
         f_path = f["file_path"].replace("\\", "/")
+        # A file moved out of circular_forms/ (e.g. a personal filled copy) must not stay listed as a form.
+        if not os.path.exists(os.path.join(ROOT_DIR, f_path)):
+            continue
         if use_postgres:
             with pg_con.cursor() as cur:
                 cur.execute("""

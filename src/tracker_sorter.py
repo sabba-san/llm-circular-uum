@@ -40,6 +40,7 @@ DEPT_MAPPING = {
     "global ace": "Global ACE Cybersecurity Certification (CoPED / SOC)",
     "coped form": "CoPED — School of Computing (UUM CAS)",
     "coped": "CoPED — School of Computing (UUM CAS)",
+    "form office admin": "Pejabat Pentadbiran (Borang Pejabat)",
 }
 
 CATEGORIES = [
@@ -1202,6 +1203,7 @@ def process_all_documents(use_ocr=True, force_ocr=False, existing_excel=DEFAULT_
         ("JUU", "04_forms", "form"),
         ("global Ace", "", "mixed"),
         ("coped form", "", "mixed"),
+        ("Form office admin", "", "form"),
     ]
 
     print("[*] Scanning circular_forms directories...")
@@ -1345,6 +1347,8 @@ def process_all_documents(use_ocr=True, force_ocr=False, existing_excel=DEFAULT_
                 f_code = "ACE"
             elif "CoPED" in dept_s:
                 f_code = "CPD"
+            elif "Pejabat Pentadbiran" in dept_s:
+                f_code = "ADM"
             else:
                 f_code = "FORM"
             max_form_seq += 1

@@ -83,7 +83,7 @@ def test_sqlite_document_chunks_metadata():
             "WHERE circular_id LIKE 'CIRC-ACE-%' OR circular_id LIKE 'CIRC-CPD-%' "
             "OR circular_id LIKE 'FORM-ACE-%' OR circular_id LIKE 'FORM-CPD-%'"
         ).fetchone()[0]
-        assert ace_coped_docs >= 19
+        assert ace_coped_docs >= 17  # 19 minus two personal filled forms moved out on 2026-12-14
 
         # Ensure previously 0-chunk scanned circulars are now indexed
         for scanned_id in ("CIRC-BEN-079", "CIRC-RMC-151", "CIRC-JUU-188"):
