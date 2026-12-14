@@ -733,7 +733,7 @@ async def api_form_autofill(request):
         return JSONResponse({"error": "Invalid JSON request body."}, status_code=400)
 
     doc_id = str(body.get("doc_id", "")).strip()
-    context_text = str(body.get("context_text", "")).strip()[:6000]
+    context_text = str(body.get("context_text", "")).strip()[:12000]
     if not doc_id or len(doc_id) > 120:
         return JSONResponse({"error": "Invalid document ID."}, status_code=400)
 

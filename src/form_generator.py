@@ -1223,16 +1223,32 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
             "subtitle": "Research and Innovation Management Centre (RMC) • University Grant Application",
             "steps": [
                 "Enter Project Leader Staff ID (No.Per.) in Section B for instant 1-step autofill, or paste/upload notes for Quick Auto-Fill.",
-                "Complete Sections A–G (including Research Proposal, Flow Chart, Milestone Gantt Chart & Votes 11000–35000).",
+                "Complete Sections A–G (including Research Proposal, Flow Chart, Milestone Gantt Chart & Vot codes 11000–35000).",
                 "Click Preview Complete Proposal to inspect the unified document, then download one complete .docx (Form A–H + Enclosed Appendix A).",
                 "Obtain Dean of School / Director of CoE / Head of Department endorsement and submit the single complete proposal package to RMC.",
             ],
+            "budget_ceiling": {
+                "max_rm": None,
+                "min_rm": 5000.0,
+                "min_ref": {"source_code": "CIRC-RMC-165", "section": "§5.1", "page": 3},
+                "vot_caps": {
+                    "21000": {"ratio": 0.40, "source_code": "CIRC-RMC-165", "section": "§7.2(f)", "page": 3},
+                    "35000": {"ratio": 0.40, "source_code": "CIRC-RMC-165", "section": "§7.7", "page": 4},
+                },
+            },
             "checklist": [
                 "Completed official University Grant Application Form (Borang Permohonan Geran Universiti — Sections A–G)",
                 "Enclosed Appendix A: Full Research Proposal, Flow Chart & Milestone Gantt Chart (auto-combined into the single .docx)",
                 "Detailed Budget Breakdown by Vot — Vot 11000, 21000, 24000, 27000, 28000, 29000, 35000 (auto-summed)",
                 "3-Year Track Record of Grants & Indexed Publications (auto-retrieved by Staff ID from UUM Experts)",
                 "Dean / Director of CoE Endorsement & Official Stamp (Sokongan Dekan / Pengarah — Section H)",
+            ],
+            "checklist_meta": [
+                {"index": 0, "mode": "computed", "rule": "sections_a_to_g"},
+                {"index": 1, "mode": "computed", "rule": "appendix_a"},
+                {"index": 2, "mode": "computed", "rule": "budget_rules"},
+                {"index": 3, "mode": "computed", "rule": "section_d"},
+                {"index": 4, "mode": "manual", "after_download": True, "tag": "After download — signature & stamp"},
             ],
             "sections": [
                 {
@@ -1244,12 +1260,12 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., School of Computing (SOC), UUM CAS", "required": True},
                         {"key": "ic_no", "label": "I/C No. / No. Kad Pengenalan", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "employment_status", "label": "Status / Taraf Perkhidmatan", "type": "select", "options": ["", "Permanent / Tetap", "Contract / Kontrak"], "required": True},
-                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "text", "placeholder": "Required if Permanent", "required_if": {"key": "employment_status", "in": ["Permanent / Tetap"]}},
-                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "text", "placeholder": "Required if Contract", "required_if": {"key": "employment_status", "in": ["Contract / Kontrak"]}},
+                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "text", "placeholder": "Required if Permanent", "required_if": {"key": "employment_status", "in": ["Permanent / Tetap"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
+                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "text", "placeholder": "Required if Contract", "required_if": {"key": "employment_status", "in": ["Contract / Kontrak"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
                         {"key": "position", "label": "Position / Jawatan", "type": "select", "options": ["", "Professor / Profesor", "Associate Professor / Prof. Madya", "Senior Lecturer / Pensyarah Kanan", "Lecturer / Pensyarah"], "required": True},
                         {"key": "phone", "label": "Handphone No. / Tel. Bimbit", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
                         {"key": "office_phone", "label": "Office No. / Tel. Pej.", "type": "text", "placeholder": "04-928XXXX", "sensitive": True},
-                        {"key": "fax", "label": "Fax / Faks", "type": "text", "placeholder": "Optional (e.g., 04-9285067)"},
+                        {"key": "fax", "label": "Fax / Faks", "type": "text", "placeholder": "e.g., 04-9285067", "optional_tag": True},
                         {"key": "email", "label": "Email / E-mel", "type": "text", "placeholder": "name@uum.edu.my", "sensitive": True, "required": True},
                     ],
                 },
@@ -1272,8 +1288,8 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "hint": "Auto-retrieved when you select the Project Leader from UUM Experts above (last 3 years). Verify Grant End Date & Status before downloading.",
                     "expert_track_record": True,
                     "fields": [
-                        {"key": "grant_track_rows", "label": "D(i) Research Projects (1 per line: Title | Grant | Role | Start | End | Status)", "type": "textarea", "placeholder": "Smart Campus NLP | FRGS | Ketua | 2024 | 2026 | Completed"},
-                        {"key": "publication_rows", "label": "D(ii) Academic Publications (1 per line: Title | Journal/Book | Year)", "type": "textarea", "placeholder": "Bilingual RAG for Universities | IEEE Access | 2025"},
+                        {"key": "grant_track_rows", "label": "D(i) Research Projects (1 per line: Title | Grant | Role | Start | End | Status)", "type": "textarea", "placeholder": "Smart Campus NLP | FRGS | Ketua | 2024 | 2026 | Completed (or type Tiada / None)", "required": True},
+                        {"key": "publication_rows", "label": "D(ii) Academic Publications (1 per line: Title | Journal/Book | Year)", "type": "textarea", "placeholder": "Bilingual RAG for Universities | IEEE Access | 2025 (or type Tiada / None)", "required": True},
                     ],
                 },
                 {
@@ -1284,15 +1300,15 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "research_background", "label": "E(a) Research Background, Hypothesis / Questions & Literature Review", "type": "textarea", "placeholder": "Summarize research gap, problem statement, hypothesis, and key literature", "required": True},
                         {"key": "research_objectives", "label": "E(b) Objective(s) of the Research (replaces template sample lines)", "type": "textarea", "placeholder": "i) To design...\nii) To develop...\niii) To evaluate...", "required": True},
                         {"key": "research_methodology", "label": "E(c) Research Methodology / Description of Methodology", "type": "textarea", "placeholder": "Describe research design, dataset/instruments, experimental evaluation, and validation metrics", "required": True},
-                        {"key": "proposal_flowchart", "label": "E(c) Flow Chart of Research Activities (1 stage per line — Appendix A)", "type": "textarea", "placeholder": "Stage 1: Problem Formulation & Systematic Literature Review\nStage 2: Data Collection & Pre-processing\nStage 3: Prototype Architecture & Model Development\nStage 4: Experimental Evaluation, Journal Submission & Final Report"},
-                        {"key": "gantt_milestones_rows", "label": "E(c) Milestone & Gantt Chart (1 per line: Activity | Deliverable | Q1-Q4 or M1-M12)", "type": "textarea", "placeholder": "Literature Review & Ethics Clearance | Review Matrix & Approved Protocol | Q1\nData Collection & System Design | Curated Dataset & Architecture Spec | Q1, Q2\nImplementation & Experiments | Working Prototype & Benchmark Results | Q2, Q3\nValidation, Scopus Manuscript & Closeout | Submitted Paper & Final Report | Q4"},
+                        {"key": "proposal_flowchart", "label": "E(c) Flow Chart of Research Activities (1 stage per line — Appendix A)", "type": "textarea", "placeholder": "Stage 1: Problem Formulation & Systematic Literature Review\nStage 2: Data Collection & Pre-processing\nStage 3: Prototype Architecture & Model Development\nStage 4: Experimental Evaluation, Journal Submission & Final Report", "required": True},
+                        {"key": "gantt_milestones_rows", "label": "E(c) Milestone & Gantt Chart (1 per line: Activity | Deliverable | Q1-Q4 or M1-M12)", "type": "textarea", "placeholder": "Literature Review & Ethics Clearance | Review Matrix & Approved Protocol | Q1\nData Collection & System Design | Curated Dataset & Architecture Spec | Q1, Q2\nImplementation & Experiments | Working Prototype & Benchmark Results | Q2, Q3\nValidation, Scopus Manuscript & Closeout | Submitted Paper & Final Report | Q4", "required": True},
                         {"key": "expected_results", "label": "E(d) Expected Results / Benefits, Publications & PG Students", "type": "textarea", "placeholder": "Novel framework/findings, 2 Scopus/WoS articles, potential applications, and 1 MSc/PhD student", "required": True},
                         {"key": "proposal_references", "label": "Key Academic References / Rujukan Utama (Appendix A)", "type": "textarea", "placeholder": "[1] Author (2025). Title. Journal, Vol(Issue), pp.\n[2] Author (2024). Title. Conference Proceedings."},
                     ],
                 },
                 {
                     "title": "Section F: Detailed Budget Breakdown by Vot (Auto-Sums Total)",
-                    "hint": "Include breakdown & final subtotal per Vote (e.g., '1 GRA x RM 1,800 x 12 months = RM 21,600'). Leave Total blank to auto-sum.",
+                    "hint": "Include breakdown & final subtotal per Vot (e.g., '1 GRA x RM 1,800 x 12 months = RM 21,600.00'). Total auto-sums below (min. RM 5,000.00 per CIRC-RMC-165 §5.1).",
                     "fields": [
                         {"key": "vote_11000", "label": "Vote 11000 — Salary & Wages / Upah dan Elaun", "type": "textarea", "placeholder": "e.g., 1 GRA x RM 1,500 x 10 months = RM 15,000.00"},
                         {"key": "vote_21000", "label": "Vote 21000 — Travelling & Transportation / Perjalanan", "type": "textarea", "placeholder": "e.g., Fieldwork travel & accommodation = RM 1,500.00"},
@@ -1301,7 +1317,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "vote_28000", "label": "Vote 28000 — Maintenance & Minor Repair / Baik Pulih", "type": "textarea", "placeholder": "e.g., Lab workstation maintenance = RM 500.00"},
                         {"key": "vote_29000", "label": "Vote 29000 — Other Services (Publication, Proofreading, Training)", "type": "textarea", "placeholder": "e.g., Scopus APC & proofreading = RM 2,500.00"},
                         {"key": "vote_35000", "label": "Vote 35000 — Accessories & Equipment / Aksesori & Peralatan", "type": "textarea", "placeholder": "e.g., External SSD / sensor kit = RM 1,200.00"},
-                        {"key": "requested_budget", "label": "TOTAL AMOUNT / JUMLAH BESAR (leave blank to auto-sum Votes)", "type": "text", "placeholder": "Auto-calculated from Votes above, or enter explicit RM total", "required": True},
+                        {"key": "requested_budget", "label": "TOTAL AMOUNT / JUMLAH BESAR (auto-summed from Vot codes)", "type": "text", "placeholder": "Auto-summed from Vot codes above (min. RM 5,000.00)", "readonly": True, "auto_sum_votes": True, "required": True},
                     ],
                 },
                 {
@@ -1333,6 +1349,11 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                 "RA/GRA Conflict of Interest Declaration Form (Borang Pengisytiharan Konflik Kepentingan)",
                 "Sponsorship / Scholarship status confirmation if any (Surat tawaran tajaan/biasiswa)",
                 "Previous RA/GRA Appointment Letter — for Extension only (Salinan Surat Lantikan terdahulu)",
+            ],
+            # Items 3 and 4 are pages of this same .docx, so they are ready once their section is filled in.
+            "checklist_meta": [
+                {"index": 3, "mode": "computed", "rule": "section", "section_title": "Borang Maklumat Akaun (Individu) — Page 11 Bank Details"},
+                {"index": 4, "mode": "computed", "rule": "section", "section_title": "Borang Pengisytiharan Konflik Kepentingan RA/GRA"},
             ],
             "sections": [
                 {
@@ -1668,6 +1689,8 @@ def get_form_template_schema(
             "mcp_enabled": is_curated_docx and len(curated_sections) > 0,
             "steps": base["steps"],
             "checklist": base["checklist"],
+            "checklist_meta": base.get("checklist_meta", []),
+            "budget_ceiling": base.get("budget_ceiling"),
             "sections": curated_sections,
             "related_forms": _related_forms_for(doc_id),
         }
@@ -1705,6 +1728,8 @@ def get_form_template_schema(
             "Supporting Academic / Administrative Documents (Dokumen Sokongan Berkaitan)",
             "Verification & Approval from Supervisor / Head of Department / Dean",
         ],
+        "checklist_meta": [],
+        "budget_ceiling": None,
         "sections": dynamic_sections,
         "related_forms": [],
     }
@@ -1807,11 +1832,13 @@ def propagate_shared_form_values(
         vals["_empty_line"] = ""
 
     elif did == "FORM-RMC-073":
-        # 1. Safe Budget Auto-Sum when user filled Votes 11000-35000 and left requested_budget blank
-        if not vals.get("requested_budget"):
-            auto_total = compute_budget_total(vals)
-            if auto_total:
-                _fill_default("requested_budget", auto_total)
+        # 1. Section F single source of truth: requested_budget is always derived from Vot lines
+        auto_total = compute_budget_total(vals)
+        if auto_total:
+            vals["requested_budget"] = auto_total
+            auto_keys.append("requested_budget")
+        else:
+            vals["requested_budget"] = ""
 
         # 2. Section G Declaration defaults (auto-tick Accuracy when generating a filled proposal unless explicitly "No")
         if vals.get("declaration_accurate", "").lower() == "no":
@@ -1908,14 +1935,37 @@ def _is_field_required(field: dict[str, Any], resolved: dict[str, str]) -> bool:
     return False
 
 
+def _is_field_visible(field: dict[str, Any], resolved: dict[str, str]) -> bool:
+    """Conditional `required_if` fields show only when their condition matches."""
+    if not isinstance(field.get("required_if"), dict):
+        return True
+    return _is_field_required(field, resolved)
+
+
 def validate_form_values(
     doc_id: str,
     schema: dict[str, Any],
     field_values: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Evaluate completion progress, missing mandatory fields, and placeholder warnings."""
+    """Evaluate completion progress, missing mandatory fields, and budget/placeholder warnings."""
     did = (doc_id or "").strip().upper()
     resolved, _auto = propagate_shared_form_values(did, field_values)
+    is_grant = did == "FORM-RMC-073"
+    budget_cfg = schema.get("budget_ceiling") if isinstance(schema.get("budget_ceiling"), dict) else None
+
+    vote_subtotals: dict[str, float] = {}
+    vote_sum = 0.0
+    filled_vote_count = 0
+    if is_grant:
+        for vk in _GRANT_VOTE_KEYS:
+            raw_v = str(resolved.get(vk) or "").strip()
+            if not raw_v:
+                continue
+            sub = extract_vote_subtotal(raw_v)
+            if sub is not None and sub > 0:
+                vote_subtotals[vk] = sub
+                vote_sum += sub
+                filled_vote_count += 1
 
     required_total = 0
     required_filled = 0
@@ -1931,25 +1981,75 @@ def validate_form_values(
         sec_title = str(sec.get("title") or f"Section {sec_idx + 1}")
         sec_req_total = 0
         sec_req_filled = 0
+        sec_opt_total = 0
+        sec_opt_filled = 0
         sec_filled = 0
         sec_total = 0
         sec_warnings = 0
+
+        # Track conditional_group slots so mutually exclusive conditional fields count as 1 slot always
+        cond_groups_seen: dict[str, dict[str, Any]] = {}
+        cond_group_matched: set[str] = set()
 
         for fld in sec.get("fields", []):
             key = str(fld.get("key") or "")
             if not key:
                 continue
+            grp = fld.get("conditional_group")
+            if isinstance(grp, dict) and grp.get("id"):
+                gid = str(grp["id"])
+                cond_groups_seen.setdefault(gid, grp)
+                if _is_field_visible(fld, resolved):
+                    cond_group_matched.add(gid)
+
+        for fld in sec.get("fields", []):
+            key = str(fld.get("key") or "")
+            if not key:
+                continue
+            if not _is_field_visible(fld, resolved):
+                continue
+
             label = str(fld.get("label") or key)
             val = str(resolved.get(key) or "").strip()
+            if is_grant and key == "requested_budget":
+                val = f"RM {vote_sum:,.2f}" if (filled_vote_count > 0 and vote_sum > 0) else ""
+
             is_req = _is_field_required(fld, resolved)
             matched = find_placeholder_match(val) if val else ""
+            warn_msg = f"Contains placeholder '{matched}'" if matched else ""
+
+            if not warn_msg and is_grant and key in _GRANT_VOTE_KEYS and val:
+                if not ((extract_vote_subtotal(val) or 0) > 0 and _vote_arithmetic_ok(val)):
+                    warn_msg = "Check calculation on this Vot line"
+                elif budget_cfg and isinstance(budget_cfg.get("vot_caps"), dict) and vote_sum > 0:
+                    vot_code = key.removeprefix("vote_")
+                    cap_info = budget_cfg["vot_caps"].get(vot_code)
+                    sub = vote_subtotals.get(key, 0.0)
+                    if isinstance(cap_info, dict) and sub > 0:
+                        max_ratio = float(cap_info.get("ratio") or 0)
+                        if max_ratio > 0 and (sub / vote_sum) > max_ratio + 1e-9:
+                            pct = round((sub / vote_sum) * 100)
+                            cap_pct = round(max_ratio * 100)
+                            src_code = str(cap_info.get("source_code") or "CIRC-RMC-165")
+                            src_sec = str(cap_info.get("section") or "")
+                            src_pg = cap_info.get("page")
+                            warn_msg = f"Vot {vot_code} is {pct}% of the total; {src_code} {src_sec}, PDF p. {src_pg} caps it at {cap_pct}%."
+
+            if not warn_msg and is_grant and key == "requested_budget" and budget_cfg and vote_sum > 0:
+                min_rm = budget_cfg.get("min_rm")
+                if min_rm is not None and vote_sum < float(min_rm):
+                    mref = budget_cfg.get("min_ref") if isinstance(budget_cfg.get("min_ref"), dict) else {}
+                    src_code = str(mref.get("source_code") or "CIRC-RMC-165")
+                    src_sec = str(mref.get("section") or "§5.1")
+                    src_pg = mref.get("page", 3)
+                    warn_msg = f"Budget total RM {vote_sum:,.2f} is below the RM {float(min_rm):,.2f} minimum ({src_code} {src_sec}, PDF p. {src_pg})."
 
             total_fields += 1
             sec_total += 1
             if val:
                 total_filled += 1
                 sec_filled += 1
-            if matched:
+            if warn_msg:
                 sec_warnings += 1
                 placeholder_warnings.append(
                     {
@@ -1957,14 +2057,16 @@ def validate_form_values(
                         "label": label,
                         "section_index": sec_idx,
                         "section_title": sec_title,
-                        "matched": matched,
+                        "matched": matched or warn_msg,
+                        "message": warn_msg,
                     }
                 )
 
             if is_req:
                 required_total += 1
                 sec_req_total += 1
-                if val and not matched:
+                sec_f_has_vot_err = is_grant and key == "requested_budget" and sec_warnings > 0
+                if val and not warn_msg and not sec_f_has_vot_err:
                     required_filled += 1
                     sec_req_filled += 1
                 elif not val:
@@ -1978,8 +2080,24 @@ def validate_form_values(
                     )
             else:
                 optional_total += 1
+                sec_opt_total += 1
                 if val:
                     optional_filled += 1
+                    sec_opt_filled += 1
+
+        # Count any unmatched conditional_group as 1 unsatisfied required slot
+        for gid, grp in cond_groups_seen.items():
+            if gid not in cond_group_matched:
+                required_total += 1
+                sec_req_total += 1
+                missing_required.append(
+                    {
+                        "key": str(grp.get("jump_key") or ""),
+                        "label": str(grp.get("label") or gid),
+                        "section_index": sec_idx,
+                        "section_title": sec_title,
+                    }
+                )
 
         if sec_req_total > 0:
             if sec_req_filled == sec_req_total and sec_warnings == 0:
@@ -2003,6 +2121,8 @@ def validate_form_values(
                 "status": sec_status,
                 "req_filled": sec_req_filled,
                 "req_total": sec_req_total,
+                "opt_filled": sec_opt_filled,
+                "opt_total": sec_opt_total,
                 "filled": sec_filled,
                 "total": sec_total,
                 "warning_count": sec_warnings,
@@ -2231,7 +2351,7 @@ def _verify_sensitive_value_in_context(val: str, context_text: str) -> bool:
 
 
 _EXPLICIT_STAFF_ID_RE = re.compile(
-    r"(?:staff\s*id|id\s*staf|no\.?\s*per(?:kerja|\.?)|no\.?\s*staf|nopkj)\s*[:=#-]?\s*(\d{1,10})\b",
+    r"""["']?(?:staff[\s_]*id|id[\s_]*staf|no\.?\s*per(?:kerja|\.?)|no\.?\s*staf|nopkj)["']?\s*[:=#-]?\s*["']?(\d{1,10})\b""",
     re.IGNORECASE,
 )
 _EXPLICIT_UUM_EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)*uum\.edu\.my)\b", re.IGNORECASE)
@@ -2383,6 +2503,67 @@ def _call_autofill_llm(ai_provider: AIProvider, sys_prompt: str, user_prompt: st
     return ""
 
 
+_FENCED_AUTOFILL_JSON_RE = re.compile(r"```(?:json|autofill)?\s*(\{[\s\S]*?\})\s*```", re.IGNORECASE)
+
+
+def _validate_and_merge_autofill_candidates(
+    parsed: dict[str, Any],
+    field_by_key: dict[str, dict[str, Any]],
+    ctx: str,
+    dest: dict[str, str],
+    skip_keys: set[str] | None = None,
+) -> int:
+    """Validate candidate field mappings against schema options, vote math, and sensitive-ID presence."""
+    from src.uum_experts import extract_staff_id_token
+
+    added = 0
+    for k, raw_v in parsed.items():
+        if k not in field_by_key or raw_v is None or (skip_keys and k in skip_keys):
+            continue
+        fld = field_by_key[k]
+        if fld.get("readonly"):
+            continue
+        if isinstance(raw_v, list):
+            raw_str = "\n".join(str(item).strip() for item in raw_v if item is not None and str(item).strip())
+        else:
+            raw_str = str(raw_v)
+        val_str = clean_xml_text(raw_str).strip()
+        if not val_str:
+            continue
+        if _is_sensitive_field(fld) and not _verify_sensitive_value_in_context(val_str, ctx):
+            continue
+        if k in _GRANT_VOTE_KEYS and not ((extract_vote_subtotal(val_str) or 0) > 0 and _vote_arithmetic_ok(val_str)):
+            continue
+        allowed_opts = fld.get("options")
+        if isinstance(allowed_opts, list) and val_str not in allowed_opts:
+            continue
+        if k == "staff_id" or fld.get("staff_id_lookup"):
+            norm_sid = extract_staff_id_token(val_str)
+            if norm_sid:
+                val_str = norm_sid
+        dest[k] = val_str[:3000]
+        added += 1
+    return added
+
+
+def _extract_structured_autofill_json(field_by_key: dict[str, dict[str, Any]], context_text: str) -> dict[str, str]:
+    """Deterministically extract validated fields from a raw JSON object or fenced ```json Auto-Fill block."""
+    candidates: list[str] = [m.group(1) for m in _FENCED_AUTOFILL_JSON_RE.finditer(context_text)]
+    stripped = context_text.strip()
+    if stripped.startswith("{") and stripped.endswith("}"):
+        candidates.append(stripped)
+
+    out: dict[str, str] = {}
+    for raw_block in candidates:
+        try:
+            obj = json.loads(raw_block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            _validate_and_merge_autofill_candidates(obj, field_by_key, context_text, out)
+    return out
+
+
 def autofill_form_fields(
     ai_provider: AIProvider,
     schema: dict[str, Any],
@@ -2393,7 +2574,7 @@ def autofill_form_fields(
 
     only_keys limits every step (model, regex, UUM Experts) to those fields, for a per-field "Draft with AI".
     """
-    from src.uum_experts import extract_staff_id_token, resolve_uum_expert_identity
+    from src.uum_experts import resolve_uum_expert_identity
 
     ctx = (context_text or "").strip()
     if not ctx:
@@ -2409,8 +2590,20 @@ def autofill_form_fields(
 
     field_by_key = {str(f["key"]): f for f in all_fields}
     safe_out: dict[str, str] = _extract_explicit_fields_regex(field_by_key, ctx)
+    structured_out = _extract_structured_autofill_json(field_by_key, ctx)
+    safe_out.update(structured_out)
 
-    if ai_provider.gemini_key or ai_provider.groq_key or ai_provider.primary_provider == "ollama":
+    editable_fields = [f for f in all_fields if not f.get("readonly")]
+    required_editable_keys = [str(f["key"]) for f in editable_fields if f.get("required")]
+    structured_complete = bool(structured_out) and (
+        len(structured_out) >= max(3, len(editable_fields) // 2)
+        or (bool(required_editable_keys) and all(k in structured_out for k in required_editable_keys))
+        or all(str(f["key"]) in structured_out for f in editable_fields)
+    )
+
+    if not structured_complete and (
+        ai_provider.gemini_key or ai_provider.groq_key or ai_provider.primary_provider == "ollama"
+    ):
         field_specs = []
         for fld in all_fields:
             spec = f'- "{fld["key"]}": {fld["label"]}'
@@ -2445,29 +2638,30 @@ def autofill_form_fields(
 
         raw_json = _call_autofill_llm(ai_provider, sys_prompt, user_prompt)
         parsed = _parse_json_object(raw_json)
-        for k, raw_v in parsed.items():
-            if k not in field_by_key or raw_v is None:
-                continue
-            val_str = clean_xml_text(str(raw_v)).strip()
-            if not val_str:
-                continue
-            fld = field_by_key[k]
-            if _is_sensitive_field(fld) and not _verify_sensitive_value_in_context(val_str, ctx):
-                continue
-            if k in _GRANT_VOTE_KEYS and not ((extract_vote_subtotal(val_str) or 0) > 0 and _vote_arithmetic_ok(val_str)):
-                continue
-            allowed_opts = fld.get("options")
-            if isinstance(allowed_opts, list) and val_str not in allowed_opts:
-                continue
-            if k == "staff_id" or fld.get("staff_id_lookup"):
-                norm_sid = extract_staff_id_token(val_str)
-                if norm_sid:
-                    val_str = norm_sid
-            safe_out[k] = val_str[:3000]
+        _validate_and_merge_autofill_candidates(
+            parsed,
+            field_by_key,
+            ctx,
+            safe_out,
+            skip_keys=set(structured_out.keys()),
+        )
 
     # Enrich missing Staff ID and lecturer metadata from UUM Experts when unambiguous
+    enrich_keys = (
+        "staff_id",
+        "leader_name",
+        "pi_name",
+        "school",
+        "position",
+        "office_phone",
+        "email",
+        "pi_email",
+        "grant_track_rows",
+        "publication_rows",
+    )
     has_researcher_fields = any(k in field_by_key for k in ("staff_id", "leader_name", "pi_name"))
-    if has_researcher_fields:
+    needs_expert_enrich = any(k in field_by_key and not safe_out.get(k) for k in enrich_keys)
+    if has_researcher_fields and needs_expert_enrich:
         cand_sid = safe_out.get("staff_id", "")
         cand_email = safe_out.get("email") or safe_out.get("pi_email") or ""
         cand_name = safe_out.get("leader_name") or safe_out.get("pi_name") or ""
@@ -2475,18 +2669,7 @@ def autofill_form_fields(
             prof = resolve_uum_expert_identity(staff_id=cand_sid, email=cand_email, name=cand_name)
             if prof and isinstance(prof.get("form_values"), dict):
                 fv = prof["form_values"]
-                for k in (
-                    "staff_id",
-                    "leader_name",
-                    "pi_name",
-                    "school",
-                    "position",
-                    "office_phone",
-                    "email",
-                    "pi_email",
-                    "grant_track_rows",
-                    "publication_rows",
-                ):
+                for k in enrich_keys:
                     if k not in field_by_key or safe_out.get(k):
                         continue
                     v = str(fv.get(k) or "").strip()
@@ -2588,7 +2771,7 @@ def _extract_pdf_bytes_text(content_bytes: bytes) -> str:
 def extract_uploaded_document_text(
     filename: str,
     content_bytes: bytes,
-    max_chars: int = 6000,
+    max_chars: int = 12000,
 ) -> dict[str, Any]:
     """Extract plain text from a user-uploaded CV, Resume, or Proposal (.pdf, .docx, .txt, .md)."""
     safe_name = os.path.basename((filename or "document.txt").strip())

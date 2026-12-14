@@ -661,3 +661,13 @@ def test_static_assets_revalidate_so_deploys_reach_browsers():
     resp = client.get("/static/auth.js")
     assert resp.status_code == 200
     assert resp.headers["cache-control"] == "no-cache"
+
+
+def test_form_studio_topbar_has_secondary_blank_template_and_primary_download_proposal():
+    client = TestClient(web_app.app)
+    resp = client.get("/")
+    assert resp.status_code == 200
+    html = resp.text
+    assert 'class="btn-form-studio-action" id="btnFormStudioDownload"' in html
+    assert 'class="btn-form-studio-primary hidden" id="btnFormStudioDownloadFilled"' in html
+    assert "Download Complete Proposal" in html
