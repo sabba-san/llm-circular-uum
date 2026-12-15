@@ -1,0 +1,201 @@
+{
+ "title": "BORANG KEPUTUSAN PEPERIKSAAN KHAS/ GANTIAN SEMESTER",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sqs/Special_Placement Examination Result Form.pdf",
+ "fields": [
+  {
+   "key": "f01_semester",
+   "label": "SEMESTER",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.391,
+    0.099,
+    0.543,
+    0.115
+   ]
+  },
+  {
+   "key": "f02_sesi",
+   "label": "SESI",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.59,
+    0.099,
+    0.698,
+    0.115
+   ]
+  },
+  {
+   "key": "f03_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.173,
+    0.147,
+    0.203,
+    0.163
+   ]
+  },
+  {
+   "key": "f04_semester",
+   "label": "SEMESTER",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.653,
+    0.417,
+    0.685,
+    0.433
+   ]
+  },
+  {
+   "key": "f05_sesi",
+   "label": "SESI",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.732,
+    0.417,
+    0.834,
+    0.433
+   ]
+  },
+  {
+   "key": "f06_bil",
+   "label": "Bil.",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.118,
+    0.547,
+    0.166,
+    0.759
+   ]
+  },
+  {
+   "key": "f07_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.166,
+    0.547,
+    0.273,
+    0.759
+   ]
+  },
+  {
+   "key": "f08_nama_pelajar",
+   "label": "Nama Pelajar",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.273,
+    0.547,
+    0.514,
+    0.759
+   ]
+  },
+  {
+   "key": "f09_kod_kursus",
+   "label": "Kod Kursus",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.514,
+    0.547,
+    0.625,
+    0.759
+   ]
+  },
+  {
+   "key": "f10_tugasan_60",
+   "label": "Tugasan (60%)",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.625,
+    0.547,
+    0.716,
+    0.759
+   ]
+  },
+  {
+   "key": "f11_pep_akhir_40",
+   "label": "Pep. Akhir (40%)",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.716,
+    0.547,
+    0.824,
+    0.759
+   ]
+  },
+  {
+   "key": "f12_gred",
+   "label": "Gred",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.824,
+    0.547,
+    0.883,
+    0.759
+   ]
+  },
+  {
+   "key": "f13_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.22,
+    0.815,
+    0.27,
+    0.845
+   ]
+  },
+  {
+   "key": "f14_nama_pensyarah",
+   "label": "Nama Pensyarah:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.249,
+    0.867,
+    0.305,
+    0.886
+   ]
+  },
+  {
+   "key": "f15_cop_pensyarah",
+   "label": "Cop Pensyarah:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.238,
+    0.909,
+    0.294,
+    0.929
+   ]
+  }
+ ]
+}

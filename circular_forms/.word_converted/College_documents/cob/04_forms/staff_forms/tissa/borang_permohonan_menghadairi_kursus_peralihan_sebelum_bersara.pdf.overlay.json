@@ -1,0 +1,240 @@
+{
+ "title": "BORANG PERMOHONAN MENGHADIRI KURSUS PERALIHAN SEBELUM BERSARA",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_permohonan_menghadairi_kursus_peralihan_sebelum_bersara.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama :",
+   "type": "text",
+   "section": "BUTIRAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.332,
+    0.263,
+    0.946,
+    0.283
+   ]
+  },
+  {
+   "key": "f02_no_staf",
+   "label": "No. Staf :",
+   "type": "text",
+   "section": "BUTIRAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.332,
+    0.285,
+    0.946,
+    0.306
+   ]
+  },
+  {
+   "key": "f03_jawatan_jabatan_ptj",
+   "label": "Jawatan & Jabatan/PTJ :",
+   "type": "text",
+   "section": "BUTIRAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.332,
+    0.307,
+    0.952,
+    0.337
+   ]
+  },
+  {
+   "key": "f04_no_tel_bimbit",
+   "label": "No Tel / Bimbit :",
+   "type": "text",
+   "section": "BUTIRAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.075,
+    0.337,
+    0.951,
+    0.36
+   ]
+  },
+  {
+   "key": "f05_jenis_persaraan",
+   "label": "Jenis Persaraan :",
+   "type": "text",
+   "section": "BUTIRAN KURSUS",
+   "page": 1,
+   "box": [
+    0.332,
+    0.389,
+    0.417,
+    0.431
+   ]
+  },
+  {
+   "key": "f06_tarikh_persaraan",
+   "label": "Tarikh Persaraan :",
+   "type": "date",
+   "section": "BUTIRAN KURSUS",
+   "page": 1,
+   "box": [
+    0.638,
+    0.411,
+    0.946,
+    0.431
+   ]
+  },
+  {
+   "key": "f07_skim_pencen",
+   "label": "Skim Pencen :",
+   "type": "text",
+   "section": "BUTIRAN KURSUS",
+   "page": 1,
+   "box": [
+    0.332,
+    0.425,
+    0.417,
+    0.461
+   ]
+  },
+  {
+   "key": "f08_agensi_syarikat_jabatan_alamat",
+   "label": "Agensi / Syarikat / Jabatan & Alamat :",
+   "type": "long_text",
+   "section": "BUTIRAN KURSUS",
+   "page": 1,
+   "box": [
+    0.072,
+    0.474,
+    0.948,
+    0.571
+   ]
+  },
+  {
+   "key": "f09_tempoh_kursus",
+   "label": "Tempoh Kursus :",
+   "type": "text",
+   "section": "BUTIRAN KURSUS",
+   "page": 1,
+   "box": [
+    0.332,
+    0.571,
+    0.613,
+    0.606
+   ]
+  },
+  {
+   "key": "f10_hingga",
+   "label": "hingga :",
+   "type": "date",
+   "section": "BUTIRAN KURSUS",
+   "page": 1,
+   "box": [
+    0.686,
+    0.581,
+    0.888,
+    0.597
+   ]
+  },
+  {
+   "key": "f11_bidang_kursus",
+   "label": "Bidang Kursus :",
+   "type": "text",
+   "section": "BUTIRAN KURSUS",
+   "page": 1,
+   "box": [
+    0.332,
+    0.606,
+    0.947,
+    0.636
+   ]
+  },
+  {
+   "key": "f12_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "PERAKUAN",
+   "page": 1,
+   "box": [
+    0.07,
+    0.693,
+    0.474,
+    0.847
+   ]
+  },
+  {
+   "key": "f13_nama",
+   "label": "Nama :",
+   "type": "text",
+   "section": "PERAKUAN",
+   "page": 1,
+   "box": [
+    0.142,
+    0.833,
+    0.279,
+    0.849
+   ]
+  },
+  {
+   "key": "f14_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PERAKUAN",
+   "page": 1,
+   "box": [
+    0.34,
+    0.85,
+    0.471,
+    0.866
+   ]
+  },
+  {
+   "key": "f15_ulasan_sokongan",
+   "label": "Ulasan/Sokongan:",
+   "type": "long_text",
+   "section": "PERAKUAN",
+   "page": 1,
+   "box": [
+    0.485,
+    0.721,
+    0.913,
+    0.737
+   ]
+  },
+  {
+   "key": "f16_tandatangan_cop",
+   "label": "Tandatangan/Cop",
+   "type": "signature",
+   "section": "PERAKUAN",
+   "page": 1,
+   "box": [
+    0.477,
+    0.812,
+    0.915,
+    0.85
+   ]
+  },
+  {
+   "key": "f17_nama",
+   "label": "Nama :",
+   "type": "text",
+   "section": "PERAKUAN",
+   "page": 1,
+   "box": [
+    0.552,
+    0.834,
+    0.696,
+    0.85
+   ]
+  },
+  {
+   "key": "f18_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "PERAKUAN",
+   "page": 1,
+   "box": [
+    0.829,
+    0.84,
+    0.888,
+    0.856
+   ]
+  }
+ ]
+}

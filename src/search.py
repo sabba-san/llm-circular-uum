@@ -39,6 +39,16 @@ def converted_docx_rel_path(rel_path: str) -> str:
     """Where scripts/convert_forms_to_docx.py keeps the fillable Word copy of a .pdf/.doc form."""
     return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".docx"
 
+
+def fillsheet_docx_rel_path(rel_path: str) -> str:
+    """Where scripts/convert_forms_to_docx.py keeps the re-typed fill-in sheet of a scanned/image/Excel form."""
+    return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".fillsheet.docx"
+
+
+def overlay_json_rel_path(rel_path: str) -> str:
+    """Where scripts/convert_forms_to_docx.py keeps the original-layout field map (src/form_overlay.py)."""
+    return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".overlay.json"
+
 ENGLISH_TO_MALAY_EXPANSION = {
     "gra": ["gra", "pembantu", "penyelidik", "siswazah", "lantikan", "rmc008"],
     "graduate": ["siswazah", "pembantu", "penyelidik"],
@@ -74,6 +84,10 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "quotation": ["sebutharga", "tender", "perolehan"],
     "tender": ["tender", "sebutharga", "perolehan"],
     "salary": ["gaji", "upah", "elaun"],
+    "early": ["awal", "balik"],
+    "late": ["lewat"],
+    "office": ["pejabat"],
+    "part": ["sambilan", "partime"],
     "allowance": ["elaun", "upah", "vot"],
     "medical": ["rawatan", "perubatan", "klinik"],
     "conference": ["persidangan", "seminar", "bengkel"],
@@ -814,15 +828,21 @@ class UUMAssistant:
         except sqlite3.OperationalError as exc:
             logger.debug(f"college_forms table unavailable: {exc}")
 
-        # Point fillers at the Word copy; source_file_path keeps preview/download on the official file.
+        # Point fillers at the Word copy or overlay map; source_file_path keeps preview/download on the official file.
         for entry in forms_list:
             fp = entry["file_path"]
             if fp and not fp.lower().endswith(".docx"):
-                converted = converted_docx_rel_path(fp)
-                if os.path.isfile(os.path.join(ROOT_DIR, converted)):
-                    entry["source_file_path"] = fp
-                    entry["file_path"] = converted
-                    entry["converted_from"] = os.path.splitext(fp)[1].lstrip(".").upper()
+                for converted, kind in (
+                    (converted_docx_rel_path(fp), "word"),
+                    (overlay_json_rel_path(fp), "overlay"),
+                    (fillsheet_docx_rel_path(fp), "fillsheet"),
+                ):
+                    if os.path.isfile(os.path.join(ROOT_DIR, converted)):
+                        entry["source_file_path"] = fp
+                        entry["file_path"] = converted
+                        entry["converted_from"] = os.path.splitext(fp)[1].lstrip(".").upper()
+                        entry["converted_kind"] = kind
+                        break
 
         return registry, forms_list
 

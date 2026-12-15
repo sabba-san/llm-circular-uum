@@ -3325,6 +3325,98 @@
     return notice;
   }
 
+  // Uploaded e-signatures stay in this page's memory only: never saved to drafts, localStorage or the server disk.
+  const formSignatures = {};
+  const SIGNATURE_MAX_BYTES = 1024 * 1024;
+
+  function buildSignatureControl(docId, field, labelEl) {
+    const store = (formSignatures[docId] = formSignatures[docId] || {});
+    const wrap = document.createElement("div");
+    wrap.className = "builder-signature";
+    const group = document.createElement("div");
+    group.className = "builder-signature-options";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-labelledby", labelEl.id);
+    const name = `sig_${docId}_${field.key}`.replace(/[^A-Za-z0-9_-]/g, "_");
+    const makeOption = (value, text) => {
+      const opt = document.createElement("label");
+      opt.className = "builder-signature-option";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = name;
+      radio.value = value;
+      opt.append(radio, document.createTextNode(` ${text}`));
+      group.appendChild(opt);
+      return radio;
+    };
+    const paperRadio = makeOption("paper", "Sign on paper after printing");
+    const uploadRadio = makeOption("upload", "Upload e-signature (PNG/JPG, max 1 MB)");
+
+    const uploadRow = document.createElement("div");
+    uploadRow.className = "builder-signature-upload";
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/png,image/jpeg";
+    fileInput.setAttribute("aria-label", `${field.label}: e-signature image`);
+    const thumb = document.createElement("img");
+    thumb.className = "builder-signature-thumb";
+    thumb.alt = `${field.label}: uploaded e-signature`;
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn-proposal-tool";
+    removeBtn.textContent = "Remove";
+    uploadRow.append(fileInput, thumb, removeBtn);
+
+    const refresh = () => {
+      const url = store[field.key];
+      if (url) thumb.src = url;
+      else thumb.removeAttribute("src");
+      thumb.classList.toggle("hidden", !url);
+      removeBtn.classList.toggle("hidden", !url);
+      uploadRow.classList.toggle("hidden", !uploadRadio.checked);
+    };
+    paperRadio.addEventListener("change", () => {
+      delete store[field.key];
+      fileInput.value = "";
+      refresh();
+    });
+    uploadRadio.addEventListener("change", () => {
+      refresh();
+      fileInput.focus();
+    });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg"].includes(file.type)) {
+        showToast("Signature must be a PNG or JPG image");
+        fileInput.value = "";
+        return;
+      }
+      if (file.size > SIGNATURE_MAX_BYTES) {
+        showToast("Signature image must be 1 MB or smaller");
+        fileInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        store[field.key] = String(reader.result || "");
+        refresh();
+      };
+      reader.readAsDataURL(file);
+    });
+    removeBtn.addEventListener("click", () => {
+      delete store[field.key];
+      fileInput.value = "";
+      refresh();
+      fileInput.focus();
+    });
+
+    (store[field.key] ? uploadRadio : paperRadio).checked = true;
+    refresh();
+    wrap.append(group, uploadRow);
+    return wrap;
+  }
+
   function renderFormBuilderSchema(schema, docMeta) {
     if (!dom.formStudioBody || !schema) return;
     const docId = schema.doc_id || docMeta.doc_id;
@@ -3668,7 +3760,11 @@
       autoSumRight.className = "builder-collapsible-meta";
       const mcpBadge = document.createElement("span");
       mcpBadge.className = "builder-optional-badge builder-mcp-badge";
-      mcpBadge.textContent = schema.converted_from
+      mcpBadge.textContent = schema.converted_kind === "overlay"
+        ? "Original layout (editable Word)"
+        : schema.converted_kind === "fillsheet"
+        ? `Fill-in sheet (re-typed from ${schema.converted_from})`
+        : schema.converted_from
         ? `Word copy of ${schema.converted_from}`
         : schema.fill_mode === "dynamic_mcp" ? "Dynamic .docx" : "Official .docx";
       const autoChev = document.createElement("span");
@@ -5121,6 +5217,10 @@
             staffRow.appendChild(lookupBtn);
             fieldWrap.appendChild(staffRow);
             fieldWrap.appendChild(staffResults);
+          } else if (f.signature) {
+            lbl.id = `${inputId}_label`;
+            lbl.removeAttribute("for");
+            fieldWrap.appendChild(buildSignatureControl(docId, f, lbl));
           } else {
             if (f.key === "staff_id" && sectionExpertLookupMode) {
               control.addEventListener("keydown", (ev) => {
@@ -5762,7 +5862,7 @@
         fetch("/api/form-preview-filled", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ doc_id: docId, values: draft.values }),
+          body: JSON.stringify({ doc_id: docId, values: draft.values, signatures: formSignatures[docId] || {} }),
         })
           .then((res) => {
             if (!res.ok) throw new Error("Preview failed");
@@ -5834,10 +5934,14 @@
           body: JSON.stringify({
             doc_id: docId,
             values: draft.values,
+            signatures: formSignatures[docId] || {},
           }),
         })
-          .then((res) => {
-            if (!res.ok) throw new Error("Failed to fill official .docx");
+          .then(async (res) => {
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err.error || "");
+            }
             const disp = res.headers.get("Content-Disposition") || "";
             downloadFilename = parseDispositionFilename(disp, downloadFilename);
             const fitKeys = (res.headers.get("X-Fit-Notices") || "").split(",").filter(Boolean);
@@ -5859,8 +5963,8 @@
             setTimeout(() => URL.revokeObjectURL(url), 1500);
             showNextStepsCard();
           })
-          .catch(() => {
-            showToast("Could not fill official .docx — use Blank Template above");
+          .catch((err) => {
+            showToast(err.message || "Could not fill official .docx — use Blank Template above");
           })
           .finally(() => {
             setDownloadButtonsDisabled(false);

@@ -691,3 +691,52 @@ def test_download_serves_official_file_for_form_with_word_copy(monkeypatch):
     resp = TestClient(web_app.app).get("/api/document/FORM-TEST-CONVERTED/download")
     assert resp.status_code == 200
     assert resp.headers["content-type"] == "application/pdf"
+
+
+def test_overlay_form_fills_original_layout_with_uploaded_signature(monkeypatch, tmp_path):
+    """Picture-only forms download as the original page with typed answers; signatures are validated."""
+    import base64
+    import io
+    import json
+    import zipfile
+
+    from PIL import Image
+
+    page = tmp_path / "circular_forms" / "x.png"
+    page.parent.mkdir(parents=True)
+    Image.new("RGB", (300, 424), "white").save(page)
+    rel = "circular_forms/.word_converted/x.png.overlay.json"
+    (tmp_path / rel).parent.mkdir(parents=True)
+    fields = [
+        {"key": "f01_nama", "label": "Nama", "type": "text", "section": "", "page": 1, "box": [0.3, 0.2, 0.9, 0.24]},
+        {"key": "f02_tt", "label": "Tandatangan", "type": "signature", "section": "", "page": 1, "box": [0.5, 0.7, 0.9, 0.78]},
+    ]
+    (tmp_path / rel).write_text(json.dumps({"title": "X", "pages_from": "circular_forms/x.png", "fields": fields}))
+    monkeypatch.setattr(web_app, "ROOT_DIR", str(tmp_path))
+    monkeypatch.setattr(web_app, "ALLOWED_DOCS_DIR", str(tmp_path / "circular_forms"))
+    ast = web_app.get_assistant()
+    monkeypatch.setitem(
+        ast.doc_registry,
+        "FORM-TEST-OVERLAY",
+        {"doc_id": "FORM-TEST-OVERLAY", "title": "X", "file_path": rel, "source_file_path": "circular_forms/x.png", "converted_kind": "overlay"},
+    )
+    sig = Image.new("RGB", (120, 40), "white")
+    sig.putpixel((10, 20), (0, 0, 0))
+    buf = io.BytesIO()
+    sig.save(buf, "PNG")
+    sig_url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    client = TestClient(web_app.app)
+
+    resp = client.post("/api/form-fill-official", json={"doc_id": "FORM-TEST-OVERLAY", "values": {"f01_nama": "Siti"}, "signatures": {"f02_tt": sig_url}})
+    assert resp.status_code == 200
+    assert 'filename="x_filled.docx"' in resp.headers["content-disposition"]
+    z = zipfile.ZipFile(io.BytesIO(resp.content))
+    assert "Siti" in z.read("word/document.xml").decode()
+    assert sum(n.startswith("word/media/") for n in z.namelist()) == 2
+
+    resp = client.post("/api/form-preview-filled", json={"doc_id": "FORM-TEST-OVERLAY", "values": {"f01_nama": "Siti"}, "signatures": {"f02_tt": sig_url}})
+    assert resp.status_code == 200
+    assert resp.json()["sections_preview"][0]["lines"] == ["Nama | Siti", "Tandatangan | e-signature attached"]
+
+    resp = client.post("/api/form-fill-official", json={"doc_id": "FORM-TEST-OVERLAY", "values": {}, "signatures": {"f02_tt": "data:image/png;base64,AAAA"}})
+    assert resp.status_code == 400 and "Signature" in resp.json()["error"]

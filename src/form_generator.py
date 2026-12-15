@@ -35,6 +35,8 @@ from typing import Any, Callable
 import requests
 
 from src.ai_provider import AIProvider, _strip_reasoning_tags
+from src.docx_images import insert_signatures
+from src.form_overlay import OVERLAY_SUFFIX, load_overlay_spec, overlay_sections, signature_keys
 from src.word_mcp import (
     W,
     W_NS,
@@ -1207,15 +1209,30 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
 
 
 def is_official_docx_fillable(doc_id: str, file_path: str = "") -> bool:
-    """Return True for curated mapped .docx forms AND dynamically fillable .docx forms on disk."""
+    """Return True for curated mapped .docx forms, dynamically fillable .docx forms and original-layout overlays."""
     did = (doc_id or "").strip().upper()
+    fillable_file = file_path.lower().endswith((".docx", OVERLAY_SUFFIX))
     if did in OFFICIAL_DOCX_MAPPINGS:
-        if file_path and not file_path.lower().endswith(".docx"):
-            return False
-        return True
-    if file_path and file_path.lower().endswith(".docx"):
-        return True
-    return False
+        return not file_path or fillable_file
+    return bool(file_path) and fillable_file
+
+
+def form_signature_keys(doc_id: str, abs_path: str) -> set[str]:
+    """Signature field keys a user may attach an e-signature image to (curated mapped forms: none, sign on paper)."""
+    if abs_path.lower().endswith(OVERLAY_SUFFIX):
+        return signature_keys(overlay_sections(load_overlay_spec(abs_path)))
+    if (doc_id or "").strip().upper() in OFFICIAL_DOCX_MAPPINGS:
+        return set()
+    sections, _mapping = build_dynamic_docx_schema_and_mapping(abs_path)
+    return signature_keys(sections)
+
+
+def add_word_signatures(docx_bytes: bytes, abs_path: str, signatures: dict[str, bytes]) -> bytes:
+    """Insert validated signature PNGs into the dynamic-mapped cells of a filled Word form."""
+    if not signatures:
+        return docx_bytes
+    _sections, mapping = build_dynamic_docx_schema_and_mapping(abs_path)
+    return insert_signatures(docx_bytes, mapping, signatures)
 
 
 def _curated_schemas() -> dict[str, dict[str, Any]]:
@@ -1676,9 +1693,26 @@ def get_form_template_schema(
     curated_key = _match_curated_key(doc_id, code, title)
     is_curated_docx = did_up in OFFICIAL_DOCX_MAPPINGS and (not file_path or file_path.lower().endswith(".docx"))
 
+    # Dynamic MS Word MCP schema synthesis for any other .docx file present on disk
+    dynamic_sections: list[dict[str, Any]] = []
+    candidate_path = file_path if os.path.isabs(file_path) else os.path.join(root_dir, file_path) if root_dir else file_path
+    is_overlay = file_path.lower().endswith(OVERLAY_SUFFIX)
+    dynamic_mode = "overlay" if is_overlay else "dynamic_mcp"
+    if file_path.lower().endswith(".docx") and os.path.isfile(candidate_path):
+        try:
+            dynamic_sections, _dyn_map = build_dynamic_docx_schema_and_mapping(candidate_path)
+        except (OSError, zipfile.BadZipFile, ValueError) as exc:
+            logger.debug(f"Dynamic MCP inspection skipped for {doc_id}: {exc}")
+    elif is_overlay and os.path.isfile(candidate_path):
+        try:
+            dynamic_sections = overlay_sections(load_overlay_spec(candidate_path))
+        except (OSError, ValueError, KeyError) as exc:
+            logger.warning(f"Overlay map unreadable for {doc_id}: {exc}")
+
     if curated_key:
         base = _curated_schemas()[curated_key]
-        curated_sections = base["sections"] if is_curated_docx else []
+        # Not a mapped official .docx: fill from the detected cells of its .docx (e.g. a Word copy of a scan).
+        curated_sections = base["sections"] if is_curated_docx else dynamic_sections
         return {
             "doc_id": doc_id,
             "form_code": base["form_code"],
@@ -1687,9 +1721,11 @@ def get_form_template_schema(
             "file_format": file_format,
             "subtitle": base["subtitle"],
             "is_curated": True,
-            "fillable": is_curated_docx and len(curated_sections) > 0,
-            "fill_mode": "curated_mcp" if (is_curated_docx and curated_sections) else "download_only",
-            "mcp_enabled": is_curated_docx and len(curated_sections) > 0,
+            "fillable": len(curated_sections) > 0,
+            "fill_mode": ("curated_mcp" if is_curated_docx else dynamic_mode) if curated_sections else "download_only",
+            "mcp_enabled": len(curated_sections) > 0,
+            "converted_from": doc_meta.get("converted_from"),
+            "converted_kind": doc_meta.get("converted_kind"),
             "steps": base["steps"],
             "checklist": base["checklist"],
             "checklist_meta": base.get("checklist_meta", []),
@@ -1697,16 +1733,6 @@ def get_form_template_schema(
             "sections": curated_sections,
             "related_forms": _related_forms_for(doc_id),
         }
-
-    # Dynamic MS Word MCP schema synthesis for any other .docx file present on disk
-    dynamic_sections: list[dict[str, Any]] = []
-    if file_path.lower().endswith(".docx"):
-        candidate_path = file_path if os.path.isabs(file_path) else os.path.join(root_dir, file_path) if root_dir else file_path
-        if os.path.isfile(candidate_path):
-            try:
-                dynamic_sections, _dyn_map = build_dynamic_docx_schema_and_mapping(candidate_path)
-            except (OSError, zipfile.BadZipFile, ValueError) as exc:
-                logger.debug(f"Dynamic MCP inspection skipped for {doc_id}: {exc}")
 
     is_dyn_fillable = len(dynamic_sections) > 0
     return {
@@ -1718,9 +1744,10 @@ def get_form_template_schema(
         "subtitle": f"{dept} • Official UUM Submission Checklist",
         "is_curated": False,
         "fillable": is_dyn_fillable,
-        "fill_mode": "dynamic_mcp" if is_dyn_fillable else "download_only",
+        "fill_mode": dynamic_mode if is_dyn_fillable else "download_only",
         "mcp_enabled": is_dyn_fillable,
         "converted_from": doc_meta.get("converted_from"),
+        "converted_kind": doc_meta.get("converted_kind"),
         "steps": [
             f"Download the official {file_format} file ({title}) directly using the button below."
             + (" Or expand 'Help me fill' to populate detected Word cells via MS Word MCP." if is_dyn_fillable else ""),

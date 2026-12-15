@@ -1,0 +1,240 @@
+{
+ "title": "PENGAKUAN JAMIN DIRI UNTUK PENYERTAAN LAWATAN/AKTIVITI DI LUAR KAMPUS",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/sqs/Copy of E- Pengakuan Jamin Diri.pdf",
+ "fields": [
+  {
+   "key": "f01_saya",
+   "label": "Saya",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.151,
+    0.229,
+    0.567,
+    0.245
+   ]
+  },
+  {
+   "key": "f02_kampus_ke",
+   "label": "kampus ke",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.232,
+    0.258,
+    0.868,
+    0.274
+   ]
+  },
+  {
+   "key": "f03_pada",
+   "label": "pada",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.153,
+    0.273,
+    0.508,
+    0.289
+   ]
+  },
+  {
+   "key": "f04_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.572,
+    0.274,
+    0.801,
+    0.29
+   ]
+  },
+  {
+   "key": "f05_anjuran",
+   "label": "anjuran",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.107,
+    0.287,
+    0.868,
+    0.303
+   ]
+  },
+  {
+   "key": "f06_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.29,
+    0.361,
+    0.868,
+    0.377
+   ]
+  },
+  {
+   "key": "f07_no_kad_pengenalan",
+   "label": "No. Kad Pengenalan",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.292,
+    0.383,
+    0.617,
+    0.399
+   ]
+  },
+  {
+   "key": "f08_no_matrik",
+   "label": "No. Matrik",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.714,
+    0.387,
+    0.867,
+    0.403
+   ]
+  },
+  {
+   "key": "f09_alamat_kolej",
+   "label": "Alamat Kolej",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.29,
+    0.409,
+    0.866,
+    0.425
+   ]
+  },
+  {
+   "key": "f10_alamat_rumah",
+   "label": "Alamat rumah",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.29,
+    0.431,
+    0.866,
+    0.447
+   ]
+  },
+  {
+   "key": "f11_no_telefon_rumah",
+   "label": "No. Telefon Rumah",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.29,
+    0.473,
+    0.518,
+    0.489
+   ]
+  },
+  {
+   "key": "f12_no_handphone",
+   "label": "No. Handphone",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.652,
+    0.474,
+    0.864,
+    0.49
+   ]
+  },
+  {
+   "key": "f13_program_pengajian",
+   "label": "Program Pengajian",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.29,
+    0.497,
+    0.864,
+    0.513
+   ]
+  },
+  {
+   "key": "f14_tahun_pengajian",
+   "label": "Tahun Pengajian",
+   "type": "number",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.287,
+    0.517,
+    0.467,
+    0.533
+   ]
+  },
+  {
+   "key": "f15_jantina",
+   "label": "Jantina",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.541,
+    0.519,
+    0.683,
+    0.535
+   ]
+  },
+  {
+   "key": "f16_agama",
+   "label": "Agama",
+   "type": "text",
+   "section": "BUTIR-BUTIR PERIBADI",
+   "page": 1,
+   "box": [
+    0.752,
+    0.52,
+    0.862,
+    0.536
+   ]
+  },
+  {
+   "key": "f17_tandatangan_pelajar",
+   "label": "Tandatangan Pelajar",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.095,
+    0.823,
+    0.638,
+    0.853
+   ]
+  },
+  {
+   "key": "f18_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.709,
+    0.816,
+    0.809,
+    0.832
+   ]
+  }
+ ]
+}

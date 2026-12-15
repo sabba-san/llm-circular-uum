@@ -1,0 +1,110 @@
+{
+ "title": "BORANG PERMOHONAN CUTI BERSALIN",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sefb/MATERNITY_LEAVE_APPLICATION_FORM.pdf",
+ "fields": [
+  {
+   "key": "f01_ketua_jabatan",
+   "label": "Ketua Jabatan",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.123,
+    0.247,
+    0.385,
+    0.303
+   ]
+  },
+  {
+   "key": "f02_hari",
+   "label": "hari",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.712,
+    0.34,
+    0.816,
+    0.357
+   ]
+  },
+  {
+   "key": "f03_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.502,
+    0.373,
+    0.705,
+    0.393
+   ]
+  },
+  {
+   "key": "f04_tarikh_dijangka_bersalin_saya_",
+   "label": "Tarikh dijangka bersalin saya ialah pada",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.317,
+    0.393,
+    0.6,
+    0.41
+   ]
+  },
+  {
+   "key": "f05_jumlah_cuti_bersalin_yang_tela",
+   "label": "Jumlah Cuti Bersalin yang telah diambil sebelum ini adalah sebanyak",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.183,
+    0.441,
+    0.373,
+    0.458
+   ]
+  },
+  {
+   "key": "f06_tandatangan_pegawai",
+   "label": "Tandatangan pegawai",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.34,
+    0.581,
+    0.888,
+    0.611
+   ]
+  },
+  {
+   "key": "f07_nama_pegawai",
+   "label": "Nama pegawai",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.304,
+    0.624,
+    0.887,
+    0.642
+   ]
+  },
+  {
+   "key": "f08_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.304,
+    0.657,
+    0.888,
+    0.674
+   ]
+  }
+ ]
+}

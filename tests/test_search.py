@@ -775,3 +775,44 @@ def test_doc_registry_points_fillers_at_word_copy_but_keeps_official_source(monk
     assert registry["FORM-T-1"]["converted_from"] == "PDF"
     assert registry["FORM-T-2"]["file_path"] == "circular_forms/x.pdf"
     assert "source_file_path" not in registry["FORM-T-2"]
+
+
+def test_doc_registry_prefers_word_copy_then_overlay_then_fillsheet(monkeypatch, tmp_path):
+    """Word conversion > original-layout overlay > re-typed fill-in sheet; each marks converted_kind."""
+    import sqlite3
+
+    import src.search as search_mod
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute(
+        "CREATE TABLE required_documents_forms (id, form_code, form_title, department, related_circular,"
+        " project_activity_type, is_mandatory, file_path, file_format)"
+    )
+    both, sheet_only, scan = "circular_forms/A/both.pdf", "circular_forms/A/scan.png", "circular_forms/A/scan2.pdf"
+    for i, fp in enumerate((both, sheet_only, scan)):
+        con.execute("INSERT INTO required_documents_forms VALUES (?,?,?,'RMC','','','',?,'')", (f"FORM-T-{i}", f"T-{i}", "t", fp))
+    for rel in (
+        search_mod.converted_docx_rel_path(both),
+        search_mod.overlay_json_rel_path(both),
+        search_mod.fillsheet_docx_rel_path(both),
+        search_mod.fillsheet_docx_rel_path(sheet_only),
+        search_mod.overlay_json_rel_path(scan),
+        search_mod.fillsheet_docx_rel_path(scan),
+    ):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(b"docx")
+    monkeypatch.setattr(search_mod, "ROOT_DIR", str(tmp_path))
+
+    assistant = object.__new__(UUMAssistant)
+    assistant.sqlite_con = con
+    registry, _forms = assistant._load_doc_registry()
+
+    assert registry["FORM-T-0"]["file_path"].endswith("both.pdf.docx")
+    assert registry["FORM-T-0"]["converted_kind"] == "word"
+    assert registry["FORM-T-1"]["file_path"].endswith("scan.png.fillsheet.docx")
+    assert registry["FORM-T-1"]["converted_kind"] == "fillsheet"
+    assert registry["FORM-T-1"]["source_file_path"] == sheet_only
+    assert registry["FORM-T-2"]["file_path"].endswith("scan2.pdf.overlay.json")
+    assert registry["FORM-T-2"]["converted_kind"] == "overlay"
+    assert registry["FORM-T-2"]["source_file_path"] == scan

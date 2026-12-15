@@ -1,0 +1,123 @@
+{
+ "title": "BORANG MAKLUMBALAS PELANGGAN",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_maklumbalas_pelanggan.pdf",
+ "fields": [
+  {
+   "key": "f01_1_nama",
+   "label": "1. Nama :",
+   "type": "text",
+   "section": "Butir-butir Diri Pelanggan yang memberikan maklum balas (Sekiranya tidak keberatan)",
+   "page": 1,
+   "box": [
+    0.352,
+    0.155,
+    0.74,
+    0.171
+   ]
+  },
+  {
+   "key": "f02_2_alamat",
+   "label": "2. Alamat :",
+   "type": "text",
+   "section": "Butir-butir Diri Pelanggan yang memberikan maklum balas (Sekiranya tidak keberatan)",
+   "page": 1,
+   "box": [
+    0.366,
+    0.177,
+    0.736,
+    0.193
+   ]
+  },
+  {
+   "key": "f03_3_no_telefon",
+   "label": "3. No. Telefon :",
+   "type": "text",
+   "section": "Butir-butir Diri Pelanggan yang memberikan maklum balas (Sekiranya tidak keberatan)",
+   "page": 1,
+   "box": [
+    0.398,
+    0.219,
+    0.591,
+    0.235
+   ]
+  },
+  {
+   "key": "f04_4_no_fax",
+   "label": "4. No. Fax :",
+   "type": "text",
+   "section": "Butir-butir Diri Pelanggan yang memberikan maklum balas (Sekiranya tidak keberatan)",
+   "page": 1,
+   "box": [
+    0.828,
+    0.222,
+    0.952,
+    0.238
+   ]
+  },
+  {
+   "key": "f05_lain",
+   "label": "Lain",
+   "type": "text",
+   "section": "Butir-butir Diri Pelanggan yang memberikan maklum balas (Sekiranya tidak keberatan)",
+   "page": 1,
+   "box": [
+    0.893,
+    0.183,
+    0.979,
+    0.199
+   ]
+  },
+  {
+   "key": "f06_fakulti_jabatan_pusat_institut",
+   "label": "FAKULTI/JABATAN/PUSAT/INSTITUT/UNIT :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.617,
+    0.269,
+    0.82,
+    0.285
+   ]
+  },
+  {
+   "key": "f07_butir_butir_maklumbalas",
+   "label": "BUTIR-BUTIR MAKLUMBALAS",
+   "type": "long_text",
+   "section": "BUTIR-BUTIR MAKLUMBALAS",
+   "page": 1,
+   "box": [
+    0.279,
+    0.354,
+    0.956,
+    0.654
+   ]
+  },
+  {
+   "key": "f08_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "BUTIR-BUTIR MAKLUMBALAS",
+   "page": 1,
+   "box": [
+    0.352,
+    0.684,
+    0.493,
+    0.7
+   ]
+  },
+  {
+   "key": "f09_tandatangan",
+   "label": "Tandatangan :",
+   "type": "signature",
+   "section": "BUTIR-BUTIR MAKLUMBALAS",
+   "page": 1,
+   "box": [
+    0.79,
+    0.672,
+    0.957,
+    0.702
+   ]
+  }
+ ]
+}

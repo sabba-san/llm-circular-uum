@@ -1,0 +1,279 @@
+{
+ "title": "BORANG PERMOHONAN KEBENARAN MENINGGALKAN PEJABAT DALAM WAKTU BEKERJA",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_kebenaran_meninggalkan_pejabat.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.208,
+    0.188,
+    0.629,
+    0.204
+   ]
+  },
+  {
+   "key": "f02_no_per",
+   "label": "No. Per :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.7,
+    0.189,
+    0.888,
+    0.205
+   ]
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "Jawatan:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.219,
+    0.211,
+    0.493,
+    0.227
+   ]
+  },
+  {
+   "key": "f04_jabatan_ptj",
+   "label": "Jabatan/PTJ:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.6,
+    0.212,
+    0.897,
+    0.228
+   ]
+  },
+  {
+   "key": "f05_tarikh_keluar",
+   "label": "Tarikh Keluar :",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.245,
+    0.236,
+    0.422,
+    0.252
+   ]
+  },
+  {
+   "key": "f06_jam_keluar",
+   "label": "Jam Keluar :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.518,
+    0.236,
+    0.654,
+    0.252
+   ]
+  },
+  {
+   "key": "f07_jam_masuk",
+   "label": "Jam Masuk :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.748,
+    0.237,
+    0.891,
+    0.253
+   ]
+  },
+  {
+   "key": "f08_jumlah_jam_keluar",
+   "label": "Jumlah Jam Keluar :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.286,
+    0.262,
+    0.429,
+    0.278
+   ]
+  },
+  {
+   "key": "f09_sebab_alasan_tujuan",
+   "label": "Sebab /alasan / tujuan :",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.315,
+    0.287,
+    0.891,
+    0.303
+   ]
+  },
+  {
+   "key": "f10_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon :",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.321,
+    0.323,
+    0.559,
+    0.353
+   ]
+  },
+  {
+   "key": "f11_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.781,
+    0.338,
+    0.889,
+    0.354
+   ]
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "MASA KERJA YANG AKAN DIGANTI",
+   "page": 1,
+   "box": [
+    0.203,
+    0.388,
+    0.429,
+    0.404
+   ]
+  },
+  {
+   "key": "f13_masa",
+   "label": "Masa :",
+   "type": "text",
+   "section": "MASA KERJA YANG AKAN DIGANTI",
+   "page": 1,
+   "box": [
+    0.486,
+    0.391,
+    0.674,
+    0.407
+   ]
+  },
+  {
+   "key": "f14_hingga",
+   "label": "hingga",
+   "type": "text",
+   "section": "MASA KERJA YANG AKAN DIGANTI",
+   "page": 1,
+   "box": [
+    0.758,
+    0.392,
+    0.903,
+    0.408
+   ]
+  },
+  {
+   "key": "f15_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "MASA KERJA YANG AKAN DIGANTI",
+   "page": 1,
+   "box": [
+    0.205,
+    0.415,
+    0.43,
+    0.431
+   ]
+  },
+  {
+   "key": "f16_masa",
+   "label": "Masa :",
+   "type": "text",
+   "section": "MASA KERJA YANG AKAN DIGANTI",
+   "page": 1,
+   "box": [
+    0.487,
+    0.417,
+    0.674,
+    0.433
+   ]
+  },
+  {
+   "key": "f17_hingga",
+   "label": "hingga",
+   "type": "text",
+   "section": "MASA KERJA YANG AKAN DIGANTI",
+   "page": 1,
+   "box": [
+    0.758,
+    0.418,
+    0.903,
+    0.434
+   ]
+  },
+  {
+   "key": "f18_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "PERAKUAN KETUA BAHAGIAN/ UNIT",
+   "page": 1,
+   "box": [
+    0.206,
+    0.494,
+    0.396,
+    0.51
+   ]
+  },
+  {
+   "key": "f19_tandatangan",
+   "label": "Tandatangan :",
+   "type": "signature",
+   "section": "PERAKUAN KETUA BAHAGIAN/ UNIT",
+   "page": 1,
+   "box": [
+    0.712,
+    0.483,
+    0.897,
+    0.513
+   ]
+  },
+  {
+   "key": "f20_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.209,
+    0.584,
+    0.4,
+    0.6
+   ]
+  },
+  {
+   "key": "f21_tandatangan",
+   "label": "Tandatangan :",
+   "type": "signature",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.718,
+    0.572,
+    0.901,
+    0.602
+   ]
+  }
+ ]
+}

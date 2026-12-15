@@ -39,15 +39,18 @@ from src.auth import (
 )
 from src.db import get_sqlite_path, get_kb_health_stats
 from src.form_generator import (
+    add_word_signatures,
     autofill_form_fields,
     build_complete_proposal_preview,
     create_word_mcp_client,
     create_word_mcp_server,
     extract_uploaded_document_text,
+    form_signature_keys,
     get_form_template_schema,
     is_official_docx_fillable,
     sanitize_docx_filename,
 )
+from src.form_overlay import OVERLAY_SUFFIX, fill_overlay_form, load_overlay_spec, overlay_sections_preview, parse_signatures
 from src.search import UUMAssistant
 from src.uum_experts import UUMExpertsError, extract_staff_id_token, get_uum_expert_profile, search_uum_experts
 
@@ -605,25 +608,38 @@ async def api_form_fill_official(request):
     if not os.path.isfile(resolved_path):
         return JSONResponse({"error": "Official form file not found on disk."}, status_code=404)
 
-    mcp_client = get_word_mcp_client()
     try:
-        mcp_res = await run_in_threadpool(
-            mcp_client.call_tool,
-            "word_fill_uum_form",
-            {
-                "doc_id": doc_id,
-                "values": values,
-                "return_base64": True,
-                "include_preview": False,
-            },
-        )
-    except (ValueError, RuntimeError) as exc:
+        # Uploaded e-signatures are validated and kept in memory only; nothing is written to disk.
+        signatures = parse_signatures(body.get("signatures"), await run_in_threadpool(form_signature_keys, doc_id, resolved_path))
+    except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
 
-    docx_bytes = base64.b64decode(str(mcp_res.get("docx_base64") or ""))
-    report = mcp_res.get("report") or {}
+    if rel_path.lower().endswith(OVERLAY_SUFFIX):
+        docx_bytes = await run_in_threadpool(fill_overlay_form, resolved_path, ROOT_DIR, values, signatures)
+        report: dict[str, Any] = {"filled": [k for k, v in values.items() if v.strip()], "fill_mode": "overlay"}
+        download_name = os.path.basename(str(meta.get("source_file_path") or rel_path))
+    else:
+        mcp_client = get_word_mcp_client()
+        try:
+            mcp_res = await run_in_threadpool(
+                mcp_client.call_tool,
+                "word_fill_uum_form",
+                {
+                    "doc_id": doc_id,
+                    "values": values,
+                    "return_base64": True,
+                    "include_preview": False,
+                },
+            )
+        except (ValueError, RuntimeError) as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        docx_bytes = await run_in_threadpool(
+            add_word_signatures, base64.b64decode(str(mcp_res.get("docx_base64") or "")), resolved_path, signatures
+        )
+        report = mcp_res.get("report") or {}
+        download_name = os.path.basename(resolved_path)
 
-    safe_fn = sanitize_docx_filename(os.path.basename(resolved_path), suffix="_filled.docx")
+    safe_fn = sanitize_docx_filename(download_name, suffix="_filled.docx")
     encoded_fn = quote(safe_fn)
     headers = {
         "Content-Disposition": f"attachment; filename=\"{safe_fn}\"; filename*=UTF-8''{encoded_fn}",
@@ -659,23 +675,38 @@ async def api_form_preview_filled(request):
     meta = ast.doc_registry.get(doc_id)
     if not meta:
         return JSONResponse({"error": "Document not found in registry."}, status_code=404)
-    if not is_official_docx_fillable(doc_id, str(meta.get("file_path") or "")):
+    rel_path = str(meta.get("file_path") or "")
+    if not is_official_docx_fillable(doc_id, rel_path):
         return JSONResponse({"error": "Preview is available for Microsoft Word (.docx) forms only."}, status_code=400)
 
-    mcp_client = get_word_mcp_client()
-    try:
-        mcp_res = await run_in_threadpool(
-            mcp_client.call_tool,
-            "word_fill_uum_form",
-            {
-                "doc_id": doc_id,
-                "values": values,
-                "return_base64": False,
-                "include_preview": True,
-            },
-        )
-    except (ValueError, RuntimeError) as exc:
-        return JSONResponse({"error": str(exc)}, status_code=400)
+    if rel_path.lower().endswith(OVERLAY_SUFFIX):
+        resolved_path = os.path.realpath(os.path.join(ROOT_DIR, rel_path))
+        if not resolved_path.startswith(ALLOWED_DOCS_DIR + os.sep) or not os.path.isfile(resolved_path):
+            return JSONResponse({"error": "Official form file not found on disk."}, status_code=404)
+        try:
+            signed = parse_signatures(body.get("signatures"), await run_in_threadpool(form_signature_keys, doc_id, resolved_path))
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        spec = await run_in_threadpool(load_overlay_spec, resolved_path)
+        mcp_res = {
+            "report": {"filled": [k for k, v in values.items() if v.strip()], "fill_mode": "overlay"},
+            "sections_preview": overlay_sections_preview(spec, values, set(signed)),
+        }
+    else:
+        mcp_client = get_word_mcp_client()
+        try:
+            mcp_res = await run_in_threadpool(
+                mcp_client.call_tool,
+                "word_fill_uum_form",
+                {
+                    "doc_id": doc_id,
+                    "values": values,
+                    "return_base64": False,
+                    "include_preview": True,
+                },
+            )
+        except (ValueError, RuntimeError) as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
 
     schema = await run_in_threadpool(get_form_template_schema, meta, None, ROOT_DIR)
     proposal_doc = await run_in_threadpool(build_complete_proposal_preview, doc_id, schema, values)

@@ -1,0 +1,110 @@
+{
+ "title": "BORANG PERMOHONAN PENURUNAN KUASA KEWANGAN",
+ "pages_from": "circular_forms/.word_converted/Bedahari/02_forms/BORANG_PENURUNAN_KUASA_KEWANGAN-20-9-2023.xlsx.render.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_dan_kod_pusat_tanggungjaw",
+   "label": "NAMA DAN KOD PUSAT TANGGUNGJAWAB:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.285,
+    0.176,
+    0.421,
+    0.192
+   ]
+  },
+  {
+   "key": "f02_nama_pegawai_diberi_kuasa",
+   "label": "NAMA PEGAWAI DIBERI KUASA",
+   "type": "text",
+   "section": "SENARAI BIDANG TUGAS PENGURUSAN KEWANGAN DAN NAMA PEGAWAI YANG DICADANGKAN",
+   "page": 1,
+   "box": [
+    0.435,
+    0.824,
+    0.582,
+    0.842
+   ]
+  },
+  {
+   "key": "f03_no_staf",
+   "label": "NO. STAF",
+   "type": "text",
+   "section": "SENARAI BIDANG TUGAS PENGURUSAN KEWANGAN DAN NAMA PEGAWAI YANG DICADANGKAN",
+   "page": 1,
+   "box": [
+    0.583,
+    0.824,
+    0.642,
+    0.842
+   ]
+  },
+  {
+   "key": "f04_jawatan_jawatan_hakiki_jawatan",
+   "label": "JAWATAN (Jawatan Hakiki/Jawatan Pentadbiran jika ada)",
+   "type": "text",
+   "section": "SENARAI BIDANG TUGAS PENGURUSAN KEWANGAN DAN NAMA PEGAWAI YANG DICADANGKAN",
+   "page": 1,
+   "box": [
+    0.643,
+    0.824,
+    0.77,
+    0.842
+   ]
+  },
+  {
+   "key": "f05_had_maks_kelayakan_jika_berken",
+   "label": "HAD MAKS KELAYAKAN (JIKA BERKENAAN)",
+   "type": "text",
+   "section": "SENARAI BIDANG TUGAS PENGURUSAN KEWANGAN DAN NAMA PEGAWAI YANG DICADANGKAN",
+   "page": 1,
+   "box": [
+    0.77,
+    0.824,
+    0.896,
+    0.842
+   ]
+  },
+  {
+   "key": "f06_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "PENGESAHAN OLEH KETUA/TIMBALAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 2,
+   "box": [
+    0.128,
+    0.62,
+    0.434,
+    0.65
+   ]
+  },
+  {
+   "key": "f07_nama",
+   "label": "Nama:",
+   "type": "text",
+   "section": "PENGESAHAN OLEH KETUA/TIMBALAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 2,
+   "box": [
+    0.098,
+    0.655,
+    0.434,
+    0.681
+   ]
+  },
+  {
+   "key": "f08_jawatan_cop_rasmi",
+   "label": "Jawatan/Cop Rasmi:",
+   "type": "text",
+   "section": "PENGESAHAN OLEH KETUA/TIMBALAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 2,
+   "box": [
+    0.155,
+    0.685,
+    0.434,
+    0.712
+   ]
+  }
+ ]
+}

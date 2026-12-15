@@ -1823,6 +1823,9 @@ def append_proposal_appendix_to_docx(
     return True
 
 
+SIGNATURE_LABEL_RE = re.compile(r"tandatangan|signature|t\s*/\s*tangan|t\.\s*tangan", re.IGNORECASE)
+
+
 def build_dynamic_docx_schema_and_mapping(
     docx_path: str,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -1848,6 +1851,8 @@ def build_dynamic_docx_schema_and_mapping(
         }
         if staff_id_re.search(lbl):
             fld_entry["staff_id_lookup"] = "dynamic_staff"
+        if SIGNATURE_LABEL_RE.search(lbl):
+            fld_entry["signature"] = True
         ui_fields.append(fld_entry)
         mapping_specs.append(
             {

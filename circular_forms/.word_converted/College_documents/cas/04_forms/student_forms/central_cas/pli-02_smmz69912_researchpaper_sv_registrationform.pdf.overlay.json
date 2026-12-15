@@ -1,0 +1,110 @@
+{
+ "title": "SMMZ69912 RESEARCH PAPER SUPERVISOR REGISTRATION FORM",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/central_cas/pli-02_smmz69912_researchpaper_sv_registrationform.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.282,
+    0.285,
+    0.885,
+    0.301
+   ]
+  },
+  {
+   "key": "f02_matric_no",
+   "label": "Matric No.",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.282,
+    0.316,
+    0.467,
+    0.332
+   ]
+  },
+  {
+   "key": "f03_no_of_semester",
+   "label": "No. of semester",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.282,
+    0.376,
+    0.467,
+    0.392
+   ]
+  },
+  {
+   "key": "f04_email",
+   "label": "Email",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.282,
+    0.406,
+    0.885,
+    0.422
+   ]
+  },
+  {
+   "key": "f05_i",
+   "label": "i)",
+   "type": "text",
+   "section": "Proposed Supervisor(s)",
+   "page": 1,
+   "box": [
+    0.15,
+    0.601,
+    0.663,
+    0.617
+   ]
+  },
+  {
+   "key": "f06_ii",
+   "label": "ii)",
+   "type": "text",
+   "section": "Proposed Supervisor(s)",
+   "page": 1,
+   "box": [
+    0.15,
+    0.629,
+    0.663,
+    0.645
+   ]
+  },
+  {
+   "key": "f07_student_s_signature",
+   "label": "Student's Signature",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.156,
+    0.753,
+    0.453,
+    0.783
+   ]
+  },
+  {
+   "key": "f08_date",
+   "label": "Date",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.638,
+    0.767,
+    0.846,
+    0.783
+   ]
+  }
+ ]
+}

@@ -1,0 +1,253 @@
+{
+ "title": "BORANG TUNTUTAN BANTUAN PEMBELIAN ALAT KOMUNIKASI MUDAH ALIH",
+ "pages_from": "circular_forms/Bedahari/02_forms/borang_tuntutan_pembiayaan_alat_komunikasi.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_huruf_besar_no_kp",
+   "label": "Nama (Huruf Besar) / No. KP",
+   "type": "text",
+   "section": "MAKLUMAT PEGAWAI YANG MEMOHON",
+   "page": 1,
+   "box": [
+    0.335,
+    0.161,
+    0.657,
+    0.179
+   ]
+  },
+  {
+   "key": "f02_no_staf",
+   "label": "No. Staf",
+   "type": "text",
+   "section": "MAKLUMAT PEGAWAI YANG MEMOHON",
+   "page": 1,
+   "box": [
+    0.745,
+    0.161,
+    0.931,
+    0.179
+   ]
+  },
+  {
+   "key": "f03_jawatan_gred",
+   "label": "Jawatan / Gred",
+   "type": "text",
+   "section": "MAKLUMAT PEGAWAI YANG MEMOHON",
+   "page": 1,
+   "box": [
+    0.335,
+    0.19,
+    0.49,
+    0.206
+   ]
+  },
+  {
+   "key": "f04_nama_jawatan_pentadbiran",
+   "label": "Nama Jawatan Pentadbiran",
+   "type": "text",
+   "section": "MAKLUMAT PEGAWAI YANG MEMOHON",
+   "page": 1,
+   "box": [
+    0.725,
+    0.191,
+    0.931,
+    0.207
+   ]
+  },
+  {
+   "key": "f05_bahagian_cawangan",
+   "label": "Bahagian / Cawangan",
+   "type": "text",
+   "section": "MAKLUMAT PEGAWAI YANG MEMOHON",
+   "page": 1,
+   "box": [
+    0.335,
+    0.217,
+    0.931,
+    0.233
+   ]
+  },
+  {
+   "key": "f06_jenama_model",
+   "label": "Jenama / Model",
+   "type": "text",
+   "section": "MAKLUMAT ALAT KOMUNIKASI MUDAH ALIH YANG DIBELI",
+   "page": 1,
+   "box": [
+    0.217,
+    0.264,
+    0.487,
+    0.28
+   ]
+  },
+  {
+   "key": "f07_no_siri_telefon",
+   "label": "No. Siri Telefon",
+   "type": "text",
+   "section": "MAKLUMAT ALAT KOMUNIKASI MUDAH ALIH YANG DIBELI",
+   "page": 1,
+   "box": [
+    0.715,
+    0.264,
+    0.931,
+    0.28
+   ]
+  },
+  {
+   "key": "f08_harga_belian",
+   "label": "Harga Belian",
+   "type": "number",
+   "section": "MAKLUMAT ALAT KOMUNIKASI MUDAH ALIH YANG DIBELI",
+   "page": 1,
+   "box": [
+    0.216,
+    0.293,
+    0.487,
+    0.314
+   ]
+  },
+  {
+   "key": "f09_no_resit_pembelian",
+   "label": "No. Resit Pembelian",
+   "type": "text",
+   "section": "MAKLUMAT ALAT KOMUNIKASI MUDAH ALIH YANG DIBELI",
+   "page": 1,
+   "box": [
+    0.713,
+    0.293,
+    0.865,
+    0.314
+   ]
+  },
+  {
+   "key": "f10_tarikh_dibeli",
+   "label": "Tarikh Dibeli",
+   "type": "date",
+   "section": "MAKLUMAT ALAT KOMUNIKASI MUDAH ALIH YANG DIBELI",
+   "page": 1,
+   "box": [
+    0.214,
+    0.325,
+    0.487,
+    0.341
+   ]
+  },
+  {
+   "key": "f11_tuntutan_bantuan",
+   "label": "Tuntutan Bantuan",
+   "type": "number",
+   "section": "MAKLUMAT ALAT KOMUNIKASI MUDAH ALIH YANG DIBELI",
+   "page": 1,
+   "box": [
+    0.714,
+    0.324,
+    0.931,
+    0.34
+   ]
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGAKUAN",
+   "page": 1,
+   "box": [
+    0.115,
+    0.517,
+    0.258,
+    0.533
+   ]
+  },
+  {
+   "key": "f13_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "PENGAKUAN",
+   "page": 1,
+   "box": [
+    0.624,
+    0.504,
+    0.907,
+    0.534
+   ]
+  },
+  {
+   "key": "f14_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGESAHAN JABATAN BENDAHARI",
+   "page": 1,
+   "box": [
+    0.115,
+    0.707,
+    0.258,
+    0.723
+   ]
+  },
+  {
+   "key": "f15_tandatangan_peg_bendahari",
+   "label": "Tandatangan Peg Bendahari",
+   "type": "signature",
+   "section": "PENGESAHAN JABATAN BENDAHARI",
+   "page": 1,
+   "box": [
+    0.686,
+    0.693,
+    0.908,
+    0.723
+   ]
+  },
+  {
+   "key": "f16_cop_rasmi_nama_jawatan",
+   "label": "Cop Rasmi Nama / Jawatan",
+   "type": "text",
+   "section": "PENGESAHAN JABATAN BENDAHARI",
+   "page": 1,
+   "box": [
+    0.676,
+    0.739,
+    0.899,
+    0.755
+   ]
+  },
+  {
+   "key": "f17_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "KELULUSAN PENDAFTAR",
+   "page": 1,
+   "box": [
+    0.115,
+    0.849,
+    0.231,
+    0.865
+   ]
+  },
+  {
+   "key": "f18_tandatangan_pendaftar",
+   "label": "Tandatangan Pendaftar",
+   "type": "signature",
+   "section": "KELULUSAN PENDAFTAR",
+   "page": 1,
+   "box": [
+    0.665,
+    0.837,
+    0.905,
+    0.867
+   ]
+  },
+  {
+   "key": "f19_cop_rasmi_nama_jawatan",
+   "label": "Cop Rasmi Nama / Jawatan",
+   "type": "text",
+   "section": "KELULUSAN PENDAFTAR",
+   "page": 1,
+   "box": [
+    0.676,
+    0.88,
+    0.908,
+    0.896
+   ]
+  }
+ ]
+}

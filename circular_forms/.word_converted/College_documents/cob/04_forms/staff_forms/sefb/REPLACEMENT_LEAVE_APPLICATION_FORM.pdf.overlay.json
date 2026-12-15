@@ -1,0 +1,188 @@
+{
+ "title": "PERMOHONAN CUTI GANTIAN",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sefb/REPLACEMENT_LEAVE_APPLICATION_FORM.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pemohon",
+   "label": "Nama Pemohon",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.36,
+    0.2,
+    0.388,
+    0.216
+   ]
+  },
+  {
+   "key": "f02_no_kakitangan",
+   "label": "No. Kakitangan",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.36,
+    0.234,
+    0.388,
+    0.25
+   ]
+  },
+  {
+   "key": "f03_jawatan_dan_jabatan_kolej",
+   "label": "Jawatan dan Jabatan/Kolej",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.36,
+    0.27,
+    0.388,
+    0.297
+   ]
+  },
+  {
+   "key": "f04_jumlah_cuti_dipohon",
+   "label": "Jumlah Cuti Dipohon",
+   "type": "number",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.391,
+    0.316,
+    0.444,
+    0.332
+   ]
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.23,
+    0.403,
+    0.439,
+    0.419
+   ]
+  },
+  {
+   "key": "f06_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.696,
+    0.39,
+    0.884,
+    0.42
+   ]
+  },
+  {
+   "key": "f07_diluluskan_tidak_diluluskan_cu",
+   "label": "Diluluskan/tidak diluluskan Cuti Gantian sebanyak",
+   "type": "number",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [
+    0.625,
+    0.485,
+    0.709,
+    0.501
+   ]
+  },
+  {
+   "key": "f08_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [
+    0.228,
+    0.578,
+    0.366,
+    0.594
+   ]
+  },
+  {
+   "key": "f09_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [
+    0.585,
+    0.564,
+    0.851,
+    0.594
+   ]
+  },
+  {
+   "key": "f10_bil",
+   "label": "BIL.",
+   "type": "text",
+   "section": "JADUAL KERJA LEBIH MASA",
+   "page": 2,
+   "box": [
+    0.203,
+    0.894,
+    0.818,
+    0.91
+   ]
+  },
+  {
+   "key": "f11_tarikh_hari",
+   "label": "TARIKH/HARI",
+   "type": "date",
+   "section": "JADUAL KERJA LEBIH MASA",
+   "page": 2,
+   "box": [
+    0.314,
+    0.808,
+    0.818,
+    0.824
+   ]
+  },
+  {
+   "key": "f12_masa",
+   "label": "MASA",
+   "type": "text",
+   "section": "JADUAL KERJA LEBIH MASA",
+   "page": 2,
+   "box": [
+    0.243,
+    0.613,
+    0.818,
+    0.629
+   ]
+  },
+  {
+   "key": "f13_bilangan_masa",
+   "label": "BILANGAN MASA",
+   "type": "text",
+   "section": "JADUAL KERJA LEBIH MASA",
+   "page": 2,
+   "box": [
+    0.236,
+    0.451,
+    0.818,
+    0.511
+   ]
+  },
+  {
+   "key": "f14_tujuan_dan_tempat_bertugas",
+   "label": "TUJUAN DAN TEMPAT BERTUGAS",
+   "type": "long_text",
+   "section": "JADUAL KERJA LEBIH MASA",
+   "page": 2,
+   "box": [
+    0.236,
+    0.163,
+    0.818,
+    0.334
+   ]
+  }
+ ]
+}

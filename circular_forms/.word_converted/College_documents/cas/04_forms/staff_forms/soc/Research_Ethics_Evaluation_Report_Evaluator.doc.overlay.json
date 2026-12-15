@@ -1,0 +1,162 @@
+{
+ "title": "RESEARCH ETHICS EVALUATION FORM (EVALUATOR)",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/staff_forms/soc/Research_Ethics_Evaluation_Report_Evaluator.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_project_leader",
+   "label": "Project Leader",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.218,
+    0.912,
+    0.248
+   ]
+  },
+  {
+   "key": "f02_title",
+   "label": "Title",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.252,
+    0.912,
+    0.318
+   ]
+  },
+  {
+   "key": "f03_grant_type",
+   "label": "Grant Type",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.322,
+    0.912,
+    0.35
+   ]
+  },
+  {
+   "key": "f04_project_member_s",
+   "label": "Project Member(s)",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.356,
+    0.912,
+    0.436
+   ]
+  },
+  {
+   "key": "f05_i_have_evaluated_the_research_",
+   "label": "I have evaluated the RESEARCH ETHICS APPLICATION.",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.104,
+    0.515,
+    0.913,
+    0.737
+   ]
+  },
+  {
+   "key": "f06_signature",
+   "label": "Signature:",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.203,
+    0.78,
+    0.312,
+    0.81
+   ]
+  },
+  {
+   "key": "f07_evaluator_s_name",
+   "label": "Evaluator's Name:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.267,
+    0.813,
+    0.376,
+    0.829
+   ]
+  },
+  {
+   "key": "f08_time",
+   "label": "Time:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.166,
+    0.83,
+    0.276,
+    0.846
+   ]
+  },
+  {
+   "key": "f09_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.165,
+    0.849,
+    0.275,
+    0.865
+   ]
+  },
+  {
+   "key": "f10_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "1. STUDY PROTOCOL",
+   "page": 2,
+   "box": [
+    0.118,
+    0.278,
+    0.882,
+    0.389
+   ]
+  },
+  {
+   "key": "f11_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "2. THE LEVELS OF 'RISK' OF THE RESEARCH PROJECT",
+   "page": 2,
+   "box": [
+    0.136,
+    0.611,
+    0.9,
+    0.725
+   ]
+  },
+  {
+   "key": "f12_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "",
+   "page": 4,
+   "box": [
+    0.115,
+    0.153,
+    0.876,
+    0.269
+   ]
+  }
+ ]
+}

@@ -1,0 +1,279 @@
+{
+ "title": "BORANG ARAHAN BAYARAN MELALUI FOREIGN TELEGRAPHIC TRANSFER (FOTT) / BANK DERAF",
+ "pages_from": "circular_forms/.word_converted/Bedahari/02_forms/Arahan_bayaran_melalui_FOTT_or_bankers_cheque_or_bank_draft.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_penerima_bayaran_benefici",
+   "label": "Nama Penerima Bayaran:\nBeneficiary's Name:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.194,
+    0.938,
+    0.21
+   ]
+  },
+  {
+   "key": "f02_alamat_rumah_penerima_bayaran_",
+   "label": "Alamat Rumah Penerima Bayaran:\nBeneficiary's Home Address:",
+   "type": "long_text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.229,
+    0.938,
+    0.245
+   ]
+  },
+  {
+   "key": "f03_nama_akaun_account_name",
+   "label": "Nama Akaun:\nAccount Name:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.262,
+    0.938,
+    0.278
+   ]
+  },
+  {
+   "key": "f04_no_akaun_bank_penerima_benefic",
+   "label": "No. Akaun Bank Penerima:\nBeneficiary's Account No:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.297,
+    0.938,
+    0.313
+   ]
+  },
+  {
+   "key": "f05_email_penerima_beneficiary_s_e",
+   "label": "Email Penerima:\nBeneficiary's Email Address:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.331,
+    0.938,
+    0.347
+   ]
+  },
+  {
+   "key": "f06_nama_bank_bank_name",
+   "label": "Nama Bank:\nBank Name:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.369,
+    0.938,
+    0.385
+   ]
+  },
+  {
+   "key": "f07_alamat_bank_bank_address",
+   "label": "Alamat Bank:\nBank Address:",
+   "type": "long_text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.403,
+    0.938,
+    0.419
+   ]
+  },
+  {
+   "key": "f08_no_routing_jika_ada_routing_no",
+   "label": "No. Routing (jika ada):\nRouting No. (if any)",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.472,
+    0.938,
+    0.488
+   ]
+  },
+  {
+   "key": "f09_swift_code",
+   "label": "Swift Code:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA BAYARAN/BENEFICIARY'S DETAILS:",
+   "page": 1,
+   "box": [
+    0.089,
+    0.488,
+    0.938,
+    0.504
+   ]
+  },
+  {
+   "key": "f10_jenis_matawang_currency_type",
+   "label": "Jenis Matawang:\nCurrency Type:",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.089,
+    0.575,
+    0.938,
+    0.591
+   ]
+  },
+  {
+   "key": "f11_amaun_perlu_dibayar_amount_to_",
+   "label": "Amaun Perlu Dibayar:\nAmount To Be Paid:",
+   "type": "number",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.089,
+    0.608,
+    0.938,
+    0.624
+   ]
+  },
+  {
+   "key": "f12_tujuan_bayaran_purpose_of_paym",
+   "label": "Tujuan Bayaran:\nPurpose Of Payment:",
+   "type": "long_text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.089,
+    0.642,
+    0.938,
+    0.658
+   ]
+  },
+  {
+   "key": "f13_no_rujukan_jika_ada_reference_",
+   "label": "No. Rujukan (jika ada):\nReference No (if any):\n(eg: Invoice Number)",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.089,
+    0.693,
+    0.938,
+    0.709
+   ]
+  },
+  {
+   "key": "f14_fund_type",
+   "label": "Fund Type",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.309,
+    0.731,
+    0.373,
+    0.756
+   ]
+  },
+  {
+   "key": "f15_activity_code",
+   "label": "Activity Code",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.375,
+    0.731,
+    0.503,
+    0.756
+   ]
+  },
+  {
+   "key": "f16_ptj_code",
+   "label": "PTJ Code",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.504,
+    0.731,
+    0.611,
+    0.756
+   ]
+  },
+  {
+   "key": "f17_coste_centre_code",
+   "label": "Coste Centre Code",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.611,
+    0.731,
+    0.718,
+    0.756
+   ]
+  },
+  {
+   "key": "f18_s_o_code_jika_ada",
+   "label": "S/O Code (jika ada)",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.718,
+    0.731,
+    0.818,
+    0.756
+   ]
+  },
+  {
+   "key": "f19_account_code",
+   "label": "Account Code",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/PAYMENT DETAILS",
+   "page": 1,
+   "box": [
+    0.818,
+    0.731,
+    0.938,
+    0.756
+   ]
+  },
+  {
+   "key": "f20_tandatangan_cop_rasmi",
+   "label": "Tandatangan & Cop Rasmi:",
+   "type": "signature",
+   "section": "PENGESAHAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [
+    0.309,
+    0.826,
+    0.584,
+    0.856
+   ]
+  },
+  {
+   "key": "f21_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "PENGESAHAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [
+    0.705,
+    0.838,
+    0.938,
+    0.854
+   ]
+  }
+ ]
+}

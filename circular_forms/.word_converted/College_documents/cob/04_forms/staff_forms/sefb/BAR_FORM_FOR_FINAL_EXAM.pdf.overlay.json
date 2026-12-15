@@ -1,0 +1,123 @@
+{
+ "title": "BORANG HALANGAN PEPERIKSAAN AKHIR",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sefb/BAR_FORM_FOR_FINAL_EXAM.pdf",
+ "fields": [
+  {
+   "key": "f01_sesi",
+   "label": "SESI:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.134,
+    0.17,
+    0.462,
+    0.2
+   ]
+  },
+  {
+   "key": "f02_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.124,
+    0.324,
+    0.219,
+    0.34
+   ]
+  },
+  {
+   "key": "f03_no_matrik",
+   "label": "No. Matrik",
+   "type": "text",
+   "section": "SENARAI NAMA PELAJAR YANG DIHALANG UNTUK MENDUDUKI PEPERIKSAAN AKHIR",
+   "page": 1,
+   "box": [
+    0.052,
+    0.454,
+    0.947,
+    0.642
+   ]
+  },
+  {
+   "key": "f04_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "SENARAI NAMA PELAJAR YANG DIHALANG UNTUK MENDUDUKI PEPERIKSAAN AKHIR",
+   "page": 1,
+   "box": [
+    0.052,
+    0.454,
+    0.947,
+    0.642
+   ]
+  },
+  {
+   "key": "f05_kursus",
+   "label": "Kursus",
+   "type": "text",
+   "section": "SENARAI NAMA PELAJAR YANG DIHALANG UNTUK MENDUDUKI PEPERIKSAAN AKHIR",
+   "page": 1,
+   "box": [
+    0.052,
+    0.454,
+    0.947,
+    0.642
+   ]
+  },
+  {
+   "key": "f06_kumpulan",
+   "label": "Kumpulan",
+   "type": "text",
+   "section": "SENARAI NAMA PELAJAR YANG DIHALANG UNTUK MENDUDUKI PEPERIKSAAN AKHIR",
+   "page": 1,
+   "box": [
+    0.052,
+    0.454,
+    0.947,
+    0.642
+   ]
+  },
+  {
+   "key": "f07_tandatangan_dan_cop_pensyarah",
+   "label": "Tandatangan dan Cop Pensyarah",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.052,
+    0.792,
+    0.465,
+    0.822
+   ]
+  },
+  {
+   "key": "f08_no_staf",
+   "label": "No. Staf:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.14,
+    0.857,
+    0.239,
+    0.873
+   ]
+  },
+  {
+   "key": "f09_tel",
+   "label": "Tel:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.098,
+    0.888,
+    0.196,
+    0.904
+   ]
+  }
+ ]
+}

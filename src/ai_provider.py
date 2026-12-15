@@ -7,6 +7,8 @@ Supports:
 3. OpenRouter API (OPENROUTER_MODEL, free tier) - Secondary Fallback
 """
 
+import base64
+import json
 import os
 import re
 import time
@@ -918,6 +920,61 @@ class AIProvider:
                 logger.warning(f"Ollama chat returned status {res.status_code}: {res.text[:120]}")
         except requests.RequestException as e:
             logger.warning(f"Ollama chat failed: {e}")
+        return None
+
+    def complete_json(self, system_prompt: str, user_content: str, images: list[bytes] | None = None) -> dict[str, Any] | None:
+        """Return a JSON object from Gemini, then Groq; None when every model fails or replies with non-JSON.
+
+        images (PNG bytes) are sent to Gemini only; Groq is skipped for image requests.
+        """
+        # Raw text on purpose: normalize_citation_tags would rewrite bracketed numbers inside the JSON.
+        attempts: list[tuple[str, str, dict[str, Any], dict[str, str]]] = []
+        if self.gemini_key:
+            for model in self._get_gemini_models():
+                attempts.append((
+                    model,
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}",
+                    {
+                        "systemInstruction": {"parts": [{"text": system_prompt}]},
+                        "contents": [{"parts": [
+                            *({"inline_data": {"mime_type": "image/png", "data": base64.b64encode(img).decode()}} for img in images or []),
+                            {"text": user_content},
+                        ]}],
+                        "generationConfig": {"temperature": 0.1, "maxOutputTokens": 8192, "responseMimeType": "application/json"},
+                    },
+                    {},
+                ))
+        if self.groq_key and not images:
+            for model in self._get_groq_models():
+                attempts.append((
+                    model,
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    {
+                        "model": model,
+                        "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_content}],
+                        "temperature": 0.1,
+                        "max_tokens": 6144,
+                        "response_format": {"type": "json_object"},
+                    },
+                    {"Authorization": f"Bearer {self.groq_key}"},
+                ))
+        for model, url, payload, headers in attempts:
+            try:
+                res = requests.post(url, json=payload, headers=headers, timeout=90 if images else 60)
+                if res.status_code != 200:
+                    logger.warning(f"JSON completion ({model}) status {res.status_code}: {res.text[:120]}")
+                    continue
+                data = res.json()
+                if "candidates" in data:
+                    parts = (data["candidates"][0].get("content") or {}).get("parts") or []
+                    text = "".join(p.get("text", "") for p in parts if not p.get("thought", False))
+                else:
+                    text = data["choices"][0]["message"]["content"] or ""
+                parsed = json.loads(_strip_reasoning_tags(text))
+                if isinstance(parsed, dict):
+                    return parsed
+            except (requests.RequestException, ValueError, KeyError, IndexError) as e:
+                logger.warning(f"JSON completion ({model}) failed: {e}")
         return None
 
     def _call_openrouter(self, system_prompt, user_content):

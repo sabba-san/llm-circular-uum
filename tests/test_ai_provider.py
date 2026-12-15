@@ -534,3 +534,25 @@ def test_ollama_fallback_answers_only_after_cloud_providers_fail(monkeypatch):
     monkeypatch.setattr(provider, "_call_gemini", lambda *a, **kw: ("Gemini answer with enough length to pass [Source 1].", "gemini-x"))
     _answer, label = provider.generate_chat_response("What is the mileage rate?", chunk)
     assert label == "Google Gemini (gemini-x)"
+
+
+def test_complete_json_falls_back_from_gemini_429_to_groq_and_keeps_brackets(monkeypatch):
+    """complete_json returns parsed JSON untouched by citation rewriting, trying Groq after a Gemini 429."""
+    monkeypatch.setenv("GEMINI_API_KEY", "gem_test")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
+    provider = AIProvider()
+    monkeypatch.setattr(provider, "_get_gemini_models", lambda: ["gemini-x"])
+    monkeypatch.setattr(provider, "_get_groq_models", lambda: ["groq-y"])
+    calls = []
+
+    def fake_post(url, json=None, headers=None, timeout=None, **kw):
+        calls.append(url)
+        if "generativelanguage" in url:
+            return MagicMock(status_code=429, text="quota")
+        res = MagicMock(status_code=200)
+        res.json.return_value = {"choices": [{"message": {"content": '{"sections": [1, 2], "title": "Borang [1]"}'}}]}
+        return res
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    assert provider.complete_json("sys", "user") == {"sections": [1, 2], "title": "Borang [1]"}
+    assert len(calls) == 2

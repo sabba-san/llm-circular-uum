@@ -1,0 +1,123 @@
+{
+ "title": "APPLICATION FOR DEFERMENT OF STUDY",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/student_forms/smmtc/deferment_of_study.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_date",
+   "label": "Date",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.652,
+    0.201,
+    0.847,
+    0.217
+   ]
+  },
+  {
+   "key": "f02_other_comment",
+   "label": "Other Comment",
+   "type": "long_text",
+   "section": "COLLEGE COUNCELLOR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.175,
+    0.183,
+    0.843,
+    0.199
+   ]
+  },
+  {
+   "key": "f03_other_comment",
+   "label": "Other Comment",
+   "type": "long_text",
+   "section": "COLLEGE COUNCELLOR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.175,
+    0.206,
+    0.843,
+    0.222
+   ]
+  },
+  {
+   "key": "f04_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "COLLEGE COUNCELLOR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.147,
+    0.246,
+    0.359,
+    0.276
+   ]
+  },
+  {
+   "key": "f05_date",
+   "label": "Date",
+   "type": "date",
+   "section": "COLLEGE COUNCELLOR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.676,
+    0.26,
+    0.846,
+    0.276
+   ]
+  },
+  {
+   "key": "f06_other_comment",
+   "label": "Other Comment",
+   "type": "long_text",
+   "section": "PRINCIPAL ASSISTANT REGISTRAR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.175,
+    0.433,
+    0.843,
+    0.449
+   ]
+  },
+  {
+   "key": "f07_other_comment",
+   "label": "Other Comment",
+   "type": "long_text",
+   "section": "PRINCIPAL ASSISTANT REGISTRAR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.176,
+    0.455,
+    0.843,
+    0.471
+   ]
+  },
+  {
+   "key": "f08_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "PRINCIPAL ASSISTANT REGISTRAR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.147,
+    0.496,
+    0.359,
+    0.526
+   ]
+  },
+  {
+   "key": "f09_date",
+   "label": "Date",
+   "type": "date",
+   "section": "PRINCIPAL ASSISTANT REGISTRAR AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.676,
+    0.51,
+    0.846,
+    0.526
+   ]
+  }
+ ]
+}
