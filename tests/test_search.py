@@ -17,6 +17,9 @@ def _make_offline_assistant(monkeypatch):
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "gemini_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "groq_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "openrouter_key", "")
+    # A local .env with OLLAMA_FALLBACK=1 would make offline tests wait OLLAMA_TIMEOUT on a stopped Ollama.
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "ollama_fallback", False)
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "primary_provider", "gemini")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "embedding_provider", "gemini")  # no key -> offline vectors
     return _SHARED_ASSISTANT
 
