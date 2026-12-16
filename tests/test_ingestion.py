@@ -198,3 +198,26 @@ def test_pb10_2026_full_rates_and_supersession():
         assert college_cnt > 0
     finally:
         con.close()
+
+
+def test_form_without_official_code_gets_file_code_or_blank_for_its_id():
+    """Codeless forms no longer get a cut-off file name ("Borang Permohonan ") as their code."""
+    from src.tracker_sorter import parse_form_metadata
+
+    icc = parse_form_metadata("ICC004_Borang_Perakuan_PenerimaanBayaran_ICC.doc", "x", "", "icc")
+    assert icc["form_code"] == "ICC004"
+    plain = parse_form_metadata("Borang Permohonan Cuti Gantian.pdf", "x", "", "Form office admin")
+    assert plain["form_code"] == ""  # the sorter then fills it with the form ID, e.g. FORM-ADM-091
+
+
+def test_tracker_has_no_cut_off_form_codes():
+    """Every PTJ form in the tracker has a real code or its form ID, never the first 18 chars of its file name."""
+    from src.ingestion import read_excel_tracker
+
+    _, forms = read_excel_tracker(os.path.join(find_root_dir(), "data", "trackers", "circular_Forms_tracker.xlsx"))
+    for f in forms:
+        stem = os.path.splitext(os.path.basename(f["file_path"].replace("\\", "/")))[0]
+        assert f["form_code"] != stem[:18].replace("_", " ").title(), f["id"]
+    codes = {f["id"]: f["form_code"] for f in forms}
+    assert codes["FORM-ADM-091"] == "FORM-ADM-091"
+    assert codes["FORM-FORM-001"] == "ICC004"
