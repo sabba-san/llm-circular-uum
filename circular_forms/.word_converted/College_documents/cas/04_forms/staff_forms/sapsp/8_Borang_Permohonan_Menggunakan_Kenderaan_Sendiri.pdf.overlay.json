@@ -1,0 +1,111 @@
+{
+ "title": "8 Borang Permohonan Menggunakan Kenderaan Sendiri",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sapsp/8_Borang_Permohonan_Menggunakan_Kenderaan_Sendiri.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pemohon",
+   "label": "NAMA PEMOHON",
+   "type": "text",
+   "section": "NAMA PEMOHON :",
+   "page": 1,
+   "box": [
+    0.3573,
+    0.254,
+    0.88,
+    0.268
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_pusat_pengajian",
+   "label": "PUSAT PENGAJIAN",
+   "type": "text",
+   "section": "PUSAT PENGAJIAN :",
+   "page": 1,
+   "box": [
+    0.3573,
+    0.2831,
+    0.88,
+    0.297
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "JAWATAN",
+   "type": "text",
+   "section": "JAWATAN :",
+   "page": 1,
+   "box": [
+    0.3573,
+    0.3116,
+    0.88,
+    0.3256
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tujuan",
+   "label": "TUJUAN",
+   "type": "long_text",
+   "section": "TUJUAN :",
+   "page": 1,
+   "box": [
+    0.3573,
+    0.3686,
+    0.88,
+    0.3826
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "TARIKH",
+   "type": "date",
+   "section": "TARIKH :",
+   "page": 1,
+   "box": [
+    0.3573,
+    0.3971,
+    0.88,
+    0.4111
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tandatangan_pemohon",
+   "label": "TANDATANGAN PEMOHON",
+   "type": "signature",
+   "section": "BUTIR-BUTIR PERJALANAN",
+   "page": 1,
+   "box": [
+    0.3632,
+    0.6627,
+    0.7273,
+    0.6917
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_ulasan",
+   "label": "ULASAN",
+   "type": "long_text",
+   "section": "ULASAN",
+   "page": 1,
+   "box": [
+    0.3455,
+    0.8781,
+    0.8707,
+    0.8941
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

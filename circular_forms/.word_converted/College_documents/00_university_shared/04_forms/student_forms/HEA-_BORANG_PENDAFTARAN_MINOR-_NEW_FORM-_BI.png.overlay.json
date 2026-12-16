@@ -1,5 +1,5 @@
 {
- "title": "MINOR REGISTRATION APLICATION",
+ "title": "MINOR REGISTRATION APPLICATION (HEA-M05)",
  "pages_from": "circular_forms/College_documents/00_university_shared/04_forms/student_forms/HEA-_BORANG_PENDAFTARAN_MINOR-_NEW_FORM-_BI.png",
  "fields": [
   {
@@ -8,12 +8,9 @@
    "type": "text",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.309,
-    0.167,
-    0.644,
-    0.188
-   ]
+   "box": [0.312, 0.166, 0.638, 0.193],
+   "align": "center",
+   "autofill": true
   },
   {
    "key": "f02_phone_no",
@@ -21,12 +18,9 @@
    "type": "text",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.741,
-    0.167,
-    0.877,
-    0.188
-   ]
+   "box": [0.746, 0.166, 0.875, 0.193],
+   "align": "center",
+   "autofill": true
   },
   {
    "key": "f03_matric_no",
@@ -34,25 +28,19 @@
    "type": "text",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.309,
-    0.193,
-    0.644,
-    0.211
-   ]
+   "box": [0.312, 0.196, 0.638, 0.210],
+   "align": "center",
+   "autofill": true
   },
   {
-   "key": "f04_e_mail",
+   "key": "f04_email",
    "label": "e-mail",
    "type": "text",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.741,
-    0.193,
-    0.877,
-    0.211
-   ]
+   "box": [0.746, 0.196, 0.875, 0.210],
+   "align": "center",
+   "autofill": true
   },
   {
    "key": "f05_school",
@@ -60,12 +48,9 @@
    "type": "text",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.309,
-    0.214,
-    0.644,
-    0.237
-   ]
+   "box": [0.312, 0.213, 0.638, 0.240],
+   "align": "center",
+   "autofill": true
   },
   {
    "key": "f06_intake_session",
@@ -73,25 +58,18 @@
    "type": "text",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.741,
-    0.214,
-    0.877,
-    0.237
-   ]
+   "box": [0.746, 0.213, 0.875, 0.240],
+   "align": "center",
+   "autofill": true
   },
   {
-   "key": "f07_singnature",
-   "label": "Singnature",
+   "key": "f07_signature",
+   "label": "Signature",
    "type": "signature",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.309,
-    0.229,
-    0.644,
-    0.259
-   ]
+   "box": [0.316, 0.243, 0.634, 0.258],
+   "autofill": true
   },
   {
    "key": "f08_date",
@@ -99,64 +77,46 @@
    "type": "date",
    "section": "A. STUDENT INFORMATION",
    "page": 1,
-   "box": [
-    0.741,
-    0.243,
-    0.877,
-    0.259
-   ]
+   "box": [0.746, 0.243, 0.875, 0.258],
+   "align": "center",
+   "autofill": true
   },
   {
    "key": "f09_minor",
    "label": "Minor",
    "type": "text",
-   "section": "B. MINOR INFROMATION",
+   "section": "B. MINOR INFORMATION",
    "page": 1,
-   "box": [
-    0.309,
-    0.298,
-    0.877,
-    0.328
-   ]
+   "box": [0.316, 0.300, 0.875, 0.327],
+   "align": "center",
+   "autofill": true
   },
   {
-   "key": "f10_reason_why_did_not_register_vi",
+   "key": "f10_reason_not_online",
    "label": "Reason why did not register via online",
    "type": "long_text",
-   "section": "B. MINOR INFROMATION",
+   "section": "B. MINOR INFORMATION",
    "page": 1,
-   "box": [
-    0.309,
-    0.33,
-    0.877,
-    0.38
-   ]
+   "box": [0.316, 0.332, 0.875, 0.379],
+   "autofill": true
   },
   {
-   "key": "f11_date",
-   "label": "Date",
+   "key": "f11_dean_reviews",
+   "label": "Dean/HoD Reviews",
+   "type": "long_text",
+   "section": "C. DEAN/HEAD OF DEPARTMENT SCHOOL THAT OFFER MINOR",
+   "page": 1,
+   "box": [0.120, 0.540, 0.870, 0.610],
+   "autofill": false
+  },
+  {
+   "key": "f12_jhea_date",
+   "label": "JHEA Date",
    "type": "date",
-   "section": "C. DEAN/HEAD OF DEPARTMENT SCHOOL THAT OFFER MINOR",
+   "section": "FOR THE USE OF DEPARTMENT OF ACADEMIC AFFAIRS (JHEA)",
    "page": 1,
-   "box": [
-    0.256,
-    0.698,
-    0.461,
-    0.714
-   ]
-  },
-  {
-   "key": "f12_signature_cop",
-   "label": "Signature & Cop",
-   "type": "signature",
-   "section": "C. DEAN/HEAD OF DEPARTMENT SCHOOL THAT OFFER MINOR",
-   "page": 1,
-   "box": [
-    0.727,
-    0.687,
-    0.877,
-    0.717
-   ]
+   "box": [0.710, 0.840, 0.850, 0.860],
+   "autofill": false
   }
  ]
 }

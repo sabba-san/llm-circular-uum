@@ -1,0 +1,426 @@
+{
+ "title": "Intent to Submit Graduate Research Paper - Disseratation",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Intent_to_Submit_Graduate_Research_Paper_-_Disseratation_.pdf",
+ "fields": [
+  {
+   "key": "f01_intent_to_submit_research",
+   "label": "| intent to submit research",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.3526,
+    0.426,
+    0.4147,
+    0.442
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_submit_my_research_paper_dissertat",
+   "label": "submit my research paper/dissertation to be",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.4846,
+    0.4266,
+    0.5518,
+    0.4426
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_h_p_no",
+   "label": "H/P No",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.4676,
+    0.4933,
+    0.6094,
+    0.5093
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_email",
+   "label": "Email",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.6756,
+    0.4933,
+    0.8889,
+    0.5093
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_master_by_coursework_and",
+   "label": "[| Master by Coursework and",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.5185,
+    0.5674,
+    0.5946,
+    0.5834
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_research",
+   "label": "Research",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.2051,
+    0.6056,
+    0.2709,
+    0.6216
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_research_paper_dissertation_title",
+   "label": "Research Paper/Dissertation Title",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.3315,
+    0.6172,
+    0.88,
+    0.6328
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_candidate_s_signature",
+   "label": "Candidate’s Signature",
+   "type": "signature",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.0767,
+    0.7334,
+    0.2384,
+    0.7624
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_date",
+   "label": "Date",
+   "type": "date",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.7677,
+    0.7464,
+    0.897,
+    0.7624
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_with_his_her_progress_and_have_no_",
+   "label": "with his/her progress and have no objection",
+   "type": "text",
+   "section": "PART II (To be filled up by the Supervisor)",
+   "page": 1,
+   "box": [
+    0.5045,
+    0.8564,
+    0.5695,
+    0.8724
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_1_name",
+   "label": "1 Name",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.1896,
+    0.1934,
+    0.8889,
+    0.2094
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_cons_gc",
+   "label": "CONS GC",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.2276,
+    0.4987,
+    0.2436
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_ham_phone_no",
+   "label": "HAM PHONE NO?",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.4617,
+    0.2612,
+    0.6293,
+    0.2772
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_phone_no",
+   "label": "PHONE NO?",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.6911,
+    0.2612,
+    0.8771,
+    0.2772
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_2_name",
+   "label": "2 Name",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.3291,
+    0.8925,
+    0.3451
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_cons_gc",
+   "label": "CONS GC",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.3633,
+    0.4987,
+    0.3793
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_hamg_phone_no",
+   "label": "HAMG PHONE NO!",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.4698,
+    0.3969,
+    0.6285,
+    0.4129
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_phone_no",
+   "label": "PHONE NO!",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.6896,
+    0.3969,
+    0.8807,
+    0.4129
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_1_name",
+   "label": "1 Name",
+   "type": "text",
+   "section": "CHAIRMAN",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.5377,
+    0.8925,
+    0.5537
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_cons_gc",
+   "label": "CONS GC",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.5794,
+    0.4987,
+    0.5954
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_hamg_phone_no",
+   "label": "HAMG PHONE NO!",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.4698,
+    0.613,
+    0.6285,
+    0.629
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_phone_no",
+   "label": "PHONE NO!",
+   "type": "text",
+   "section": "CONS GC",
+   "page": 2,
+   "box": [
+    0.6896,
+    0.613,
+    0.8807,
+    0.629
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_appointment_of",
+   "label": "Appointment of",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.1992,
+    0.788,
+    0.2664,
+    0.804
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f24_appointment_of_examine",
+   "label": "Appointment of Examine’",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.2744,
+    0.7926,
+    0.3911,
+    0.8086
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f25_research",
+   "label": "Research",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.1977,
+    0.8211,
+    0.2635,
+    0.8371
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f26_research_paper_dissertation_submit",
+   "label": "Research Paper/Dissertation Submitted to",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.3909,
+    0.8217,
+    0.4582,
+    0.8377
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f27_paper_dissertation_submitted_to",
+   "label": "Paper/Dissertation Submitted to",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.4661,
+    0.8262,
+    0.5747,
+    0.8422
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f28_viva_date",
+   "label": "Viva Date?",
+   "type": "date",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.149,
+    0.8604,
+    0.2657,
+    0.8764
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

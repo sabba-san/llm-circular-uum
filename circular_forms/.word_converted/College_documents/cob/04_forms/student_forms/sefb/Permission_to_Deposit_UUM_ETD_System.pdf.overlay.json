@@ -1,0 +1,771 @@
+{
+ "title": "Permission to Deposit UUM ETD System",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Permission_to_Deposit_UUM_ETD_System.pdf",
+ "fields": [
+  {
+   "key": "f01_1_the",
+   "label": "1 The",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.2504,
+    0.17,
+    0.3147,
+    0.186
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_1_the_copyright_of_the",
+   "label": "1 The copyright of the",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.3898,
+    0.1694,
+    0.5121,
+    0.1854
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_2_acknowledge_that_have",
+   "label": "2 | acknowledge that | have",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.4196,
+    0.2264,
+    0.4807,
+    0.2424
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_that_have_obtained_all_the_require",
+   "label": "that | have obtained all the required",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.6122,
+    0.2264,
+    0.6902,
+    0.2424
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_3_hereby",
+   "label": "3 | hereby",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.285,
+    0.2692,
+    0.3791,
+    0.2852
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_3_hereby_acknowledge_that_have",
+   "label": "3 | hereby acknowledge that | have",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.4792,
+    0.2692,
+    0.5403,
+    0.2852
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_that_have_obtained_the_required",
+   "label": "that | have obtained the required",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.6493,
+    0.2692,
+    0.7273,
+    0.2852
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_am_liberated_to_produce_thesis_in_",
+   "label": "am liberated to produce thesis; in this",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.5566,
+    0.3832,
+    0.6708,
+    0.3992
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_3_grant_the",
+   "label": "3 | grant the",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.2979,
+    0.426,
+    0.3759,
+    0.442
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_the_permission_to_uum_to_change_th",
+   "label": "the permission to UUM to change the thesis",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.6057,
+    0.426,
+    0.7893,
+    0.442
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_0_depositing_3_1_understand_to_uum",
+   "label": "0 Depositing 3.1 | understand to UUM ETD that",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.3567,
+    0.483,
+    0.5677,
+    0.499
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_metadata_including_abstract_can_be",
+   "label": "metadata including abstract can be",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.7846,
+    0.483,
+    0.853,
+    0.499
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_0_the",
+   "label": "0 The",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.2012,
+    0.5543,
+    0.2647,
+    0.5703
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_who_access_this_e_thesis_will_noti",
+   "label": "who access this e-thesis will notice the",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.7057,
+    0.5833,
+    0.7683,
+    0.5993
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_the",
+   "label": "The",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.1593,
+    0.6375,
+    0.2244,
+    0.6535
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_belongs_to_its_rightful_author_and",
+   "label": "belongs to its rightful author and/or other",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.6621,
+    0.6381,
+    0.7264,
+    0.6541
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_to_the_best_of",
+   "label": "To the best of",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.2592,
+    0.7475,
+    0.3356,
+    0.7635
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_to_the_best_of_knowledge_and_as",
+   "label": "To the best of knowledge and as",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.4043,
+    0.7475,
+    0.4791,
+    0.7635
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_to_adhere_to_the",
+   "label": "to adhere to the",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.721,
+    0.7475,
+    0.7837,
+    0.7635
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_to_this",
+   "label": "to this",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.4599,
+    0.7749,
+    0.5371,
+    0.7909
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_to_this_agreement_and",
+   "label": "to this agreement, and",
+   "type": "text",
+   "section": "PERMISSION TO DEPOSIT TO UUM ETD SYSTEM",
+   "page": 1,
+   "box": [
+    0.5969,
+    0.7749,
+    0.7232,
+    0.7909
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_please_tick_v_the",
+   "label": "Please tick (V) the",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 2,
+   "box": [
+    0.3382,
+    0.166,
+    0.4734,
+    0.182
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_grant_the",
+   "label": "[| | grant the",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 2,
+   "box": [
+    0.2633,
+    0.1934,
+    0.3405,
+    0.2094
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_do_not_allow_full_text_e_thesis_to",
+   "label": "| do not allow full-text e-thesis to be",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 2,
+   "box": [
+    0.4816,
+    0.219,
+    0.55,
+    0.235
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_to_be_published_online_months_afte",
+   "label": "to be published online............months after",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 2,
+   "box": [
+    0.7186,
+    0.2464,
+    0.7845,
+    0.2624
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_reasons_for",
+   "label": "Reasons for",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 2,
+   "box": [
+    0.2802,
+    0.3006,
+    0.3493,
+    0.3166
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_a_copy_of_the",
+   "label": "A copy of the",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.2874,
+    0.1307,
+    0.3485,
+    0.1467
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_of_the_approval_from_the_third_par",
+   "label": "of the approval from the third parties must be",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.58,
+    0.1301,
+    0.6402,
+    0.1461
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_however_the",
+   "label": "However, the",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.2407,
+    0.1706,
+    0.3904,
+    0.1866
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_recognises_that_there_is_a_case_wh",
+   "label": "recognises that there is a case where",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.6106,
+    0.1706,
+    0.7289,
+    0.1866
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_there_is_a_case_where_approval_can",
+   "label": "there is a case where approval cannot be",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.7645,
+    0.1706,
+    0.8248,
+    0.1866
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f32_please_ensure_that_the",
+   "label": "Please ensure that the",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.3044,
+    0.2396,
+    0.3783,
+    0.2556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f33_restriction_in_this_form_refers",
+   "label": "Restriction in this form refers",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.335,
+    0.3319,
+    0.4049,
+    0.3479
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f34_thesis_cannot_be_loaned_to_other_u",
+   "label": "thesis cannot be loaned to other users via",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.5211,
+    0.3581,
+    0.5919,
+    0.3741
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f35_is_due_in_less_than_3_years_and_th",
+   "label": "is due in less than 3 years and the",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.476,
+    0.3992,
+    0.5387,
+    0.4152
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f36_and_the_university_will_use_its",
+   "label": "and the University will use its",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.6275,
+    0.3986,
+    0.8111,
+    0.4146
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f37_shall_be_applied_based_on_the_foll",
+   "label": "shall be applied based on the following reasons",
+   "type": "text",
+   "section": "Permission to Deposit UUM ETD System",
+   "page": 3,
+   "box": [
+    0.6845,
+    0.4672,
+    0.88,
+    0.4795
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f38_states_that_the_thesis_should_be_k",
+   "label": "states that the thesis should be kept",
+   "type": "text",
+   "section": "a. Commercial Contract",
+   "page": 3,
+   "box": [
+    0.6307,
+    0.5052,
+    0.7119,
+    0.5212
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f39_university_or_sponsor_has_applied_",
+   "label": "University or sponsor has applied for the",
+   "type": "text",
+   "section": "b. Awaiting Patent",
+   "page": 3,
+   "box": [
+    0.4397,
+    0.5868,
+    0.5032,
+    0.6028
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f40_has_applied_for_the_invention_as",
+   "label": "has applied for the invention as",
+   "type": "text",
+   "section": "b. Awaiting Patent",
+   "page": 3,
+   "box": [
+    0.5372,
+    0.5862,
+    0.6032,
+    0.6022
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f41_invention_as_disclosed_in_the_thes",
+   "label": "invention as disclosed in the thesis to be",
+   "type": "text",
+   "section": "b. Awaiting Patent",
+   "page": 3,
+   "box": [
+    0.7564,
+    0.5862,
+    0.8183,
+    0.6022
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f42_thesis",
+   "label": "Thesis",
+   "type": "text",
+   "section": "c. Third Party Rights",
+   "page": 3,
+   "box": [
+    0.1787,
+    0.6529,
+    0.2446,
+    0.6689
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f43_thesis_protected_by_the_third_part",
+   "label": "Thesis protected by the third party",
+   "type": "text",
+   "section": "c. Third Party Rights",
+   "page": 3,
+   "box": [
+    0.3833,
+    0.6529,
+    0.5306,
+    0.6689
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f44_there_are_publishers_who",
+   "label": "There are publishers who",
+   "type": "text",
+   "section": "d. Awaiting Publication",
+   "page": 3,
+   "box": [
+    0.3253,
+    0.7333,
+    0.4468,
+    0.7493
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f45_publishers_who_consider_general_th",
+   "label": "publishers who consider general thesis as",
+   "type": "text",
+   "section": "d. Awaiting Publication",
+   "page": 3,
+   "box": [
+    0.5316,
+    0.7333,
+    0.6056,
+    0.7493
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f46_general_thesis_as_accessible_as_pr",
+   "label": "general thesis as accessible as prior",
+   "type": "text",
+   "section": "d. Awaiting Publication",
+   "page": 3,
+   "box": [
+    0.6952,
+    0.7333,
+    0.7643,
+    0.7493
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f47_data",
+   "label": "Data",
+   "type": "text",
+   "section": "e. Data Protection",
+   "page": 3,
+   "box": [
+    0.2318,
+    0.7738,
+    0.297,
+    0.7898
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f48_this_matter_will_be_decided_during",
+   "label": "This matter will be decided during the",
+   "type": "text",
+   "section": "e. Data Protection",
+   "page": 3,
+   "box": [
+    0.4397,
+    0.8,
+    0.5282,
+    0.816
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f49_this_requirement_is",
+   "label": "This requirement is",
+   "type": "text",
+   "section": "f. Others",
+   "page": 3,
+   "box": [
+    0.2762,
+    0.8667,
+    0.3526,
+    0.8827
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f50_requirement_is_dependent_on_the_ty",
+   "label": "requirement is dependent on the type of",
+   "type": "text",
+   "section": "f. Others",
+   "page": 3,
+   "box": [
+    0.4736,
+    0.8678,
+    0.5355,
+    0.8838
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f51_the_type_of_research_you_have_a_ch",
+   "label": "the type of research. You have a choice to",
+   "type": "text",
+   "section": "f. Others",
+   "page": 3,
+   "box": [
+    0.7242,
+    0.8667,
+    0.8441,
+    0.8827
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

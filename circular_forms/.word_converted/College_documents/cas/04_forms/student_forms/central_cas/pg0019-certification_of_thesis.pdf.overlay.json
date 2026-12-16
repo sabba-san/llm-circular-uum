@@ -1,0 +1,186 @@
+{
+ "title": "PG0019-Certification Of Thesis",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/central_cas/pg0019-certification_of_thesis.pdf",
+ "fields": [
+  {
+   "key": "f01_perakuan_kerja_tesis",
+   "label": "PERAKUAN KERJA TESIS",
+   "type": "text",
+   "section": "PERAKUAN KERJA TESIS DISERTASI",
+   "page": 1,
+   "box": [
+    0.6146,
+    0.174,
+    0.6862,
+    0.19
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_kami",
+   "label": "Kami,",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.3785,
+    0.2219,
+    0.5266,
+    0.2379
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_telah",
+   "label": "telah",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.2633,
+    0.361,
+    0.3413,
+    0.377
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_mengemukakan_tesis_disertasi_yang_",
+   "label": "mengemukakan tesis disertasi yang bertajuk",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.6466,
+    0.3731,
+    0.88,
+    0.3905
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_presented_his_her_thesis_dissertat",
+   "label": "presented his/her thesis dissertation entitled",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.6256,
+    0.3868,
+    0.88,
+    0.4014
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_through_the_oral_examination_held_",
+   "label": "through the oral examination held on",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.5926,
+    0.5989,
+    0.88,
+    0.6106
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_pengerusi_viva",
+   "label": "Pengerusi Viva",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.3962,
+    0.6472,
+    0.6056,
+    0.6632
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_pemeriksa_luar",
+   "label": "Pemeriksa Luar",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.3962,
+    0.6888,
+    0.6056,
+    0.7048
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_pemeriksa_dalam",
+   "label": "Pemeriksa Dalam",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.3962,
+    0.7304,
+    0.6056,
+    0.7464
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_penyelia_pertama",
+   "label": "Penyelia Pertama",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.3962,
+    0.7726,
+    0.6056,
+    0.7886
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_penyelia_kedua",
+   "label": "Penyelia Kedua",
+   "type": "text",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.3962,
+    0.8142,
+    0.6056,
+    0.8302
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "(CERTIFICATION OF THESIS DISSERTATION)",
+   "page": 1,
+   "box": [
+    0.2568,
+    0.8564,
+    0.4396,
+    0.8724
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

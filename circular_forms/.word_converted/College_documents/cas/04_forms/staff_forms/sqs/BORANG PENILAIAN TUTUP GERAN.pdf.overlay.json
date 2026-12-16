@@ -1,0 +1,156 @@
+{
+ "title": "Borang Penilaian Tutup Geran",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sqs/BORANG PENILAIAN TUTUP GERAN.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pembentang",
+   "label": "NAMA PEMBENTANG",
+   "type": "text",
+   "section": "NAMA PEMBENTANG: NAMA PENILAI:",
+   "page": 1,
+   "box": [
+    0.3267,
+    0.2032,
+    0.4904,
+    0.2184
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_nama_penilai",
+   "label": "NAMA PENILAI",
+   "type": "text",
+   "section": "NAMA PEMBENTANG: NAMA PENILAI:",
+   "page": 1,
+   "box": [
+    0.6466,
+    0.2032,
+    0.88,
+    0.2184
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_tajuk_geran",
+   "label": "TAJUK GERAN",
+   "type": "text",
+   "section": "TAJUK GERAN: TANDATANGAN PENILAI:",
+   "page": 1,
+   "box": [
+    0.2687,
+    0.2631,
+    0.4896,
+    0.2782
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tandatangan_penilai",
+   "label": "TANDATANGAN PENILAI",
+   "type": "signature",
+   "section": "TAJUK GERAN: TANDATANGAN PENILAI:",
+   "page": 1,
+   "box": [
+    0.7344,
+    0.2631,
+    0.88,
+    0.2782
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_jenis_geran",
+   "label": "JENIS GERAN",
+   "type": "text",
+   "section": "JENIS GERAN: TARIKH MENILAI:",
+   "page": 1,
+   "box": [
+    0.2598,
+    0.3532,
+    0.4896,
+    0.3683
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tarikh_menilai",
+   "label": "TARIKH MENILAI",
+   "type": "date",
+   "section": "JENIS GERAN: TARIKH MENILAI:",
+   "page": 1,
+   "box": [
+    0.6643,
+    0.3532,
+    0.88,
+    0.3683
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_objektif",
+   "label": "OBJEKTIF",
+   "type": "long_text",
+   "section": "OBJEKTIF:",
+   "page": 1,
+   "box": [
+    0.2268,
+    0.4438,
+    0.88,
+    0.459
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_metodologi",
+   "label": "METODOLOGI",
+   "type": "text",
+   "section": "METODOLOGI:",
+   "page": 1,
+   "box": [
+    0.2614,
+    0.5345,
+    0.88,
+    0.5496
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_dapatan_kajian",
+   "label": "DAPATAN KAJIAN",
+   "type": "text",
+   "section": "DAPATAN KAJIAN:",
+   "page": 1,
+   "box": [
+    0.3041,
+    0.6394,
+    0.88,
+    0.6545
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_tarikh",
+   "label": "TARIKH",
+   "type": "date",
+   "section": "TARIKH:",
+   "page": 1,
+   "box": [
+    0.205,
+    0.8503,
+    0.88,
+    0.8655
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

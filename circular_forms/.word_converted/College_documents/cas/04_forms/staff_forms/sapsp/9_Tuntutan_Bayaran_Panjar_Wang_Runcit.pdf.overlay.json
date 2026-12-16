@@ -1,0 +1,81 @@
+{
+ "title": "9 Tuntutan Bayaran Panjar Wang Runcit",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sapsp/9_Tuntutan_Bayaran_Panjar_Wang_Runcit.pdf",
+ "fields": [
+  {
+   "key": "f01_bayar_kepada",
+   "label": "Bayar kepada",
+   "type": "text",
+   "section": "TUNTUTAN BAYARAN MELALU! PANJAR WANG RUNCIT",
+   "page": 1,
+   "box": [
+    0.3366,
+    0.284,
+    0.9069,
+    0.3
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_nama",
+   "label": "(nama",
+   "type": "text",
+   "section": "TUNTUTAN BAYARAN MELALU! PANJAR WANG RUNCIT",
+   "page": 1,
+   "box": [
+    0.5622,
+    0.296,
+    0.6314,
+    0.312
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_tujuan_bayaran",
+   "label": "Tujuan bayaran",
+   "type": "long_text",
+   "section": "TUNTUTAN BAYARAN MELALU! PANJAR WANG RUNCIT",
+   "page": 1,
+   "box": [
+    0.3261,
+    0.4129,
+    0.9166,
+    0.5258
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tandatangan_pemohon",
+   "label": "Tandatangan pemohon",
+   "type": "signature",
+   "section": "TUNTUTAN BAYARAN MELALU! PANJAR WANG RUNCIT",
+   "page": 1,
+   "box": [
+    0.144,
+    0.7089,
+    0.4049,
+    0.7379
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "TUNTUTAN BAYARAN MELALU! PANJAR WANG RUNCIT",
+   "page": 1,
+   "box": [
+    0.7516,
+    0.7242,
+    0.9182,
+    0.7402
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

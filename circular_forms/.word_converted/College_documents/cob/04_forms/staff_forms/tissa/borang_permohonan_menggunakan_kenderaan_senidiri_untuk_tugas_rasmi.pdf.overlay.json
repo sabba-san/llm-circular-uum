@@ -1,0 +1,96 @@
+{
+ "title": "Borang Permohonan Menggunakan Kenderaan Senidiri Untuk Tugas Rasmi",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_permohonan_menggunakan_kenderaan_senidiri_untuk_tugas_rasmi.pdf",
+ "fields": [
+  {
+   "key": "f01_dari_tarikh_hingga_dari_perjalanan",
+   "label": "DARI TARIKH HINGGA DARI PERJALANAN",
+   "type": "date",
+   "section": "TARIKH PERJALANAN",
+   "page": 1,
+   "box": [
+    0.1899,
+    0.4055,
+    0.8787,
+    0.4215
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_sila",
+   "label": "Sila",
+   "type": "text",
+   "section": "DARI HINGGA DARI",
+   "page": 1,
+   "box": [
+    0.2383,
+    0.6244,
+    0.305,
+    0.6404
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_dituluskan",
+   "label": "Dituluskan",
+   "type": "text",
+   "section": "KELULUSAN DEKAN",
+   "page": 1,
+   "box": [
+    0.6178,
+    0.7213,
+    0.6862,
+    0.7373
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f04_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "KELULUSAN DEKAN",
+   "page": 1,
+   "box": [
+    0.2727,
+    0.7648,
+    0.88,
+    0.7799
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f05_tandatangan_cop",
+   "label": "Tandatangan & Cop",
+   "type": "signature",
+   "section": "KELULUSAN DEKAN",
+   "page": 1,
+   "box": [
+    0.2641,
+    0.8474,
+    0.4936,
+    0.8764
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f06_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "KELULUSAN DEKAN",
+   "page": 1,
+   "box": [
+    0.7057,
+    0.8621,
+    0.8892,
+    0.8781
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

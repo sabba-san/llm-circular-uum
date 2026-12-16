@@ -1,0 +1,141 @@
+{
+ "title": "Borang Skim Kebajikan Staf",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/staff_forms/sog/Borang_Skim_Kebajikan_Staf.pdf",
+ "fields": [
+  {
+   "key": "f01_no_pekerja",
+   "label": "No. Pekerja",
+   "type": "text",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.2744,
+    0.2413,
+    0.3793,
+    0.2573
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_bilangan",
+   "label": "Bilangan",
+   "type": "number",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.2427,
+    0.3559,
+    0.3173,
+    0.3719
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_bilangan_anak_tanggungan_masih",
+   "label": "Bilangan anak/tanggungan masih",
+   "type": "number",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.371,
+    0.3553,
+    0.4434,
+    0.3713
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_gajidanelaun_rm",
+   "label": "GajidanElaun : RM",
+   "type": "number",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.3157,
+    0.4174,
+    0.4611,
+    0.4334
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_lain_rm",
+   "label": "lain : RM",
+   "type": "number",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.5273,
+    0.4391,
+    0.6035,
+    0.4551
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_pendapatan_lain_rm",
+   "label": "Pendapatan lain : RM",
+   "type": "number",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.7169,
+    0.4448,
+    0.852,
+    0.4608
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_pendapatan_lain_rm",
+   "label": "Pendapatan lain : RM",
+   "type": "number",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.3157,
+    0.4454,
+    0.4619,
+    0.4614
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_jumtah_besar_ii_iii_rm",
+   "label": "Jumtah besar (ii + iii) RM",
+   "type": "number",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.3666,
+    0.5012,
+    0.5039,
+    0.5172
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_bersalin_anak",
+   "label": "Bersalin anak",
+   "type": "text",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.2928,
+    0.621,
+    0.4316,
+    0.637
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

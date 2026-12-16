@@ -1,0 +1,351 @@
+{
+ "title": "3. Borang Ctg Ikut Pasangan3",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sbm/3._borang_ctg_ikut_pasangan3.pdf",
+ "fields": [
+  {
+   "key": "f01_catatan",
+   "label": "Catatan",
+   "type": "long_text",
+   "section": "(PEKELILING PERKHIDMATAN BILANGAN 29 TAHUN 2009)",
+   "page": 1,
+   "box": [
+    0.1722,
+    0.4131,
+    0.88,
+    0.4287
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_disertakan_dengan_salinan_dokumen_",
+   "label": "disertakan dengan salinan dokumen berikut",
+   "type": "text",
+   "section": "(PEKELILING PERKHIDMATAN BILANGAN 29 TAHUN 2009)",
+   "page": 1,
+   "box": [
+    0.6228,
+    0.4746,
+    0.88,
+    0.4903
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_no_kad_pengenalan",
+   "label": "No. Kad Pengenalan",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.4016,
+    0.7871,
+    0.88,
+    0.7999
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_dan_gred_skim_jawatan_sekiranya_se",
+   "label": "dan Gred skim Jawatan : (Sekiranya sedang",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.5531,
+    0.8199,
+    0.6175,
+    0.8359
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_sekarang",
+   "label": "Sekarang",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.4016,
+    0.8954,
+    0.88,
+    0.9082
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_elaun_memangku_jika_berkenaan_rm",
+   "label": "Elaun Memangku (jika berkenaan): RM",
+   "type": "number",
+   "section": "3. Borang Ctg Ikut Pasangan3",
+   "page": 2,
+   "box": [
+    0.736,
+    0.1626,
+    0.8217,
+    0.1786
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tempoh_cuti",
+   "label": "Tempoh Cuti",
+   "type": "text",
+   "section": "3. Borang Ctg Ikut Pasangan3",
+   "page": 2,
+   "box": [
+    0.4016,
+    0.3885,
+    0.5593,
+    0.4014
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_no_kad_pengenalan",
+   "label": "No. Kad Pengenalan",
+   "type": "text",
+   "section": "MAKLUMAT PASANGAN (SUAMI/ ISTERI)",
+   "page": 2,
+   "box": [
+    0.4016,
+    0.559,
+    0.88,
+    0.5718
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_tempat_bertugas",
+   "label": "Tempat Bertugas",
+   "type": "text",
+   "section": "MAKLUMAT PASANGAN (SUAMI/ ISTERI)",
+   "page": 2,
+   "box": [
+    0.4016,
+    0.6491,
+    0.88,
+    0.6619
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_tempat_berkursus",
+   "label": "Tempat Berkursus/",
+   "type": "text",
+   "section": "MAKLUMAT PASANGAN (SUAMI/ ISTERI)",
+   "page": 2,
+   "box": [
+    0.4016,
+    0.6953,
+    0.88,
+    0.7081
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGESAHAN PEMOHON",
+   "page": 3,
+   "box": [
+    0.284,
+    0.1626,
+    0.4781,
+    0.1786
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "PENGESAHAN PEMOHON",
+   "page": 3,
+   "box": [
+    0.6955,
+    0.1939,
+    0.8852,
+    0.2099
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_menyokong_permohonan_di_atas",
+   "label": "menyokong permohonan di atas",
+   "type": "text",
+   "section": "ULASAN KETUA JABATAN",
+   "page": 3,
+   "box": [
+    0.625,
+    0.2939,
+    0.88,
+    0.309
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f14_uloscin",
+   "label": "UlOSCIN",
+   "type": "text",
+   "section": "ULASAN KETUA JABATAN",
+   "page": 3,
+   "box": [
+    0.2235,
+    0.3177,
+    0.8741,
+    0.3337
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f15_tancatangan_2",
+   "label": "TANCATANGAN 2",
+   "type": "text",
+   "section": "TANCATANGAN 2",
+   "page": 3,
+   "box": [
+    0.284,
+    0.426,
+    0.4597,
+    0.442
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_sekiranya_ya_nyatakan",
+   "label": "Sekiranya ‘ya’ nyatakan",
+   "type": "text",
+   "section": "PERAKUAN BENDAHARI",
+   "page": 4,
+   "box": [
+    0.4215,
+    0.2032,
+    0.88,
+    0.2161
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_toncatangan_2",
+   "label": "TONCAtANGAN 2",
+   "type": "text",
+   "section": "PERAKUAN BENDAHARI",
+   "page": 4,
+   "box": [
+    0.3385,
+    0.5679,
+    0.5238,
+    0.5839
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_sekiranya_ya_nyatakan",
+   "label": "Sekiranya ‘ya' nyatakan",
+   "type": "text",
+   "section": "PERAKUAN PENGARAH PUSAT PENYELIDIKAN DAN INOVASI (UNTUK KAKITANGAN AKADEMIK)",
+   "page": 5,
+   "box": [
+    0.4171,
+    0.1542,
+    0.88,
+    0.1716
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_tajuk_penyelidikan_perundingan",
+   "label": "Tajuk Penyelidikan /Perundingan",
+   "type": "text",
+   "section": "PERAKUAN PENGARAH PUSAT PENYELIDIKAN DAN INOVASI (UNTUK KAKITANGAN AKADEMIK)",
+   "page": 5,
+   "box": [
+    0.4871,
+    0.1873,
+    0.88,
+    0.2001
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_tarika",
+   "label": "TarikA",
+   "type": "text",
+   "section": "PERAKUAN PENGARAH PUSAT PENYELIDIKAN DAN INOVASI (UNTUK KAKITANGAN AKADEMIK)",
+   "page": 5,
+   "box": [
+    0.3186,
+    0.3023,
+    0.4493,
+    0.3183
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_toncatangan_2",
+   "label": "TONCAtANGAN 2",
+   "type": "text",
+   "section": "PERAKUAN PENGARAH PUSAT PENYELIDIKAN DAN INOVASI (UNTUK KAKITANGAN AKADEMIK)",
+   "page": 5,
+   "box": [
+    0.3385,
+    0.5811,
+    0.5238,
+    0.5971
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "TEMPON",
+   "page": 6,
+   "box": [
+    0.2777,
+    0.2164,
+    0.88,
+    0.2315
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_toncatangon_2",
+   "label": "TONCAtANGON 2",
+   "type": "text",
+   "section": "TEMPON",
+   "page": 6,
+   "box": [
+    0.3385,
+    0.3638,
+    0.5238,
+    0.3798
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

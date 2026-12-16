@@ -1,0 +1,87 @@
+{
+ "title": "PERMOHONAN CUTI GANTIAN",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sqs/Borang Cuti Gantian.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pemohon",
+   "label": "Nama Pemohon",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.374, 0.217, 0.842, 0.234],
+   "autofill": true
+  },
+  {
+   "key": "f02_no_kakitangan",
+   "label": "No. Kakitangan",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.423, 0.251, 0.541, 0.268],
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan_dan_jabatan_kolej",
+   "label": "Jawatan dan Jabatan/Kolej",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.374, 0.285, 0.842, 0.302],
+   "autofill": true
+  },
+  {
+   "key": "f04_jumlah_cuti_dipohon",
+   "label": "Jumlah Cuti Dipohon (hari)",
+   "type": "number",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.385, 0.336, 0.565, 0.353],
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.251, 0.432, 0.388, 0.449],
+   "autofill": true
+  },
+  {
+   "key": "f06_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.706, 0.418, 0.883, 0.448],
+   "autofill": true
+  },
+  {
+   "key": "f07_jumlah_hari_diluluskan",
+   "label": "Jumlah Hari Diluluskan",
+   "type": "number",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [0.638, 0.517, 0.720, 0.533],
+   "autofill": false
+  },
+  {
+   "key": "f08_tarikh_kelulusan",
+   "label": "Tarikh Kelulusan",
+   "type": "date",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [0.251, 0.634, 0.388, 0.651],
+   "autofill": false
+  },
+  {
+   "key": "f09_tandatangan_ketua_ptj",
+   "label": "Tandatangan Ketua Pusat Tanggungjawab",
+   "type": "signature",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [0.616, 0.620, 0.860, 0.650],
+   "autofill": false
+  }
+ ]
+}

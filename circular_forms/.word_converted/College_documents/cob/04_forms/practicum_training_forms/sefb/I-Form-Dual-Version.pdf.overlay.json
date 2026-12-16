@@ -1,0 +1,471 @@
+{
+ "title": "I-Form Dual Version",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/practicum_training_forms/sefb/I-Form-Dual-Version.pdf",
+ "fields": [
+  {
+   "key": "f01_program",
+   "label": "Program",
+   "type": "text",
+   "section": "BORANG",
+   "page": 1,
+   "box": [
+    0.7618,
+    0.113,
+    0.8601,
+    0.129
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_tuan_dengan_ini_mengaku",
+   "label": "tuan dengan ini mengaku",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.3153,
+    0.2414,
+    0.88,
+    0.2594
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_lc_no",
+   "label": "(LC No",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6136,
+    0.2641,
+    0.8328,
+    0.2801
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_segala_perintah_dan",
+   "label": "segala perintah dan",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6756,
+    0.3171,
+    0.7458,
+    0.3331
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_oleh_tuan_ke_atas_semua_pekerja_di",
+   "label": "oleh tuan ke atas semua pekerja di dalam hal",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.5023,
+    0.3416,
+    0.6212,
+    0.3576
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_pekerja_di_dalam_hal_tatatertib_di",
+   "label": "pekerja di dalam hal tatatertib, disiplin dan",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6623,
+    0.3427,
+    0.7281,
+    0.3587
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_by_all_the_rules_and_regulations_o",
+   "label": "by all the rules and regulations of",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6829,
+    0.3656,
+    0.7672,
+    0.3816
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tidak_akan",
+   "label": "tidak akan",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.3998,
+    0.4152,
+    0.5135,
+    0.4312
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_maklumat",
+   "label": "maklumat",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6689,
+    0.4152,
+    0.8151,
+    0.4312
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_mana_mana",
+   "label": "mana-mana",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.2648,
+    0.4385,
+    0.335,
+    0.4545
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_mana_mana_organisasi",
+   "label": "mana-mana organisasi",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.388,
+    0.4385,
+    0.4501,
+    0.4545
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_berkaitan_sama_ada_maklumat",
+   "label": "berkaitan, sama ada maklumat",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6667,
+    0.4385,
+    0.7886,
+    0.4545
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_tidak_langsung",
+   "label": "tidak langsung",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.2803,
+    0.4613,
+    0.5363,
+    0.4773
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_i_will_not_disclose_to_others",
+   "label": "(I will not disclose to others,",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.4175,
+    0.487,
+    0.5725,
+    0.503
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_information_pertaining_to",
+   "label": "information pertaining to",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6409,
+    0.487,
+    0.7244,
+    0.503
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_organization_or_its",
+   "label": "organization or its",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.7781,
+    0.487,
+    0.8512,
+    0.503
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_sekatan_di_atas_tidak",
+   "label": "Sekatan di atas tidak",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.3503,
+    0.5457,
+    0.4692,
+    0.5617
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_penyebaran_maklumat_dibuat_secara",
+   "label": "penyebaran maklumat dibuat secara",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.7788,
+    0.5457,
+    0.9007,
+    0.5617
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_the_above",
+   "label": "(The above",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.2589,
+    0.5885,
+    0.3335,
+    0.6045
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_the_above_restrictions_shall_not_a",
+   "label": "(The above restrictions shall not apply to",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.5023,
+    0.5885,
+    0.6189,
+    0.6045
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_incidental_to_the_university_s",
+   "label": "incidental to the University’s",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.3784,
+    0.6107,
+    0.5312,
+    0.6267
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_and",
+   "label": "and",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.6011,
+    0.6113,
+    0.6632,
+    0.6273
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_tuan_atas",
+   "label": "tuan atas",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.3083,
+    0.6586,
+    0.3896,
+    0.6746
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_mana_berlakunya",
+   "label": "mana berlakunya",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.3002,
+    0.682,
+    0.3793,
+    0.698
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_berlakunya_disebabkan_sepenuhnya_a",
+   "label": "berlakunya disebabkan sepenuhnya atau",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.5229,
+    0.682,
+    0.6566,
+    0.698
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_claim_againts",
+   "label": "claim againts",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.7596,
+    0.7076,
+    0.8431,
+    0.7236
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_saya",
+   "label": "Saya",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.2139,
+    0.7658,
+    0.3328,
+    0.7818
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_saya_adalah_bertanggungan",
+   "label": "Saya adalah bertanggungan",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.3843,
+    0.7658,
+    0.7672,
+    0.7818
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_1_will_be",
+   "label": "(1 will be",
+   "type": "text",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.2353,
+    0.8085,
+    0.3063,
+    0.8245
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_tandatangan_signature",
+   "label": "Tandatangan (Signature)",
+   "type": "signature",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.5996,
+    0.8526,
+    0.8616,
+    0.8816
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_tarikh_date",
+   "label": "Tarikh (Date)",
+   "type": "date",
+   "section": "(DECLARATION BY STUDENT TRAINEE)",
+   "page": 1,
+   "box": [
+    0.2043,
+    0.8656,
+    0.3535,
+    0.8816
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

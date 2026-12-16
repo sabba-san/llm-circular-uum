@@ -8,12 +8,8 @@
    "type": "text",
    "section": "A. BUTIR PERMOHONAN",
    "page": 1,
-   "box": [
-    0.451,
-    0.277,
-    0.91,
-    0.293
-   ]
+   "box": [0.454, 0.275, 0.907, 0.292],
+   "autofill": true
   },
   {
    "key": "f02_no_kakitangan",
@@ -21,12 +17,8 @@
    "type": "text",
    "section": "A. BUTIR PERMOHONAN",
    "page": 1,
-   "box": [
-    0.451,
-    0.315,
-    0.55,
-    0.331
-   ]
+   "box": [0.454, 0.313, 0.548, 0.329],
+   "autofill": true
   },
   {
    "key": "f03_jawatan_dan_jabatan_kolej",
@@ -34,25 +26,17 @@
    "type": "text",
    "section": "A. BUTIR PERMOHONAN",
    "page": 1,
-   "box": [
-    0.451,
-    0.353,
-    0.91,
-    0.369
-   ]
+   "box": [0.454, 0.350, 0.907, 0.367],
+   "autofill": true
   },
   {
    "key": "f04_jumlah_cuti_dipohon",
-   "label": "Jumlah Cuti Dipohon",
+   "label": "Jumlah Cuti Dipohon (hari)",
    "type": "number",
    "section": "A. BUTIR PERMOHONAN",
    "page": 1,
-   "box": [
-    0.452,
-    0.408,
-    0.551,
-    0.424
-   ]
+   "box": [0.454, 0.406, 0.548, 0.423],
+   "autofill": true
   },
   {
    "key": "f05_tarikh",
@@ -60,12 +44,8 @@
    "type": "date",
    "section": "A. BUTIR PERMOHONAN",
    "page": 1,
-   "box": [
-    0.338,
-    0.519,
-    0.418,
-    0.536
-   ]
+   "box": [0.303, 0.517, 0.415, 0.534],
+   "autofill": true
   },
   {
    "key": "f06_tandatangan_pemohon",
@@ -73,116 +53,17 @@
    "type": "signature",
    "section": "A. BUTIR PERMOHONAN",
    "page": 1,
-   "box": [
-    0.731,
-    0.506,
-    0.91,
-    0.536
-   ]
+   "box": [0.733, 0.503, 0.907, 0.534],
+   "autofill": true
   },
   {
-   "key": "f07_diluluskan_tidak_diluluskan_cu",
-   "label": "Diluluskan/tidak diluluskan Cuti Gantian sebanyak",
-   "type": "number",
+   "key": "f07_kelulusan_ketua_ptj",
+   "label": "Kelulusan Ketua Pusat Tanggungjawab",
+   "type": "text",
    "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
    "page": 1,
-   "box": [
-    0.677,
-    0.615,
-    0.735,
-    0.631
-   ]
-  },
-  {
-   "key": "f08_tarikh",
-   "label": "Tarikh",
-   "type": "date",
-   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
-   "page": 1,
-   "box": [
-    0.333,
-    0.704,
-    0.417,
-    0.72
-   ]
-  },
-  {
-   "key": "f09_tandatangan",
-   "label": "Tandatangan",
-   "type": "signature",
-   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
-   "page": 1,
-   "box": [
-    0.667,
-    0.696,
-    0.878,
-    0.726
-   ]
-  },
-  {
-   "key": "f10_bil",
-   "label": "BIL",
-   "type": "text",
-   "section": "",
-   "page": 2,
-   "box": [
-    0.054,
-    0.223,
-    0.093,
-    0.778
-   ]
-  },
-  {
-   "key": "f11_tarikh_hari",
-   "label": "TARIKH/HARI",
-   "type": "text",
-   "section": "",
-   "page": 2,
-   "box": [
-    0.102,
-    0.223,
-    0.305,
-    0.781
-   ]
-  },
-  {
-   "key": "f12_masa",
-   "label": "MASA",
-   "type": "text",
-   "section": "",
-   "page": 2,
-   "box": [
-    0.314,
-    0.223,
-    0.494,
-    0.783
-   ]
-  },
-  {
-   "key": "f13_bilangan_masa",
-   "label": "BILANGAN MASA",
-   "type": "text",
-   "section": "",
-   "page": 2,
-   "box": [
-    0.503,
-    0.223,
-    0.618,
-    0.783
-   ]
-  },
-  {
-   "key": "f14_tujuan_dan_tempat_bertugas",
-   "label": "TUJUAN DAN TEMPAT BERTUGAS",
-   "type": "long_text",
-   "section": "",
-   "page": 2,
-   "box": [
-    0.626,
-    0.223,
-    0.946,
-    0.783
-   ]
+   "box": [0.650, 0.600, 0.750, 0.617],
+   "autofill": false
   }
  ]
 }

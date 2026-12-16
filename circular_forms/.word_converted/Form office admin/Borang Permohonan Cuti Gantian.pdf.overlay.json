@@ -1,0 +1,90 @@
+{
+ "title": "PERMOHONAN CUTI GANTIAN",
+ "pages_from": "circular_forms/Form office admin/Borang Permohonan Cuti Gantian.pdf",
+ "page_rotations": {
+  "2": 90
+ },
+ "fields": [
+  {
+   "key": "f01_nama_pemohon",
+   "label": "Nama Pemohon",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.412, 0.233, 0.865, 0.250],
+   "autofill": true
+  },
+  {
+   "key": "f02_no_kakitangan",
+   "label": "No. Kakitangan",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.412, 0.266, 0.528, 0.283],
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan_dan_jabatan_kolej",
+   "label": "Jawatan dan Jabatan/Kolej",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.412, 0.296, 0.870, 0.313],
+   "autofill": true
+  },
+  {
+   "key": "f04_jumlah_cuti_dipohon",
+   "label": "Jumlah Cuti Dipohon (hari)",
+   "type": "number",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.375, 0.343, 0.548, 0.360],
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.244, 0.429, 0.374, 0.446],
+   "autofill": true
+  },
+  {
+   "key": "f06_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.688, 0.414, 0.864, 0.445],
+   "autofill": true
+  },
+  {
+   "key": "f07_jumlah_hari_diluluskan",
+   "label": "Jumlah Hari Diluluskan",
+   "type": "number",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [0.620, 0.505, 0.698, 0.521],
+   "autofill": false
+  },
+  {
+   "key": "f08_tarikh_kelulusan",
+   "label": "Tarikh Kelulusan",
+   "type": "date",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [0.241, 0.595, 0.372, 0.612],
+   "autofill": false
+  },
+  {
+   "key": "f09_tandatangan_ketua_ptj",
+   "label": "Tandatangan Ketua Pusat Tanggungjawab",
+   "type": "signature",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [0.600, 0.580, 0.836, 0.611],
+   "autofill": false
+  }
+ ]
+}

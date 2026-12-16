@@ -1,0 +1,186 @@
+{
+ "title": "7 Borang Keluar Waktu Pejabat",
+ "pages_from": "circular_forms/College_documents/00_university_shared/04_forms/staff_forms/7_borang_keluar_waktu_pejabat.pdf",
+ "fields": [
+  {
+   "key": "f01_jom",
+   "label": "JOM",
+   "type": "text",
+   "section": "JOM JOM MOSUK",
+   "page": 1,
+   "box": [
+    0.501,
+    0.2595,
+    0.6612,
+    0.2755
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_jom_mosuk",
+   "label": "JOM MOSUK",
+   "type": "text",
+   "section": "JOM JOM MOSUK",
+   "page": 1,
+   "box": [
+    0.7645,
+    0.2595,
+    0.9303,
+    0.2755
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jumlah_jam_keluar",
+   "label": "Jumlah Jam Keluar",
+   "type": "number",
+   "section": "JOM JOM MOSUK",
+   "page": 1,
+   "box": [
+    0.2415,
+    0.2863,
+    0.4073,
+    0.3023
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tandatangan_pemonon",
+   "label": "Tandatangan Pemonon",
+   "type": "signature",
+   "section": "JOM JOM MOSUK",
+   "page": 1,
+   "box": [
+    0.2786,
+    0.3543,
+    0.5508,
+    0.3833
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_pinqqo",
+   "label": "PINQQO",
+   "type": "text",
+   "section": "PINQQO",
+   "page": 1,
+   "box": [
+    0.7766,
+    0.4528,
+    0.9319,
+    0.4688
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_catatan",
+   "label": "Catatan",
+   "type": "long_text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.1687,
+    0.7175,
+    0.88,
+    0.7315
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f07_sekiranya_tempoh_pegawai",
+   "label": "Sekiranya tempoh pegawai",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.418,
+    0.7356,
+    0.5854,
+    0.7516
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_meninggalkan_pejabat_dalam_waktu",
+   "label": "meninggalkan pejabat dalam waktu",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.7032,
+    0.7356,
+    0.8248,
+    0.7516
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f09_pegawai",
+   "label": "Pegawai",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.2729,
+    0.7869,
+    0.4621,
+    0.8029
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f10_sila",
+   "label": "Sila",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.2302,
+    0.8393,
+    0.2986,
+    0.8553
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f11_rekod_ini_perlu",
+   "label": "Rekod ini perlu",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.3148,
+    0.8661,
+    0.3751,
+    0.8821
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f12_ini_perlu_disimpan_untuk_rujukan_d",
+   "label": "ini perlu disimpan untuk rujukan di masa",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.5485,
+    0.8661,
+    0.6136,
+    0.8821
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

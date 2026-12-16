@@ -1,0 +1,636 @@
+{
+ "title": "Employers Confidential Assessment Form",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/practicum_training_forms/sog/employers-confidential-assessment-form.pdf",
+ "fields": [
+  {
+   "key": "f01_respected",
+   "label": "Respected",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 1,
+   "box": [
+    0.2051,
+    0.1934,
+    0.2694,
+    0.2094
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_we_would_like_to_extend_our",
+   "label": "We would like to extend our",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 1,
+   "box": [
+    0.343,
+    0.2253,
+    0.4095,
+    0.2413
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_this_evaluation_form_to_help_you_t",
+   "label": "this evaluation form to help you to give your",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 1,
+   "box": [
+    0.5384,
+    0.3239,
+    0.613,
+    0.3399
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_assessment_on_our_students",
+   "label": "assessment on our students’",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 1,
+   "box": [
+    0.7604,
+    0.3234,
+    0.8358,
+    0.3394
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_in_addition_to_this_evaluation_for",
+   "label": "In addition to this evaluation form, we would",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 1,
+   "box": [
+    0.4433,
+    0.4556,
+    0.5039,
+    0.4716
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_much_if_could_produce_a",
+   "label": "much if could produce a",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 1,
+   "box": [
+    0.7759,
+    0.4551,
+    0.838,
+    0.4711
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_college_of",
+   "label": "COLLEGE OF",
+   "type": "text",
+   "section": "COLLEGE OF LAW, GOVERNMENT AND INTERNATIONAL STUDIES (UUM COLGIS)",
+   "page": 1,
+   "box": [
+    0.3253,
+    0.6056,
+    0.4235,
+    0.6216
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_this",
+   "label": "This",
+   "type": "text",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.1571,
+    0.1364,
+    0.397,
+    0.1524
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_your",
+   "label": "Your",
+   "type": "text",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.1579,
+    0.2173,
+    0.2192,
+    0.2333
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_student_name",
+   "label": "Student Name",
+   "type": "text",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.2589,
+    0.3046,
+    0.4965,
+    0.3206
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_matric_number",
+   "label": "Matric Number",
+   "type": "text",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.6391,
+    0.3093,
+    0.88,
+    0.325
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_uum",
+   "label": "UUM",
+   "type": "text",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.1837,
+    0.3958,
+    0.338,
+    0.4118
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_name",
+   "label": "Name",
+   "type": "text",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.3452,
+    0.402,
+    0.8623,
+    0.418
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_name_official_stamp",
+   "label": "Name & Official Stamp",
+   "type": "text",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.4477,
+    0.5286,
+    0.8247,
+    0.5446
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.2242,
+    0.5783,
+    0.4818,
+    0.6073
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_date",
+   "label": "Date",
+   "type": "date",
+   "section": "(STUDENTS’ PERFORMANCE)",
+   "page": 2,
+   "box": [
+    0.5959,
+    0.5913,
+    0.8667,
+    0.6073
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_this",
+   "label": "This",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.1571,
+    0.1364,
+    0.397,
+    0.1524
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_your",
+   "label": "Your",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.1579,
+    0.2173,
+    0.2192,
+    0.2333
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_student_name",
+   "label": "Student Name",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.2589,
+    0.3194,
+    0.4965,
+    0.3354
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_matric_number",
+   "label": "Matric Number",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.6391,
+    0.3241,
+    0.88,
+    0.3398
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_uum",
+   "label": "UUM",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.1837,
+    0.4106,
+    0.338,
+    0.4266
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_name",
+   "label": "Name",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.3452,
+    0.4169,
+    0.8623,
+    0.4329
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_name_official_stamp",
+   "label": "Name & Official Stamp",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.4477,
+    0.5286,
+    0.8247,
+    0.5446
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.2242,
+    0.5783,
+    0.4818,
+    0.6073
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_date",
+   "label": "Date",
+   "type": "date",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.5959,
+    0.5913,
+    0.8667,
+    0.6073
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_please_circle_at_an",
+   "label": "Please circle at an",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.2589,
+    0.6227,
+    0.3453,
+    0.6387
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_please_circle_at_an_appropriate_sc",
+   "label": "Please circle at an appropriate scale",
+   "type": "text",
+   "section": "(SOFT SKILLS)",
+   "page": 4,
+   "box": [
+    0.4009,
+    0.6343,
+    0.88,
+    0.6494
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_4_student_able_to_give_a",
+   "label": "4, Student able to give a",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 5,
+   "box": [
+    0.3349,
+    0.1193,
+    0.3955,
+    0.1353
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_student_able_to_use_technology_in",
+   "label": "Student able to use technology in",
+   "type": "text",
+   "section": "Employers Confidential Assessment Form",
+   "page": 5,
+   "box": [
+    0.399,
+    0.162,
+    0.4656,
+    0.178
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_ability_in_identifying_and",
+   "label": "Ability in identifying and",
+   "type": "text",
+   "section": "B. CRITICISM AND PROBLEM SOLVING SKILLS",
+   "page": 5,
+   "box": [
+    0.3614,
+    0.3507,
+    0.4235,
+    0.3667
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_ability_in_extending_and",
+   "label": "Ability in extending and",
+   "type": "text",
+   "section": "B. CRITICISM AND PROBLEM SOLVING SKILLS",
+   "page": 5,
+   "box": [
+    0.3511,
+    0.3952,
+    0.4206,
+    0.4112
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f32_student_able_to_find_ideas_and",
+   "label": "Student able to find ideas and",
+   "type": "text",
+   "section": "B. CRITICISM AND PROBLEM SOLVING SKILLS",
+   "page": 5,
+   "box": [
+    0.3835,
+    0.4385,
+    0.4464,
+    0.4545
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f33_student_able_to_understand_and_to_",
+   "label": "Student able to understand and to switch",
+   "type": "text",
+   "section": "C. TEAM WORKING SKILLS",
+   "page": 5,
+   "box": [
+    0.5001,
+    0.5668,
+    0.5931,
+    0.5828
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f34_student_able_to_show_ethical_behav",
+   "label": "Student able to show ethical behaviour",
+   "type": "text",
+   "section": "E. ETHICS AND PERSONAL MORAL",
+   "page": 6,
+   "box": [
+    0.4403,
+    0.2071,
+    0.5253,
+    0.2231
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f35_neat_and",
+   "label": "Neat and",
+   "type": "text",
+   "section": "F. DISCIPLINE AND PRESENTATION",
+   "page": 6,
+   "box": [
+    0.2309,
+    0.349,
+    0.3099,
+    0.365
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f36_straight",
+   "label": "Straight",
+   "type": "text",
+   "section": "F. DISCIPLINE AND PRESENTATION",
+   "page": 6,
+   "box": [
+    0.2611,
+    0.3798,
+    0.3232,
+    0.3958
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f37_this_student_receive_allowance_fro",
+   "label": "this student receive allowance from",
+   "type": "text",
+   "section": "F. DISCIPLINE AND PRESENTATION",
+   "page": 6,
+   "box": [
+    0.4779,
+    0.4613,
+    0.5422,
+    0.4773
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f38_return_the_completed_form_by_fax_o",
+   "label": "return the completed form by fax or mail to",
+   "type": "text",
+   "section": "F. DISCIPLINE AND PRESENTATION",
+   "page": 6,
+   "box": [
+    0.5509,
+    0.6158,
+    0.6248,
+    0.6318
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f39_form_by_fax_or_mail_to_respective_",
+   "label": "form by fax or mail to respective UUM report",
+   "type": "text",
+   "section": "F. DISCIPLINE AND PRESENTATION",
+   "page": 6,
+   "box": [
+    0.7242,
+    0.6158,
+    0.8026,
+    0.6318
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f40_uum_report",
+   "label": "(UUM Report",
+   "type": "text",
+   "section": "F. DISCIPLINE AND PRESENTATION",
+   "page": 6,
+   "box": [
+    0.2618,
+    0.7076,
+    0.3262,
+    0.7236
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f41_uum_report",
+   "label": "(UUM Report",
+   "type": "text",
+   "section": "F. DISCIPLINE AND PRESENTATION",
+   "page": 6,
+   "box": [
+    0.6372,
+    0.7071,
+    0.7015,
+    0.7231
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f42_school_of",
+   "label": "SCHOOL OF",
+   "type": "text",
+   "section": "SCHOOL OF GOVERNMENT SCHOOL OF INTERNATIONAL",
+   "page": 6,
+   "box": [
+    0.2596,
+    0.7396,
+    0.3527,
+    0.7556
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

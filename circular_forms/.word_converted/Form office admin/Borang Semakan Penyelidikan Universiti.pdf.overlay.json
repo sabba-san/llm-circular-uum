@@ -1,0 +1,246 @@
+{
+ "title": "Borang Semakan Penyelidikan Universiti",
+ "pages_from": "circular_forms/Form office admin/Borang Semakan Penyelidikan Universiti.pdf",
+ "fields": [
+  {
+   "key": "f01_kod_s_o",
+   "label": "Kod s/o",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.2788,
+    0.1284,
+    0.5021,
+    0.1444
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_tajuk_penyelidikan",
+   "label": "Tajuk Penyelidikan",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.3786,
+    0.1552,
+    0.854,
+    0.1712
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_tempoh",
+   "label": "Tempoh;",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.2861,
+    0.2036,
+    0.4096,
+    0.2196
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_peruntukan_rm",
+   "label": "Peruntukan : RM",
+   "type": "number",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.3475,
+    0.2356,
+    0.4546,
+    0.2516
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.2616,
+    0.2584,
+    0.3744,
+    0.2744
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tarikh_pembentangan_kertas",
+   "label": "Tarikh Pembentangan Kertas",
+   "type": "date",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.4547,
+    0.2584,
+    0.6314,
+    0.2744
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_kelulusan_jkpu_mesyuarat_ke",
+   "label": "Kelulusan JKPU Mesyuarat Ke",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.4686,
+    0.2954,
+    0.7599,
+    0.3114
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_tarikh_mula_penyelidikan",
+   "label": "Tarikh mula Penyelidikan",
+   "type": "date",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.4236,
+    0.3274,
+    0.759,
+    0.3434
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_status",
+   "label": "Status",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.2534,
+    0.349,
+    0.4235,
+    0.365
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_status_penyelidikan_tamat",
+   "label": "Status Penyelidikan : tamat /",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.4474,
+    0.3496,
+    0.5831,
+    0.3656
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_jika_tamat",
+   "label": "Jika tamat",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.3013,
+    0.3783,
+    0.88,
+    0.3917
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.278,
+    0.3941,
+    0.3417,
+    0.4101
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_tarikh_bentang_hasil",
+   "label": "Tarikh bentang hasil",
+   "type": "date",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.3942,
+    0.3946,
+    0.4955,
+    0.4106
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_hasil_penyelidikan_laporan_akhir",
+   "label": "hasil penyelidikan (Laporan Akhir)",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.6503,
+    0.4015,
+    0.8188,
+    0.4175
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_jkpu_tamat",
+   "label": "JKPU tamat",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.3172,
+    0.4642,
+    0.4685,
+    0.4802
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_senaraikan_semua",
+   "label": "Senaraikan semua",
+   "type": "text",
+   "section": "BORANG SEMAKAN PENYELIDIKAN UNIVERSITI",
+   "page": 1,
+   "box": [
+    0.3524,
+    0.4853,
+    0.4342,
+    0.5013
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

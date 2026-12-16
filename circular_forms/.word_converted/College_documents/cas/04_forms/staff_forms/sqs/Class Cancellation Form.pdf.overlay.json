@@ -1,0 +1,186 @@
+{
+ "title": "Class Cancellation Form",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sqs/Class Cancellation Form.pdf",
+ "fields": [
+  {
+   "key": "f01_semester",
+   "label": "SEMESTER",
+   "type": "text",
+   "section": "SEMESTER SESI",
+   "page": 1,
+   "box": [
+    0.4536,
+    0.1888,
+    0.5194,
+    0.2048
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_sesi",
+   "label": "SESI",
+   "type": "text",
+   "section": "SEMESTER SESI",
+   "page": 1,
+   "box": [
+    0.5782,
+    0.1888,
+    0.6661,
+    0.2048
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_sila_isi_di",
+   "label": "(Sila isi di",
+   "type": "text",
+   "section": "TARIKH/MASA KELAS :",
+   "page": 1,
+   "box": [
+    0.3231,
+    0.3889,
+    0.3911,
+    0.4049
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_kelas",
+   "label": "Kelas",
+   "type": "text",
+   "section": "TARIKH/MASA KELAS :",
+   "page": 1,
+   "box": [
+    0.2397,
+    0.4186,
+    0.304,
+    0.4346
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_kelas_yang_dibatalkan_akan",
+   "label": "Kelas yang dibatalkan akan",
+   "type": "text",
+   "section": "TARIKH/MASA KELAS :",
+   "page": 1,
+   "box": [
+    0.3544,
+    0.4302,
+    0.88,
+    0.4464
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "DIGANTI OLEH PENSYARAH LAIN",
+   "page": 1,
+   "box": [
+    0.3142,
+    0.503,
+    0.3756,
+    0.519
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_nama_pensyarah",
+   "label": "Nama Pensyarah",
+   "type": "text",
+   "section": "DIGANTI OLEH PENSYARAH LAIN",
+   "page": 1,
+   "box": [
+    0.3916,
+    0.5109,
+    0.7008,
+    0.5269
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "DIGANTI PADA TARIKH DAN MASA YANG LAIN",
+   "page": 1,
+   "box": [
+    0.3467,
+    0.6181,
+    0.6558,
+    0.6341
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_masa",
+   "label": "Masa",
+   "type": "text",
+   "section": "DIGANTI PADA TARIKH DAN MASA YANG LAIN",
+   "page": 1,
+   "box": [
+    0.347,
+    0.6571,
+    0.88,
+    0.6705
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_cop_tandatangan",
+   "label": "Cop & Tandatangan",
+   "type": "signature",
+   "section": "PENGESAHAN DEKAN",
+   "page": 1,
+   "box": [
+    0.1557,
+    0.8537,
+    0.3476,
+    0.8827
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGESAHAN DEKAN",
+   "page": 1,
+   "box": [
+    0.5981,
+    0.8667,
+    0.765,
+    0.8827
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_cop",
+   "label": "Cop &",
+   "type": "text",
+   "section": "PENGESAHAN DEKAN",
+   "page": 1,
+   "box": [
+    0.2375,
+    0.8861,
+    0.3136,
+    0.9021
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

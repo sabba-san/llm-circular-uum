@@ -1,0 +1,324 @@
+{
+ "title": "Skim Tabung Kebajikan Staf",
+ "pages_from": "circular_forms/Form office admin/Skim tabung kebajikan staf.pdf",
+ "fields": [
+  {
+   "key": "f01_no_pekerja",
+   "label": "No.Pekerja",
+   "type": "text",
+   "section": "A. BUTIR-BUTIR PEMOHON",
+   "page": 1,
+   "box": [
+    0.2777,
+    0.2128,
+    0.3819,
+    0.2288
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "A. BUTIR-BUTIR PEMOHON",
+   "page": 1,
+   "box": [
+    0.5717,
+    0.2139,
+    0.8566,
+    0.2299
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_dan_vii_sahaja_sila_kemukakan_sali",
+   "label": "dan (vii) sahaja. Sila kemukakan salinan slip",
+   "type": "text",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.7572,
+    0.2624,
+    0.8245,
+    0.2784
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_bilangan_anak_tanggungan_masih_ber",
+   "label": "Bilangan anak/tanggungan masih bersekolah",
+   "type": "number",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.4769,
+    0.2983,
+    0.6783,
+    0.3143
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_gajidanelaun_rm",
+   "label": "GajidanElaun : RM",
+   "type": "number",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.3243,
+    0.3427,
+    0.4366,
+    0.3587
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_gajidanelaun_rm",
+   "label": "GajidanElaun :RM",
+   "type": "number",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.7163,
+    0.3433,
+    0.8285,
+    0.3593
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_pendapatan_lain_rm",
+   "label": "Pendapatan Lain : RM",
+   "type": "number",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.3235,
+    0.3638,
+    0.4358,
+    0.3798
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_lain_rm",
+   "label": "Lain : RM",
+   "type": "number",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.5564,
+    0.3576,
+    0.6333,
+    0.3736
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_pendapatan_lain_rm",
+   "label": "Pendapatan Lain : RM",
+   "type": "number",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.7187,
+    0.3638,
+    0.8309,
+    0.3798
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_jumlah_besar_ii_iii_rm",
+   "label": "Jumlah besar (ii + iii) RM",
+   "type": "number",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.3805,
+    0.406,
+    0.5104,
+    0.422
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_perkahwinan_kali",
+   "label": "Perkahwinan kali",
+   "type": "text",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.3508,
+    0.4921,
+    0.5145,
+    0.5081
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_fez_bersalin_anak",
+   "label": "fez | Bersalin anak",
+   "type": "text",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.3227,
+    0.5349,
+    0.4856,
+    0.5509
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_bencana_alam_musibah_lain",
+   "label": "Bencana alam/musibah lain*",
+   "type": "text",
+   "section": "B. BUTIR-BUTIR TANGGUNGAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.4383,
+    0.564,
+    0.5353,
+    0.58
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "D. PERAKUAN PEMOHON",
+   "page": 2,
+   "box": [
+    0.7114,
+    0.1495,
+    0.8583,
+    0.1655
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "D. PERAKUAN PEMOHON",
+   "page": 2,
+   "box": [
+    0.3198,
+    0.1791,
+    0.6016,
+    0.1951
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_bimbit",
+   "label": "Bimbit",
+   "type": "text",
+   "section": "D. PERAKUAN PEMOHON",
+   "page": 2,
+   "box": [
+    0.6951,
+    0.178,
+    0.868,
+    0.194
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "E. ULASAN KETUA JABATAN",
+   "page": 2,
+   "box": [
+    0.3621,
+    0.332,
+    0.6414,
+    0.361
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f18_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "E. ULASAN KETUA JABATAN",
+   "page": 2,
+   "box": [
+    0.7252,
+    0.3439,
+    0.855,
+    0.3599
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f19_nama_cop_rasmi",
+   "label": "Nama & Cop Rasmi",
+   "type": "text",
+   "section": "E. ULASAN KETUA JABATAN",
+   "page": 2,
+   "box": [
+    0.3621,
+    0.3735,
+    0.6414,
+    0.3895
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f20_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "F. KEPUTUSAN MESYUARAT JAWATANKUASA PENGURUSAN KEBAJIKAN:",
+   "page": 2,
+   "box": [
+    0.3604,
+    0.5947,
+    0.4627,
+    0.6107
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "F. KEPUTUSAN MESYUARAT JAWATANKUASA PENGURUSAN KEBAJIKAN:",
+   "page": 2,
+   "box": [
+    0.756,
+    0.5942,
+    0.851,
+    0.6102
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": 0.75
+ }
+}

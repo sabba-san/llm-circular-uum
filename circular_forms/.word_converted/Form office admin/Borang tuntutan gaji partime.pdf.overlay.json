@@ -1,0 +1,81 @@
+{
+ "title": "Borang Tuntutan Gaji Partime",
+ "pages_from": "circular_forms/Form office admin/Borang tuntutan gaji partime.pdf",
+ "fields": [
+  {
+   "key": "f01_tanggungjawab_ptj",
+   "label": "TANGGUNGJAWAB (PTJ)",
+   "type": "text",
+   "section": "[NAMA TANGGUNGJAWAB (PTJ):",
+   "page": 1,
+   "box": [
+    0.7223,
+    0.254,
+    0.88,
+    0.2685
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_staf",
+   "label": "STAF",
+   "type": "text",
+   "section": "INO. STAF : JAWATAN:",
+   "page": 1,
+   "box": [
+    0.1767,
+    0.2945,
+    0.5148,
+    0.3056
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "JAWATAN",
+   "type": "text",
+   "section": "INO. STAF : JAWATAN:",
+   "page": 1,
+   "box": [
+    0.5973,
+    0.2899,
+    0.88,
+    0.3096
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tandatangan_penyemak",
+   "label": "‘Tandatangan Penyemak",
+   "type": "signature",
+   "section": "700°\" ATS OP RE ES",
+   "page": 1,
+   "box": [
+    0.1056,
+    0.714,
+    0.3105,
+    0.743
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_checklist_dotamnen_yang_dikepitina",
+   "label": "CHECKLIST (Dotamnen yang dikepitina borsog i)",
+   "type": "text",
+   "section": "700°\" ATS OP RE ES",
+   "page": 1,
+   "box": [
+    0.4307,
+    0.8355,
+    0.88,
+    0.8575
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

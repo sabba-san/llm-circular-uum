@@ -1,0 +1,121 @@
+{
+ "title": "BORANG PERMOHONAN KELAS GANTIAN",
+ "pages_from": "circular_forms/Form office admin/Borang Ganti Kelas.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pemohon",
+   "label": "Nama Pemohon",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.316, 0.250, 0.862, 0.266],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_nombor_pekerja",
+   "label": "Nombor Pekerja",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.316, 0.266, 0.533, 0.281],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_nama_kursus",
+   "label": "Nama Kursus",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.316, 0.281, 0.534, 0.296],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_semester_sesi",
+   "label": "Semester/sesi",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.319, 0.296, 0.534, 0.311],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_sebab_memohon_kelas_gantian",
+   "label": "Sebab memohon kelas gantian",
+   "type": "long_text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.176, 0.325, 0.864, 0.383],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_cadangan_tarikh_gantian",
+   "label": "Cadangan tarikh gantian",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.366, 0.397, 0.575, 0.412],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tandatangan_dan_cop",
+   "label": "Tandatangan dan Cop",
+   "type": "signature",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.354, 0.404, 0.556, 0.426],
+   "autofill": true
+  },
+  {
+   "key": "f08_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [0.246, 0.426, 0.462, 0.441],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_catatan_ketua_jabatan",
+   "label": "Catatan Ketua Jabatan",
+   "type": "long_text",
+   "section": "PERAKUAN KETUA JABATAN",
+   "page": 1,
+   "box": [0.245, 0.525, 0.862, 0.556],
+   "autofill": false
+  },
+  {
+   "key": "f10_tandatangan_ketua_jabatan",
+   "label": "Tandatangan Ketua Jabatan dan Cop",
+   "type": "signature",
+   "section": "PERAKUAN KETUA JABATAN",
+   "page": 1,
+   "box": [0.175, 0.590, 0.420, 0.625],
+   "autofill": false
+  },
+  {
+   "key": "f11_ulasan_dekan",
+   "label": "Ulasan Dekan",
+   "type": "long_text",
+   "section": "KELULUSAN DEKAN",
+   "page": 1,
+   "box": [0.235, 0.710, 0.860, 0.740],
+   "autofill": false
+  },
+  {
+   "key": "f12_tandatangan_dekan",
+   "label": "Tandatangan Dekan dan Cop",
+   "type": "signature",
+   "section": "KELULUSAN DEKAN",
+   "page": 1,
+   "box": [0.175, 0.775, 0.410, 0.810],
+   "autofill": false
+  }
+ ]
+}

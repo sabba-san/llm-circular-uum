@@ -1,0 +1,591 @@
+{
+ "title": "Application for Changing Supervisor",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/central_cob/Application_for_Changing_Supervisor.pdf",
+ "fields": [
+  {
+   "key": "f01_trimester_first",
+   "label": "Trimester: First",
+   "type": "text",
+   "section": "ER UUMCOB/PSU/S03",
+   "page": 1,
+   "box": [
+    0.2124,
+    0.1347,
+    0.2827,
+    0.1507
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_instructions",
+   "label": "INSTRUCTIONS",
+   "type": "text",
+   "section": "INSTRUCTIONS:",
+   "page": 1,
+   "box": [
+    0.5793,
+    0.1799,
+    0.88,
+    0.1956
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_by_the",
+   "label": "by the",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 1,
+   "box": [
+    0.2795,
+    0.2008,
+    0.3549,
+    0.2168
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_to_be",
+   "label": "To be",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 1,
+   "box": [
+    0.1254,
+    0.2487,
+    0.2148,
+    0.2647
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_to_be_completed_by",
+   "label": "To be completed by",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 1,
+   "box": [
+    0.2471,
+    0.2487,
+    0.3247,
+    0.2647
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_by_new",
+   "label": "by new",
+   "type": "text",
+   "section": "SECTION C",
+   "page": 1,
+   "box": [
+    0.3039,
+    0.296,
+    0.3771,
+    0.312
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_by_new_supervisor_for_the",
+   "label": "by new supervisor for the",
+   "type": "text",
+   "section": "SECTION C",
+   "page": 1,
+   "box": [
+    0.4447,
+    0.296,
+    0.526,
+    0.312
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_by_dean_of_school_for",
+   "label": "by Dean of School for",
+   "type": "text",
+   "section": "SECTION D",
+   "page": 1,
+   "box": [
+    0.4123,
+    0.3445,
+    0.484,
+    0.3605
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f09_studies_unit_uumcob_for",
+   "label": "Studies Unit, UUMCOB for",
+   "type": "text",
+   "section": "SECTION E",
+   "page": 1,
+   "box": [
+    0.7257,
+    0.3918,
+    0.7989,
+    0.4078
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_mailing_address",
+   "label": "Mailing Address",
+   "type": "long_text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.6634,
+    0.502,
+    0.88,
+    0.5183
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_home",
+   "label": "Home",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.1295,
+    0.5208,
+    0.88,
+    0.5365
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_office",
+   "label": "Office",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.1324,
+    0.5385,
+    0.88,
+    0.5547
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_mobile_no",
+   "label": "Mobile No",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.1686,
+    0.5573,
+    0.88,
+    0.573
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_full_time",
+   "label": "[| Full-Time",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.7065,
+    0.6426,
+    0.7672,
+    0.6586
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_current_structure_study",
+   "label": "Current Structure Study",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.2733,
+    0.6747,
+    0.88,
+    0.6939
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_coursework",
+   "label": "[| Coursework [",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.3865,
+    0.6957,
+    0.4523,
+    0.7117
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_coursework",
+   "label": "[| Coursework",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.2795,
+    0.7082,
+    0.3402,
+    0.7242
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_coursework_and_thesis_dissertation",
+   "label": "Coursework and Thesis/Dissertation",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.6815,
+    0.7071,
+    0.7421,
+    0.7231
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_title_of_thesis_research_paper_pro",
+   "label": "Title of Thesis/Research Paper/Project Paper",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY APPLICANT",
+   "page": 1,
+   "box": [
+    0.4444,
+    0.7403,
+    0.88,
+    0.7588
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_comment",
+   "label": "Comment",
+   "type": "text",
+   "section": "SECTION B: TO BE COMPLETED BY THE RELEASING MAIN SUPERVISOR (IF APPLICABLE)",
+   "page": 2,
+   "box": [
+    0.1597,
+    0.3053,
+    0.88,
+    0.321
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_signature_and_stamp",
+   "label": "Signature and Stamp",
+   "type": "signature",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.2482,
+    0.5288,
+    0.88,
+    0.5473
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_name",
+   "label": "Name",
+   "type": "text",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.128,
+    0.6411,
+    0.88,
+    0.6568
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_date",
+   "label": "Date",
+   "type": "date",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.1191,
+    0.6736,
+    0.88,
+    0.6893
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_comment",
+   "label": "Comment",
+   "type": "text",
+   "section": "TO BE COMPLETED BY THE RELEASING CO-SUPERVISOR (IF APPLICABLE)",
+   "page": 2,
+   "box": [
+    0.1597,
+    0.738,
+    0.88,
+    0.7537
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_name",
+   "label": "Name",
+   "type": "text",
+   "section": "Application for Changing Supervisor",
+   "page": 3,
+   "box": [
+    0.128,
+    0.1428,
+    0.88,
+    0.1585
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_date",
+   "label": "Date",
+   "type": "date",
+   "section": "Application for Changing Supervisor",
+   "page": 3,
+   "box": [
+    0.1191,
+    0.1753,
+    0.88,
+    0.191
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_comment",
+   "label": "Comment",
+   "type": "text",
+   "section": "SECTION C: TO BE COMPLETED BY THE ACCEPTING SUPERVISOR",
+   "page": 3,
+   "box": [
+    0.1597,
+    0.2551,
+    0.88,
+    0.2708
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_signature_and_stamp",
+   "label": "Signature and Stamp",
+   "type": "signature",
+   "section": "COMMENT:",
+   "page": 3,
+   "box": [
+    0.2489,
+    0.4957,
+    0.88,
+    0.5143
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_name",
+   "label": "Name",
+   "type": "text",
+   "section": "COMMENT:",
+   "page": 3,
+   "box": [
+    0.128,
+    0.5915,
+    0.88,
+    0.6072
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_date",
+   "label": "Date",
+   "type": "date",
+   "section": "COMMENT:",
+   "page": 3,
+   "box": [
+    0.1191,
+    0.624,
+    0.88,
+    0.6397
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_comment",
+   "label": "Comment",
+   "type": "text",
+   "section": "SECTION D: TO BE COMPLETED BY DEAN OF SCHOOL FOR APPROVAL",
+   "page": 3,
+   "box": [
+    0.1597,
+    0.7038,
+    0.88,
+    0.7195
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f32_name",
+   "label": "Name",
+   "type": "text",
+   "section": "Application for Changing Supervisor",
+   "page": 4,
+   "box": [
+    0.128,
+    0.1428,
+    0.88,
+    0.1585
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f33_date",
+   "label": "Date",
+   "type": "date",
+   "section": "Application for Changing Supervisor",
+   "page": 4,
+   "box": [
+    0.1191,
+    0.1753,
+    0.88,
+    0.191
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f34_comment",
+   "label": "Comment",
+   "type": "text",
+   "section": "FOR APPROVAL",
+   "page": 4,
+   "box": [
+    0.1597,
+    0.258,
+    0.88,
+    0.2737
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f35_signature_and_stamp",
+   "label": "Signature and Stamp",
+   "type": "signature",
+   "section": "COMMENT:",
+   "page": 4,
+   "box": [
+    0.2489,
+    0.514,
+    0.88,
+    0.5325
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f36_name",
+   "label": "Name",
+   "type": "text",
+   "section": "COMMENT:",
+   "page": 4,
+   "box": [
+    0.128,
+    0.6097,
+    0.88,
+    0.6254
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f37_date",
+   "label": "Date",
+   "type": "date",
+   "section": "COMMENT:",
+   "page": 4,
+   "box": [
+    0.1191,
+    0.6422,
+    0.88,
+    0.6579
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f38_signature_and_stamp",
+   "label": "Signature and Stamp",
+   "type": "signature",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 4,
+   "box": [
+    0.2482,
+    0.7221,
+    0.88,
+    0.7406
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f39_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 4,
+   "box": [
+    0.1191,
+    0.8184,
+    0.88,
+    0.8341
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

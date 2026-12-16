@@ -1,0 +1,471 @@
+{
+ "title": "Discontinue Study",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/student_forms/smmtc/discontinue_study.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_first",
+   "label": "First",
+   "type": "text",
+   "section": "Discontinue Study",
+   "page": 1,
+   "box": [
+    0.1852,
+    0.162,
+    0.2473,
+    0.178
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_attention",
+   "label": "Attention",
+   "type": "text",
+   "section": "Discontinue Study",
+   "page": 1,
+   "box": [
+    0.2076,
+    0.2249,
+    0.88,
+    0.2372
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_please_take_note_that",
+   "label": "Please take note that",
+   "type": "text",
+   "section": "Discontinue Study",
+   "page": 1,
+   "box": [
+    0.34,
+    0.2538,
+    0.4132,
+    0.2698
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_approval_letter_to",
+   "label": "Approval letter to",
+   "type": "text",
+   "section": "Discontinue Study",
+   "page": 1,
+   "box": [
+    0.309,
+    0.2971,
+    0.3734,
+    0.3131
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_letter_to_discontinue_study_will_b",
+   "label": "letter to discontinue study will be sent to",
+   "type": "text",
+   "section": "Discontinue Study",
+   "page": 1,
+   "box": [
+    0.545,
+    0.2971,
+    0.7369,
+    0.3131
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_name",
+   "label": "Name",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.194,
+    0.3986,
+    0.5467,
+    0.4146
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.6453,
+    0.3986,
+    0.8343,
+    0.4146
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_programme",
+   "label": "Programme",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.2309,
+    0.4203,
+    0.5658,
+    0.4363
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_semester",
+   "label": "Semester",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.6593,
+    0.4203,
+    0.8394,
+    0.4363
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_current_cgpa",
+   "label": "Current CGPA",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.2464,
+    0.442,
+    0.554,
+    0.458
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_applicant_s_address_college_addres",
+   "label": "Applicant’s Address (College Address)",
+   "type": "long_text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.4259,
+    0.4917,
+    0.88,
+    0.504
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_no_h",
+   "label": "No. (H)",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.2301,
+    0.528,
+    0.4921,
+    0.544
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_no_h_p",
+   "label": "No. (H/P)",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.7021,
+    0.528,
+    0.8365,
+    0.544
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_parent_s_gurdian_s_name",
+   "label": "Parent's / Gurdian’s Name",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.3371,
+    0.5497,
+    0.835,
+    0.5657
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_parent_s_gurdian_s_address",
+   "label": "Parent's/ Gurdian’s Address",
+   "type": "long_text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.3496,
+    0.5714,
+    0.838,
+    0.5874
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_reasons_for_discontinue_of_study",
+   "label": "Reasons for Discontinue of Study",
+   "type": "text",
+   "section": "A. PERSONAL DETAILS",
+   "page": 1,
+   "box": [
+    0.3979,
+    0.6611,
+    0.88,
+    0.6733
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_hereby_certify_that_all_the_above",
+   "label": "| hereby certify that all the above",
+   "type": "text",
+   "section": "B. STUDENT’S DECLARATION",
+   "page": 1,
+   "box": [
+    0.3658,
+    0.7772,
+    0.4427,
+    0.7932
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_certify_that_all_the_above_informa",
+   "label": "certify that all the above information is true.",
+   "type": "text",
+   "section": "B. STUDENT’S DECLARATION",
+   "page": 1,
+   "box": [
+    0.5222,
+    0.7766,
+    0.5939,
+    0.7926
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "B. STUDENT’S DECLARATION",
+   "page": 1,
+   "box": [
+    0.1203,
+    0.8583,
+    0.3638,
+    0.8873
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_date",
+   "label": "Date",
+   "type": "date",
+   "section": "B. STUDENT’S DECLARATION",
+   "page": 1,
+   "box": [
+    0.649,
+    0.8713,
+    0.8203,
+    0.8873
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_certify_that_the_above_student_has",
+   "label": "certify that the above student has been",
+   "type": "text",
+   "section": "C. STUDENT HALL PRINCIPAL AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.534,
+    0.1233,
+    0.6123,
+    0.1393
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_student_has_been_interviewed_advis",
+   "label": "student has been interviewed / advised on",
+   "type": "text",
+   "section": "C. STUDENT HALL PRINCIPAL AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.7279,
+    0.1227,
+    0.8594,
+    0.1387
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "C. STUDENT HALL PRINCIPAL AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.1498,
+    0.2921,
+    0.4021,
+    0.3211
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_date",
+   "label": "Date",
+   "type": "date",
+   "section": "C. STUDENT HALL PRINCIPAL AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.5908,
+    0.3051,
+    0.8158,
+    0.3211
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_student_has_been_interviewed_advis",
+   "label": "student has been interviewed / advised on",
+   "type": "text",
+   "section": "D. COUNSELLOR, COLLEGE OF ARTS AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.7279,
+    0.4134,
+    0.8586,
+    0.4294
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "D. COUNSELLOR, COLLEGE OF ARTS AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.1498,
+    0.5823,
+    0.4021,
+    0.6113
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_date",
+   "label": "Date",
+   "type": "date",
+   "section": "D. COUNSELLOR, COLLEGE OF ARTS AUTHORIZATION",
+   "page": 2,
+   "box": [
+    0.5908,
+    0.5953,
+    0.8158,
+    0.6113
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_this",
+   "label": "This",
+   "type": "text",
+   "section": "E. APPROVAL",
+   "page": 2,
+   "box": [
+    0.2154,
+    0.7504,
+    0.2893,
+    0.7664
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "E. APPROVAL",
+   "page": 2,
+   "box": [
+    0.1498,
+    0.8178,
+    0.4021,
+    0.8468
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_date",
+   "label": "Date",
+   "type": "date",
+   "section": "E. APPROVAL",
+   "page": 2,
+   "box": [
+    0.5908,
+    0.8308,
+    0.8158,
+    0.8468
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_note_please_mark_x_whichever",
+   "label": "* Note : Please mark [X] whichever",
+   "type": "text",
+   "section": "E. APPROVAL",
+   "page": 2,
+   "box": [
+    0.4071,
+    0.8667,
+    0.4766,
+    0.8827
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

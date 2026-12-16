@@ -1,0 +1,171 @@
+{
+ "title": "Submission Of Final Thesis",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sbm/SUBMISSION OF FINAL THESIS.pdf",
+ "fields": [
+  {
+   "key": "f01_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.7677,
+    0.4254,
+    0.8822,
+    0.4414
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_graduate_student",
+   "label": "graduate student",
+   "type": "text",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.2818,
+    0.4499,
+    0.363,
+    0.4659
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_graduate_student_programme",
+   "label": "graduate student programme",
+   "type": "text",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.3703,
+    0.4573,
+    0.8247,
+    0.4733
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_title",
+   "label": "title",
+   "type": "text",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.1837,
+    0.5218,
+    0.88,
+    0.5378
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_candidate_s_signature",
+   "label": "Candidate’s signature",
+   "type": "signature",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.1512,
+    0.6359,
+    0.4538,
+    0.6649
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.7294,
+    0.6489,
+    0.8778,
+    0.6649
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_the_above",
+   "label": "The above",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.281,
+    0.7287,
+    0.352,
+    0.7447
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_the_above_thesis_dissertation_is_r",
+   "label": "The above thesis/dissertation is received on",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.4794,
+    0.7367,
+    0.6743,
+    0.7527
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_received_by",
+   "label": "Received by",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.2482,
+    0.7728,
+    0.88,
+    0.7908
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_for",
+   "label": "for",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.1818,
+    0.8047,
+    0.88,
+    0.8204
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_school_of_business",
+   "label": "School of Business",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.298,
+    0.8279,
+    0.3822,
+    0.8439
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

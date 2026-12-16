@@ -144,3 +144,30 @@ def test_read_overlay_fields_asks_again_when_a_page_reply_is_empty():
     assert fo.read_overlay_fields([page], "x.pdf", FlakyProvider()) is None  # no answer twice
     spec = fo.read_overlay_fields([page], "x.pdf", FlakyProvider())  # empty fields, then a usable reply
     assert [f["label"] for f in spec["fields"]] == ["Nama"]
+
+
+def test_overlay_uses_arial_10pt_black_and_skips_approver_fields(caplog):
+    pages = [Image.new("RGB", (620, 877), "white")]
+    fields = [
+        {"key": "f01_nama", "label": "Nama", "type": "text", "section": "A", "page": 1, "box": [0.3, 0.2, 0.9, 0.24], "autofill": True},
+        {"key": "f02_sebab", "label": "Sebab", "type": "long_text", "section": "A", "page": 1, "box": [0.3, 0.3, 0.7, 0.34], "autofill": True},
+        {"key": "f03_kelulusan", "label": "Kelulusan Ketua PTJ", "type": "text", "section": "B", "page": 1, "box": [0.3, 0.6, 0.9, 0.64], "autofill": False},
+    ]
+    assert [f["key"] for s in fo.overlay_sections({"title": "T", "fields": fields}) for f in s["fields"]] == ["f01_nama", "f02_sebab"]
+    long_reason = " ".join(["Permohonan menghadiri bengkel penilaian penyelidikan"] * 12)
+    with caplog.at_level("WARNING", logger="FormOverlay"):
+        data = fo.build_overlay_docx(pages, fields, {"f01_nama": "Siti", "f02_sebab": long_reason, "f03_kelulusan": "LULUS"})
+    doc = zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml").decode()
+    assert 'w:color w:val="000000"' in doc
+    assert 'w:sz w:val="20"' in doc
+    assert "LULUS" not in doc
+    assert doc.count("<w:framePr") == 2
+    assert any("truncated" in rec.message for rec in caplog.records)
+
+
+def test_image_page_layout_picks_a4_or_letter_and_centers():
+    a4_page, a4_canvas = fo._image_page_layout(Image.new("RGB", (1000, 1414), "white"))
+    assert a4_page == (fo.A4_SHORT_TW, fo.A4_LONG_TW) and a4_canvas[0] <= 2
+    letter_page, letter_canvas = fo._image_page_layout(Image.new("RGB", (1000, 1250), "white"))
+    assert letter_page == (fo.LETTER_SHORT_TW, fo.LETTER_LONG_TW) and letter_canvas[2] <= fo.LETTER_SHORT_TW
+

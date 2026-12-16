@@ -1,0 +1,369 @@
+{
+ "title": "Borang Permohonan Skim Tabung Kebajikan Staf",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_permohonan_skim_tabung_kebajikan_staf.pdf",
+ "fields": [
+  {
+   "key": "f01_i_nama",
+   "label": "i, Nama",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.2818,
+    0.2396,
+    0.882,
+    0.2556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_no_pekerja",
+   "label": "No. Pekerja",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.2818,
+    0.2658,
+    0.3848,
+    0.2818
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jabatan",
+   "label": "Jabatan",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.2818,
+    0.292,
+    0.89,
+    0.308
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_hanya_untuk",
+   "label": "[Hanya untuk",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.2415,
+    0.3462,
+    0.3848,
+    0.3622
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_bilangan_anak_tanggungan_masih",
+   "label": "Bilangan anak/tanggungan masih",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.3769,
+    0.3855,
+    0.4492,
+    0.4015
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_bilangan_anak_tanggungan_masih_ber",
+   "label": "Bilangan anak/tanggungan masih bersekolah",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.4685,
+    0.3999,
+    0.88,
+    0.4122
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_gajidan_elaun_rm",
+   "label": "Gajidan Elaun : RM",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.3213,
+    0.4442,
+    0.4678,
+    0.4602
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_elaun_lebih_masa_rm",
+   "label": "Elaun Lebih Masa: RM",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.3237,
+    0.4705,
+    0.471,
+    0.4865
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_elaun_lebih_masa_rm",
+   "label": "Elaun Lebih Masa: RM",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.7258,
+    0.4705,
+    0.8626,
+    0.4865
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_lain_rm",
+   "label": "lain : RM",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.5348,
+    0.491,
+    0.6128,
+    0.507
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_pendapatan_lain_rm",
+   "label": "Pendapatan lain : RM",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.3213,
+    0.4967,
+    0.4686,
+    0.5127
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_orm",
+   "label": "ORM",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.7274,
+    0.4967,
+    0.8642,
+    0.5127
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_orm",
+   "label": "> ORM",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.3221,
+    0.5229,
+    0.4686,
+    0.5389
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_jumlah_besar_fi_ifi_rm",
+   "label": "Jumlah besar (fi + ifi) : RM",
+   "type": "number",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.3729,
+    0.5491,
+    0.5113,
+    0.5651
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_bencana_alam_musibah_lain",
+   "label": "Bencana alam/musibah lain*",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.4043,
+    0.6882,
+    0.492,
+    0.7042
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_lain_permohonan_pertu_dikemukakan",
+   "label": "lain* (permohonan pertu dikemukakan",
+   "type": "text",
+   "section": "SESS SSE",
+   "page": 1,
+   "box": [
+    0.638,
+    0.6882,
+    0.7474,
+    0.7042
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_saya_mengaku_segala",
+   "label": "Saya mengaku segala",
+   "type": "text",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.3003,
+    0.1432,
+    0.3735,
+    0.1592
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.7202,
+    0.1979,
+    0.882,
+    0.2139
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_bimbit",
+   "label": "Bimbit",
+   "type": "text",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.7242,
+    0.2304,
+    0.886,
+    0.2464
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_pejabat",
+   "label": "Pejabat",
+   "type": "text",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.7242,
+    0.2692,
+    0.886,
+    0.2852
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.7121,
+    0.4305,
+    0.8908,
+    0.4465
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_nama_cop_rasmi",
+   "label": "Nama & Cop Rasmi",
+   "type": "text",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.3173,
+    0.4636,
+    0.5621,
+    0.4796
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.4027,
+    0.6928,
+    0.5177,
+    0.7088
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Borang Permohonan Skim Tabung Kebajikan Staf",
+   "page": 2,
+   "box": [
+    0.7991,
+    0.6928,
+    0.9029,
+    0.7088
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "2": -0.6
+ }
+}

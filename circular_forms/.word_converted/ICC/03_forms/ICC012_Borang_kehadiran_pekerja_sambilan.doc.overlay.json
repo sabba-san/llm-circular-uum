@@ -1,0 +1,156 @@
+{
+ "title": "ICC012 Borang Kehadiran Pekerja Sambilan",
+ "pages_from": "circular_forms/.word_converted/ICC/03_forms/ICC012_Borang_kehadiran_pekerja_sambilan.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name",
+   "type": "text",
+   "section": "ICC012 Borang Kehadiran Pekerja Sambilan",
+   "page": 1,
+   "box": [
+    0.2969,
+    0.1753,
+    0.88,
+    0.1876
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_purpose_of_appointment",
+   "label": "Purpose of appointment",
+   "type": "long_text",
+   "section": "ICC012 Borang Kehadiran Pekerja Sambilan",
+   "page": 1,
+   "box": [
+    0.2969,
+    0.1998,
+    0.88,
+    0.2121
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_appointment_period",
+   "label": "Appointment period",
+   "type": "text",
+   "section": "ICC012 Borang Kehadiran Pekerja Sambilan",
+   "page": 1,
+   "box": [
+    0.2969,
+    0.2489,
+    0.88,
+    0.2611
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_telephone_no",
+   "label": "Telephone No.",
+   "type": "text",
+   "section": "ICC012 Borang Kehadiran Pekerja Sambilan",
+   "page": 1,
+   "box": [
+    0.2969,
+    0.2734,
+    0.88,
+    0.2856
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_month",
+   "label": "MONTH",
+   "type": "text",
+   "section": "MONTH:",
+   "page": 1,
+   "box": [
+    0.1357,
+    0.3063,
+    0.2672,
+    0.3223
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_applicant",
+   "label": "Applicant",
+   "type": "text",
+   "section": "IN OUT IN OUT IN OUT IN OUT IN OUT",
+   "page": 1,
+   "box": [
+    0.1564,
+    0.7156,
+    0.217,
+    0.7316
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_applicant_signature",
+   "label": "Applicant Signature",
+   "type": "signature",
+   "section": "IN OUT IN OUT IN OUT IN OUT IN OUT",
+   "page": 1,
+   "box": [
+    0.302,
+    0.7306,
+    0.88,
+    0.7429
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_date",
+   "label": "Date",
+   "type": "date",
+   "section": "IN OUT IN OUT IN OUT IN OUT IN OUT",
+   "page": 1,
+   "box": [
+    0.302,
+    0.7631,
+    0.88,
+    0.7754
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_icc_officer_and_stamp",
+   "label": "ICC Officer and Stamp",
+   "type": "text",
+   "section": "IN OUT IN OUT IN OUT IN OUT IN OUT",
+   "page": 1,
+   "box": [
+    0.302,
+    0.8121,
+    0.88,
+    0.8244
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_date",
+   "label": "Date",
+   "type": "date",
+   "section": "IN OUT IN OUT IN OUT IN OUT IN OUT",
+   "page": 1,
+   "box": [
+    0.302,
+    0.8446,
+    0.88,
+    0.8569
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

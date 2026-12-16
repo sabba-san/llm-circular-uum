@@ -8,12 +8,15 @@ each answer is written; that map is saved as `<rel>.overlay.json` next to the ot
 """
 
 import base64
+import functools
 import io
 import json
+import logging
 import os
 import re
 import subprocess
 import tempfile
+import textwrap
 import zipfile
 from typing import Any
 from xml.sax.saxutils import escape
@@ -22,6 +25,8 @@ from PIL import Image, ImageChops, ImageOps
 
 from src.ai_provider import AIProvider
 from src.docx_images import EMU_PER_TWIP, add_image, anchored_picture_xml
+
+logger = logging.getLogger("FormOverlay")
 
 MAX_PAGES = 10
 RENDER_DPI = 150
@@ -33,7 +38,12 @@ MIN_TEXT_BOX_H, MIN_SIGNATURE_BOX_H = 0.016, 0.03
 MIN_BOX_W, LABEL_GAP = 0.08, 0.005
 # Fewer usable fields means the vision reply was incomplete; the text-based fill-in sheet is safer.
 MIN_OVERLAY_FIELDS = 4
-A4_SHORT_TW, MAX_PAGE_TW = 11906, 31680
+A4_SHORT_TW, A4_LONG_TW = 11906, 16838
+LETTER_SHORT_TW, LETTER_LONG_TW = 12240, 15840
+MAX_PAGE_TW = 31680
+MAX_PRINT_SHORT_TW = 17000
+DEFAULT_FONT_PT, MIN_FONT_PT = 10.0, 8.0
+ANSWER_COLOR_HEX = "000000"
 SIGNATURE_MAX_BYTES = 1024 * 1024
 SIGNATURE_MAX_PX = 2000
 IMAGE_EXTS = {".png", ".jpg", ".jpeg"}
@@ -81,7 +91,7 @@ def page_images(abs_path: str) -> list[Image.Image]:
         raise ValueError(f"No page pictures for {ext} files; render them to PDF first")
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(
-            ["pdftoppm", "-r", str(RENDER_DPI), "-l", str(MAX_PAGES), "-png", abs_path, os.path.join(tmp, "p")],
+            ["pdftoppm", "-scale-to", str(MAX_PAGE_PX), "-l", str(MAX_PAGES), "-png", abs_path, os.path.join(tmp, "p")],
             capture_output=True, timeout=120, check=True,
         )
         pages = []
@@ -186,6 +196,45 @@ def read_overlay_fields(pages: list[Image.Image], title: str, provider: AIProvid
     return spec
 
 
+def _pdf_page_sizes_tw(abs_path: str, count: int) -> list[tuple[int, int]] | None:
+    """Real per-page PDF dimensions in twips via pdfinfo (1 pt = 20 twips); scales oversized scans cleanly."""
+    if not abs_path.lower().endswith(".pdf") or not os.path.isfile(abs_path):
+        return None
+    try:
+        res = subprocess.run(
+            ["pdfinfo", "-f", "1", "-l", str(min(count, MAX_PAGES)), abs_path],
+            capture_output=True, text=True, timeout=15, check=True,
+        )
+    except (subprocess.SubprocessError, OSError):
+        return None
+    sizes: dict[int, tuple[float, float]] = {}
+    rots: dict[int, int] = {}
+    for line in res.stdout.splitlines():
+        m_sz = re.match(r"Page\s+(\d+)\s+size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts", line)
+        if m_sz:
+            sizes[int(m_sz.group(1))] = (float(m_sz.group(2)), float(m_sz.group(3)))
+        m_rot = re.match(r"Page\s+(\d+)\s+rot:\s+(\d+)", line)
+        if m_rot:
+            rots[int(m_rot.group(1))] = int(m_rot.group(2))
+    if not sizes:
+        return None
+    out: list[tuple[int, int]] = []
+    for pno in range(1, count + 1):
+        w_pt, h_pt = sizes.get(pno) or next(iter(sizes.values()))
+        if rots.get(pno, 0) % 180 == 90:
+            w_pt, h_pt = h_pt, w_pt
+        pw, ph = round(w_pt * 20), round(h_pt * 20)
+        if max(pw, ph) > MAX_PAGE_TW or min(pw, ph) > MAX_PRINT_SHORT_TW:
+            # Oversized camera/iOS scan PDFs use pixel dimensions as points; keep exact aspect at A4 short side.
+            short = min(pw, ph)
+            scale = A4_SHORT_TW / short if short else 1.0
+            pw, ph = round(pw * scale), round(ph * scale)
+            cap = min(1.0, MAX_PAGE_TW / max(pw, ph))
+            pw, ph = round(pw * cap), round(ph * cap)
+        out.append((pw, ph))
+    return out
+
+
 def _page_size_tw(img: Image.Image) -> tuple[int, int]:
     """Page size in twips: the short side is A4's, the long side keeps the picture's aspect."""
     w, h = img.size
@@ -197,28 +246,86 @@ def _page_size_tw(img: Image.Image) -> tuple[int, int]:
     return round(pw * scale), round(ph * scale)
 
 
-def _font_half_points(text: str, box_w_tw: int, box_h_tw: int, multiline: bool) -> int:
-    """Pick 7-11 pt so a single-line answer fits its blank (Arial averages ~0.5 em per character)."""
-    size_pt = 9.0 if multiline else min(11.0, max(7.0, box_h_tw / 20 * 0.7))
+def _image_page_layout(img: Image.Image) -> tuple[tuple[int, int], tuple[int, int, int, int]]:
+    """Fit a standalone PNG/JPG onto A4 (or Letter when wider than A4's ratio), centered, aspect preserved."""
+    w, h = img.size
+    landscape = w > h
+    short_ratio = (h / w) if landscape else (w / h)
+    a4_ratio = A4_SHORT_TW / A4_LONG_TW
+    if short_ratio > a4_ratio + 0.01:
+        pw, ph = (LETTER_LONG_TW, LETTER_SHORT_TW) if landscape else (LETTER_SHORT_TW, LETTER_LONG_TW)
+    else:
+        pw, ph = (A4_LONG_TW, A4_SHORT_TW) if landscape else (A4_SHORT_TW, A4_LONG_TW)
+    scale = min(pw / w, ph / h)
+    draw_w, draw_h = round(w * scale), round(h * scale)
+    off_x, off_y = (pw - draw_w) // 2, (ph - draw_h) // 2
+    return (pw, ph), (off_x, off_y, draw_w, draw_h)
+
+
+def _fit_text_lines(text: str, box_w_tw: int, box_h_tw: int, multiline: bool, key: str = "") -> tuple[list[str], int]:
+    """Fit text into box starting at Arial 10pt, shrinking down to 8pt; wrap and truncate multiline with a warning."""
+    box_w_pt = max(box_w_tw / 20.0, 20.0)
+    box_h_pt = max(box_h_tw / 20.0, 10.0)
     if not multiline:
-        while size_pt > 7 and len(text) * size_pt * 0.5 > box_w_tw / 20:
+        size_pt = DEFAULT_FONT_PT
+        min_single = 6.0 if box_w_pt < 100.0 else MIN_FONT_PT
+        while size_pt > min_single and len(text) * size_pt * 0.5 > box_w_pt:
             size_pt -= 0.5
-    return round(size_pt * 2)
+        return [text], round(size_pt * 2)
+
+    raw_paras = text.split("\n")
+    size_pt = DEFAULT_FONT_PT
+    wrapped: list[str] = []
+    while True:
+        chars_per_line = max(8, int(box_w_pt / (size_pt * 0.5)))
+        wrapped = []
+        for para in raw_paras:
+            wrapped.extend(textwrap.wrap(para, width=chars_per_line, break_long_words=True) or [""])
+        line_h_pt = size_pt * 1.2
+        if len(wrapped) * line_h_pt <= box_h_pt or size_pt <= MIN_FONT_PT:
+            break
+        size_pt -= 0.5
+    max_lines = max(1, int(box_h_pt / (size_pt * 1.2)))
+    if len(wrapped) > max_lines:
+        logger.warning("Overlay field %s truncated from %d to %d lines at %.1fpt", key or "field", len(wrapped), max_lines, size_pt)
+        wrapped = wrapped[:max_lines]
+    return wrapped, round(size_pt * 2)
 
 
-def _frame_paragraph(text: str, box: list[float], page_tw: tuple[int, int], multiline: bool) -> str:
-    pw, ph = page_tw
-    x0, y0, x1, y1 = round(box[0] * pw), round(box[1] * ph), round(box[2] * pw), round(box[3] * ph)
-    hp = _font_half_points(text, x1 - x0, y1 - y0, multiline)
+def _frame_paragraph(
+    text: str,
+    box: list[float],
+    canvas: tuple[int, int, int, int],
+    multiline: bool,
+    align: str = "underline",
+    key: str = "",
+) -> str:
+    off_x, off_y, cw, ch = canvas
+    x0 = off_x + round(box[0] * cw)
+    y0 = off_y + round(box[1] * ch)
+    x1 = off_x + round(box[2] * cw)
+    y1 = off_y + round(box[3] * ch)
+    lines, hp = _fit_text_lines(text, x1 - x0, y1 - y0, multiline, key=key)
     line_tw = round(hp * 10 * 1.2)
-    # Single-line answers sit on the blank's line (bottom of the box), like handwriting would.
-    top = y0 if multiline else max(y0, y1 - line_tw)
-    height = (y1 - y0) if multiline else line_tw
-    rpr = f'<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="1F3A93"/><w:sz w:val="{hp}"/><w:szCs w:val="{hp}"/></w:rPr>'
-    lines = [escape(_XML_BAD_CHARS.sub("", ln)) for ln in text.split("\n")]
+    block_h = line_tw * len(lines)
+    if multiline:
+        top = y0
+        height = max(y1 - y0, line_tw)
+    elif align == "center":
+        top = y0 + max(0, (y1 - y0 - block_h) // 2)
+        height = line_tw
+    else:
+        # Single-line answers sit on the blank's underline (bottom of the box).
+        top = max(y0, y1 - line_tw)
+        height = line_tw
+    rpr = (
+        f'<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'
+        f'<w:color w:val="{ANSWER_COLOR_HEX}"/><w:sz w:val="{hp}"/><w:szCs w:val="{hp}"/></w:rPr>'
+    )
+    esc_lines = [escape(_XML_BAD_CHARS.sub("", ln)) for ln in lines]
     runs = "".join(
         (f"<w:r>{rpr}<w:br/></w:r>" if i else "") + f'<w:r>{rpr}<w:t xml:space="preserve">{ln}</w:t></w:r>'
-        for i, ln in enumerate(lines)
+        for i, ln in enumerate(esc_lines)
     )
     return (
         f'<w:p><w:pPr><w:framePr w:w="{max(x1 - x0, 200)}" w:h="{height}" w:hRule="atLeast" w:wrap="around" '
@@ -269,34 +376,64 @@ def build_overlay_docx(
     fields: list[dict[str, Any]],
     values: dict[str, str],
     signatures: dict[str, bytes] | None = None,
+    page_sizes_tw: list[tuple[int, int]] | None = None,
+    is_image: bool = False,
 ) -> bytes:
-    """One section per page: the page picture behind the text, a frame per filled answer, signature pictures."""
+    """One section per page: the page picture behind the text, a frame per filled applicant answer, signature pictures."""
     parts: dict[str, bytes] = {"[Content_Types].xml": _CONTENT_TYPES.encode(), "_rels/.rels": _ROOT_RELS.encode()}
     signatures = signatures or {}
     body: list[str] = []
     pic_id = 0
     for page_no, page in enumerate(pages, start=1):
-        page_tw = _page_size_tw(page)
-        pw, ph = page_tw
+        if is_image:
+            page_tw, canvas = _image_page_layout(page)
+        else:
+            page_tw = page_sizes_tw[page_no - 1] if page_sizes_tw and page_no <= len(page_sizes_tw) else _page_size_tw(page)
+            canvas = (0, 0, page_tw[0], page_tw[1])
+        off_x, off_y, cw, ch = canvas
         jpg = io.BytesIO()
-        page.save(jpg, "JPEG", quality=72, optimize=True)
+        page.save(jpg, "JPEG", quality=78, optimize=True)
         pic_id += 1
-        anchors = [anchored_picture_xml(add_image(parts, jpg.getvalue(), "jpeg"), pic_id, 0, 0, pw * EMU_PER_TWIP, ph * EMU_PER_TWIP, behind=True)]
+        anchors = [
+            anchored_picture_xml(
+                add_image(parts, jpg.getvalue(), "jpeg"),
+                pic_id,
+                off_x * EMU_PER_TWIP,
+                off_y * EMU_PER_TWIP,
+                cw * EMU_PER_TWIP,
+                ch * EMU_PER_TWIP,
+                behind=True,
+            )
+        ]
         frames = []
         for f in (f for f in fields if f.get("page") == page_no):
+            if f.get("autofill") is False:
+                continue
             box = f["box"]
             if f["key"] in signatures:
                 sig = Image.open(io.BytesIO(signatures[f["key"]]))
-                bw, bh = (box[2] - box[0]) * pw, (box[3] - box[1]) * ph
+                bw, bh = (box[2] - box[0]) * cw, (box[3] - box[1]) * ch
                 scale = min(bw / sig.width, bh / sig.height)
-                cw, ch = sig.width * scale, sig.height * scale
-                x, y = box[0] * pw + (bw - cw) / 2, box[1] * ph + (bh - ch) / 2
+                cw_s, ch_s = sig.width * scale, sig.height * scale
+                x = off_x + box[0] * cw + (bw - cw_s) / 2
+                y = off_y + box[1] * ch + (bh - ch_s) / 2
                 pic_id += 1
                 rid = add_image(parts, signatures[f["key"]], "png")
-                anchors.append(anchored_picture_xml(rid, pic_id, round(x * EMU_PER_TWIP), round(y * EMU_PER_TWIP), round(cw * EMU_PER_TWIP), round(ch * EMU_PER_TWIP), behind=False))
+                anchors.append(
+                    anchored_picture_xml(rid, pic_id, round(x * EMU_PER_TWIP), round(y * EMU_PER_TWIP), round(cw_s * EMU_PER_TWIP), round(ch_s * EMU_PER_TWIP), behind=False)
+                )
             text = str(values.get(f["key"]) or "").strip()
             if text:
-                frames.append(_frame_paragraph(text, box, page_tw, f.get("type") == "long_text" or "\n" in text))
+                frames.append(
+                    _frame_paragraph(
+                        text,
+                        box,
+                        canvas,
+                        f.get("type") == "long_text" or "\n" in text,
+                        align=str(f.get("align") or "underline"),
+                        key=str(f.get("key") or ""),
+                    )
+                )
         body.append(f"<w:p><w:pPr>{_TINY_PPR}</w:pPr>{''.join(anchors)}</w:p>")
         body.extend(frames)
         if page_no < len(pages):
@@ -343,9 +480,40 @@ def load_signature(data_url: str) -> bytes:
     return _png(rgba.crop(bbox))
 
 
+@functools.lru_cache(maxsize=32)
+def _cached_page_images(abs_path: str, mtime_ns: int) -> tuple[bytes, ...]:
+    """Cache rendered JPEG bytes per (file, mtime) so repeated fills of the same PDF skip pdftoppm."""
+    out: list[bytes] = []
+    for img in page_images(abs_path):
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=88)
+        out.append(buf.getvalue())
+    return tuple(out)
+
+
 def overlay_pages_for(spec: dict[str, Any], root_dir: str) -> list[Image.Image]:
-    """Page pictures for a saved overlay map (from its source PDF/image or the stored .render.pdf)."""
-    return page_images(os.path.join(root_dir, spec["pages_from"]))
+    """Page pictures for a saved overlay map; applies any recorded page deskew/rotation so background matches boxes."""
+    abs_path = os.path.join(root_dir, spec["pages_from"])
+    try:
+        mtime_ns = os.stat(abs_path).st_mtime_ns
+        raw_pages = _cached_page_images(abs_path, mtime_ns)
+        pages = [Image.open(io.BytesIO(b)).convert("RGB") for b in raw_pages]
+    except OSError:
+        pages = page_images(abs_path)
+    deskew = spec.get("page_deskew") or {}
+    rotations = spec.get("page_rotations") or {}
+    if not deskew and not rotations:
+        return pages
+    out: list[Image.Image] = []
+    for idx, img in enumerate(pages, start=1):
+        rot = float(rotations.get(str(idx), 0) or 0)
+        if rot:
+            img = img.rotate(rot, expand=True, fillcolor="white")
+        angle = float(deskew.get(str(idx), 0) or 0)
+        if angle:
+            img = img.rotate(angle, resample=Image.Resampling.BICUBIC, expand=False, fillcolor="white")
+        out.append(img)
+    return out
 
 
 def load_overlay_spec(abs_json: str) -> dict[str, Any]:
@@ -373,14 +541,17 @@ def generate_overlay(abs_pages_source: str, rel_pages_source: str, abs_target_js
 
 
 def overlay_sections(spec: dict[str, Any]) -> list[dict[str, Any]]:
-    """Form Studio sections from an overlay map, grouped by printed section in page order."""
+    """Form Studio sections from an overlay map, grouped by printed section in page order (applicant fields only)."""
     sections: dict[str, list[dict[str, Any]]] = {}
     for f in spec.get("fields") or []:
+        if f.get("autofill") is False:
+            continue
         entry: dict[str, Any] = {
             "key": f["key"],
             "label": f["label"],
             "type": "textarea" if f["type"] == "long_text" else "text",
             "placeholder": "DD/MM/YYYY" if f["type"] == "date" else f"Enter {f['label'][:40]}",
+            "autofill": True,
         }
         if f["type"] == "signature":
             entry["signature"] = True
@@ -401,7 +572,16 @@ def parse_signatures(raw: Any, allowed_keys: set[str]) -> dict[str, bytes]:
 
 def fill_overlay_form(abs_json: str, root_dir: str, values: dict[str, str], signatures: dict[str, bytes]) -> bytes:
     spec = load_overlay_spec(abs_json)
-    return build_overlay_docx(overlay_pages_for(spec, root_dir), spec["fields"], values, signatures)
+    src_path = os.path.join(root_dir, spec["pages_from"])
+    pages = overlay_pages_for(spec, root_dir)
+    is_img = os.path.splitext(src_path)[1].lower() in IMAGE_EXTS
+    page_sizes = None if is_img else _pdf_page_sizes_tw(src_path, len(pages))
+    if page_sizes and spec.get("page_rotations"):
+        page_sizes = [
+            (h, w) if int(spec["page_rotations"].get(str(i + 1), 0) or 0) % 180 == 90 else (w, h)
+            for i, (w, h) in enumerate(page_sizes)
+        ]
+    return build_overlay_docx(pages, spec["fields"], values, signatures, page_sizes_tw=page_sizes, is_image=is_img)
 
 
 def overlay_sections_preview(spec: dict[str, Any], values: dict[str, str], signed: set[str]) -> list[dict[str, Any]]:

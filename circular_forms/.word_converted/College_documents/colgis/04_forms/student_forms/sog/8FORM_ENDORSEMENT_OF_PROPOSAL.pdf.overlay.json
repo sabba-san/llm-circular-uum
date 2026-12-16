@@ -1,0 +1,141 @@
+{
+ "title": "8Form Endorsement Of Proposal",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/student_forms/sog/8FORM_ENDORSEMENT_OF_PROPOSAL.pdf",
+ "fields": [
+  {
+   "key": "f01_date",
+   "label": "Date",
+   "type": "date",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.17,
+    0.201,
+    0.88,
+    0.2161
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.2029,
+    0.4682,
+    0.3889,
+    0.4842
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_email_address",
+   "label": "email address",
+   "type": "long_text",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.4971,
+    0.4682,
+    0.7458,
+    0.4842
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_entitled",
+   "label": "entitled",
+   "type": "text",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.1929,
+    0.5088,
+    0.88,
+    0.5217
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_of_the_originality_is_done_for_the",
+   "label": "of the originality is done for the purpose of",
+   "type": "long_text",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.7276,
+    0.6531,
+    0.88,
+    0.6659
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_signature_main_supervisor_and_offi",
+   "label": "Signature (Main Supervisor) and Official Stamp",
+   "type": "signature",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.121,
+    0.7693,
+    0.3335,
+    0.7983
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_co_signature_supervisor_and_offici",
+   "label": "(Co Signature Supervisor) and Official Stamp",
+   "type": "signature",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.5325,
+    0.7693,
+    0.8085,
+    0.7983
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_email_address",
+   "label": "email address",
+   "type": "long_text",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.2309,
+    0.8502,
+    0.363,
+    0.8662
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_email_address",
+   "label": "email address",
+   "type": "long_text",
+   "section": "ENDORSEMENT OF PROPOSAL/THESIS",
+   "page": 1,
+   "box": [
+    0.6424,
+    0.8502,
+    0.8557,
+    0.8662
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

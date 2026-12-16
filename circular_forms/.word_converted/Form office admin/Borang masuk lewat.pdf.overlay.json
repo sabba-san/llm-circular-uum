@@ -1,0 +1,159 @@
+{
+ "title": "Borang Masuk Lewat",
+ "pages_from": "circular_forms/Form office admin/Borang masuk lewat.pdf",
+ "fields": [
+  {
+   "key": "f01_noi",
+   "label": "NOI",
+   "type": "text",
+   "section": "NOI NO. PEM",
+   "page": 1,
+   "box": [
+    0.1652,
+    0.182,
+    0.6272,
+    0.198
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_pem",
+   "label": "PEM",
+   "type": "text",
+   "section": "NOI NO. PEM",
+   "page": 1,
+   "box": [
+    0.6974,
+    0.1814,
+    0.9051,
+    0.1974
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_tarikh_mosuk_lewot",
+   "label": "Tarikh MOSUK LEWOt",
+   "type": "date",
+   "section": "NOI NO. PEM",
+   "page": 1,
+   "box": [
+    0.2556,
+    0.2321,
+    0.4821,
+    0.2481
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_mosuk",
+   "label": "MOSUK",
+   "type": "text",
+   "section": "NOI NO. PEM",
+   "page": 1,
+   "box": [
+    0.6314,
+    0.2321,
+    0.9018,
+    0.2481
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_jumian_jam_lowe",
+   "label": "JUMIAN JAM LOWE",
+   "type": "text",
+   "section": "NOI NO. PEM",
+   "page": 1,
+   "box": [
+    0.2532,
+    0.2578,
+    0.487,
+    0.2738
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "NOI NO. PEM",
+   "page": 1,
+   "box": [
+    0.2899,
+    0.3206,
+    0.5465,
+    0.3496
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_momma",
+   "label": "MOMMA",
+   "type": "text",
+   "section": "MOMMA 2.",
+   "page": 1,
+   "box": [
+    0.1644,
+    0.5531,
+    0.3688,
+    0.5691
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_catatan",
+   "label": "Catatan",
+   "type": "long_text",
+   "section": "MOMMA 2.",
+   "page": 1,
+   "box": [
+    0.1885,
+    0.6548,
+    0.88,
+    0.6688
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_tempoh_masa_jam_pegawai_lewat_masu",
+   "label": "tempoh masa/jam pegawai lewat masuk",
+   "type": "text",
+   "section": "MOMMA 2.",
+   "page": 1,
+   "box": [
+    0.6118,
+    0.6694,
+    0.7967,
+    0.6854
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_rekod_ini_perlu_disimpan_untuk_ruj",
+   "label": "Rekod ini perlu disimpan untuk rujukan di masa",
+   "type": "text",
+   "section": "MOMMA 2.",
+   "page": 1,
+   "box": [
+    0.545,
+    0.7259,
+    0.6068,
+    0.7419
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": 0.45
+ }
+}

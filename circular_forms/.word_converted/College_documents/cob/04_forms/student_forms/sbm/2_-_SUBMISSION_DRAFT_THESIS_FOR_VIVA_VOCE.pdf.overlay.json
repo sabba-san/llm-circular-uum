@@ -1,0 +1,96 @@
+{
+ "title": "2 - Submission Draft Thesis For Viva Voce",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sbm/2_-_SUBMISSION_DRAFT_THESIS_FOR_VIVA_VOCE.pdf",
+ "fields": [
+  {
+   "key": "f01_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR UUM COLLEGE OF BUSINESS PROGRAMMES",
+   "page": 1,
+   "box": [
+    0.1682,
+    0.1557,
+    0.3365,
+    0.1717
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_bound_copies_of_the_draft",
+   "label": "bound copies of the draft",
+   "type": "text",
+   "section": "SUBMISSION OF DRAFT THESIS FOR VIVA VOCE SESSION",
+   "page": 1,
+   "box": [
+    0.6586,
+    0.5583,
+    0.7495,
+    0.5743
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_recipient",
+   "label": "Recipient",
+   "type": "text",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.2062,
+    0.6867,
+    0.88,
+    0.7058
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f04_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.2076,
+    0.7278,
+    0.88,
+    0.7469
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f05_official_stamp",
+   "label": "Official Stamp",
+   "type": "text",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.243,
+    0.8002,
+    0.88,
+    0.8187
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f06_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.1693,
+    0.8481,
+    0.88,
+    0.8637
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+{
+ "title": "Application for Withdraw From Supervision",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/central_cob/Application_for_Withdraw_From_Supervision.pdf",
+ "fields": [
+  {
+   "key": "f01_trimester_first",
+   "label": "Trimester: First",
+   "type": "text",
+   "section": "WITHDRAW FROM SUPERVISION",
+   "page": 1,
+   "box": [
+    0.2124,
+    0.1763,
+    0.2827,
+    0.1923
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_instructions",
+   "label": "INSTRUCTIONS",
+   "type": "text",
+   "section": "INSTRUCTIONS:",
+   "page": 1,
+   "box": [
+    0.5771,
+    0.2226,
+    0.88,
+    0.2383
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_by_the",
+   "label": "by the",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 1,
+   "box": [
+    0.2795,
+    0.2435,
+    0.3557,
+    0.2595
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_by_dean_of_school_for",
+   "label": "by Dean of School for",
+   "type": "text",
+   "section": "SECTION B",
+   "page": 1,
+   "box": [
+    0.413,
+    0.292,
+    0.484,
+    0.308
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f05_by_the_director_of",
+   "label": "by The Director of",
+   "type": "text",
+   "section": "SECTION C",
+   "page": 1,
+   "box": [
+    0.3894,
+    0.3393,
+    0.4604,
+    0.3553
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_studies_unit_vumcob_for",
+   "label": "Studies Unit, VUMCOB for",
+   "type": "text",
+   "section": "SECTION C",
+   "page": 1,
+   "box": [
+    0.7309,
+    0.3393,
+    0.8026,
+    0.3553
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_particular",
+   "label": "Particular",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.2821,
+    0.417,
+    0.88,
+    0.4333
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_office",
+   "label": "Office",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.1324,
+    0.4912,
+    0.88,
+    0.5074
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_mobile_no",
+   "label": "Mobile No",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.1686,
+    0.51,
+    0.88,
+    0.5257
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_candidate_particular",
+   "label": "Candidate Particular",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.26,
+    0.5373,
+    0.88,
+    0.5536
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_title_of_thesis_research_paper_pro",
+   "label": "Title of Thesis/Research Paper/Project Paper",
+   "type": "text",
+   "section": "SECTION A: TO BE COMPLETED BY SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.4444,
+    0.5938,
+    0.88,
+    0.6123
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_signature_and_stamp",
+   "label": "Signature and Stamp",
+   "type": "signature",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.2482,
+    0.2711,
+    0.88,
+    0.2896
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_name",
+   "label": "Name",
+   "type": "text",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.128,
+    0.3361,
+    0.88,
+    0.3518
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_date",
+   "label": "Date",
+   "type": "date",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.1191,
+    0.3674,
+    0.88,
+    0.3831
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_comment",
+   "label": "Comment",
+   "type": "text",
+   "section": "FOR APPROVAL",
+   "page": 2,
+   "box": [
+    0.1597,
+    0.4621,
+    0.88,
+    0.4778
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_signature_and_stamp",
+   "label": "Signature and Stamp",
+   "type": "signature",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.2482,
+    0.6394,
+    0.88,
+    0.6579
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_name",
+   "label": "Name",
+   "type": "text",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.128,
+    0.7192,
+    0.88,
+    0.7349
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_date",
+   "label": "Date",
+   "type": "date",
+   "section": "COMMENE:",
+   "page": 2,
+   "box": [
+    0.1191,
+    0.7511,
+    0.88,
+    0.7668
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_signature_and_stamp",
+   "label": "Signature and Stamp",
+   "type": "signature",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 2,
+   "box": [
+    0.2482,
+    0.8315,
+    0.88,
+    0.8501
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f20_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 2,
+   "box": [
+    0.1191,
+    0.8948,
+    0.88,
+    0.9105
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

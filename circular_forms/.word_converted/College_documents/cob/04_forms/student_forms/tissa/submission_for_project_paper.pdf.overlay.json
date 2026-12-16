@@ -1,0 +1,144 @@
+{
+ "title": "Submission For Project Paper",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/tissa/submission_for_project_paper.pdf",
+ "fields": [
+  {
+   "key": "f01_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "SUBMISSION OF PROJECT PAPER",
+   "page": 1,
+   "box": [
+    0.7677,
+    0.4425,
+    0.8822,
+    0.4585
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_programme",
+   "label": "Programme",
+   "type": "text",
+   "section": "SUBMISSION OF PROJECT PAPER",
+   "page": 1,
+   "box": [
+    0.2397,
+    0.475,
+    0.824,
+    0.491
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_submit_the",
+   "label": "submit the",
+   "type": "text",
+   "section": "SUBMISSION OF PROJECT PAPER",
+   "page": 1,
+   "box": [
+    0.2346,
+    0.4995,
+    0.2959,
+    0.5155
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_submit_the_research_paper_entitled",
+   "label": "submit the Research Paper entitled",
+   "type": "text",
+   "section": "SUBMISSION OF PROJECT PAPER",
+   "page": 1,
+   "box": [
+    0.4178,
+    0.5105,
+    0.88,
+    0.5262
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "SUBMISSION OF PROJECT PAPER",
+   "page": 1,
+   "box": [
+    0.1512,
+    0.6536,
+    0.4538,
+    0.6826
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SUBMISSION OF PROJECT PAPER",
+   "page": 1,
+   "box": [
+    0.7294,
+    0.6666,
+    0.8778,
+    0.6826
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_the_above_project_paper_was_receiv",
+   "label": "The above Project Paper was received on",
+   "type": "text",
+   "section": "FOR OFFICE USE",
+   "page": 1,
+   "box": [
+    0.4588,
+    0.7544,
+    0.6543,
+    0.7704
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_receiver",
+   "label": "Receiver",
+   "type": "text",
+   "section": "FOR OFFICE USE",
+   "page": 1,
+   "box": [
+    0.2231,
+    0.7905,
+    0.88,
+    0.8056
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f09_for",
+   "label": "for",
+   "type": "text",
+   "section": "FOR OFFICE USE",
+   "page": 1,
+   "box": [
+    0.1818,
+    0.8218,
+    0.88,
+    0.8375
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ],
+ "page_deskew": {
+  "2": -0.45
+ }
+}

@@ -1,0 +1,276 @@
+{
+ "title": "5Submission of Project Paper Form",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/student_forms/sog/5Submission_of_Project_Paper_Form.pdf",
+ "fields": [
+  {
+   "key": "f01_a_candidate_is_no_longer_liable_fo",
+   "label": "A candidate is no longer liable for the",
+   "type": "text",
+   "section": "NOTES TO CANDIDATE",
+   "page": 1,
+   "box": [
+    0.4647,
+    0.2914,
+    0.5268,
+    0.3074
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_of_fees",
+   "label": "of fees",
+   "type": "text",
+   "section": "NOTES TO CANDIDATE",
+   "page": 1,
+   "box": [
+    0.5856,
+    0.2914,
+    0.647,
+    0.3074
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_this_work_has_not_previously_been",
+   "label": "This work has not previously been",
+   "type": "text",
+   "section": "Section A, please hand this form to your supervisor for his attention.",
+   "page": 1,
+   "box": [
+    0.4647,
+    0.4015,
+    0.5282,
+    0.4175
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_after",
+   "label": "after",
+   "type": "text",
+   "section": "Section A, please hand this form to your supervisor for his attention.",
+   "page": 1,
+   "box": [
+    0.4057,
+    0.4488,
+    0.4899,
+    0.4648
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.3157,
+    0.2504,
+    0.8704,
+    0.2664
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.4772,
+    0.2766,
+    0.8697,
+    0.2926
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_programme",
+   "label": "Programme",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.4772,
+    0.3023,
+    0.8697,
+    0.3183
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_address",
+   "label": "Address",
+   "type": "long_text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.4772,
+    0.3285,
+    0.8741,
+    0.3935
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_email",
+   "label": "Email",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.4831,
+    0.4345,
+    0.8697,
+    0.4505
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.4831,
+    0.4687,
+    0.8697,
+    0.4847
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_title_of_project_paper",
+   "label": "Title of Project Paper",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.3138,
+    0.5134,
+    0.88,
+    0.5262
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_acknowledgment",
+   "label": "Acknowledgment",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.3138,
+    0.6867,
+    0.88,
+    0.7075
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_this_work_has_not_previously_been",
+   "label": "This work has not previously been",
+   "type": "text",
+   "section": "SECTION A",
+   "page": 2,
+   "box": [
+    0.4234,
+    0.7795,
+    0.4884,
+    0.7955
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_remarks_attach_separate_sheet_if_n",
+   "label": "Remarks (attach separate sheet if necessary)",
+   "type": "long_text",
+   "section": "SECTION B",
+   "page": 3,
+   "box": [
+    0.5056,
+    0.1713,
+    0.88,
+    0.191
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_name_of",
+   "label": "Name Of",
+   "type": "text",
+   "section": "SECTION B",
+   "page": 3,
+   "box": [
+    0.3334,
+    0.3604,
+    0.7694,
+    0.3764
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_signature_date",
+   "label": "Signature & Date",
+   "type": "signature",
+   "section": "SECTION B",
+   "page": 3,
+   "box": [
+    0.329,
+    0.3816,
+    0.7694,
+    0.4106
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_remarks",
+   "label": "Remarks",
+   "type": "long_text",
+   "section": "SECTION C",
+   "page": 3,
+   "box": [
+    0.2276,
+    0.5345,
+    0.88,
+    0.5468
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_signature_stamp_of_dean",
+   "label": "Signature & Stamp of Dean",
+   "type": "signature",
+   "section": "SECTION C",
+   "page": 3,
+   "box": [
+    0.1439,
+    0.6758,
+    0.4043,
+    0.7048
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

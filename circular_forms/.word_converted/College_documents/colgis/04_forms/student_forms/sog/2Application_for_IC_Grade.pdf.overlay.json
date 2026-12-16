@@ -1,0 +1,201 @@
+{
+ "title": "2Application for IC Grade",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/student_forms/sog/2Application_for_IC_Grade.pdf",
+ "fields": [
+  {
+   "key": "f01_matric_no",
+   "label": "Matric No.",
+   "type": "text",
+   "section": "INCOMPLETE (IC) GRADE APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.2228,
+    0.2595,
+    0.3343,
+    0.2755
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_code_course",
+   "label": "Code Course",
+   "type": "text",
+   "section": "INCOMPLETE (IC) GRADE APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.6925,
+    0.2595,
+    0.8889,
+    0.2755
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_date",
+   "label": "Date",
+   "type": "date",
+   "section": "INCOMPLETE (IC) GRADE APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.6365,
+    0.2886,
+    0.8992,
+    0.3046
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_research_title",
+   "label": "Research Title",
+   "type": "text",
+   "section": "INCOMPLETE (IC) GRADE APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.2596,
+    0.3188,
+    0.8984,
+    0.3348
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_reason_to_apply_for_ic_grade",
+   "label": "REASON TO APPLY FOR IC GRADE",
+   "type": "long_text",
+   "section": "REASON TO APPLY FOR IC GRADE:",
+   "page": 1,
+   "box": [
+    0.4326,
+    0.4022,
+    0.88,
+    0.4179
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "REASON TO APPLY FOR IC GRADE:",
+   "page": 1,
+   "box": [
+    0.7117,
+    0.5059,
+    0.8896,
+    0.5349
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SECTION B (SUPERVISOR)",
+   "page": 1,
+   "box": [
+    0.2419,
+    0.5913,
+    0.8999,
+    0.6073
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_supervisor_s",
+   "label": "Supervisor's",
+   "type": "text",
+   "section": "SECTION B (SUPERVISOR)",
+   "page": 1,
+   "box": [
+    0.2368,
+    0.6136,
+    0.352,
+    0.6296
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_supervisor_s_recommendation",
+   "label": "Supervisor's recommendation [",
+   "type": "text",
+   "section": "SECTION B (SUPERVISOR)",
+   "page": 1,
+   "box": [
+    0.4396,
+    0.6136,
+    0.5127,
+    0.6296
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_not",
+   "label": "[| Not",
+   "type": "text",
+   "section": "SECTION B (SUPERVISOR)",
+   "page": 1,
+   "box": [
+    0.6903,
+    0.6136,
+    0.7635,
+    0.6296
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_remarks",
+   "label": "REMARKS",
+   "type": "long_text",
+   "section": "REMARKS:",
+   "page": 1,
+   "box": [
+    0.2283,
+    0.685,
+    0.88,
+    0.7007
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_signature_stamp",
+   "label": "(Signature & Stamp)",
+   "type": "signature",
+   "section": "REMARKS:",
+   "page": 1,
+   "box": [
+    0.1313,
+    0.7591,
+    0.3372,
+    0.7881
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_certified_by",
+   "label": "Certified by",
+   "type": "text",
+   "section": "SECTION C (OFFICIAL USE ONLY)",
+   "page": 1,
+   "box": [
+    0.2276,
+    0.8783,
+    0.88,
+    0.8968
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}
