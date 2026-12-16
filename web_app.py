@@ -50,6 +50,13 @@ from src.form_generator import (
     is_official_docx_fillable,
     sanitize_docx_filename,
 )
+from src.form_excel import (
+    EXCEL_CELLMAP_SUFFIX,
+    EXCEL_MIME_TYPE,
+    excel_sections_preview,
+    fill_excel_form,
+    load_cellmap_spec,
+)
 from src.form_overlay import OVERLAY_SUFFIX, fill_overlay_form, load_overlay_spec, overlay_sections_preview, parse_signatures
 from src.search import UUMAssistant
 from src.uum_experts import UUMExpertsError, extract_staff_id_token, get_uum_expert_profile, search_uum_experts
@@ -614,10 +621,21 @@ async def api_form_fill_official(request):
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
 
+    media_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    out_suffix = "_filled.docx"
     if rel_path.lower().endswith(OVERLAY_SUFFIX):
-        docx_bytes = await run_in_threadpool(fill_overlay_form, resolved_path, ROOT_DIR, values, signatures)
+        out_bytes = await run_in_threadpool(fill_overlay_form, resolved_path, ROOT_DIR, values, signatures)
         report: dict[str, Any] = {"filled": [k for k, v in values.items() if v.strip()], "fill_mode": "overlay"}
         download_name = os.path.basename(str(meta.get("source_file_path") or rel_path))
+    elif rel_path.lower().endswith(EXCEL_CELLMAP_SUFFIX):
+        try:
+            out_bytes = await run_in_threadpool(fill_excel_form, resolved_path, ROOT_DIR, values, signatures)
+        except (OSError, ValueError, RuntimeError) as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        report = {"filled": [k for k, v in values.items() if v.strip()], "fill_mode": "excel_cellmap"}
+        download_name = os.path.basename(str(meta.get("source_file_path") or rel_path))
+        media_type = EXCEL_MIME_TYPE
+        out_suffix = "_filled.xlsx"
     else:
         mcp_client = get_word_mcp_client()
         try:
@@ -633,13 +651,13 @@ async def api_form_fill_official(request):
             )
         except (ValueError, RuntimeError) as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
-        docx_bytes = await run_in_threadpool(
+        out_bytes = await run_in_threadpool(
             add_word_signatures, base64.b64decode(str(mcp_res.get("docx_base64") or "")), resolved_path, signatures
         )
         report = mcp_res.get("report") or {}
         download_name = os.path.basename(resolved_path)
 
-    safe_fn = sanitize_docx_filename(download_name, suffix="_filled.docx")
+    safe_fn = sanitize_docx_filename(download_name, suffix=out_suffix)
     encoded_fn = quote(safe_fn)
     headers = {
         "Content-Disposition": f"attachment; filename=\"{safe_fn}\"; filename*=UTF-8''{encoded_fn}",
@@ -651,8 +669,8 @@ async def api_form_fill_official(request):
         "X-Fit-Notices": ",".join(str(n.get("key", "")) for n in report.get("fit_notices", [])),
     }
     return Response(
-        content=docx_bytes,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        content=out_bytes,
+        media_type=media_type,
         headers=headers,
     )
 
@@ -691,6 +709,19 @@ async def api_form_preview_filled(request):
         mcp_res = {
             "report": {"filled": [k for k, v in values.items() if v.strip()], "fill_mode": "overlay"},
             "sections_preview": overlay_sections_preview(spec, values, set(signed)),
+        }
+    elif rel_path.lower().endswith(EXCEL_CELLMAP_SUFFIX):
+        resolved_path = os.path.realpath(os.path.join(ROOT_DIR, rel_path))
+        if not resolved_path.startswith(ALLOWED_DOCS_DIR + os.sep) or not os.path.isfile(resolved_path):
+            return JSONResponse({"error": "Official form file not found on disk."}, status_code=404)
+        try:
+            signed = parse_signatures(body.get("signatures"), await run_in_threadpool(form_signature_keys, doc_id, resolved_path))
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        spec = await run_in_threadpool(load_cellmap_spec, resolved_path)
+        mcp_res = {
+            "report": {"filled": [k for k, v in values.items() if v.strip()], "fill_mode": "excel_cellmap"},
+            "sections_preview": excel_sections_preview(spec, values, set(signed)),
         }
     else:
         mcp_client = get_word_mcp_client()

@@ -1,0 +1,102 @@
+{
+ "_meta": {
+  "title": "BORANG PENILAIAN PRESTASI PEMBEKAL",
+  "source": "circular_forms/Bedahari/02_forms/borang-penilaian-prestasi-pembekal-protected-version-2-9-2024.xlsx"
+ },
+ "f01_pusat_tanggungjawab": {
+  "sheet": "Sheet1",
+  "cell": "D3",
+  "label": "Pusat Tanggungjawab",
+  "section": "MAKLUMAT PEMBEKAL",
+  "type": "text",
+  "autofill": true
+ },
+ "f02_nama_pembekal": {
+  "sheet": "Sheet1",
+  "cell": "D5",
+  "label": "Nama Pembekal",
+  "section": "MAKLUMAT PEMBEKAL",
+  "type": "text",
+  "autofill": true
+ },
+ "f03_kod_pembekal": {
+  "sheet": "Sheet1",
+  "cell": "D7",
+  "label": "Kod Pembekal",
+  "section": "MAKLUMAT PEMBEKAL",
+  "type": "text",
+  "autofill": true
+ },
+ "f04_tarikh_penilaian": {
+  "sheet": "Sheet1",
+  "cell": "D9",
+  "label": "Tarikh Penilaian",
+  "section": "MAKLUMAT PEMBEKAL",
+  "type": "date",
+  "autofill": true
+ },
+ "f05_perkara": {
+  "sheet": "Sheet1",
+  "cell": "D11",
+  "label": "Perkara",
+  "section": "MAKLUMAT PEMBEKAL",
+  "type": "text",
+  "autofill": true
+ },
+ "f06_kriteria_1_catatan": {
+  "sheet": "Sheet1",
+  "cell": "L18",
+  "label": "1. Menepati Spesifikasi: Catatan",
+  "section": "PEMARKAHAN & CATATAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f07_kriteria_2_catatan": {
+  "sheet": "Sheet1",
+  "cell": "L19",
+  "label": "2. Menepati Tempoh: Catatan",
+  "section": "PEMARKAHAN & CATATAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f08_kriteria_3_catatan": {
+  "sheet": "Sheet1",
+  "cell": "L20",
+  "label": "3. Mengikut Kualiti: Catatan",
+  "section": "PEMARKAHAN & CATATAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f09_ulasan_penilai": {
+  "sheet": "Sheet1",
+  "cell": "D32",
+  "label": "Ulasan Penilai",
+  "section": "PENILAI",
+  "type": "long_text",
+  "autofill": true
+ },
+ "f10_tandatangan_penilai": {
+  "sheet": "Sheet1",
+  "cell": "D35:G37",
+  "label": "Tandatangan Penilai",
+  "section": "PENILAI",
+  "type": "signature",
+  "autofill": true
+ },
+ "f11_ulasan_ketua_jabatan": {
+  "sheet": "Sheet1",
+  "cell": "K32",
+  "label": "Ulasan Ketua Jabatan",
+  "section": "KELULUSAN KETUA JABATAN",
+  "type": "long_text",
+  "autofill": false
+ },
+ "f12_tandatangan_ketua_jabatan": {
+  "sheet": "Sheet1",
+  "cell": "K35:L37",
+  "label": "Tandatangan Ketua Jabatan",
+  "section": "KELULUSAN KETUA JABATAN",
+  "type": "signature",
+  "autofill": false
+ }
+}

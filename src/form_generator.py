@@ -36,6 +36,7 @@ import requests
 
 from src.ai_provider import AIProvider, _strip_reasoning_tags
 from src.docx_images import insert_signatures
+from src.form_excel import EXCEL_CELLMAP_SUFFIX, excel_sections, excel_signature_keys, load_cellmap_spec
 from src.form_overlay import OVERLAY_SUFFIX, load_overlay_spec, overlay_sections, signature_keys
 from src.word_mcp import (
     W,
@@ -1209,9 +1210,9 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
 
 
 def is_official_docx_fillable(doc_id: str, file_path: str = "") -> bool:
-    """Return True for curated mapped .docx forms, dynamically fillable .docx forms and original-layout overlays."""
+    """Return True for curated mapped .docx forms, dynamic .docx forms, overlays, and Excel cellmaps."""
     did = (doc_id or "").strip().upper()
-    fillable_file = file_path.lower().endswith((".docx", OVERLAY_SUFFIX))
+    fillable_file = file_path.lower().endswith((".docx", OVERLAY_SUFFIX, EXCEL_CELLMAP_SUFFIX))
     if did in OFFICIAL_DOCX_MAPPINGS:
         return not file_path or fillable_file
     return bool(file_path) and fillable_file
@@ -1221,6 +1222,8 @@ def form_signature_keys(doc_id: str, abs_path: str) -> set[str]:
     """Signature field keys a user may attach an e-signature image to (curated mapped forms: none, sign on paper)."""
     if abs_path.lower().endswith(OVERLAY_SUFFIX):
         return signature_keys(overlay_sections(load_overlay_spec(abs_path)))
+    if abs_path.lower().endswith(EXCEL_CELLMAP_SUFFIX):
+        return excel_signature_keys(load_cellmap_spec(abs_path))
     if (doc_id or "").strip().upper() in OFFICIAL_DOCX_MAPPINGS:
         return set()
     sections, _mapping = build_dynamic_docx_schema_and_mapping(abs_path)
@@ -1697,7 +1700,8 @@ def get_form_template_schema(
     dynamic_sections: list[dict[str, Any]] = []
     candidate_path = file_path if os.path.isabs(file_path) else os.path.join(root_dir, file_path) if root_dir else file_path
     is_overlay = file_path.lower().endswith(OVERLAY_SUFFIX)
-    dynamic_mode = "overlay" if is_overlay else "dynamic_mcp"
+    is_excel_cellmap = file_path.lower().endswith(EXCEL_CELLMAP_SUFFIX)
+    dynamic_mode = "excel_cellmap" if is_excel_cellmap else "overlay" if is_overlay else "dynamic_mcp"
     if file_path.lower().endswith(".docx") and os.path.isfile(candidate_path):
         try:
             dynamic_sections, _dyn_map = build_dynamic_docx_schema_and_mapping(candidate_path)
@@ -1708,6 +1712,11 @@ def get_form_template_schema(
             dynamic_sections = overlay_sections(load_overlay_spec(candidate_path))
         except (OSError, ValueError, KeyError) as exc:
             logger.warning(f"Overlay map unreadable for {doc_id}: {exc}")
+    elif is_excel_cellmap and os.path.isfile(candidate_path):
+        try:
+            dynamic_sections = excel_sections(load_cellmap_spec(candidate_path))
+        except (OSError, ValueError, KeyError) as exc:
+            logger.warning(f"Excel cellmap unreadable for {doc_id}: {exc}")
 
     if curated_key:
         base = _curated_schemas()[curated_key]
@@ -2426,7 +2435,7 @@ def _verify_sensitive_value_in_context(val: str, context_text: str) -> bool:
 
 
 _EXPLICIT_STAFF_ID_RE = re.compile(
-    r"""["']?(?:staff[\s_]*id|id[\s_]*staf|no\.?\s*per(?:kerja|\.?)|no\.?\s*staf|nopkj)["']?\s*[:=#-]?\s*["']?(\d{1,10})\b""",
+    r"""["']?(?:staff[\s_]*id|id[\s_]*staf|(?:no\.?|nombor)[\s_]*(?:pekerja|perkerja|per\.?|staf|kakitangan)|nopkj)["']?\s*[:=#-]?\s*["']?(\d{1,10})\b""",
     re.IGNORECASE,
 )
 _EXPLICIT_UUM_EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)*uum\.edu\.my)\b", re.IGNORECASE)
@@ -2596,7 +2605,7 @@ def _validate_and_merge_autofill_candidates(
         if k not in field_by_key or raw_v is None or (skip_keys and k in skip_keys):
             continue
         fld = field_by_key[k]
-        if fld.get("readonly"):
+        if fld.get("readonly") or fld.get("autofill") is False:
             continue
         if isinstance(raw_v, list):
             raw_str = "\n".join(str(item).strip() for item in raw_v if item is not None and str(item).strip())

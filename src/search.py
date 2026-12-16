@@ -49,6 +49,12 @@ def overlay_json_rel_path(rel_path: str) -> str:
     """Where scripts/convert_forms_to_docx.py keeps the original-layout field map (src/form_overlay.py)."""
     return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".overlay.json"
 
+
+def excel_cellmap_rel_path(rel_path: str) -> str:
+    """Where original-layout Excel cellmaps live (`<name>.xlsx.cellmap.json`, normalizing .xls -> .xlsx)."""
+    norm = re.sub(r"\.xls$", ".xlsx", rel_path.removeprefix("circular_forms/"), flags=re.IGNORECASE)
+    return CONVERTED_FORMS_PREFIX + norm + ".cellmap.json"
+
 ENGLISH_TO_MALAY_EXPANSION = {
     "gra": ["gra", "pembantu", "penyelidik", "siswazah", "lantikan", "rmc008"],
     "graduate": ["siswazah", "pembantu", "penyelidik"],
@@ -874,15 +880,25 @@ class UUMAssistant:
         except sqlite3.OperationalError as exc:
             logger.debug(f"college_forms table unavailable: {exc}")
 
-        # Point fillers at the Word copy or overlay map; source_file_path keeps preview/download on the official file.
+        # Point fillers at the Word copy, Excel cellmap, or overlay map; source_file_path keeps preview/download on the official file.
         for entry in forms_list:
             fp = entry["file_path"]
             if fp and not fp.lower().endswith(".docx"):
-                for converted, kind in (
-                    (converted_docx_rel_path(fp), "word"),
-                    (overlay_json_rel_path(fp), "overlay"),
-                    (fillsheet_docx_rel_path(fp), "fillsheet"),
-                ):
+                candidates: tuple[tuple[str, str], ...]
+                if fp.lower().endswith((".xlsx", ".xls")):
+                    candidates = (
+                        (excel_cellmap_rel_path(fp), "excel_cellmap"),
+                        (overlay_json_rel_path(fp), "overlay"),
+                        (fillsheet_docx_rel_path(fp), "fillsheet"),
+                    )
+                else:
+                    candidates = (
+                        (converted_docx_rel_path(fp), "word"),
+                        (overlay_json_rel_path(fp), "overlay"),
+                        (excel_cellmap_rel_path(fp), "excel_cellmap"),
+                        (fillsheet_docx_rel_path(fp), "fillsheet"),
+                    )
+                for converted, kind in candidates:
                     if os.path.isfile(os.path.join(ROOT_DIR, converted)):
                         entry["source_file_path"] = fp
                         entry["file_path"] = converted
@@ -967,8 +983,11 @@ class UUMAssistant:
             if code_match or title_match:
                 linked.append(fm)
                 seen.add(fm["doc_id"])
-        # Central office copy of a university-wide form first, then drop its other copies.
-        linked.sort(key=lambda m: _mirror_rank(m)[1] if _central_form_family(m) else False)
+        # Prefer original-layout fillable forms (native .docx, word, overlay, excel_cellmap) ahead of fillsheet copies.
+        linked.sort(key=lambda m: (
+            1 if m.get("converted_kind") == "fillsheet" else 0,
+            _mirror_rank(m)[1] if _central_form_family(m) else False,
+        ))
         families: set[str] = set()
         unique: list[dict[str, Any]] = []
         for m in linked:
@@ -1536,7 +1555,6 @@ class UUMAssistant:
             # Same page only, so the chunk's [Source N, p. X] citation stays correct.
             if row and row[0] == c.get("circular_id") and row[1] == c.get("page_number") and not _is_junk_chunk(row[2]):
                 c["chunk_text"] = f"{c['chunk_text']}\n{row[2]}"
-
 
     def get_document_preview(self, doc_id):
         """Return full metadata and extracted sections/clauses for any document or form ID."""

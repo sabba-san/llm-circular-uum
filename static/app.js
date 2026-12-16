@@ -3760,7 +3760,9 @@
       autoSumRight.className = "builder-collapsible-meta";
       const mcpBadge = document.createElement("span");
       mcpBadge.className = "builder-optional-badge builder-mcp-badge";
-      mcpBadge.textContent = schema.converted_kind === "overlay"
+      mcpBadge.textContent = schema.converted_kind === "excel_cellmap"
+        ? "Original layout (editable Excel)"
+        : schema.converted_kind === "overlay"
         ? "Original layout (editable Word)"
         : schema.converted_kind === "fillsheet"
         ? `Fill-in sheet (re-typed from ${schema.converted_from})`
@@ -5927,7 +5929,8 @@
 
       const executeOfficialDocxDownload = () => {
         setDownloadButtonsDisabled(true);
-        let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}_filled.docx`;
+        const defaultExt = schema.converted_kind === "excel_cellmap" ? "_filled.xlsx" : "_filled.docx";
+        let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}${defaultExt}`;
         fetch("/api/form-fill-official", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
