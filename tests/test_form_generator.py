@@ -1236,7 +1236,7 @@ def test_autofill_markdown_test_pack_fills_all_fields_in_one_shot(monkeypatch):
     }
 
     repo_root = pathlib.Path(__file__).resolve().parents[1]
-    md_files = sorted(p for p in (repo_root / "test").rglob("*.md") if p.name != "README.md")
+    md_files = sorted((repo_root / "test").glob("variation_*/*.md"))
     assert len(md_files) == 12
 
     fence_re = re.compile(r"```json\s*(\{[\s\S]*?\})\s*```")

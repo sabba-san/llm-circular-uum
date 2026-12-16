@@ -740,3 +740,144 @@ def test_overlay_form_fills_original_layout_with_uploaded_signature(monkeypatch,
 
     resp = client.post("/api/form-fill-official", json={"doc_id": "FORM-TEST-OVERLAY", "values": {}, "signatures": {"f02_tt": "data:image/png;base64,AAAA"}})
     assert resp.status_code == 400 and "Signature" in resp.json()["error"]
+
+
+def test_office_admin_variations_autofill_and_fill_docx():
+    """Every office admin 3-variation test pack file auto-fills cleanly and produces a filled .docx."""
+    import base64
+    import io
+    import json
+    import pathlib
+    import re
+    import zipfile
+    from xml.sax.saxutils import escape
+
+    from src.form_generator import _extract_structured_autofill_json
+
+    pack_root = pathlib.Path("test/office_admin")
+    sig_bytes = (pack_root / "sample_signature.png").read_bytes()
+    sig_url = "data:image/png;base64," + base64.b64encode(sig_bytes).decode()
+    variations = sorted(pack_root.glob("variation_*"))
+    assert len(variations) == 3
+
+    applicant_sig_key = {
+        "FORM-ADM-083": "f07_tandatangan_dan_cop",
+        "FORM-ADM-084": "f08_tandatangan_pemohon",
+        "FORM-ADM-091": "f06_tandatangan_pemohon",
+        "FORM-ADM-095": "f10_tandatangan_pemohon",
+    }
+    client = TestClient(web_app.app)
+    checked = 0
+    for var_dir in variations:
+        for md_path in sorted(var_dir.glob("*.md")):
+            m_id = re.search(r"(FORM-ADM-\d+)", md_path.name)
+            assert m_id, f"Missing FORM-ADM ID in {md_path}"
+            doc_id = m_id.group(1)
+            text = md_path.read_text(encoding="utf-8")
+            m_json = re.search(r"## Auto-Fill Form.*?```json\s*(\{.*?\})\s*```", text, re.S)
+            assert m_json, f"Missing Auto-Fill JSON block in {md_path}"
+            expected = json.loads(m_json.group(1))
+
+            tmpl_resp = client.get(f"/api/form-template/{doc_id}")
+            assert tmpl_resp.status_code == 200
+            schema = tmpl_resp.json()
+            assert schema["fillable"] is True
+
+            field_by_key = {f["key"]: f for sec in schema["sections"] for f in sec["fields"]}
+            extracted = _extract_structured_autofill_json(field_by_key, text)
+            assert extracted == expected, f"Mismatch for {md_path}"
+
+            sigs = {applicant_sig_key[doc_id]: sig_url} if doc_id in applicant_sig_key else {}
+            payload_vals = {**extracted, "f07_jumlah_hari_diluluskan": "99"} if doc_id == "FORM-ADM-091" else extracted
+            fill_resp = client.post("/api/form-fill-official", json={"doc_id": doc_id, "values": payload_vals, "signatures": sigs})
+            assert fill_resp.status_code == 200, f"Fill failed for {md_path}: {fill_resp.text}"
+            z = zipfile.ZipFile(io.BytesIO(fill_resp.content))
+            doc_xml = z.read("word/document.xml").decode("utf-8")
+            for val in expected.values():
+                assert escape(val) in doc_xml, f"Missing filled value {val!r} in {md_path}"
+            if doc_id == "FORM-ADM-091":
+                assert schema["fill_mode"] == "overlay" and schema["converted_kind"] == "overlay"
+                assert doc_xml.count('behindDoc="1"') == 2
+                assert doc_xml.count("<w:framePr") == len(expected)
+                assert "99" not in doc_xml
+            if sigs:
+                assert any(n.startswith("word/media/") and n.endswith(".png") for n in z.namelist())
+            checked += 1
+    assert checked == 12
+
+
+def test_overlay_falls_back_to_fillsheet_when_map_missing(monkeypatch):
+    """Hiding an overlay map causes the registry to fall back cleanly to the kept .fillsheet.docx."""
+    import os
+
+    from src.search import UUMAssistant
+
+    real_isfile = os.path.isfile
+    monkeypatch.setattr(
+        os.path,
+        "isfile",
+        lambda p: False if str(p).endswith("Borang Permohonan Cuti Gantian.pdf.overlay.json") else real_isfile(p),
+    )
+    reg, _forms = UUMAssistant()._load_doc_registry()
+    assert reg["FORM-ADM-091"]["converted_kind"] == "fillsheet"
+    assert reg["FORM-ADM-091"]["file_path"].endswith(".fillsheet.docx")
+
+
+def test_png_and_excel_pilots_and_fallback_resolution(monkeypatch):
+    """PNG pilot returns original-layout .docx; Excel pilot returns original-layout .xlsx and falls back to fillsheet."""
+    import io
+    import os
+    import zipfile
+
+    import openpyxl
+
+    from src.search import UUMAssistant
+
+    client = TestClient(web_app.app)
+
+    # 1. PNG pilot (CFORM-UNI-005) + duplicate Cuti Gantian PDF (CFORM-CAS-071)
+    for did, sample_vals in (
+        ("CFORM-UNI-005", {"f01_name": "Siti Aminah", "f03_matric_no": "289001", "f09_minor": "Entrepreneurship", "f11_dean_reviews": "SKIP_ME"}),
+        ("CFORM-CAS-071", {"f01_nama_pemohon": "Abbas Abu Dzarr", "f02_no_kakitangan": "5659", "f07_jumlah_hari_diluluskan": "99"}),
+    ):
+        t_resp = client.get(f"/api/form-template/{did}")
+        assert t_resp.status_code == 200 and t_resp.json()["converted_kind"] == "overlay"
+        f_resp = client.post("/api/form-fill-official", json={"doc_id": did, "values": sample_vals})
+        assert f_resp.status_code == 200
+        doc_xml = zipfile.ZipFile(io.BytesIO(f_resp.content)).read("word/document.xml").decode("utf-8")
+        assert 'behindDoc="1"' in doc_xml
+        assert "SKIP_ME" not in doc_xml and "99" not in doc_xml
+        assert doc_xml.count("<w:framePr") == len(sample_vals) - 1
+
+    # 2. Excel pilot (FORM-BEN-032)
+    ex_tmpl = client.get("/api/form-template/FORM-BEN-032")
+    assert ex_tmpl.status_code == 200
+    assert ex_tmpl.json()["converted_kind"] == "excel_cellmap"
+    assert ex_tmpl.json()["fill_mode"] == "excel_cellmap"
+
+    ex_fill = client.post(
+        "/api/form-fill-official",
+        json={
+            "doc_id": "FORM-BEN-032",
+            "values": {"f01_nama_pegawai": "Abbas Abu Dzarr", "f04_permohonan_baru": "✓", "f23_bendahari_peranan_fims": "NO"},
+        },
+    )
+    assert ex_fill.status_code == 200
+    assert ex_fill.headers["content-type"].startswith("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    assert "_filled.xlsx" in ex_fill.headers["content-disposition"]
+    wb = openpyxl.load_workbook(io.BytesIO(ex_fill.content))
+    assert wb["BORANG AKSES"]["D4"].value == "Abbas Abu Dzarr"
+    assert wb["BORANG AKSES"]["E6"].value == "✓"
+    assert wb["BORANG AKSES"]["L14"].value is None
+
+    # 3. Type-aware fallback: hiding .cellmap.json falls back to fillsheet for FORM-BEN-032
+    real_isfile = os.path.isfile
+    monkeypatch.setattr(
+        os.path,
+        "isfile",
+        lambda p: False if str(p).endswith("borang-permohonan-capaian-sistem-kewangan-8-5-2025-7.xlsx.cellmap.json") else real_isfile(p),
+    )
+    reg, _forms = UUMAssistant()._load_doc_registry()
+    assert reg["FORM-BEN-032"]["converted_kind"] == "fillsheet"
+
+
