@@ -846,3 +846,20 @@ def test_different_school_forms_with_shared_name_stay_separate():
     assert _central_form_family({"doc_type": "college_form", "title": "Submission of Final Thesis"}) is None
     assert _central_form_family({"doc_type": "college_form", "title": "Borang permohonan cuti gantian - pink"}) == "cuti gantian"
     assert _central_form_family({"doc_type": "circular", "title": "Cuti Gantian"}) is None
+
+
+def test_rate_table_split_across_chunks_is_joined(monkeypatch):
+    """CIRC-BEN-080 p.8 cuts the speaker-fee table after its header: the RM rows must reach the answer."""
+    from src.search import _ends_with_lead_in, _next_chunk_id
+
+    assert _next_chunk_id("CHK-CIRC-BEN-080-011") == "CHK-CIRC-BEN-080-012"
+    assert _next_chunk_id("no-counter") is None
+    assert _ends_with_lead_in("... adalah layak dibayar saguhati atas kadar seperti berikut:\nKadar Bayaran Saguhati Had")
+    assert not _ends_with_lead_in("Pegawai yang menuntut Bayaran Saguhati tidak layak menuntut Elaun Lebih Masa.")
+
+    assistant = _make_offline_assistant(monkeypatch)
+    q = "Berapakah kadar bayaran saguhati pensyarah penceramah dan fasilitator sambilan?"
+    results = assistant.hybrid_search(q, top_k=6, filter_active=True, scope="All")
+    ben080 = [r for r in results if r["doc_id"] == "CIRC-BEN-080"]
+    assert ben080
+    assert any("RM300.00" in r["chunk_text"] for r in ben080)

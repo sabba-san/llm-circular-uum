@@ -231,6 +231,21 @@ def _mirror_rank(meta: dict[str, Any], school_match: bool = False) -> tuple[bool
     )
 
 
+# A chunk whose tail promises a list/table ("seperti berikut:", "as follows:") was cut before its content.
+_TABLE_LEAD_IN_RE = re.compile(r"(seperti\s+berikut|sebagaimana\s+berikut|as\s+follows|the\s+following)\s*:?|:\s*$", re.IGNORECASE)
+
+
+def _ends_with_lead_in(text: str) -> bool:
+    """True when the last ~300 chars of a chunk introduce content that continues in the next chunk."""
+    return bool(_TABLE_LEAD_IN_RE.search((text or "").rstrip()[-300:]))
+
+
+def _next_chunk_id(chunk_id: str) -> str | None:
+    """CHK-CIRC-BEN-080-011 -> CHK-CIRC-BEN-080-012 (same zero-padding); None when there is no counter."""
+    m = re.match(r"^(.*-)(\d+)$", chunk_id or "")
+    return f"{m.group(1)}{int(m.group(2)) + 1:0{len(m.group(2))}d}" if m else None
+
+
 _FOLLOWUP_ATTRIBUTE_TOKENS = {
     "mana", "deadline", "deadlines", "rate", "rates", "fee", "fees", "tarikh",
     "kadar", "kelayakan", "eligibility", "signature", "signatures", "approval",
@@ -1498,9 +1513,30 @@ class UUMAssistant:
         if len(selected) < top_k and overflow:
             selected.extend(overflow[: top_k - len(selected)])
 
+        self._attach_continuations(selected)
         for c in selected:
             self._enrich_chunk(c)
         return selected
+
+    def _attach_continuations(self, selected: list[dict[str, Any]]) -> None:
+        """Append the next same-page chunk to a chunk cut right before its list/table (e.g. a rate table)."""
+        selected_ids = {c.get("chunk_id") for c in selected}
+        for c in selected:
+            nxt_id = _next_chunk_id(c.get("chunk_id") or "")
+            if not nxt_id or nxt_id in selected_ids or not _ends_with_lead_in(c.get("chunk_text") or ""):
+                continue
+            sql = "SELECT circular_id, page_number, chunk_text FROM document_chunks WHERE chunk_id = {}"
+            if self.use_postgres and self.pg_con is not None:
+                with self.pg_con.cursor() as cur:
+                    cur.execute(sql.format("%s"), (nxt_id,))
+                    row = cur.fetchone()
+            else:
+                con = self._get_sqlite_con()
+                row = con.execute(sql.format("?"), (nxt_id,)).fetchone() if con else None
+            # Same page only, so the chunk's [Source N, p. X] citation stays correct.
+            if row and row[0] == c.get("circular_id") and row[1] == c.get("page_number") and not _is_junk_chunk(row[2]):
+                c["chunk_text"] = f"{c['chunk_text']}\n{row[2]}"
+
 
     def get_document_preview(self, doc_id):
         """Return full metadata and extracted sections/clauses for any document or form ID."""
