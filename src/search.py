@@ -200,6 +200,37 @@ _FORM_GENERIC_PREFIX_RE = re.compile(
 )
 
 
+# University-wide forms that schools re-file under their own folders: same form, several copies.
+# Checked by text overlap; "Pinjaman Peralatan" (TISSA vs SOG) is NOT here: those are different forms.
+_CENTRAL_FORM_FAMILIES = {
+    "cuti gantian": re.compile(r"cuti\s+gantian", re.IGNORECASE),
+    "balik awal": re.compile(r"balik\s+awal", re.IGNORECASE),
+    "masuk lewat": re.compile(r"masuk\s+lewat", re.IGNORECASE),
+    "cuti haji": re.compile(r"cuti\s+haji", re.IGNORECASE),
+    "kebajikan staf": re.compile(r"kebajikan\s+staf", re.IGNORECASE),
+    "kenderaan sendiri": re.compile(r"kenderaan\s+sendiri", re.IGNORECASE),
+    "penggantian kuliah": re.compile(r"pengesahan\s+penggantian\s+kuliah", re.IGNORECASE),
+    "e-logbook": re.compile(r"acknowledgement.of.e.logbook", re.IGNORECASE),
+}
+
+
+def _central_form_family(meta: dict[str, Any]) -> str | None:
+    """Family key when meta is a copy of a university-wide form, else None."""
+    if meta.get("doc_type") not in ("admin_form", "college_form"):
+        return None
+    title = meta.get("title") or ""
+    return next((fam for fam, pat in _CENTRAL_FORM_FAMILIES.items() if pat.search(title)), None)
+
+
+def _mirror_rank(meta: dict[str, Any], school_match: bool = False) -> tuple[bool, bool, bool]:
+    """Lower sorts first: the named school's copy, then the central office copy (FORM-*), then non-fillsheet."""
+    return (
+        not school_match,
+        not str(meta.get("doc_id") or "").startswith("FORM-"),
+        meta.get("converted_kind") == "fillsheet",
+    )
+
+
 _FOLLOWUP_ATTRIBUTE_TOKENS = {
     "mana", "deadline", "deadlines", "rate", "rates", "fee", "fees", "tarikh",
     "kadar", "kelayakan", "eligibility", "signature", "signatures", "approval",
@@ -921,7 +952,18 @@ class UUMAssistant:
             if code_match or title_match:
                 linked.append(fm)
                 seen.add(fm["doc_id"])
-        return linked[:4]
+        # Central office copy of a university-wide form first, then drop its other copies.
+        linked.sort(key=lambda m: _mirror_rank(m)[1] if _central_form_family(m) else False)
+        families: set[str] = set()
+        unique: list[dict[str, Any]] = []
+        for m in linked:
+            fam = _central_form_family(m)
+            if fam in families:
+                continue
+            if fam:
+                families.add(fam)
+            unique.append(m)
+        return unique[:4]
 
     def _enrich_chunk(self, chk):
         """Attach file_path, file_format, college, school, and linked_forms to a retrieved chunk."""
@@ -1415,6 +1457,22 @@ class UUMAssistant:
             mismatched = [c for c in results if c.get("school_mismatch")]
             results = matched_or_neutral + mismatched
 
+        # Several copies of one university-wide form would repeat the same source: keep the best copy only.
+        best_copy: dict[str, tuple[tuple[bool, bool, bool], str]] = {}
+        for c in results:
+            meta = self.doc_registry.get(c.get("circular_id") or "", {})
+            fam = _central_form_family(meta)
+            if fam:
+                rank = _mirror_rank(meta, bool(c.get("school_match")))
+                if fam not in best_copy or rank < best_copy[fam][0]:
+                    best_copy[fam] = (rank, c.get("circular_id") or "")
+        keep_ids = {cid for _, cid in best_copy.values()}
+        results = [
+            c for c in results
+            if c.get("circular_id") in keep_ids
+            or not _central_form_family(self.doc_registry.get(c.get("circular_id") or "", {}))
+        ]
+
         # Per-document diversity cap over expanded candidate pool
         pool = results[:max(top_k * 4, 24)]
         selected: list[dict[str, Any]] = []
@@ -1698,6 +1756,7 @@ class UUMAssistant:
 
         all_forms = []
         seen_fids = set()
+        seen_families: set[str] = set()
         if effective_sources:
             top_score = max(float(s.get("combined_score", 0.0)) for s in effective_sources)
             form_floor = top_score * 0.65
@@ -1712,9 +1771,12 @@ class UUMAssistant:
                 if apply_score_floor and score < form_floor and not (is_form_doc and score >= direct_form_floor):
                     continue
                 for fm in s.get("linked_forms", []):
-                    if fm["doc_id"] not in seen_fids:
+                    fam = _central_form_family(fm)
+                    if fm["doc_id"] not in seen_fids and fam not in seen_families:
                         all_forms.append(fm)
                         seen_fids.add(fm["doc_id"])
+                        if fam:
+                            seen_families.add(fam)
                         if len(all_forms) >= 6:
                             break
                 if len(all_forms) >= 6:

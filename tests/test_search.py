@@ -816,3 +816,33 @@ def test_doc_registry_prefers_word_copy_then_overlay_then_fillsheet(monkeypatch,
     assert registry["FORM-T-2"]["file_path"].endswith("scan2.pdf.overlay.json")
     assert registry["FORM-T-2"]["converted_kind"] == "overlay"
     assert registry["FORM-T-2"]["source_file_path"] == scan
+
+
+_CUTI_GANTIAN_COPIES = {"FORM-ADM-091", "CFORM-CAS-071", "CFORM-COB-013", "CFORM-COB-088"}
+
+
+def test_university_wide_form_copies_collapse_to_one(monkeypatch):
+    """Cuti Gantian is filed under 4 folders: All UUM shows only the central office copy."""
+    assistant = _make_offline_assistant(monkeypatch)
+    res = assistant.ask("saya nak mohon cuti gantian", filter_active=True, scope="All", top_k=6)
+    source_copies = {s["doc_id"] for s in res["sources"]} & _CUTI_GANTIAN_COPIES
+    form_copies = {f["doc_id"] for f in res["linked_forms"]} & _CUTI_GANTIAN_COPIES
+    assert source_copies == {"FORM-ADM-091"}
+    assert form_copies == {"FORM-ADM-091"}
+
+
+def test_named_school_gets_its_own_copy_of_university_wide_form(monkeypatch):
+    """Naming TISSA returns TISSA's Cuti Gantian copy instead of the central one."""
+    assistant = _make_offline_assistant(monkeypatch)
+    results = assistant.hybrid_search("borang cuti gantian TISSA", top_k=6, filter_active=True, scope="All")
+    assert {r["doc_id"] for r in results} & _CUTI_GANTIAN_COPIES == {"CFORM-COB-088"}
+
+
+def test_different_school_forms_with_shared_name_stay_separate():
+    """Pinjaman Peralatan (TISSA vs SOG) and thesis forms are different per school, so they are never collapsed."""
+    from src.search import _central_form_family
+
+    assert _central_form_family({"doc_type": "college_form", "title": "Borang Pinjaman Peralatan"}) is None
+    assert _central_form_family({"doc_type": "college_form", "title": "Submission of Final Thesis"}) is None
+    assert _central_form_family({"doc_type": "college_form", "title": "Borang permohonan cuti gantian - pink"}) == "cuti gantian"
+    assert _central_form_family({"doc_type": "circular", "title": "Cuti Gantian"}) is None
