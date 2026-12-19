@@ -28,42 +28,42 @@
   const STARTERS = [
     {
       role: "Lecturer / Researcher",
-      title: "How to Apply for a UUM Research Grant",
+      title: "How do I apply for a research grant?",
       summary: "FORM-RMC-073 eligibility, budget and Dean endorsement steps.",
       scope: "RMC",
       query: "How do I apply for a UUM research grant and which official form is required?",
     },
     {
       role: "Student",
-      title: "HEA Minor Course Registration",
+      title: "Bagaimana mendaftar kursus Minor?",
       summary: "Prosedur dan borang rasmi permohonan pendaftaran kursus Minor di HEA.",
       scope: "HEA",
       query: "Apakah prosedur dan borang yang diperlukan untuk permohonan pendaftaran kursus Minor di HEA?",
     },
     {
       role: "Postgrad",
-      title: "Postgraduate Thesis Proposal Notice (SAPSP)",
+      title: "Which form do I submit before my thesis proposal?",
       summary: "Required CAS postgraduate form for Notice of Intention to Submit Research Proposal.",
       scope: "CAS",
       query: "Which form should a postgraduate student submit for Notice of Intention to Submit Research Proposal in SAPSP?",
     },
     {
       role: "Lecturer / GRA",
-      title: "GRA Appointment & Allowance Ceilings",
+      title: "How much can I pay a graduate research assistant?",
       summary: "Qualification rules, monthly allowance limits, and RMC 008 appointment package.",
       scope: "RMC",
       query: "What are the requirements and allowance ceilings to appoint a Graduate Research Assistant (GRA)?",
     },
     {
       role: "Lecturer / Staff",
-      title: "External Speaker Honorarium Rates",
+      title: "Berapakah kadar saguhati penceramah luar?",
       summary: "Kadar bayaran saguhati penceramah luar sektor swasta mengikut Pekeliling Bendahari.",
       scope: "Bendahari",
       query: "Berapakah kadar bayaran saguhati penceramah luar daripada sektor swasta mengikut Pekeliling Bendahari?",
     },
     {
       role: "Staff / PTJ",
-      title: "University Asset Disposal Procedure",
+      title: "Bagaimana melupuskan aset universiti yang rosak?",
       summary: "Langkah dan borang rasmi Jabatan Bendahari bagi pelupusan aset universiti rosak.",
       scope: "Bendahari",
       query: "Apakah proses dan borang yang diperlukan untuk pelupusan aset universiti yang rosak?",
@@ -978,7 +978,10 @@
     for (const el of [dom.guestSavedNotice, dom.guestFormNotice]) {
       if (el) el.classList.toggle("hidden", isSignedIn);
     }
-    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed());
+    // The banner only matters once a guest has something stored on this device.
+    const hasLocalData =
+      state.threads.length > 0 || state.savedItems.length > 0 || Object.keys(state.formDraftByDoc || {}).length > 0;
+    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed() || !hasLocalData);
     if (dom.savedHeaderDesc) {
       dom.savedHeaderDesc.textContent = isSignedIn
         ? "Pinned conversations, bookmarked circulars, and form drafts synced to your account."
@@ -1669,31 +1672,11 @@
       pill.setAttribute("role", "listitem");
       pill.title = bm.query;
 
-      const topRow = document.createElement("div");
-      topRow.className = "scenario-card-top";
-
-      const metaRow = document.createElement("div");
-      metaRow.className = "scenario-pill-meta";
-
-      const scopeTag = document.createElement("span");
-      scopeTag.className = "scenario-role-tag";
-      scopeTag.textContent = bm.scope || bm.role;
-
-      const langTag = document.createElement("span");
-      langTag.className = "scenario-lang-tag";
-      langTag.textContent = isMalayText(bm.query) ? "BM" : "EN";
-
-      metaRow.appendChild(scopeTag);
-      metaRow.appendChild(langTag);
-
-      topRow.appendChild(metaRow);
-
       const titleSpan = document.createElement("span");
       titleSpan.className = "scenario-title-text";
       titleSpan.textContent = bm.title;
 
       pill.appendChild(titleSpan);
-      pill.appendChild(topRow);
 
       // Starter uses its domain scope for this query without locking future typed queries
       pill.addEventListener("click", () => triggerSearch(bm.query, bm.scope, { persistScope: false }));
@@ -2070,7 +2053,7 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
-          <h3>No Document Selected</h3>
+          <h2>No Document Selected</h2>
           <p>Click any citation pill, source card, or document row to open its PDF, image, or form preview here.</p>
         </div>
       `;
@@ -3444,7 +3427,10 @@
     }
     const fmt = (schema.file_format || docMeta.file_format || "PDF").toUpperCase();
 
-    const fullTitle = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
+    const baseTitle = schema.title || "UUM Form";
+    const titleCode = schema.form_code || docId;
+    // Many official titles already end with their code, e.g. "... (RMC 008)".
+    const fullTitle = baseTitle.includes(titleCode) ? baseTitle : `${baseTitle} (${titleCode})`;
     const fullSub = schema.subtitle || `${schema.department || "UUM"} • Official Submission Checklist`;
     if (dom.formStudioTitle) dom.formStudioTitle.textContent = fullTitle;
     if (dom.formStudioSub) dom.formStudioSub.textContent = fullSub;
@@ -3453,16 +3439,25 @@
 
     dom.formStudioBody.replaceChildren();
 
-    // Optional Related Forms Quick-Switcher Bar (e.g., RMC Grant Package: RMC-073 / RMC 001 / RMC 008 / BEN-036)
+    // Related forms in the same process (e.g., RMC grant: RMC-073 / RMC 001 / RMC 008), collapsed so it doesn't read as part of this form
     if (packageForms.length > 1) {
+      const currentStep = packageForms.find((f) => f.current);
+      const relDetails = document.createElement("details");
+      relDetails.className = "builder-related-details";
+      relDetails.id = "builderRelatedFormsBar";
+      const relLbl = document.createElement("summary");
+      relLbl.className = "builder-related-label";
+      relLbl.textContent = tr("package.title", { n: currentStep ? currentStep.step : 1, total: packageForms.length });
       const relBar = document.createElement("nav");
       relBar.className = "builder-related-bar";
-      relBar.id = "builderRelatedFormsBar";
-      relBar.setAttribute("aria-label", tr("package.title"));
-      const relLbl = document.createElement("span");
-      relLbl.className = "builder-related-label";
-      relLbl.textContent = tr("package.title");
-      relBar.appendChild(relLbl);
+      relBar.setAttribute("aria-label", tr("package.navLabel"));
+      const relChevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      relChevron.setAttribute("class", "sidebar-demo-chevron");
+      relChevron.setAttribute("viewBox", "0 0 24 24");
+      relChevron.setAttribute("aria-hidden", "true");
+      relChevron.innerHTML = '<polyline points="9 18 15 12 9 6"/>';
+      relLbl.appendChild(relChevron);
+      relDetails.append(relLbl, relBar);
       for (const rf of packageStepStatus(packageForms, state.formDraftByDoc)) {
         const pill = document.createElement("button");
         pill.type = "button";
@@ -3483,7 +3478,7 @@
           rf.state === "done" ? tr("package.done") : rf.state === "partial" ? tr("package.percent", { n: rf.percent }) : tr("package.notStarted");
         const pillMeta = document.createElement("span");
         pillMeta.className = "pkg-step-meta";
-        pillMeta.textContent = tr(`package.when.${rf.stage}`);
+        pillMeta.textContent = rf.current ? tr(`package.when.${rf.stage}`) : `${tr(`package.when.${rf.stage}`)} · ${tr("package.opensSeparate")}`;
         const pillHead = document.createElement("span");
         pillHead.className = "pkg-step-head";
         pillHead.append(pillNum, pillCode, pillStatus);
@@ -3499,7 +3494,7 @@
         }
         relBar.appendChild(pill);
       }
-      dom.formStudioBody.appendChild(relBar);
+      dom.formStudioBody.appendChild(relDetails);
     }
 
     const gridWrap = document.createElement("div");
@@ -6076,6 +6071,7 @@
       if (th && th.pinned) pinnedCount += 1;
     }
     if (dom.badgeSavedCount) dom.badgeSavedCount.textContent = state.savedItems.length + pinnedCount;
+    updateGuestNoticesVisibility();
   }
 
   function renderSavedChatsList() {
@@ -6241,8 +6237,18 @@
           </div>
           <h3>No Saved Items Yet</h3>
           <p>Click the star icon on any source card or document viewer to bookmark important circulars and forms here.</p>
+          <div class="empty-state-actions">
+            <button type="button" class="btn-empty-primary" data-empty-go="search">${escapeHtml(tr("nav.ask"))}</button>
+            <button type="button" class="btn-empty-secondary" data-empty-go="catalog">${escapeHtml(tr("nav.docs"))}</button>
+          </div>
         </div>
       `;
+      for (const btn of dom.savedList.querySelectorAll("[data-empty-go]")) {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.emptyGo);
+          if (btn.dataset.emptyGo === "search" && dom.queryInput) dom.queryInput.focus();
+        });
+      }
       return;
     }
 
@@ -7052,7 +7058,6 @@
     assistantTurn.innerHTML = `
       <div class="turn-assistant-meta">
         <span class="assistant-identity">${ICONS.academic}<span>UUM Guide</span></span>
-        ${sources.length > 0 ? `<span class="assistant-engine-badge">${escapeHtml(checkedLabel)}</span>` : ""}
       </div>
       ${limitedHtml}
       ${traceHtml}
@@ -7783,25 +7788,7 @@
       syncScopeControls();
     }
 
-    // Opening the site starts on a fresh question; earlier chats stay one click away in Recents.
-    if (session.activeView === "catalog") {
-      switchView("catalog");
-    } else if (session.activeView === "saved") {
-      switchView("saved");
-    } else if (session.activeView === "form" && isPlainRecord(session.activeFormDoc) && session.activeFormDoc.doc_id) {
-      const formDocId = String(session.activeFormDoc.doc_id).trim();
-      fetch(`/api/doc/${encodeURIComponent(formDocId)}`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((preview) => {
-          if (preview && preview.meta && preview.meta.doc_id) {
-            openFormBuilder(preview.meta, { skipPushState: true, animate: false });
-          } else {
-            state.currentFormDoc = null;
-            persistLastSession();
-          }
-        })
-        .catch(() => {});
-    }
+    // A bare "/" always opens Ask; other views are reached by their own URLs (?view=, ?form=) or Recents.
   }
 
   // ==================== Initialization ====================

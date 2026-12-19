@@ -1321,7 +1321,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "fields": [
                         {"key": "proposal_executive_summary", "label": "Executive Summary / Ringkasan Eksekutif (Appendix A)", "type": "textarea", "placeholder": "Concise 1-paragraph overview of the proposed research, novelty, and expected impact"},
                         {"key": "research_background", "label": "E(a) Research Background, Hypothesis / Questions & Literature Review", "type": "textarea", "placeholder": "Summarize research gap, problem statement, hypothesis, and key literature", "required": True},
-                        {"key": "research_objectives", "label": "E(b) Objective(s) of the Research (replaces template sample lines)", "type": "textarea", "placeholder": "i) To design...\nii) To develop...\niii) To evaluate...", "required": True},
+                        {"key": "research_objectives", "label": "E(b) Objective(s) of the Research", "type": "textarea", "placeholder": "i) To design...\nii) To develop...\niii) To evaluate...", "required": True},
                         {"key": "research_methodology", "label": "E(c) Research Methodology / Description of Methodology", "type": "textarea", "placeholder": "Describe research design, dataset/instruments, experimental evaluation, and validation metrics", "required": True},
                         {"key": "proposal_flowchart", "label": "E(c) Flow Chart of Research Activities (1 stage per line — Appendix A)", "type": "textarea", "placeholder": "Stage 1: Problem Formulation & Systematic Literature Review\nStage 2: Data Collection & Pre-processing\nStage 3: Prototype Architecture & Model Development\nStage 4: Experimental Evaluation, Journal Submission & Final Report", "required": True},
                         {"key": "gantt_milestones_rows", "label": "E(c) Milestone & Gantt Chart (1 per line: Activity | Deliverable | Q1-Q4 or M1-M12)", "type": "textarea", "placeholder": "Literature Review & Ethics Clearance | Review Matrix & Approved Protocol | Q1\nData Collection & System Design | Curated Dataset & Architecture Spec | Q1, Q2\nImplementation & Experiments | Working Prototype & Benchmark Results | Q2, Q3\nValidation, Scopus Manuscript & Closeout | Submitted Paper & Final Report | Q4", "required": True},
@@ -1610,6 +1610,7 @@ def _match_curated_key(doc_id: str, code: str, title: str) -> str | None:
 
 
 # Grant package in the order a project leader does it (order confirmed by the project owner 2026-12-12).
+# No separate bank form step: RMC 008 already embeds Borang Maklumat Akaun (Individu); FORM-BEN-036 stays standalone.
 # `stage` is translated in static/i18n.js (package.when.*). `carry` maps target key -> source key per source form:
 # the same key can mean different people (RMC 008's phone/email are the RA/GRA candidate's), so nothing is matched by name.
 _GRANT_PACKAGE_FORMS: list[dict[str, Any]] = [
@@ -1647,25 +1648,6 @@ _GRANT_PACKAGE_FORMS: list[dict[str, Any]] = [
                 "staff_id": "staff_id",
                 "pi_email": "email",
                 "project_title": "project_title",
-            }
-        },
-    },
-    {
-        "step": 4,
-        "doc_id": "FORM-BEN-036",
-        "code": "BEN-EFT-IND",
-        "label": "Bank Account (Individual)",
-        "stage": "withRmc008",
-        "carry": {
-            "FORM-RMC-060": {
-                "bank_holder_name": "candidate_name",
-                "bank_ic_no": "ic_no",
-                "bank_phone": "phone",
-                "bank_email": "email",
-                "bank_account_no": "bank_account_no",
-                "bank_name_branch": "bank_name_branch",
-                "bank_address": "bank_address",
-                "bank_applicant_address": "cv_address",
             }
         },
     },

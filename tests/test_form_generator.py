@@ -966,8 +966,9 @@ def test_grant_package_steps_are_ordered_and_carry_only_the_right_person():
         (1, "FORM-RMC-073", "now"),
         (2, "FORM-RMC-069", "approved"),
         (3, "FORM-RMC-060", "hiring"),
-        (4, "FORM-BEN-036", "withRmc008"),
     ]
+    # RMC 008 already embeds the bank form, so the standalone one stays out of the package
+    assert _related_forms_for("FORM-BEN-036") == []
     by_id = {f["doc_id"]: f for f in forms}
     assert by_id["FORM-RMC-069"]["current"] is True
     # RMC 001 takes the leader from RMC-073
@@ -975,9 +976,6 @@ def test_grant_package_steps_are_ordered_and_carry_only_the_right_person():
     # RMC 008's own phone/email are the candidate's: only the PI block comes from RMC-073
     rmc008 = by_id["FORM-RMC-060"]["carry"]["FORM-RMC-073"]
     assert rmc008["pi_email"] == "email" and "email" not in rmc008 and "phone" not in rmc008
-    # BEN-036 is the candidate's bank form: it never takes from RMC-073
-    assert set(by_id["FORM-BEN-036"]["carry"]) == {"FORM-RMC-060"}
-    assert by_id["FORM-BEN-036"]["carry"]["FORM-RMC-060"]["bank_holder_name"] == "candidate_name"
     # Every carried key exists in both forms' schemas
     for f in forms:
         target_keys = _schema_keys(f["doc_id"])
@@ -996,7 +994,7 @@ def test_rmc_073_keeps_subtables_together_strips_journal_italic_and_lists_relate
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
     schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
     rel_ids = [r["doc_id"] for r in schema.get("related_forms", [])]
-    assert rel_ids == ["FORM-RMC-073", "FORM-RMC-069", "FORM-RMC-060", "FORM-BEN-036"]
+    assert rel_ids == ["FORM-RMC-073", "FORM-RMC-069", "FORM-RMC-060"]
     assert schema["related_forms"][0]["current"] is True
 
     # Even with co_researchers_rows empty, C(vi) R06..R12 must stay unsplittable and the heading rows must stay
