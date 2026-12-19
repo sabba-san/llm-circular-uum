@@ -504,6 +504,11 @@ def test_welcome_login_register_routes_and_dynamic_doc_count():
     assert "142 official documents" not in welcome.text
     assert "cdn.tailwindcss.com" not in welcome.text
     assert "script-src 'self'" in welcome.headers.get("content-security-policy", "")
+    # The "Sample verified citation" must point at a document that really exists.
+    cite_docs = re.findall(r'href="/api/document/([^/"]+)/preview[^"]*" class="cite-pill"', welcome.text)
+    assert cite_docs
+    for doc_id in cite_docs:
+        assert client.get(f"/api/doc/{doc_id}").status_code == 200, doc_id
 
     login = client.get("/login")
     assert login.status_code == 200
