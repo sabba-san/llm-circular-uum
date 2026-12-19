@@ -1,0 +1,126 @@
+{
+ "title": "Borang Tempah Ruang Legar SOC",
+ "pages_from": "circular_forms/Form office admin/Borang Tempah Ruang Legar SOC.pdf",
+ "fields": [
+  {
+   "key": "f01_mattik",
+   "label": "Mattik",
+   "type": "text",
+   "section": "BORANG TEMPAHAN RUANG LEGAR SOC",
+   "page": 1,
+   "box": [
+    0.7204,
+    0.284,
+    0.8409,
+    0.3
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_pejabat",
+   "label": "Pejabat",
+   "type": "text",
+   "section": "BORANG TEMPAHAN RUANG LEGAR SOC",
+   "page": 1,
+   "box": [
+    0.1609,
+    0.3256,
+    0.3222,
+    0.3416
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_pejabat",
+   "label": "Pejabat",
+   "type": "text",
+   "section": "BORANG TEMPAHAN RUANG LEGAR SOC",
+   "page": 1,
+   "box": [
+    0.3671,
+    0.3256,
+    0.5425,
+    0.3416
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_masa",
+   "label": "MASA",
+   "type": "text",
+   "section": "BUTIRAN TEMPAHAN",
+   "page": 1,
+   "box": [
+    0.5882,
+    0.4032,
+    0.8326,
+    0.4192
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_kemudahan_lain_yang_digunakan_jika",
+   "label": "Kemudahan lain yang digunakan (jika",
+   "type": "text",
+   "section": "BUTIRAN TEMPAHAN",
+   "page": 1,
+   "box": [
+    0.3255,
+    0.4214,
+    0.801,
+    0.4374
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_dengan_ini_saya_akui_syarat_syarat",
+   "label": "Dengan ini saya akui syarat syarat berikut",
+   "type": "text",
+   "section": "PERAKUAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.3575,
+    0.498,
+    0.88,
+    0.5131
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tol",
+   "label": "TOL",
+   "type": "text",
+   "section": "PERAKUAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.6065,
+    0.69,
+    0.8351,
+    0.706
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tandatangan_cop",
+   "label": "Tandatangan & COp",
+   "type": "signature",
+   "section": "PERAKUAN PEMOHON",
+   "page": 1,
+   "box": [
+    0.2466,
+    0.73,
+    0.5009,
+    0.759
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

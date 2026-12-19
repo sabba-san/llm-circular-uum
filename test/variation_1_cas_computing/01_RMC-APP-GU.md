@@ -5,7 +5,7 @@
 - Name of Project Leader: Dr. Muhammad Syafiq bin Mohd Pozi
 - Staff ID: 5698
 - School: School of Computing (Pusat Pengajian Pengkomputeran), UUM College of Arts and Sciences (UUM CAS)
-- I/C No. (Fake Test IC): 880514-02-5991
+- I/C No. (Fake Test IC): 900101-02-5678
 - Employment Status: Permanent / Tetap
 - Expected Retirement Date: 14/05/2048
 - Position: Senior Lecturer / Pensyarah Kanan
@@ -83,7 +83,7 @@ Copy the entire JSON block below into **Quick Auto-Fill -> Paste Notes** and cli
   "leader_name": "Dr. Muhammad Syafiq bin Mohd Pozi",
   "staff_id": "5698",
   "school": "School of Computing (Pusat Pengajian Pengkomputeran), UUM College of Arts and Sciences (UUM CAS)",
-  "ic_no": "880514-02-5991",
+  "ic_no": "900101-02-5678",
   "employment_status": "Permanent / Tetap",
   "retirement_date": "14/05/2048",
   "position": "Senior Lecturer / Pensyarah Kanan",

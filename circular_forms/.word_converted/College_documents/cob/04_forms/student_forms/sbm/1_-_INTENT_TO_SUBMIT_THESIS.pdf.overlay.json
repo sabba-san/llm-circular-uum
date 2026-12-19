@@ -1,0 +1,621 @@
+{
+ "title": "1 - Intent To Submit Thesis",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sbm/1_-_INTENT_TO_SUBMIT_THESIS.pdf",
+ "fields": [
+  {
+   "key": "f01_intend_to_submit",
+   "label": "| intend to submit",
+   "type": "text",
+   "section": "PART I: TO BE FILLED UP BY STUDENT",
+   "page": 1,
+   "box": [
+    0.2537,
+    0.2629,
+    0.3911,
+    0.2789
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_ph_d_master_by",
+   "label": "[ | Ph.D. [| Master by",
+   "type": "text",
+   "section": "PART I: TO BE FILLED UP BY STUDENT",
+   "page": 1,
+   "box": [
+    0.6276,
+    0.3678,
+    0.6912,
+    0.3838
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_thesis_dissertation_title",
+   "label": "Thesis/Dissertation Title",
+   "type": "text",
+   "section": "PART I: TO BE FILLED UP BY STUDENT",
+   "page": 1,
+   "box": [
+    0.2733,
+    0.4165,
+    0.88,
+    0.4327
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_and_have_no",
+   "label": "and have no",
+   "type": "text",
+   "section": "PART Il: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.4632,
+    0.7042,
+    0.6057,
+    0.7202
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_and_have_no_objection_regarding_hi",
+   "label": "and have no objection regarding his/her",
+   "type": "text",
+   "section": "PART Il: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.6748,
+    0.7042,
+    0.7377,
+    0.7202
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_option_a",
+   "label": "Option A",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2792,
+    0.2186,
+    0.88,
+    0.2343
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_at_least_one_1_article_is_accepted",
+   "label": "At least one (1) article is accepted for",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.4632,
+    0.2304,
+    0.529,
+    0.2464
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_least_one_1_article_is_under_revie",
+   "label": "least one (1) article is under review for",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.4971,
+    0.2544,
+    0.5629,
+    0.2704
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_option_b",
+   "label": "Option B",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2762,
+    0.3144,
+    0.88,
+    0.3301
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_for_ph_d_student_who_has",
+   "label": "for (Ph.D.) student who has",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.4713,
+    0.3986,
+    0.554,
+    0.4146
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_one_1_article_accepted_published_f",
+   "label": "ONE (1) article, accepted/published for",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.6593,
+    0.4459,
+    0.7244,
+    0.4619
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_details_of",
+   "label": "Details of",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.1579,
+    0.5024,
+    0.2546,
+    0.5184
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_details_of_publication",
+   "label": "Details of publication",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2637,
+    0.5134,
+    0.88,
+    0.5331
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_title_of_article",
+   "label": "Title of article",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2084,
+    0.5373,
+    0.88,
+    0.5536
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_year",
+   "label": "Year",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.1512,
+    0.6221,
+    0.2119,
+    0.6381
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_name_of_journal",
+   "label": "Name of Journal",
+   "type": "text",
+   "section": "6. ISSUC!",
+   "page": 2,
+   "box": [
+    0.2335,
+    0.7295,
+    0.88,
+    0.7457
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_remarks",
+   "label": "Remarks",
+   "type": "long_text",
+   "section": "6. ISSUC!",
+   "page": 2,
+   "box": [
+    0.173,
+    0.8492,
+    0.88,
+    0.8655
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_name_of_journal",
+   "label": "Name of Journal",
+   "type": "text",
+   "section": "A. VOIUME!",
+   "page": 3,
+   "box": [
+    0.2335,
+    0.262,
+    0.88,
+    0.2782
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_remarks",
+   "label": "Remarks",
+   "type": "long_text",
+   "section": "A. VOIUME!",
+   "page": 3,
+   "box": [
+    0.173,
+    0.3897,
+    0.88,
+    0.4059
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_hereby_nominate_the",
+   "label": "| hereby nominate the",
+   "type": "text",
+   "section": "PART IV: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 3,
+   "box": [
+    0.2515,
+    0.5183,
+    0.3291,
+    0.5343
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_hereby_nominate_the_examiners_as",
+   "label": "| hereby nominate the examiners as",
+   "type": "text",
+   "section": "PART IV: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 3,
+   "box": [
+    0.3629,
+    0.5183,
+    0.4663,
+    0.5343
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_as_details_below_please_attach_cv_",
+   "label": "as details below: (Please attach CV of the",
+   "type": "text",
+   "section": "PART IV: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 3,
+   "box": [
+    0.677,
+    0.5183,
+    0.7546,
+    0.5343
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_external_examiner",
+   "label": "EXTERNAL EXAMINER",
+   "type": "text",
+   "section": "EXTERNAL EXAMINER:",
+   "page": 3,
+   "box": [
+    0.2784,
+    0.5624,
+    0.88,
+    0.5781
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_telephone_hand_phone",
+   "label": "Telephone/ Hand phone",
+   "type": "text",
+   "section": "LD. NAME?",
+   "page": 3,
+   "box": [
+    0.333,
+    0.6417,
+    0.6176,
+    0.6608
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_address_off1c",
+   "label": "Address (Off1C€)",
+   "type": "long_text",
+   "section": "LD. NAME?",
+   "page": 3,
+   "box": [
+    0.2703,
+    0.7357,
+    0.88,
+    0.7594
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_telephone_hand_phone",
+   "label": "Telephone/ Hand phone",
+   "type": "text",
+   "section": "LD. NAME?",
+   "page": 3,
+   "box": [
+    0.333,
+    0.762,
+    0.6176,
+    0.7811
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_telephone_hand_phone",
+   "label": "Telephone/ Hand phone",
+   "type": "text",
+   "section": "LD. NAME?",
+   "page": 3,
+   "box": [
+    0.333,
+    0.8817,
+    0.6176,
+    0.9008
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_telephone_hand_phone",
+   "label": "Telephone/ Hand phone",
+   "type": "text",
+   "section": "INTERNAL EXAMINER:",
+   "page": 4,
+   "box": [
+    0.333,
+    0.1422,
+    0.6176,
+    0.1614
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_telephone_hand_phone",
+   "label": "Telephone/ Hand phone",
+   "type": "text",
+   "section": "INTERNAL EXAMINER:",
+   "page": 4,
+   "box": [
+    0.333,
+    0.262,
+    0.6176,
+    0.2811
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_telephone_hand_phone",
+   "label": "Telephone/ Hand phone",
+   "type": "text",
+   "section": "INTERNAL EXAMINER:",
+   "page": 4,
+   "box": [
+    0.333,
+    0.3817,
+    0.6176,
+    0.4008
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_and_external_examiner_must_not",
+   "label": "AND EXTERNAL EXAMINER MUST NOT",
+   "type": "text",
+   "section": "NOTE: THE PROPOSED INTERNAL AND EXTERNAL EXAMINER MUST NOT:",
+   "page": 4,
+   "box": [
+    0.7261,
+    0.4461,
+    0.88,
+    0.4618
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f32_advisor_b_be_or_have_been_involved",
+   "label": "advisor; b) be or have been, involved in",
+   "type": "text",
+   "section": "NOTE: THE PROPOSED INTERNAL AND EXTERNAL EXAMINER MUST NOT:",
+   "page": 4,
+   "box": [
+    0.3503,
+    0.4824,
+    0.4161,
+    0.4984
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f33_research_and",
+   "label": "research and",
+   "type": "text",
+   "section": "NOTE: THE PROPOSED INTERNAL AND EXTERNAL EXAMINER MUST NOT:",
+   "page": 4,
+   "box": [
+    0.475,
+    0.4824,
+    0.54,
+    0.4984
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f34_and_publication_collaboration_with",
+   "label": "and publication collaboration with the",
+   "type": "text",
+   "section": "NOTE: THE PROPOSED INTERNAL AND EXTERNAL EXAMINER MUST NOT:",
+   "page": 4,
+   "box": [
+    0.7206,
+    0.4824,
+    0.793,
+    0.4984
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f35_have_years_current_or_previous_fam",
+   "label": "have years; current or previous familial or",
+   "type": "text",
+   "section": "NOTE: THE PROPOSED INTERNAL AND EXTERNAL EXAMINER MUST NOT:",
+   "page": 4,
+   "box": [
+    0.4175,
+    0.5138,
+    0.5673,
+    0.5298
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f36_relationship_with_either_superviso",
+   "label": "relationship with either supervisor(s) or",
+   "type": "text",
+   "section": "NOTE: THE PROPOSED INTERNAL AND EXTERNAL EXAMINER MUST NOT:",
+   "page": 4,
+   "box": [
+    0.7943,
+    0.5138,
+    0.8667,
+    0.5298
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f37_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "PART V: APPOINTMENT (BASED ON DECISION OF JIL COB)",
+   "page": 4,
+   "box": [
+    0.1582,
+    0.6953,
+    0.4222,
+    0.7189
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f38_date",
+   "label": "Date",
+   "type": "date",
+   "section": "PART V: APPOINTMENT (BASED ON DECISION OF JIL COB)",
+   "page": 4,
+   "box": [
+    0.482,
+    0.6981,
+    0.88,
+    0.7138
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f39_appointment_of",
+   "label": "Appointment of",
+   "type": "text",
+   "section": "RECEIVE:",
+   "page": 4,
+   "box": [
+    0.2102,
+    0.8422,
+    0.2834,
+    0.8582
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f40_thesis_dissertation_submitted_to",
+   "label": "Thesis/Dissertation Submitted to",
+   "type": "text",
+   "section": "RECEIVE:",
+   "page": 4,
+   "box": [
+    0.3474,
+    0.8661,
+    0.4213,
+    0.8821
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f41_thesis_dissertation_submitted_to_e",
+   "label": "Thesis/Dissertation Submitted to Examiners",
+   "type": "text",
+   "section": "RECEIVE:",
+   "page": 4,
+   "box": [
+    0.4304,
+    0.8777,
+    0.88,
+    0.894
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

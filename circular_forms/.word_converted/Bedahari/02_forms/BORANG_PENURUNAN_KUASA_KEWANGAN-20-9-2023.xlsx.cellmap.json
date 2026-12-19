@@ -1,0 +1,142 @@
+{
+ "_meta": {
+  "title": "BORANG PERMOHONAN PENURUNAN KUASA KEWANGAN",
+  "source": "circular_forms/Bedahari/02_forms/BORANG_PENURUNAN_KUASA_KEWANGAN-20-9-2023.xlsx"
+ },
+ "f01_perolehan_a_nama": {
+  "sheet": "Sheet1",
+  "cell": "C6",
+  "label": "1(a) Meluluskan Kertas Kerja: Nama Pegawai",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f02_perolehan_a_no_staf": {
+  "sheet": "Sheet1",
+  "cell": "D6",
+  "label": "1(a) Meluluskan Kertas Kerja: No. Staf",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f03_perolehan_a_jawatan": {
+  "sheet": "Sheet1",
+  "cell": "E6",
+  "label": "1(a) Meluluskan Kertas Kerja: Jawatan",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f04_perolehan_a_had_maks": {
+  "sheet": "Sheet1",
+  "cell": "F6",
+  "label": "1(a) Meluluskan Kertas Kerja: Had Maks Kelayakan",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f05_perolehan_b_nama": {
+  "sheet": "Sheet1",
+  "cell": "C7",
+  "label": "1(b) Meluluskan Borang Perolehan: Nama Pegawai",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f06_perolehan_b_no_staf": {
+  "sheet": "Sheet1",
+  "cell": "D7",
+  "label": "1(b) Meluluskan Borang Perolehan: No. Staf",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f07_perolehan_b_jawatan": {
+  "sheet": "Sheet1",
+  "cell": "E7",
+  "label": "1(b) Meluluskan Borang Perolehan: Jawatan",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f08_perolehan_b_had_maks": {
+  "sheet": "Sheet1",
+  "cell": "F7",
+  "label": "1(b) Meluluskan Borang Perolehan: Had Maks Kelayakan",
+  "section": "1. PEROLEHAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f09_bayaran_a_nama": {
+  "sheet": "Sheet1",
+  "cell": "C20",
+  "label": "2(a) Mengesah Bil/Invois: Nama Pegawai",
+  "section": "2. BAYARAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f10_bayaran_a_no_staf": {
+  "sheet": "Sheet1",
+  "cell": "D20",
+  "label": "2(a) Mengesah Bil/Invois: No. Staf",
+  "section": "2. BAYARAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f11_bayaran_a_jawatan": {
+  "sheet": "Sheet1",
+  "cell": "E20",
+  "label": "2(a) Mengesah Bil/Invois: Jawatan",
+  "section": "2. BAYARAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f12_bayaran_a_had_maks": {
+  "sheet": "Sheet1",
+  "cell": "F20",
+  "label": "2(a) Mengesah Bil/Invois: Had Maks Kelayakan",
+  "section": "2. BAYARAN",
+  "type": "text",
+  "autofill": true
+ },
+ "f13_bajet_a_nama": {
+  "sheet": "Sheet1",
+  "cell": "C43",
+  "label": "5(a) Mengesahkan Perancangan Vot Umum: Nama Pegawai",
+  "section": "5. BAJET",
+  "type": "text",
+  "autofill": true
+ },
+ "f14_bajet_a_no_staf": {
+  "sheet": "Sheet1",
+  "cell": "D43",
+  "label": "5(a) Mengesahkan Perancangan Vot Umum: No. Staf",
+  "section": "5. BAJET",
+  "type": "text",
+  "autofill": true
+ },
+ "f15_bajet_a_jawatan": {
+  "sheet": "Sheet1",
+  "cell": "E43",
+  "label": "5(a) Mengesahkan Perancangan Vot Umum: Jawatan",
+  "section": "5. BAJET",
+  "type": "text",
+  "autofill": true
+ },
+ "f16_pengesahan_ketua_ptj_tandatangan": {
+  "sheet": "Sheet1",
+  "cell": "C58",
+  "label": "Tandatangan Ketua/Timbalan Ketua PTJ",
+  "section": "PENGESAHAN OLEH KETUA/TIMBALAN KETUA PTJ",
+  "type": "signature",
+  "autofill": false
+ },
+ "f17_pengesahan_ketua_ptj_nama": {
+  "sheet": "Sheet1",
+  "cell": "C59",
+  "label": "Nama Ketua/Timbalan Ketua PTJ",
+  "section": "PENGESAHAN OLEH KETUA/TIMBALAN KETUA PTJ",
+  "type": "text",
+  "autofill": false
+ }
+}

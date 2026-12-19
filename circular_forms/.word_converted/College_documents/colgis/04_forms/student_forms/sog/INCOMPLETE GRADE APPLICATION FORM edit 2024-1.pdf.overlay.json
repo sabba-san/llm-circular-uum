@@ -1,0 +1,321 @@
+{
+ "title": "INCOMPLETE GRADE APPLICATION FORM edit 2024-1",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/student_forms/sog/INCOMPLETE GRADE APPLICATION FORM edit 2024-1.pdf",
+ "fields": [
+  {
+   "key": "f01_praktikum_sesi_practicum_session",
+   "label": "PRAKTIKUM SESI/ PRACTICUM SESSION",
+   "type": "text",
+   "section": "PRAKTIKUM SESI/ PRACTICUM SESSION",
+   "page": 1,
+   "box": [
+    0.6217,
+    0.1215,
+    0.6993,
+    0.1375
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_nama_pelajar_student_s_name",
+   "label": "Nama Pelajar / Student’s Name",
+   "type": "text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.3371,
+    0.2088,
+    0.8822,
+    0.2248
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_program",
+   "label": "Program /",
+   "type": "text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.5354,
+    0.2242,
+    0.6071,
+    0.2402
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_matrik_matric_no",
+   "label": "Matrik / Matric No.",
+   "type": "text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.2854,
+    0.231,
+    0.4589,
+    0.247
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_program_programme",
+   "label": "Program / Programme",
+   "type": "text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.6151,
+    0.231,
+    0.8822,
+    0.247
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_emel_email",
+   "label": "Emel / Email",
+   "type": "text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.5546,
+    0.2538,
+    0.8638,
+    0.2698
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.1697,
+    0.2686,
+    0.2325,
+    0.2846
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tarikh_praktikum_practicum_date",
+   "label": "Tarikh Praktikum / Practicum Date",
+   "type": "date",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.3644,
+    0.276,
+    0.6809,
+    0.292
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_alamat_rumah_home_address",
+   "label": "Alamat Rumah / Home Address",
+   "type": "long_text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.34,
+    0.2988,
+    0.894,
+    0.3148
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_sebab",
+   "label": "Sebab",
+   "type": "long_text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.1667,
+    0.3536,
+    0.2281,
+    0.3696
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_sebab_memohon_gred_tl_reasons_for",
+   "label": "Sebab Memohon Gred TL / Reasons for",
+   "type": "long_text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.388,
+    0.3536,
+    0.456,
+    0.3696
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tl_reasons_for_incomplete_grade_ap",
+   "label": "TL Reasons for Incomplete Grade Application",
+   "type": "text",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.5985,
+    0.368,
+    0.88,
+    0.3797
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_tarikh_date",
+   "label": "Tarikh / Date",
+   "type": "date",
+   "section": "BAHAGIAN PART A DIISI OLEH PELAJAR BY STUDENT)",
+   "page": 1,
+   "box": [
+    0.6734,
+    0.4682,
+    0.8896,
+    0.4842
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_nama_penyelia_supervisor_s_name",
+   "label": "Nama Penyelia / Supervisor's Name",
+   "type": "text",
+   "section": "BAHAGIAN PART B (PENGESAHAN PENYELIA SUPERVISOR '‘S ENDORSEMENT)",
+   "page": 1,
+   "box": [
+    0.3644,
+    0.5269,
+    0.8852,
+    0.5429
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_staf_staf_no",
+   "label": "Staf / Staf No.",
+   "type": "text",
+   "section": "BAHAGIAN PART B (PENGESAHAN PENYELIA SUPERVISOR '‘S ENDORSEMENT)",
+   "page": 1,
+   "box": [
+    0.2523,
+    0.5486,
+    0.3815,
+    0.5646
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_emel_email",
+   "label": "Emel / Email",
+   "type": "text",
+   "section": "BAHAGIAN PART B (PENGESAHAN PENYELIA SUPERVISOR '‘S ENDORSEMENT)",
+   "page": 1,
+   "box": [
+    0.486,
+    0.5486,
+    0.8852,
+    0.5646
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_disokong_supported",
+   "label": ": [ | Disokong / Supported",
+   "type": "text",
+   "section": "Perakuan Penyelia : Disokong Supported Tidak Disokong Not Supported",
+   "page": 1,
+   "box": [
+    0.59,
+    0.5965,
+    0.6521,
+    0.6125
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_berkenaan_please_tick_v_at_the",
+   "label": "berkenaan / Please tick (V) at the",
+   "type": "text",
+   "section": "Perakuan Penyelia : Disokong Supported Tidak Disokong Not Supported",
+   "page": 1,
+   "box": [
+    0.5613,
+    0.6455,
+    0.6352,
+    0.6615
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_tarikh_date",
+   "label": "Tarikh / Date",
+   "type": "date",
+   "section": "Perakuan Penyelia : Disokong Supported Tidak Disokong Not Supported",
+   "page": 1,
+   "box": [
+    0.5996,
+    0.6962,
+    0.8461,
+    0.7122
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_disahkan_oleh_confirmed_by",
+   "label": "Disahkan oleh Confirmed by",
+   "type": "text",
+   "section": "BAHAGIAN PART C (PENGESAHAN PENGARAH DIRECTOR'S CONFIRMATION)",
+   "page": 1,
+   "box": [
+    0.3367,
+    0.7734,
+    0.88,
+    0.7851
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f21_tarikh_date",
+   "label": "Tarikh / Date",
+   "type": "date",
+   "section": "BAHAGIAN PART C (PENGESAHAN PENGARAH DIRECTOR'S CONFIRMATION)",
+   "page": 1,
+   "box": [
+    0.5908,
+    0.8097,
+    0.8704,
+    0.8257
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

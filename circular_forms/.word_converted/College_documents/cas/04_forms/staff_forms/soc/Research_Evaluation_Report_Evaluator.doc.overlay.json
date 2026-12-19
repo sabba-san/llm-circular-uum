@@ -1,0 +1,253 @@
+{
+ "title": "RESEARCH REPORT EVALUATION FORM (EVALUATOR)",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/staff_forms/soc/Research_Evaluation_Report_Evaluator.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_project_leader",
+   "label": "Project Leader",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.227,
+    0.912,
+    0.257
+   ]
+  },
+  {
+   "key": "f02_title",
+   "label": "Title",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.261,
+    0.912,
+    0.327
+   ]
+  },
+  {
+   "key": "f03_grant_type",
+   "label": "Grant Type",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.365,
+    0.912,
+    0.381
+   ]
+  },
+  {
+   "key": "f04_project_member_s",
+   "label": "Project Member(s)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.279,
+    0.365,
+    0.912,
+    0.444
+   ]
+  },
+  {
+   "key": "f05_i_have_evaluated_the_research_",
+   "label": "I have evaluated the research report.",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.107,
+    0.529,
+    0.91,
+    0.744
+   ]
+  },
+  {
+   "key": "f06_signature",
+   "label": "Signature:",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.198,
+    0.789,
+    0.237,
+    0.819
+   ]
+  },
+  {
+   "key": "f07_evaluator_s_name",
+   "label": "Evaluator's Name:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.262,
+    0.819,
+    0.298,
+    0.835
+   ]
+  },
+  {
+   "key": "f08_time",
+   "label": "Time:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.161,
+    0.837,
+    0.198,
+    0.853
+   ]
+  },
+  {
+   "key": "f09_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.159,
+    0.855,
+    0.196,
+    0.871
+   ]
+  },
+  {
+   "key": "f10_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "1. RESEARCH TITLE",
+   "page": 2,
+   "box": [
+    0.131,
+    0.203,
+    0.902,
+    0.276
+   ]
+  },
+  {
+   "key": "f11_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "2. PROBLEM STATEMENT",
+   "page": 2,
+   "box": [
+    0.139,
+    0.39,
+    0.909,
+    0.463
+   ]
+  },
+  {
+   "key": "f12_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "3. RESEARCH QUESTION",
+   "page": 2,
+   "box": [
+    0.139,
+    0.578,
+    0.908,
+    0.624
+   ]
+  },
+  {
+   "key": "f13_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "4. RESEARCH OBJECTIVE",
+   "page": 2,
+   "box": [
+    0.139,
+    0.762,
+    0.909,
+    0.835
+   ]
+  },
+  {
+   "key": "f14_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "5. SIGNIFICANT OF THE STUDY/CONTRIBUTION",
+   "page": 3,
+   "box": [
+    0.139,
+    0.173,
+    0.901,
+    0.238
+   ]
+  },
+  {
+   "key": "f15_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "6. LITERATURE REVIEW",
+   "page": 3,
+   "box": [
+    0.139,
+    0.359,
+    0.901,
+    0.424
+   ]
+  },
+  {
+   "key": "f16_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "7. RESEARCH METHODOLOGY",
+   "page": 3,
+   "box": [
+    0.139,
+    0.55,
+    0.901,
+    0.614
+   ]
+  },
+  {
+   "key": "f17_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "8. FINDING (MERIT/DEMERIT)",
+   "page": 3,
+   "box": [
+    0.139,
+    0.73,
+    0.901,
+    0.794
+   ]
+  },
+  {
+   "key": "f18_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "9. PUBLICATION",
+   "page": 4,
+   "box": [
+    0.137,
+    0.191,
+    0.903,
+    0.233
+   ]
+  },
+  {
+   "key": "f19_comments_feedback",
+   "label": "Comments/feedback",
+   "type": "long_text",
+   "section": "10. REFERENCES",
+   "page": 4,
+   "box": [
+    0.137,
+    0.342,
+    0.903,
+    0.385
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "title": "B PermohonanGred TL",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/B_PermohonanGred_TL.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pelajar",
+   "label": "Nama Pelajar",
+   "type": "text",
+   "section": "BORANG PERMOHONAN GRED TL",
+   "page": 1,
+   "box": [
+    0.2965,
+    0.2424,
+    0.8771,
+    0.2584
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_sebab_memohon_gred_tl",
+   "label": "SEBAB MEMOHON GRED TL",
+   "type": "long_text",
+   "section": "SEBAB MEMOHON GRED TL:",
+   "page": 1,
+   "box": [
+    0.329,
+    0.3929,
+    0.8763,
+    0.4089
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_tangan_pelajar",
+   "label": "Tangan Pelajar",
+   "type": "text",
+   "section": "SEBAB MEMOHON GRED TL:",
+   "page": 1,
+   "box": [
+    0.7456,
+    0.5126,
+    0.883,
+    0.5286
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Perakuan Penyelia : Disokong Tidak Disokong",
+   "page": 1,
+   "box": [
+    0.7618,
+    0.674,
+    0.883,
+    0.69
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_disahkan_oleh",
+   "label": "Disahkan Oleh",
+   "type": "text",
+   "section": "Perakuan Penyelia : Disokong Tidak Disokong",
+   "page": 1,
+   "box": [
+    0.2312,
+    0.7642,
+    0.88,
+    0.7777
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f06_tarkh",
+   "label": "Tarkh",
+   "type": "text",
+   "section": "Perakuan Penyelia : Disokong Tidak Disokong",
+   "page": 1,
+   "box": [
+    0.7618,
+    0.8051,
+    0.883,
+    0.8211
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

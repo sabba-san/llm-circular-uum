@@ -1,0 +1,264 @@
+{
+ "title": "Borang Mohon Stom",
+ "pages_from": "circular_forms/Form office admin/Borang mohon stom.pdf",
+ "fields": [
+  {
+   "key": "f01_pengurusan_stor",
+   "label": "Pengurusan Stor)",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.4865,
+    0.1255,
+    0.8831,
+    0.1415
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_permohonan_oleh",
+   "label": "Permohonan oleh",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.2333,
+    0.5562,
+    0.4912,
+    0.5707
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_kelulusan",
+   "label": "Kelulusan",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.5899,
+    0.559,
+    0.88,
+    0.5713
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f04_nama_tandatangan_pemohon",
+   "label": "Nama {Tandatangan Pemohon)",
+   "type": "signature",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.0865,
+    0.5977,
+    0.3064,
+    0.6267
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.0897,
+    0.6609,
+    0.1498,
+    0.6769
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.2092,
+    0.6759,
+    0.4896,
+    0.6876
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_jawaian",
+   "label": "Jawaian",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.6261,
+    0.6759,
+    0.88,
+    0.6882
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_rekod",
+   "label": "Rekod",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.5018,
+    0.7304,
+    0.5699,
+    0.7464
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_perakuan",
+   "label": "Perakuan",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.599,
+    0.731,
+    0.6719,
+    0.747
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_kemas_kinj_rekod",
+   "label": "Kemas Kinj Rekod",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.2317,
+    0.742,
+    0.4888,
+    0.7571
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_perakuan_penerimaan",
+   "label": "Perakuan Penerimaan",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.6815,
+    0.7426,
+    0.88,
+    0.7577
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tandatangan_pegawai",
+   "label": "(Tandatangan Pegawai",
+   "type": "signature",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.0825,
+    0.799,
+    0.2157,
+    0.828
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_pegawai_stor",
+   "label": "Pegawai Stor)",
+   "type": "text",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.513,
+    0.8217,
+    0.6076,
+    0.8377
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_tandatangan_pemohon",
+   "label": "(Tandatangan Pemohon)",
+   "type": "signature",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.7241,
+    0.8275,
+    0.88,
+    0.8352
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.0841,
+    0.8633,
+    0.1442,
+    0.8793
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.5026,
+    0.8633,
+    0.5635,
+    0.8793
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG PERMOHONAN STOK",
+   "page": 1,
+   "box": [
+    0.6237,
+    0.8982,
+    0.88,
+    0.9111
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": -1.05
+ }
+}

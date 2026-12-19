@@ -1,0 +1,171 @@
+{
+ "title": "Global ACE Certification Invigilation Report (Head Invigilator)",
+ "pages_from": "circular_forms/global Ace/Invigilation report head.pdf",
+ "fields": [
+  {
+   "key": "f01_please_report",
+   "label": "Please report",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.3084,
+    0.1882,
+    0.4525,
+    0.2042
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_whereby_the_normal_conduct_of_the",
+   "label": "whereby the normal conduct of the",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.7089,
+    0.1882,
+    0.807,
+    0.2042
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_in_the_event_of",
+   "label": "In the event of",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.3229,
+    0.251,
+    0.6717,
+    0.267
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_written_evidence_for",
+   "label": "written evidence, for",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.8265,
+    0.2504,
+    0.8949,
+    0.2664
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_if_no_such",
+   "label": "If no such",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.2649,
+    0.2966,
+    0.3324,
+    0.3126
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_have_occurred_please_tick_the",
+   "label": "have occurred, please tick the",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.6057,
+    0.2977,
+    0.6668,
+    0.3137
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_examination_site",
+   "label": "Examination Site",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.2957,
+    0.3569,
+    0.6148,
+    0.3848
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f08_examination_hall",
+   "label": "Examination Hall",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.7583,
+    0.3569,
+    0.9001,
+    0.3848
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f09_certification_program_name_and_cod",
+   "label": "Certification Program Name and Code",
+   "type": "long_text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.4174,
+    0.3883,
+    0.8993,
+    0.4624
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f10_incident",
+   "label": "Incident",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.2598,
+    0.7631,
+    0.88,
+    0.7794
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_time_of_incident",
+   "label": "Time of incident",
+   "type": "text",
+   "section": "CERTIFICATION",
+   "page": 1,
+   "box": [
+    0.4142,
+    0.8312,
+    0.8961,
+    0.8438
+   ],
+   "align": "center",
+   "autofill": true
+  }
+ ]
+}

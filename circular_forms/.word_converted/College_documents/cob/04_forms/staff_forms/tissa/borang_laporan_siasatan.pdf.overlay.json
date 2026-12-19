@@ -1,0 +1,71 @@
+{
+ "title": "BORANG LAPORAN SIASATAN",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_laporan_siasatan.pdf",
+ "fields": [
+  {
+   "key": "f01_tarikh_terima_aduan",
+   "label": "Tarikh Terima Aduan",
+   "type": "date",
+   "section": "Butir-butir Aduan",
+   "page": 1,
+   "box": [
+    0.388,
+    0.139,
+    0.563,
+    0.155
+   ]
+  },
+  {
+   "key": "f02_no_rujukan_aduan",
+   "label": "No. Rujukan Aduan",
+   "type": "text",
+   "section": "Butir-butir Aduan",
+   "page": 1,
+   "box": [
+    0.759,
+    0.139,
+    0.878,
+    0.155
+   ]
+  },
+  {
+   "key": "f03_tandatangan_pegawai_siasatan",
+   "label": "Tandatangan Pegawai Siasatan",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.432,
+    0.737,
+    0.707,
+    0.767
+   ]
+  },
+  {
+   "key": "f04_nama_jawatan",
+   "label": "Nama & Jawatan",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.473,
+    0.786,
+    0.631,
+    0.802
+   ]
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.227,
+    0.783,
+    0.384,
+    0.799
+   ]
+  }
+ ]
+}

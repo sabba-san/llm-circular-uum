@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-12-16T10:32:29+0800",
+  "dataset_path": "eval/generation_eval_set.json",
+  "total_cases": 1,
+  "summary": {
+    "ALL": {
+      "count": 1,
+      "deterministic": {
+        "language_match": 1.0,
+        "citation_grounded": 1.0,
+        "behavior_match": 1.0,
+        "no_offline_fallback": 1.0,
+        "all_4_pass": 1.0
+      },
+      "judge_rubric": {
+        "faithfulness": 3.0,
+        "answer_relevance": 3.0,
+        "helpfulness_actionability": 3.0,
+        "bilingual_clarity": 5.0,
+        "average": 3.5
+      },
+      "latency_ms": {
+        "mean": 6008.8,
+        "p50": 6008.8,
+        "p95": 6008.8
+      },
+      "failover_rate": 1.0
+    },
+    "en": {
+      "count": 0
+    },
+    "bm": {
+      "count": 1,
+      "deterministic": {
+        "language_match": 1.0,
+        "citation_grounded": 1.0,
+        "behavior_match": 1.0,
+        "no_offline_fallback": 1.0,
+        "all_4_pass": 1.0
+      },
+      "judge_rubric": {
+        "faithfulness": 3.0,
+        "answer_relevance": 3.0,
+        "helpfulness_actionability": 3.0,
+        "bilingual_clarity": 5.0,
+        "average": 3.5
+      },
+      "latency_ms": {
+        "mean": 6008.8,
+        "p50": 6008.8,
+        "p95": 6008.8
+      },
+      "failover_rate": 1.0
+    },
+    "cross_lingual": {
+      "count": 0
+    },
+    "cross_en_to_bm": {
+      "count": 0
+    },
+    "cross_bm_to_en": {
+      "count": 0
+    },
+    "edge_cases": {
+      "count": 0
+    },
+    "edge_abstain": {
+      "count": 0
+    },
+    "edge_clarify": {
+      "count": 0
+    },
+    "edge_procedural": {
+      "count": 0
+    }
+  },
+  "results": [
+    {
+      "id": "GEN-BM-02",
+      "source_ir_id": "BM-03",
+      "category": "bm",
+      "expected_language": "bm",
+      "scope": "All",
+      "query": "Berapakah kadar bayaran saguhati pensyarah penceramah dan fasilitator sambilan?",
+      "expected_behavior": "answer",
+      "expected_docs": [
+        "CIRC-BEN-080"
+      ],
+      "must_include_facts": [
+        "Pekeliling Bendahari Bil. 8/2025 / Pekeliling Perbendaharaan WP1.8",
+        "Kadar bayaran saguhati mengikut kumpulan perkhidmatan / kelayakan akademik (pensyarah/penceramah vs fasilitator sambilan)",
+        "Borang Tuntutan Bayaran Saguhati Pensyarah/Penceramah serta dokumen sokongan (surat jemputan, salinan akaun bank)",
+        "Jawapan dalam Bahasa Melayu"
+      ],
+      "provider_raw": "Google Gemini (gemini-3.5-flash-lite)",
+      "provider_used": "gemini",
+      "model_used": "gemini-3.5-flash-lite",
+      "fallback_triggered": true,
+      "judge_model": "Groq Cloud (openai/gpt-oss-120b)",
+      "latency_ms": 6008.8,
+      "deterministic_checks": {
+        "language_match": true,
+        "detected_language": "bm",
+        "citation_grounded": true,
+        "cited_sources": [
+          1,
+          2
+        ],
+        "invalid_cited_sources": [],
+        "behavior_match": true,
+        "has_abstain_signal": false,
+        "fabricated_workflow_on_abstain": true,
+        "has_clarify_signal": true,
+        "total_match": true,
+        "no_offline_fallback": true
+      },
+      "judge_scores": {
+        "faithfulness": 3,
+        "answer_relevance": 3,
+        "helpfulness_actionability": 3,
+        "bilingual_clarity": 5,
+        "average": 3.5,
+        "reason": "Jawapan memberikan kadar yang tepat tetapi menambah soalan pengesahan kumpulan perkhidmatan yang tidak diperlukan dan mengandungi langkah prosedur serta kenyataan yang tidak terdapat dalam konteks, serta tidak menyenaraikan dokumen sokongan (surat jemputan, salinan akaun bank) yang diwajibkan."
+      },
+      "attached_forms": [],
+      "retrieved_chunks": [
+        {
+          "doc_id": "CIRC-BEN-080",
+          "circular_ref_no": "PEKELILING BENDAHARI BIL. 8/2025",
+          "title": "Menerima Pakai Pindaan Peraturan Pekeliling Perbendaharaan WP1.8 Peraturan Bayaran Saguhati Kepada Pensyarah/Penceramah Dan Fasilitator Sambilan",
+          "department": "Jabatan Bendahari",
+          "page_number": 6,
+          "section_heading": "Peraturan Mengenai Kadar-Kadar Dan",
+          "required_forms": "Borang Tuntutan Bayaran Saguhati Pensyarah/Penceramah",
+          "score": 0.8,
+          "chunk_text_preview": "Peraturan Mengenai Kadar-Kadar Dan\nSyarat-Syarat Bayaran Saguhati Kepada\nPensyarah/Penceramah Dan Fasilitator Sambilan\n\nPERBENDAHARAAN MALAYSIA"
+        },
+        {
+          "doc_id": "CIRC-BEN-080",
+          "circular_ref_no": "PEKELILING BENDAHARI BIL. 8/2025",
+          "title": "Menerima Pakai Pindaan Peraturan Pekeliling Perbendaharaan WP1.8 Peraturan Bayaran Saguhati Kepada Pensyarah/Penceramah Dan Fasilitator Sambilan",
+          "department": "Jabatan Bendahari",
+          "page_number": 8,
+          "section_heading": "Pekeliling Perbendaharaan Malaysia WP 1.8",
+          "required_forms": "Borang Tuntutan Bayaran Saguhati Pensyarah/Penceramah",
+          "score": 0.7494,
+          "chunk_text_preview": "Pekeliling Perbendaharaan Malaysia WP 1.8\n\nELAUN DAN BAYARAN ANGGOTA PERKHIDMATAN AWAM\n\nWP 1.8 Bayaran Saguhati Kepada Pensyarah/ Penceramah Dan\nFasilitator Sambilan\n\n1.1. Tujuan Pekeliling ini adalah untuk menetapkan peraturan dan kadar\nmengenai bayaran saguhati kepada pegawai Kerajaan yang\nmemberi syarahan/ceramah secara sambilan atau menjadi\nfas"
+        },
+        {
+          "doc_id": "CIRC-BEN-081",
+          "circular_ref_no": "PEKELILING BENDAHARI BIL 10/2012",
+          "title": "Bayaran Kepada Pensyarah Yang Mengajar Kursus Bagi Program Kerjasama",
+          "department": "Jabatan Bendahari",
+          "page_number": 1,
+          "section_heading": "- Universiti Utara Malaysia",
+          "required_forms": "BORANG TUNTUTAN",
+          "score": 0.2155,
+          "chunk_text_preview": "@ Sehubungan dengan itu, pensyarah yang terlibat mengajar mana-mana\nprogram kerjasama perlu membuat tuntutan perjalanan tugas rasmi\nmengikut kelayakan masing-masing dengan melengkapkan borang\ntuntutan perjalanan. Walau bagaimanapun bayaran honorarium kepada\npensyarah hanya akan dibayar jika memenuhi syarat sebagai kursus yang\nkeempat (4) serta meng"
+        },
+        {
+          "doc_id": "FORM-RMC-071",
+          "circular_ref_no": "RMC 013",
+          "title": "Borang Perakuan Penerimaan Bayaran Saguhati / Upah Responden (RMC 013)",
+          "department": "Research Management Centre (RMC)",
+          "page_number": 1,
+          "section_heading": "BAHAGIAN B – MAKLUMAT PENERIMA",
+          "required_forms": "RMC 013 - Borang Perakuan Penerimaan Bayaran Saguhati / Upah Responden (RMC 013)",
+          "score": 0.2014,
+          "chunk_text_preview": "Nama Penerima : No. Kad Pengenalan : No. Telefon : Jumlah Bayaran Diterima"
+        },
+        {
+          "doc_id": "FORM-RMC-071",
+          "circular_ref_no": "RMC 013",
+          "title": "Borang Perakuan Penerimaan Bayaran Saguhati / Upah Responden (RMC 013)",
+          "department": "Research Management Centre (RMC)",
+          "page_number": 1,
+          "section_heading": "BAHAGIAN A – MAKLUMAT PROJEK",
+          "required_forms": "RMC 013 - Borang Perakuan Penerimaan Bayaran Saguhati / Upah Responden (RMC 013)",
+          "score": 0.1988,
+          "chunk_text_preview": "Kod S/O | No Ruj : Tajuk Projek :"
+        },
+        {
+          "doc_id": "FORM-BEN-040",
+          "circular_ref_no": "BEN-ELN-OT",
+          "title": "Borang Tuntutan Bayaran Elaun Kerja Lebih Masa (OT)",
+          "department": "Jabatan Bendahari",
+          "page_number": 2,
+          "section_heading": "Kepada: Naib Canselor Universiti Utara Malaysia",
+          "required_forms": "BEN-ELN-OT - Borang Tuntutan Bayaran Elaun Kerja Lebih Masa (OT)",
+          "score": 0.1916,
+          "chunk_text_preview": "Kepada: Naib Canselor Universiti Utara Malaysia\nMEMOHON KELULUSAN UNTUK BAYARAN ELAUN LEBIH MASA BAGI STAF TETAP/SAMBILAN\n\nDengan ini dipohon kelulusan untuk membayar Elaun Lebih Masa kepada pegawai ini berasaskan justifikasi berikut\n\n. Tandatangan\nKetua Pusat Tanggungjawab\n\nKelulusan/Arahan\nNaib Canselor\n\nUNTUK KEGUNAAN JABATAN BENDAHARI\n\nT GAJI B"
+        }
+      ],
+      "answer": "**Rumusan Utama:** Kadar bayaran saguhati pensyarah, penceramah, dan fasilitator sambilan berbeza mengikut kumpulan perkhidmatan pegawai [Source 2, p. 8]. Apakah kumpulan perkhidmatan anda (Kumpulan Pengurusan Tertinggi, Kumpulan Pengurusan & Profesional, atau Kumpulan Sokongan)?\n\nBerikut adalah kadar bayaran saguhati yang ditetapkan berdasarkan Pekeliling Bendahari Bil. 8/2025 [Source 2, p. 8]:\n\n### ### Kadar Bayaran Saguhati Mengikut Kumpulan Perkhidmatan\n\n1. **Kumpulan Pengurusan Tertinggi:**\n   - Pensyarah/Penceramah: RM300.00 sejam [Source 2, p. 8]\n   - Fasilitator Sambilan: RM100.00 sejam [Source 2, p. 8]\n\n2. **Kumpulan Pengurusan & Profesional (Gred 53 & 54):**\n   - Pensyarah/Penceramah: RM200.00 sejam [Source 2, p. 8]\n   - Fasilitator Sambilan: RM100.00 sejam [Source 2, p. 8]\n\n3. **Kumpulan Pengurusan & Profesional (Gred 45 - 52):**\n   - Pensyarah/Penceramah: RM150.00 sejam [Source 2, p. 8]\n   - Fasilitator Sambilan: RM90.00 sejam [Source 2, p. 8]\n\n4. **Kumpulan Pengurusan & Profesional (Gred 41 - 44):**\n   - Pensyarah/Penceramah: RM120.00 sejam [Source 2, p. 8]\n   - Fasilitator Sambilan: RM80.00 sejam [Source 2, p. 8]\n\n5. **Kumpulan Sokongan:**\n   - Pensyarah/Penceramah: RM80.00 sejam [Source 2, p. 8]\n   - Fasilitator Sambilan: RM60.00 sejam [Source 2, p. 8]\n\n### ### Syarat-Syarat Kelayakan Bayaran Saguhati\n- Pegawai yang memberi syarahan, ceramah, atau dilantik sebagai fasilitator hendaklah mendapat kelulusan daripada Ketua Jabatannya [Source 2, p. 8].\n- Pemberian syarahan, ceramah, atau tugas fasilitator bukan merupakan sebahagian daripada tugas rasmi pegawai [Source 2, p. 8].\n- Jumlah keseluruhan bayaran tertakluk kepada syarat tidak melebihi daripada gaji bulanan pegawai [Source 2, p. 8].\n\n### Senarai Semak Prosedur\n1. Memohon kelulusan daripada Ketua Jabatan terlebih dahulu sebelum menjalankan tugas memberi ceramah atau menjadi fasilitator [Source 2, p. 8].\n2. Melengkapkan borang tuntutan yang berkaitan selepas selesai tugas.\n\n### Senarai Borang Wajib\n- Borang Tuntutan Bayaran Saguhati Pensyarah/Penceramah [Source 1, p. 6]",
+      "failure_root_cause": "Generation / Prompt Failure (Template Extrapolation / Chunk Window)"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+ "title": "Borang Mohon Jabatan Akademik",
+ "pages_from": "circular_forms/Form office admin/Borang Mohon Jabatan Akademik.pdf",
+ "fields": [
+  {
+   "key": "f01_mestilah_membuat_permohonan",
+   "label": "mestilah membuat permohonan",
+   "type": "text",
+   "section": "PERHATIAN:",
+   "page": 1,
+   "box": [
+    0.7646,
+    0.2373,
+    0.9169,
+    0.2533
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_government",
+   "label": "Government",
+   "type": "text",
+   "section": "PERHATIAN:",
+   "page": 1,
+   "box": [
+    0.6586,
+    0.2732,
+    0.7331,
+    0.2892
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_applicants_who_are",
+   "label": "(Applicants who are",
+   "type": "text",
+   "section": "PERHATIAN:",
+   "page": 1,
+   "box": [
+    0.3035,
+    0.276,
+    0.4376,
+    0.292
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_surat_menyurat_mailing_address",
+   "label": "Surat Menyurat (Mailing Address)",
+   "type": "long_text",
+   "section": "PERHATIAN:",
+   "page": 1,
+   "box": [
+    0.3949,
+    0.6993,
+    0.5711,
+    0.7121
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_poskod_e_mel",
+   "label": "Poskod : E-mel",
+   "type": "text",
+   "section": "PERHATIAN:",
+   "page": 1,
+   "box": [
+    0.6375,
+    0.7386,
+    0.88,
+    0.7503
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_hingga_terikat_tidak_terikat_to_bo",
+   "label": "‘Hingga Terikat/Tidak Terikat (To) (Bonded/Not Bonded)",
+   "type": "date",
+   "section": "D. KEPUTUSAN PENGAJIAN TINGGI (sertakan salinan",
+   "page": 2,
+   "box": [
+    0.7071,
+    0.6568,
+    0.9542,
+    0.6784
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f07_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "Borang Mohon Jabatan Akademik",
+   "page": 4,
+   "box": [
+    0.2208,
+    0.1894,
+    0.4882,
+    0.2054
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "Borang Mohon Jabatan Akademik",
+   "page": 4,
+   "box": [
+    0.6629,
+    0.1865,
+    0.9107,
+    0.2025
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_alamat",
+   "label": "Alamat",
+   "type": "long_text",
+   "section": "Borang Mohon Jabatan Akademik",
+   "page": 4,
+   "box": [
+    0.2208,
+    0.2213,
+    0.4882,
+    0.2373
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_alamat",
+   "label": "Alamat",
+   "type": "long_text",
+   "section": "Borang Mohon Jabatan Akademik",
+   "page": 4,
+   "box": [
+    0.6629,
+    0.219,
+    0.9238,
+    0.235
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_rae",
+   "label": "Rae",
+   "type": "text",
+   "section": "Borang Mohon Jabatan Akademik",
+   "page": 4,
+   "box": [
+    0.2216,
+    0.2641,
+    0.489,
+    0.2801
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_bakers_eri",
+   "label": "Bakers eri",
+   "type": "text",
+   "section": "Borang Mohon Jabatan Akademik",
+   "page": 4,
+   "box": [
+    0.2224,
+    0.296,
+    0.489,
+    0.312
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_yang_saya_beri_di_dalam",
+   "label": "yang saya beri di dalam",
+   "type": "text",
+   "section": "Borang Mohon Jabatan Akademik",
+   "page": 4,
+   "box": [
+    0.6262,
+    0.3844,
+    0.7623,
+    0.4004
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "maklumat itu didapati palsu, maka permohonan saya akan dibatalkan dan seterusnya seki",
+   "page": 4,
+   "box": [
+    0.7346,
+    0.5036,
+    0.9238,
+    0.5326
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_paxikh",
+   "label": "Paxikh",
+   "type": "text",
+   "section": "maklumat itu didapati palsu, maka permohonan saya akan dibatalkan dan seterusnya seki",
+   "page": 4,
+   "box": [
+    0.1914,
+    0.5166,
+    0.3569,
+    0.5326
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "2": 0.6,
+  "4": -1.05
+ }
+}

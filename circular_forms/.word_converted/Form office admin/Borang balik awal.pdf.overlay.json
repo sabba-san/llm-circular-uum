@@ -1,0 +1,171 @@
+{
+ "title": "Borang Balik Awal",
+ "pages_from": "circular_forms/Form office admin/Borang balik awal.pdf",
+ "fields": [
+  {
+   "key": "f01_tarrikh_balik",
+   "label": "Tarrikh Balik",
+   "type": "text",
+   "section": "BORANG PERMOHONAN KEBENARAN BALIK AWAL",
+   "page": 1,
+   "box": [
+    0.2382,
+    0.2293,
+    0.4016,
+    0.2453
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_mso",
+   "label": "MSO",
+   "type": "text",
+   "section": "BORANG PERMOHONAN KEBENARAN BALIK AWAL",
+   "page": 1,
+   "box": [
+    0.645,
+    0.2259,
+    0.9069,
+    0.2419
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jumlah_jam_balik_awol",
+   "label": "Jumlah Jam Balik AWOL",
+   "type": "number",
+   "section": "BORANG PERMOHONAN KEBENARAN BALIK AWAL",
+   "page": 1,
+   "box": [
+    0.2853,
+    0.2549,
+    0.4943,
+    0.2709
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tandatangan_peemohon",
+   "label": "Tandatangan PeEMohon",
+   "type": "signature",
+   "section": "BORANG PERMOHONAN KEBENARAN BALIK AWAL",
+   "page": 1,
+   "box": [
+    0.2951,
+    0.3183,
+    0.5131,
+    0.3473
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tondatangan",
+   "label": "TONdatangan",
+   "type": "text",
+   "section": "BORANG PERMOHONAN KEBENARAN BALIK AWAL",
+   "page": 1,
+   "box": [
+    0.7337,
+    0.4351,
+    0.7946,
+    0.4511
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tidak",
+   "label": "tidak",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.3252,
+    0.5879,
+    0.3861,
+    0.6039
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f07_diberi_perlulah",
+   "label": "diberi perlulah",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.4627,
+    0.6124,
+    0.5228,
+    0.6284
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_catatan",
+   "label": "Catatan",
+   "type": "long_text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.1963,
+    0.6548,
+    0.88,
+    0.6688
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f09_balik_awal",
+   "label": "balik awal",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.5718,
+    0.6683,
+    0.6888,
+    0.6843
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f10_balik_awal_melebihi_melebihi_4_jam",
+   "label": "balik awal melebihi melebihi 4 jam atau separuh",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.8354,
+    0.6677,
+    0.8955,
+    0.6837
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f11_disimpan_untuk_rujukan_di_masa",
+   "label": "disimpan untuk rujukan di masa",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.5522,
+    0.7242,
+    0.6139,
+    0.7402
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

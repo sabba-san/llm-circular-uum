@@ -1,0 +1,97 @@
+{
+ "title": "BORANG KEPUTUSAN PEPERIKSAAN KHAS/GANTIAN SEMESTER PERTAMA/KEDUA",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sefb/REPLACEMENT_EXAM_RESULT_FORM.pdf",
+ "fields": [
+  {
+   "key": "f01_bil",
+   "label": "Bil.",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.062,
+    0.546,
+    0.113,
+    0.677
+   ]
+  },
+  {
+   "key": "f02_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.112,
+    0.546,
+    0.214,
+    0.677
+   ]
+  },
+  {
+   "key": "f03_nama_pelajar",
+   "label": "Nama Pelajar",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.214,
+    0.546,
+    0.397,
+    0.677
+   ]
+  },
+  {
+   "key": "f04_kod_kursus",
+   "label": "Kod Kursus",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.398,
+    0.546,
+    0.587,
+    0.677
+   ]
+  },
+  {
+   "key": "f05_tugasan_50",
+   "label": "Tugasan (50%)",
+   "type": "number",
+   "section": "Markah",
+   "page": 1,
+   "box": [
+    0.588,
+    0.546,
+    0.7,
+    0.677
+   ]
+  },
+  {
+   "key": "f06_peperiksaan_akhir_50",
+   "label": "Peperiksaan Akhir (50%)",
+   "type": "number",
+   "section": "Markah",
+   "page": 1,
+   "box": [
+    0.7,
+    0.546,
+    0.836,
+    0.677
+   ]
+  },
+  {
+   "key": "f07_gred",
+   "label": "Gred",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.836,
+    0.546,
+    0.939,
+    0.677
+   ]
+  }
+ ]
+}

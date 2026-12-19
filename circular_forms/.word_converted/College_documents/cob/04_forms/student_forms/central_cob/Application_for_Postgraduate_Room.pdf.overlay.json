@@ -1,0 +1,149 @@
+{
+ "title": "APPLICATION FOR POSTGRADUATE ROOM",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/central_cob/Application_for_Postgraduate_Room.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name:",
+   "type": "text",
+   "section": "A. STUDENT INFORMATION",
+   "page": 1,
+   "box": [
+    0.18,
+    0.399,
+    0.863,
+    0.415
+   ]
+  },
+  {
+   "key": "f02_programme",
+   "label": "Programme:",
+   "type": "text",
+   "section": "A. STUDENT INFORMATION",
+   "page": 1,
+   "box": [
+    0.233,
+    0.432,
+    0.449,
+    0.448
+   ]
+  },
+  {
+   "key": "f03_matric_no",
+   "label": "Matric No:",
+   "type": "text",
+   "section": "A. STUDENT INFORMATION",
+   "page": 1,
+   "box": [
+    0.647,
+    0.432,
+    0.863,
+    0.448
+   ]
+  },
+  {
+   "key": "f04_semester",
+   "label": "Semester:",
+   "type": "text",
+   "section": "A. STUDENT INFORMATION",
+   "page": 1,
+   "box": [
+    0.211,
+    0.465,
+    0.439,
+    0.481
+   ]
+  },
+  {
+   "key": "f05_mobile_no",
+   "label": "Mobile No:",
+   "type": "text",
+   "section": "A. STUDENT INFORMATION",
+   "page": 1,
+   "box": [
+    0.65,
+    0.465,
+    0.856,
+    0.481
+   ]
+  },
+  {
+   "key": "f06_email",
+   "label": "Email:",
+   "type": "text",
+   "section": "A. STUDENT INFORMATION",
+   "page": 1,
+   "box": [
+    0.174,
+    0.498,
+    0.448,
+    0.514
+   ]
+  },
+  {
+   "key": "f07_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "A. STUDENT INFORMATION",
+   "page": 1,
+   "box": [
+    0.601,
+    0.498,
+    0.863,
+    0.514
+   ]
+  },
+  {
+   "key": "f08_approved_by_dean_deputy_dean_o",
+   "label": "Approved by Dean/ Deputy Dean of School: (Signature and Stamp)",
+   "type": "signature",
+   "section": "B. CONFIRMATION",
+   "page": 1,
+   "box": [
+    0.522,
+    0.618,
+    0.876,
+    0.648
+   ]
+  },
+  {
+   "key": "f09_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "B. CONFIRMATION",
+   "page": 1,
+   "box": [
+    0.168,
+    0.697,
+    0.362,
+    0.713
+   ]
+  },
+  {
+   "key": "f10_u_assist_officer_signature_and",
+   "label": "U-Assist Officer: (Signature and Stamp)",
+   "type": "signature",
+   "section": "B. CONFIRMATION",
+   "page": 1,
+   "box": [
+    0.33,
+    0.803,
+    0.876,
+    0.842
+   ]
+  },
+  {
+   "key": "f11_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "B. CONFIRMATION",
+   "page": 1,
+   "box": [
+    0.174,
+    0.869,
+    0.389,
+    0.885
+   ]
+  }
+ ]
+}

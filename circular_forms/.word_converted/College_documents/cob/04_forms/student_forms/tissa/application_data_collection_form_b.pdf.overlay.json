@@ -1,0 +1,81 @@
+{
+ "title": "Application Data Collection Form B",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/tissa/application_data_collection_form_b.pdf",
+ "fields": [
+  {
+   "key": "f01_re_ape",
+   "label": "re ape",
+   "type": "text",
+   "section": "APPLICATION FOR DATA COLLECTION",
+   "page": 1,
+   "box": [
+    0.7353,
+    0.1723,
+    0.8217,
+    0.1883
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_letter_to_whom",
+   "label": "LETTER TO WHOM",
+   "type": "text",
+   "section": "LETTER TO WHOM:",
+   "page": 1,
+   "box": [
+    0.2792,
+    0.4119,
+    0.88,
+    0.4276
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_name_of_students",
+   "label": "NAME OF STUDENTS",
+   "type": "text",
+   "section": "NAME OF STUDENTS:",
+   "page": 1,
+   "box": [
+    0.2998,
+    0.5955,
+    0.88,
+    0.6112
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_applicant_s_signature",
+   "label": "Applicant’s Signature",
+   "type": "signature",
+   "section": "MATRIC",
+   "page": 1,
+   "box": [
+    0.3031,
+    0.8126,
+    0.613,
+    0.8416
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_date",
+   "label": "Date",
+   "type": "date",
+   "section": "MATRIC",
+   "page": 1,
+   "box": [
+    0.7014,
+    0.8256,
+    0.9338,
+    0.8416
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

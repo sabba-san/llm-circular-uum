@@ -1,0 +1,504 @@
+{
+ "title": "Surat Tidak Hadir Pejabat",
+ "pages_from": "circular_forms/Form office admin/Surat tidak hadir pejabat.pdf",
+ "fields": [
+  {
+   "key": "f01_adalah_saya",
+   "label": "Adalah saya",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.2681,
+    0.243,
+    0.3284,
+    0.259
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_telah_tidak_dapat_hadir_ke_pejabat",
+   "label": "telah tidak dapat hadir ke pejabat untuk",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.7806,
+    0.2413,
+    0.8707,
+    0.2573
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_pada_tarikh",
+   "label": "pada * tarikh",
+   "type": "date",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.4542,
+    0.2738,
+    0.5508,
+    0.2898
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_dari_tarikh",
+   "label": "/ dari tarikh",
+   "type": "date",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.6484,
+    0.2743,
+    0.745,
+    0.2903
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_disebabkan_oleh_perkara_yang_berik",
+   "label": "disebabkan oleh perkara yang berikut",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.6007,
+    0.3036,
+    0.88,
+    0.3164
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_ditempat_tinggal_dikawasan",
+   "label": "* ditempat tinggal/dikawasan",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.5501,
+    0.361,
+    0.616,
+    0.377
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_berada_di_antara",
+   "label": "berada/di antara",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.6839,
+    0.3604,
+    0.8175,
+    0.3764
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tidak_dapat_hadir",
+   "label": "tidak dapat hadir",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.6903,
+    0.3849,
+    0.7949,
+    0.4009
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_bersama_sama_ini_saya",
+   "label": "Bersama-sama ini saya",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.3455,
+    0.4323,
+    0.4243,
+    0.4483
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_ini_saya_kembarkan_surat_dari",
+   "label": "ini saya kembarkan surat dari",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.5211,
+    0.4408,
+    0.8626,
+    0.4568
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tarikh",
+   "label": "Tarikh =",
+   "type": "date",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.4736,
+    0.5121,
+    0.5572,
+    0.5281
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.5945,
+    0.5071,
+    0.861,
+    0.5361
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_tarikh",
+   "label": "Tarikh =",
+   "type": "date",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.2592,
+    0.5201,
+    0.3735,
+    0.5361
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_per",
+   "label": "Per",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.2592,
+    0.5446,
+    0.3735,
+    0.5606
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.5937,
+    0.5446,
+    0.861,
+    0.5606
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "A. PERMOHONAN",
+   "page": 1,
+   "box": [
+    0.5937,
+    0.5679,
+    0.8602,
+    0.5839
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_jam_hari_adalah",
+   "label": "(jam/hari) adalah",
+   "type": "number",
+   "section": "B. PERAKUAN KETUA JABATAN",
+   "page": 1,
+   "box": [
+    0.7758,
+    0.6603,
+    0.8578,
+    0.6763
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f18_hari",
+   "label": "hari",
+   "type": "number",
+   "section": "B. PERAKUAN KETUA JABATAN",
+   "page": 1,
+   "box": [
+    0.5252,
+    0.7162,
+    0.5983,
+    0.7322
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f19_sudah_habis_atau_tidak_mencukupi",
+   "label": "___ sudah habis atau tidak mencukupi,",
+   "type": "text",
+   "section": "B. PERAKUAN KETUA JABATAN",
+   "page": 1,
+   "box": [
+    0.7443,
+    0.7378,
+    0.8223,
+    0.7538
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f20_gaji",
+   "label": "Gaji",
+   "type": "text",
+   "section": "Surat Tidak Hadir Pejabat",
+   "page": 2,
+   "box": [
+    0.3444,
+    0.1352,
+    0.4122,
+    0.1512
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_catatan",
+   "label": "Catatan =",
+   "type": "long_text",
+   "section": "Surat Tidak Hadir Pejabat",
+   "page": 2,
+   "box": [
+    0.3064,
+    0.1717,
+    0.8645,
+    0.2105
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "Surat Tidak Hadir Pejabat",
+   "page": 2,
+   "box": [
+    0.5863,
+    0.2163,
+    0.8645,
+    0.2453
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.4472,
+    0.3878,
+    0.604,
+    0.4038
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f24_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.7368,
+    0.4248,
+    0.8645,
+    0.4408
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f25_a_dibenarkan_tidak_hadir_bagi_temp",
+   "label": "a Dibenarkan tidak hadir bagi tempoh",
+   "type": "text",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.5006,
+    0.4254,
+    0.6355,
+    0.4414
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f26_bakinya",
+   "label": "Bakinya",
+   "type": "text",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.2951,
+    0.438,
+    0.5085,
+    0.454
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f27_cuti_rehat_telah_habis_atau_tidak",
+   "label": "Cuti Rehat telah habis atau tidak",
+   "type": "text",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.5572,
+    0.5115,
+    0.6202,
+    0.5275
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f28_cuti_tanpa_gaji",
+   "label": "Cuti Tanpa Gaji",
+   "type": "text",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.3436,
+    0.5337,
+    0.4114,
+    0.5497
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f29_catatan",
+   "label": "Catatan",
+   "type": "long_text",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.2481,
+    0.5799,
+    0.8645,
+    0.6216
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f30_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.5418,
+    0.6239,
+    0.8653,
+    0.6529
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f31_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.4213,
+    0.6284,
+    0.5037,
+    0.6444
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f32_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.2473,
+    0.6375,
+    0.3936,
+    0.6535
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f33_tanda_dikotak_yang",
+   "label": "tanda dikotak yang",
+   "type": "text",
+   "section": "C. KELULUSAN (JABATAN PENDAFTAR)",
+   "page": 2,
+   "box": [
+    0.5232,
+    0.7812,
+    0.5991,
+    0.7972
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ],
+ "page_deskew": {
+  "1": -0.75
+ }
+}

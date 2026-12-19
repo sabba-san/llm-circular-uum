@@ -178,7 +178,6 @@ button {
 .sidebar.collapsed .nav-label,
 .sidebar.collapsed .nav-badge,
 .sidebar.collapsed .sidebar-threads-section,
-.sidebar.collapsed .sidebar-demo-section,
 .sidebar.collapsed .kb-stats-Line,
 .sidebar.collapsed .kb-status,
 .sidebar.collapsed .account-block,
@@ -414,6 +413,8 @@ button {
   color: var(--text-muted);
   text-decoration: underline;
   cursor: pointer;
+  min-height: 24px;
+  min-width: 24px;
 }
 
 .sidebar-brand,
@@ -626,37 +627,7 @@ button {
   color: var(--text-muted);
 }
 
-.sidebar-demo-section {
-  flex-shrink: 0;
-  border-top: 1px solid var(--hairline);
-  padding-top: 8px;
-  margin-top: 6px;
-}
-
-.sidebar-demo-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 3px 4px 6px 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-
-.sidebar-demo-summary::-webkit-details-marker {
-  display: none;
-}
-
-.sidebar-demo-summary:hover {
-  color: var(--text);
-}
-
-.sidebar-demo-chevron {
+.disclosure-chevron {
   width: 13px;
   height: 13px;
   fill: none;
@@ -667,72 +638,12 @@ button {
   transition: transform 0.15s ease;
 }
 
-.sidebar-demo-section[open] .sidebar-demo-chevron {
+.builder-related-label::-webkit-details-marker {
+  display: none;
+}
+
+.builder-related-details[open] .disclosure-chevron {
   transform: rotate(90deg);
-}
-
-.sidebar-demo-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 175px;
-  overflow-y: auto;
-  padding-right: 2px;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--input-border) transparent;
-}
-
-.demo-question-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  width: 100%;
-  padding: 6px 8px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--hairline);
-  background-color: var(--surface-container);
-  color: var(--text-muted);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-}
-
-.demo-question-btn:hover {
-  background-color: var(--surface-sunken);
-  border-color: var(--input-border);
-  color: var(--text);
-}
-
-.demo-question-scope {
-  font-size: 9.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background-color: var(--primary-container);
-  color: var(--primary);
-}
-
-html[data-theme="dark"] .demo-question-scope {
-  background-color: var(--primary-container);
-  color: var(--primary);
-}
-
-.demo-question-text {
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: inherit;
-  white-space: normal;
-  word-break: break-word;
-}
-
-@media (max-height: 760px) {
-  .sidebar-demo-list {
-    max-height: 120px;
-  }
 }
 
 .sidebar-footer {
@@ -1047,6 +958,18 @@ html[data-theme="dark"] .header-badge-count {
 .thread-scroll-area.is-welcome {
   display: flex;
   flex-direction: column;
+  flex: 0 1 auto;
+  /* A reserved gutter would shift the starters left of the question box below. */
+  scrollbar-gutter: auto;
+}
+
+/* Welcome: the question box sits right under the starters, the whole group centred. */
+.center-view:has(> .thread-scroll-area.is-welcome) {
+  justify-content: center;
+}
+
+.center-view:has(> .thread-scroll-area.is-welcome) .prompt-box {
+  max-width: 820px;
 }
 
 
@@ -1124,9 +1047,9 @@ html[data-theme="dark"] .header-badge-count {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px;
-  min-height: 88px;
+  min-height: 64px;
   padding: 14px 16px;
   border-radius: var(--radius-lg);
   background-color: var(--surface-container);
@@ -2752,6 +2675,7 @@ html[data-theme="dark"] .btn-viewer-fill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 24px;
   padding: 3px 8px;
   border-radius: var(--radius-xs);
   font-size: 11px;
@@ -3671,6 +3595,14 @@ html[data-theme="dark"] .builder-subsec-count.has-values {
   gap: 8px;
 }
 
+/* Phones: stack code, title/meta and actions so the action buttons can't squeeze the title to 0px. */
+@media (max-width: 767.98px) {
+  .catalog-item-card { flex-wrap: wrap; }
+  .cat-item-left { flex-basis: 100%; order: 1; }
+  .cat-item-right { order: 2; }
+  .cat-item-meta { flex-wrap: wrap; }
+}
+
 .fmt-badge {
   font-size: 10.5px;
   font-weight: 700;
@@ -3702,6 +3634,7 @@ html[data-theme="dark"] .builder-subsec-count.has-values {
   opacity: 0.7;
 }
 
+.refs-empty-state h2,
 .refs-empty-state h3 {
   font-size: 15px;
   font-weight: 600;
@@ -4378,6 +4311,13 @@ html[data-theme="dark"] .expert-result-id {
   gap: 8px;
   flex-wrap: wrap;
   flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .form-studio-actions {
+    flex-shrink: 1;
+    width: 100%;
+  }
 }
 
 .btn-form-studio-action,
@@ -5202,23 +5142,31 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
 }
 
 /* ==================== Compact Form Studio Redesign & Related Forms Switcher ==================== */
-.builder-related-bar {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+.builder-related-details {
   margin-bottom: 14px;
-  padding: 12px 14px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline);
   background: var(--surface-container);
 }
 
 .builder-related-label {
-  grid-column: 1 / -1;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  min-height: var(--hit-min);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0 14px;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
   color: var(--text-muted);
+  cursor: pointer;
+}
+
+.builder-related-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  padding: 0 14px 14px;
 }
 
 .builder-related-pill {
@@ -5329,18 +5277,6 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   font-weight: 400;
   line-height: 1.35;
   color: var(--text-muted);
-}
-
-@media (max-width: 1023px) {
-  .builder-related-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 639px) {
-  .builder-related-bar {
-    grid-template-columns: 1fr;
-  }
 }
 
 .builder-next-steps {
@@ -5635,22 +5571,6 @@ summary:focus-visible,
 }
 
 /* Starter card inner layout & consistent tag casing */
-.scenario-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-}
-
-.scenario-pill-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 0;
-}
-
-.scenario-role-tag,
 .scenario-lang-tag {
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
@@ -6110,7 +6030,6 @@ summary:focus-visible,
   .btn-mobile-menu,
   .nav-item,
   .btn-new-thread,
-  .sidebar-demo-summary,
   .theme-btn,
   .prompt-pill-btn,
   .btn-send,
@@ -6509,13 +6428,6 @@ body.page-standalone {
   text-decoration: none;
 }
 
-.welcome-sample-figure {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-
 .welcome-capabilities {
   padding-top: 28px;
   border-top: 1px solid var(--hairline);
@@ -6655,7 +6567,8 @@ body.page-standalone {
 
 .auth-input:focus {
   border-color: var(--primary);
-  outline: 2px solid var(--primary-container);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .auth-input[aria-invalid="true"] {
@@ -6849,7 +6762,14 @@ body.page-standalone {
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
   background-color: var(--surface-container);
-  margin-bottom: 12px;
+  margin-top: 4px;
+}
+
+/* Desktop shows the same sign-in prompt in the sidebar account card. */
+@media (min-width: 901px) {
+  .guest-banner {
+    display: none;
+  }
 }
 
 .guest-banner-text {
@@ -7059,4 +6979,43 @@ body.page-standalone {
 .builder-section-tools .btn-form-ask {
   flex: 1 1 220px;
   margin-bottom: 0;
+}
+
+/* E-signature field: sign on paper (default) or upload an image kept in memory only */
+.builder-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder-signature-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.builder-signature-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.builder-signature-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.builder-signature-thumb {
+  max-width: 180px;
+  max-height: 60px;
+  padding: 4px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-xs);
+  background-color: var(--sheet-bg);
 }

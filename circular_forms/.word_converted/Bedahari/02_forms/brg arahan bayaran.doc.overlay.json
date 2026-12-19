@@ -1,0 +1,175 @@
+{
+ "title": "BORANG PENGHANTARAN BIL/ARAHAN BAYARAN",
+ "pages_from": "circular_forms/.word_converted/Bedahari/02_forms/brg arahan bayaran.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_pusa_i_tanggungjawab",
+   "label": "PUSA I TANGGUNGJAWAB",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.294,
+    0.098,
+    0.573,
+    0.12
+   ]
+  },
+  {
+   "key": "f02_tarikh",
+   "label": "TARIKH",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.692,
+    0.097,
+    0.868,
+    0.121
+   ]
+  },
+  {
+   "key": "f03_a_bayar_kepada_nama_dan_alamat",
+   "label": "A. BAYAR KEPADA NAMA DAN ALAMAT (Sila isi dengan lengkap)",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.109,
+    0.147,
+    0.455,
+    0.261
+   ]
+  },
+  {
+   "key": "f04_nombor_bil",
+   "label": "NOMBOR BIL",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.457,
+    0.148,
+    0.573,
+    0.261
+   ]
+  },
+  {
+   "key": "f05_vot_pusat_tanggungjawab",
+   "label": "VOT PUSAT TANGGUNGJAWAB*",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.575,
+    0.148,
+    0.735,
+    0.261
+   ]
+  },
+  {
+   "key": "f06_jumlah",
+   "label": "JUMLAH",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.736,
+    0.148,
+    0.868,
+    0.261
+   ]
+  },
+  {
+   "key": "f07_jumlah_keseluruhan_rm",
+   "label": "JUMLAH KESELURUHAN (RM)",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.736,
+    0.262,
+    0.868,
+    0.287
+   ]
+  },
+  {
+   "key": "f08_perihal_bayaran_penjelasan",
+   "label": "PERIHAL BAYARAN/PENJELASAN",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.108,
+    0.312,
+    0.868,
+    0.421
+   ]
+  },
+  {
+   "key": "f09_b_bayar_kepada_nama_dan_alamat",
+   "label": "B. BAYAR KEPADA (NAMA DAN ALAMAT PEMBEKAL)",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.108,
+    0.435,
+    0.543,
+    0.558
+   ]
+  },
+  {
+   "key": "f10_no_lpo",
+   "label": "NO. LPO",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.544,
+    0.435,
+    0.706,
+    0.558
+   ]
+  },
+  {
+   "key": "f11_no_bil",
+   "label": "NO. BIL",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.707,
+    0.435,
+    0.868,
+    0.558
+   ]
+  },
+  {
+   "key": "f12_tandatangan_dan_cop",
+   "label": "Tandatangan dan Cop",
+   "type": "signature",
+   "section": "Pengesahan Ketua Pusat Tanggungjawab",
+   "page": 1,
+   "box": [
+    0.137,
+    0.709,
+    0.299,
+    0.754
+   ]
+  },
+  {
+   "key": "f13_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Pengesahan Ketua Pusat Tanggungjawab",
+   "page": 1,
+   "box": [
+    0.353,
+    0.709,
+    0.442,
+    0.754
+   ]
+  }
+ ]
+}

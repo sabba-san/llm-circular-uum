@@ -1,0 +1,96 @@
+{
+ "title": "Submission of Final Thesis",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Submission_of_Final_Thesis.pdf",
+ "fields": [
+  {
+   "key": "f01_date",
+   "label": "Date",
+   "type": "date",
+   "section": "UUMCOB/PSU/T08",
+   "page": 1,
+   "box": [
+    0.1682,
+    0.1569,
+    0.3365,
+    0.1729
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_candidate_s_signature",
+   "label": "Candidate’s Signature",
+   "type": "signature",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.1203,
+    0.5492,
+    0.3785,
+    0.5782
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.7242,
+    0.5896,
+    0.883,
+    0.6056
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_the_above_thesis_is_received_on",
+   "label": "The above thesis is received on",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.3828,
+    0.6837,
+    0.6012,
+    0.6997
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_received_by",
+   "label": "Received by",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.2298,
+    0.7141,
+    0.88,
+    0.7332
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_for",
+   "label": "For",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.1582,
+    0.7694,
+    0.88,
+    0.7851
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

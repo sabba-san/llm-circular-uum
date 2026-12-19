@@ -1,0 +1,58 @@
+{
+ "title": "Dissertation ORAL DEFENSE Rubric",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/soe/Student_ORAL_DEFENSE2.pdf",
+ "fields": [
+  {
+   "key": "f01_student_s_name",
+   "label": "Student's Name:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.236,
+    0.121,
+    0.856,
+    0.137
+   ]
+  },
+  {
+   "key": "f02_dissertation_oral_defense_rubr",
+   "label": "Dissertation ORAL DEFENSE Rubric-Completed by:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.428,
+    0.16,
+    0.586,
+    0.176
+   ]
+  },
+  {
+   "key": "f03_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.717,
+    0.159,
+    0.794,
+    0.175
+   ]
+  },
+  {
+   "key": "f04_confidential_comment",
+   "label": "Confidential Comment",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.22,
+    0.76,
+    0.436,
+    0.938
+   ]
+  }
+ ]
+}

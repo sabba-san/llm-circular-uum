@@ -1,0 +1,786 @@
+{
+ "title": "Template Geran Penyelidikan 2026",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sapsp/Template_Geran_Penyelidikan_2026.pdf",
+ "fields": [
+  {
+   "key": "f01_pusat",
+   "label": "Pusat",
+   "type": "text",
+   "section": "APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.6003,
+    0.2145,
+    0.7318,
+    0.2305
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_school_pusat",
+   "label": "School/Pusat",
+   "type": "text",
+   "section": "APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.4647,
+    0.5092,
+    0.526,
+    0.5252
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_i_c_no_no_kad",
+   "label": "I/C No./No. Kad",
+   "type": "text",
+   "section": "APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.722,
+    0.5087,
+    0.7981,
+    0.5247
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tarikh_jangka_pencen",
+   "label": "Tarikh Jangka Pencen",
+   "type": "date",
+   "section": "APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.5631,
+    0.6753,
+    0.88,
+    0.6904
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh_tamat_kontrak",
+   "label": "Tarikh tamat kontrak",
+   "type": "date",
+   "section": "APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.5491,
+    0.705,
+    0.88,
+    0.7201
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_senior",
+   "label": "[| Senior",
+   "type": "text",
+   "section": "APPLICATION FORM",
+   "page": 1,
+   "box": [
+    0.2552,
+    0.8656,
+    0.3158,
+    0.8816
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_science_and",
+   "label": "[| Science and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.2899,
+    0.1729,
+    0.3549,
+    0.1889
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_non_science_and",
+   "label": "[| Non Science and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.663,
+    0.1729,
+    0.7281,
+    0.1889
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_technology_and",
+   "label": "Technology and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.3172,
+    0.2857,
+    0.3896,
+    0.3017
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_natural_and_cultural",
+   "label": "Natural and Cultural",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.343,
+    0.3752,
+    0.4663,
+    0.3912
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_information_and",
+   "label": "Information and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.357,
+    0.3975,
+    0.5776,
+    0.4135
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tick_v_one_of_the_most_relevant_fo",
+   "label": "tick V one of the most relevant for this",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.5952,
+    0.4442,
+    0.6654,
+    0.4602
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_business_innovation_and",
+   "label": "Business Innovation and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.3791,
+    0.5206,
+    0.4892,
+    0.5366
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_creative_and_media",
+   "label": "Creative and Media",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.3393,
+    0.5434,
+    0.4235,
+    0.5594
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_economic_and",
+   "label": "Economic and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.3031,
+    0.5657,
+    0.4198,
+    0.5817
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_international_relations_security_a",
+   "label": "International Relations, Security and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.4595,
+    0.6107,
+    0.6057,
+    0.6267
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_community",
+   "label": "Community",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.298,
+    0.6557,
+    0.3653,
+    0.6717
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_tick_v_one_of_the_most_relevant_fo",
+   "label": "tick V one of the most relevant for this",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.7272,
+    0.7168,
+    0.7967,
+    0.7328
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_healthcare_and",
+   "label": "Healthcare and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.3083,
+    0.7738,
+    0.5253,
+    0.7898
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_plantation_crops",
+   "label": "Plantation Crops/",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.3245,
+    0.7954,
+    0.4766,
+    0.8114
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_transportation_and_mobility",
+   "label": "Transportation and Mobility/",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.3975,
+    0.8188,
+    0.4633,
+    0.8348
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_biodiversity",
+   "label": "Biodiversity/",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 3,
+   "box": [
+    0.2884,
+    0.8633,
+    0.3726,
+    0.8793
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_tick_v_one_of_the_most_relevant_fo",
+   "label": "tick V one of the most relevant for this",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.8186,
+    0.1552,
+    0.8889,
+    0.1712
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_paling",
+   "label": "paling",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.652,
+    0.1746,
+    0.7738,
+    0.1906
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_sdg2_zero",
+   "label": "SDG2: Zero",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.2943,
+    0.2105,
+    0.4051,
+    0.2265
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_sdg4_quality",
+   "label": "SDG4: Quality",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.3061,
+    0.2333,
+    0.5201,
+    0.2493
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_sdg11",
+   "label": "SDG11",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.2589,
+    0.2783,
+    0.3284,
+    0.2943
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_sdg11_sustainable_cities_and",
+   "label": "SDG11: Sustainable Cities and",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.4278,
+    0.2783,
+    0.515,
+    0.2943
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_cities_and_communities_bandar_dan",
+   "label": "Cities and Communities/Bandar dan",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.6114,
+    0.2783,
+    0.7517,
+    0.2943
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_peace_justice_and_strong_instituti",
+   "label": "Peace, Justice and Strong Institution/",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.5332,
+    0.3011,
+    0.5968,
+    0.3171
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_sdg17",
+   "label": "SDG17",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.2552,
+    0.3234,
+    0.422,
+    0.3394
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f32_of_this_research_maximum_1_year_12",
+   "label": "of this research (Maximum : 1 year/12 months)",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.586,
+    0.3617,
+    0.88,
+    0.3797
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f33_masa_penyelidikan_ini_maksimum_1_t",
+   "label": "masa penyelidikan ini (Maksimum : 1 tahun/12 bulan)",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.5978,
+    0.3766,
+    0.88,
+    0.3945
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f34_tolhingga",
+   "label": "TolHingga",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.3042,
+    0.4575,
+    0.88,
+    0.4704
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f35_other_researchers_maximum_of_five",
+   "label": "Other Researchers (Maximum of five",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 4,
+   "box": [
+    0.4226,
+    0.4779,
+    0.5164,
+    0.4939
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f36_that_have_been_completed_or_ongoin",
+   "label": "that have been completed or ongoing by",
+   "type": "text",
+   "section": "KETUA GANTIAN",
+   "page": 4,
+   "box": [
+    0.604,
+    0.7618,
+    0.6934,
+    0.7778
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f37_or_ongoing_by_researchers_in_the_a",
+   "label": "or ongoing by researchers in the area",
+   "type": "text",
+   "section": "KETUA GANTIAN",
+   "page": 4,
+   "box": [
+    0.7958,
+    0.7612,
+    0.908,
+    0.7772
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f38_estimated_budget_for_this",
+   "label": "estimated budget for this",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 6,
+   "box": [
+    0.5229,
+    0.1443,
+    0.5872,
+    0.1603
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f39_guidelines_sila_nyatakan_attached_",
+   "label": "guidelines Sila nyatakan attached belanjawan bagi",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 6,
+   "box": [
+    0.4381,
+    0.1729,
+    0.6035,
+    0.1889
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f40_penyelidikan_ini_dan_berikan_butir",
+   "label": "penyelidikan ini dan berikan butir—butir",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 6,
+   "box": [
+    0.812,
+    0.1734,
+    0.9021,
+    0.1894
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f41_vote_11000_salary_and_wages_upah_d",
+   "label": "Vote 11000 - Salary and wages Upah dan Elaun",
+   "type": "long_text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 6,
+   "box": [
+    0.323,
+    0.3244,
+    0.6298,
+    0.3723
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f42_vot_24000_rental_sewaan",
+   "label": "Vot 24000 Rental Sewaan",
+   "type": "long_text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 6,
+   "box": [
+    0.323,
+    0.5291,
+    0.6298,
+    0.577
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f43_saya_dengan_ini_mengaku_bahawa",
+   "label": "Saya dengan ini mengaku bahawa",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.4016,
+    0.1873,
+    0.88,
+    0.2001
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f44_stated_here_are",
+   "label": "stated here are",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.4521,
+    0.2065,
+    0.515,
+    0.2225
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f45_stated_here_are_accurate_the",
+   "label": "stated here are accurate. The",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.562,
+    0.2065,
+    0.6359,
+    0.2225
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f46_2_this",
+   "label": "[| 2. This",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.2486,
+    0.2766,
+    0.3136,
+    0.2926
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f47_proposal_has_not_been_submitted_fo",
+   "label": "proposal has not been submitted for the",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.5649,
+    0.2766,
+    0.647,
+    0.2926
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f48_been_submitted_for_the_application",
+   "label": "been submitted for the application of other",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.7206,
+    0.2772,
+    0.8394,
+    0.2932
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f49_project_tandatangan_leader_s_ketua",
+   "label": "Project Tandatangan Leader’s Ketua Signature/ Projek",
+   "type": "signature",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.2309,
+    0.3879,
+    0.4383,
+    0.4169
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f50_date_tarikh",
+   "label": "Date/Tarikh",
+   "type": "date",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.6741,
+    0.4009,
+    0.8358,
+    0.4169
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f51_comments",
+   "label": "Comments",
+   "type": "text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.2364,
+    0.6377,
+    0.88,
+    0.6505
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f52_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "Template Geran Penyelidikan 2026",
+   "page": 7,
+   "box": [
+    0.2032,
+    0.6525,
+    0.88,
+    0.6653
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

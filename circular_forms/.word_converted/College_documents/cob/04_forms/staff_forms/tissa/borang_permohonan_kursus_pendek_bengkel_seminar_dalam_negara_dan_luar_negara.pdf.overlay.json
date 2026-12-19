@@ -1,0 +1,240 @@
+{
+ "title": "BORANG PERMOHONAN KURSUS PENDEK BENGKEL / SEMINAR DALAM NEGARA / LUAR NEGARA PUSAT PENGAJIAN PERAKAUNAN (SOA)",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_permohonan_kursus_pendek_bengkel_seminar_dalam_negara_dan_luar_negara.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.331,
+    0.126,
+    0.688,
+    0.142
+   ]
+  },
+  {
+   "key": "f02_no_per",
+   "label": "No Per",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.76,
+    0.129,
+    0.826,
+    0.145
+   ]
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.329,
+    0.157,
+    0.824,
+    0.173
+   ]
+  },
+  {
+   "key": "f04_tarikh_kursus",
+   "label": "Tarikh Kursus",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.328,
+    0.243,
+    0.829,
+    0.259
+   ]
+  },
+  {
+   "key": "f05_tempat_kursus",
+   "label": "Tempat Kursus",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.323,
+    0.272,
+    0.817,
+    0.288
+   ]
+  },
+  {
+   "key": "f06_penganjur",
+   "label": "Penganjur",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.326,
+    0.3,
+    0.827,
+    0.316
+   ]
+  },
+  {
+   "key": "f07_cadangan_penerbitan_untuk_semi",
+   "label": "Cadangan Penerbitan : (untuk seminar luar negara)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.214,
+    0.516,
+    0.804,
+    0.532
+   ]
+  },
+  {
+   "key": "f08_no_telefon_pemohon",
+   "label": "No Telefon pemohon",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.39,
+    0.628,
+    0.578,
+    0.644
+   ]
+  },
+  {
+   "key": "f09_no_ext",
+   "label": "No. Ext",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.636,
+    0.629,
+    0.808,
+    0.645
+   ]
+  },
+  {
+   "key": "f10_vot",
+   "label": "Vot",
+   "type": "text",
+   "section": "12. Bantuan Kewangan dipohon",
+   "page": 1,
+   "box": [
+    0.285,
+    0.684,
+    0.396,
+    0.7
+   ]
+  },
+  {
+   "key": "f11_geran_kod_s_o",
+   "label": "Geran Kod S/O",
+   "type": "text",
+   "section": "12. Bantuan Kewangan dipohon",
+   "page": 1,
+   "box": [
+    0.754,
+    0.699,
+    0.862,
+    0.715
+   ]
+  },
+  {
+   "key": "f12_yuran",
+   "label": "Yuran",
+   "type": "text",
+   "section": "12. Bantuan Kewangan dipohon",
+   "page": 1,
+   "box": [
+    0.303,
+    0.728,
+    0.507,
+    0.744
+   ]
+  },
+  {
+   "key": "f13_anggaran_penerbangan_bogi_semi",
+   "label": "Anggaran Penerbangan : (bogi seminar luar negara)",
+   "type": "text",
+   "section": "12. Bantuan Kewangan dipohon",
+   "page": 1,
+   "box": [
+    0.468,
+    0.761,
+    0.629,
+    0.788
+   ]
+  },
+  {
+   "key": "f14_teksi",
+   "label": "Teksi",
+   "type": "text",
+   "section": "12. Bantuan Kewangan dipohon",
+   "page": 1,
+   "box": [
+    0.294,
+    0.798,
+    0.44,
+    0.814
+   ]
+  },
+  {
+   "key": "f15_nama_pengerusi",
+   "label": "Nama Pengerusi",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.294,
+    0.843,
+    0.532,
+    0.859
+   ]
+  },
+  {
+   "key": "f16_nama_penilai",
+   "label": "Nama Penilai",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.278,
+    0.855,
+    0.533,
+    0.871
+   ]
+  },
+  {
+   "key": "f17_tarikh_pembentangan",
+   "label": "Tarikh pembentangan",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.338,
+    0.87,
+    0.531,
+    0.886
+   ]
+  },
+  {
+   "key": "f18_masa",
+   "label": "Masa",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.215,
+    0.883,
+    0.533,
+    0.899
+   ]
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "title": "BORANG FAKSIMILI",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_faksimili_tissa-uum_1.pdf",
+ "fields": [
+  {
+   "key": "f01_kepada",
+   "label": "KEPADA:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA",
+   "page": 1,
+   "box": [
+    0.216,
+    0.317,
+    0.875,
+    0.333
+   ]
+  },
+  {
+   "key": "f02_jabatan_pusat_pengajian",
+   "label": "JABATAN/PUSAT PENGAJIAN:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA",
+   "page": 1,
+   "box": [
+    0.36,
+    0.347,
+    0.875,
+    0.363
+   ]
+  },
+  {
+   "key": "f03_no_faksimili",
+   "label": "NO FAKSIMILI:",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA",
+   "page": 1,
+   "box": [
+    0.255,
+    0.374,
+    0.875,
+    0.39
+   ]
+  },
+  {
+   "key": "f04_no_telefon_hp_p",
+   "label": "NO TELEFON (HP)/(P):",
+   "type": "text",
+   "section": "MAKLUMAT PENERIMA",
+   "page": 1,
+   "box": [
+    0.274,
+    0.403,
+    0.875,
+    0.419
+   ]
+  },
+  {
+   "key": "f05_daripada",
+   "label": "DARIPADA:",
+   "type": "text",
+   "section": "MAKLUMAT PENGIRIM",
+   "page": 1,
+   "box": [
+    0.23,
+    0.493,
+    0.875,
+    0.509
+   ]
+  },
+  {
+   "key": "f06_no_staf",
+   "label": "NO STAF:",
+   "type": "text",
+   "section": "MAKLUMAT PENGIRIM",
+   "page": 1,
+   "box": [
+    0.216,
+    0.522,
+    0.878,
+    0.538
+   ]
+  },
+  {
+   "key": "f07_jabatan_pusat_pengajian",
+   "label": "JABATAN/PUSAT PENGAJIAN:",
+   "type": "text",
+   "section": "MAKLUMAT PENGIRIM",
+   "page": 1,
+   "box": [
+    0.358,
+    0.55,
+    0.875,
+    0.566
+   ]
+  },
+  {
+   "key": "f08_no_telefon_hp_p",
+   "label": "NO TELEFON (HP)/(P):",
+   "type": "text",
+   "section": "MAKLUMAT PENGIRIM",
+   "page": 1,
+   "box": [
+    0.274,
+    0.578,
+    0.878,
+    0.594
+   ]
+  },
+  {
+   "key": "f09_perkara",
+   "label": "PERKARA:",
+   "type": "long_text",
+   "section": "BUTIRAN KIRIMAN",
+   "page": 1,
+   "box": [
+    0.22,
+    0.682,
+    0.871,
+    0.87
+   ]
+  },
+  {
+   "key": "f10_pesanan",
+   "label": "PESANAN:",
+   "type": "long_text",
+   "section": "BUTIRAN KIRIMAN",
+   "page": 1,
+   "box": [
+    0.223,
+    0.782,
+    0.871,
+    0.87
+   ]
+  },
+  {
+   "key": "f11_tarikh",
+   "label": "TARIKH:",
+   "type": "date",
+   "section": "BUTIRAN KIRIMAN",
+   "page": 1,
+   "box": [
+    0.205,
+    0.885,
+    0.414,
+    0.901
+   ]
+  }
+ ]
+}

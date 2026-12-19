@@ -1,0 +1,156 @@
+{
+ "title": "3 - Submission Of Thesis After Correction",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sbm/3_-_SUBMISSION_OF_THESIS_AFTER_CORRECTION.pdf",
+ "fields": [
+  {
+   "key": "f01_utara_college_of_business_programm",
+   "label": "Utara COLLEGE OF BUSINESS PROGRAMMES",
+   "type": "long_text",
+   "section": "3 - Submission Of Thesis After Correction",
+   "page": 1,
+   "box": [
+    0.4794,
+    0.0884,
+    0.8783,
+    0.1323
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f02_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR UUM COLLEGE OF BUSINESS PROGRAMMES",
+   "page": 1,
+   "box": [
+    0.1682,
+    0.1478,
+    0.3468,
+    0.1638
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_a_candidate_of_the",
+   "label": "a candidate of the",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.2692,
+    0.3604,
+    0.3564,
+    0.3764
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_here_by_submit",
+   "label": "here by submit",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.34,
+    0.3844,
+    0.422,
+    0.4004
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_candidate_s_signature",
+   "label": "Candidate’s Signature",
+   "type": "signature",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.1203,
+    0.6199,
+    0.3785,
+    0.6489
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.5598,
+    0.6199,
+    0.8778,
+    0.6489
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_signature_stamp",
+   "label": "Signature & Stamp",
+   "type": "signature",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.1298,
+    0.7505,
+    0.1971,
+    0.7795
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_recipient",
+   "label": "Recipient",
+   "type": "text",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.2062,
+    0.7751,
+    0.88,
+    0.7942
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f09_signature_stamp",
+   "label": "Signature Stamp",
+   "type": "signature",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.2821,
+    0.7996,
+    0.88,
+    0.8181
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f10_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.1693,
+    0.8783,
+    0.88,
+    0.894
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "title": "Borang Penilaian Kertas Kerja",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sqs/BORANG PENILAIAN KERTAS KERJA.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pembentang",
+   "label": "NAMA PEMBENTANG",
+   "type": "text",
+   "section": "NAMA PEMBENTANG: NAMA PENILAI:",
+   "page": 1,
+   "box": [
+    0.2489,
+    0.2067,
+    0.4996,
+    0.2229
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_nama_penilai",
+   "label": "NAMA PENILAI",
+   "type": "text",
+   "section": "NAMA PEMBENTANG: NAMA PENILAI:",
+   "page": 1,
+   "box": [
+    0.628,
+    0.2067,
+    0.88,
+    0.2229
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_tajuk_kertas_kerja",
+   "label": "TAJUK KERTAS KERJA",
+   "type": "text",
+   "section": "TAJUK KERTAS KERJA:",
+   "page": 1,
+   "box": [
+    0.2637,
+    0.254,
+    0.88,
+    0.2702
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tandatangan_penilai",
+   "label": "TANDATANGAN PENILAI",
+   "type": "signature",
+   "section": "TANDATANGAN PENILAI:",
+   "page": 1,
+   "box": [
+    0.6988,
+    0.3019,
+    0.88,
+    0.3181
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tempat_seminar",
+   "label": "TEMPAT SEMINAR",
+   "type": "text",
+   "section": "TEMPAT SEMINAR:",
+   "page": 1,
+   "box": [
+    0.2283,
+    0.3178,
+    0.88,
+    0.3341
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tarikh_seminar",
+   "label": "TARIKH SEMINAR",
+   "type": "date",
+   "section": "TARIKH SEMINAR: TARIKH MENILAI:",
+   "page": 1,
+   "box": [
+    0.2231,
+    0.3817,
+    0.4988,
+    0.398
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tarikh_menilai",
+   "label": "TARIKH MENILAI",
+   "type": "date",
+   "section": "TARIKH SEMINAR: TARIKH MENILAI:",
+   "page": 1,
+   "box": [
+    0.642,
+    0.3817,
+    0.88,
+    0.398
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_cadangan_penambahbaikan_diisi_oleh",
+   "label": "CADANGAN PENAMBAHBAIKAN (DIISI OLEH PENILAI)",
+   "type": "long_text",
+   "section": "KOMEN DAN CADANGAN PENAMBAHBAIKAN (DIISI OLEH PENILAI):",
+   "page": 1,
+   "box": [
+    0.5771,
+    0.4302,
+    0.88,
+    0.4493
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_disahkan_oleh",
+   "label": "DISAHKAN OLEH",
+   "type": "text",
+   "section": "DISAHKAN OLEH: PENGERUSI, JAWATANKUASA SEMINAR DAN LATIHAN",
+   "page": 1,
+   "box": [
+    0.2183,
+    0.7675,
+    0.2804,
+    0.7835
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f10_tarikh",
+   "label": "TARIKH",
+   "type": "date",
+   "section": "TARIKH:",
+   "page": 1,
+   "box": [
+    0.1516,
+    0.876,
+    0.88,
+    0.8923
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "title": "Nomination Of Supervisor Dissertation",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/sqs/NOMINATION OF SUPERVISOR_DISSERTATION.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.1956,
+    0.2766,
+    0.6177,
+    0.2926
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.7363,
+    0.2766,
+    0.8763,
+    0.2926
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_main",
+   "label": "Main",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.1964,
+    0.4391,
+    0.28,
+    0.4551
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_main_supervisor",
+   "label": "Main Supervisor",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.2888,
+    0.4495,
+    0.88,
+    0.4692
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.1956,
+    0.475,
+    0.8795,
+    0.491
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_staff_no",
+   "label": "Staff No",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.7556,
+    0.5035,
+    0.865,
+    0.5195
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_email",
+   "label": "Email",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.7306,
+    0.532,
+    0.8699,
+    0.548
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_justification",
+   "label": "Justification",
+   "type": "long_text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.2493,
+    0.5636,
+    0.88,
+    0.5804
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_signature_and_official_stamp",
+   "label": "Signature and Official Stamp",
+   "type": "signature",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.1239,
+    0.6416,
+    0.4243,
+    0.6706
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.7274,
+    0.6546,
+    0.8771,
+    0.6706
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_additional_supervisor",
+   "label": "Additional Supervisor",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.3404,
+    0.7711,
+    0.88,
+    0.7908
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.1956,
+    0.7966,
+    0.8795,
+    0.8126
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_staff_no",
+   "label": "Staff No",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.7556,
+    0.8245,
+    0.865,
+    0.8405
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_email",
+   "label": "Email",
+   "type": "text",
+   "section": "SECTION I (To be completed by the Student)",
+   "page": 1,
+   "box": [
+    0.7306,
+    0.853,
+    0.8699,
+    0.869
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_signature_and_official_stamp",
+   "label": "Signature and Official Stamp",
+   "type": "signature",
+   "section": "Nomination Of Supervisor Dissertation",
+   "page": 2,
+   "box": [
+    0.1239,
+    0.1935,
+    0.4243,
+    0.2225
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_date",
+   "label": "Date",
+   "type": "date",
+   "section": "Nomination Of Supervisor Dissertation",
+   "page": 2,
+   "box": [
+    0.7274,
+    0.2065,
+    0.8771,
+    0.2225
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_signature_and_official_stamp",
+   "label": "Signature and Official Stamp",
+   "type": "signature",
+   "section": "SECTION II (To be completed by the Dean (School))",
+   "page": 2,
+   "box": [
+    0.1239,
+    0.4677,
+    0.475,
+    0.4967
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SECTION II (To be completed by the Dean (School))",
+   "page": 2,
+   "box": [
+    0.7274,
+    0.4807,
+    0.8771,
+    0.4967
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

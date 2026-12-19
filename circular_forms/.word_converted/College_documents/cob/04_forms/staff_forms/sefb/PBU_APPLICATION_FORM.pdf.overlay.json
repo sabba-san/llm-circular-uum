@@ -1,0 +1,265 @@
+{
+ "title": "Pbu Application Form",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sefb/PBU_APPLICATION_FORM.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "BORANG PERMOHONAN MATA PEMBELAJARAN BERTERUSAN UNIVERSITI (PBU)",
+   "page": 1,
+   "box": [
+    0.1824,
+    0.2751,
+    0.88,
+    0.2908
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "BORANG PERMOHONAN MATA PEMBELAJARAN BERTERUSAN UNIVERSITI (PBU)",
+   "page": 1,
+   "box": [
+    0.2018,
+    0.3019,
+    0.5186,
+    0.317
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jabatan",
+   "label": "Jabatan",
+   "type": "text",
+   "section": "BORANG PERMOHONAN MATA PEMBELAJARAN BERTERUSAN UNIVERSITI (PBU)",
+   "page": 1,
+   "box": [
+    0.6079,
+    0.3019,
+    0.88,
+    0.317
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_no_tel",
+   "label": "No, Tel",
+   "type": "text",
+   "section": "BORANG PERMOHONAN MATA PEMBELAJARAN BERTERUSAN UNIVERSITI (PBU)",
+   "page": 1,
+   "box": [
+    0.1841,
+    0.3281,
+    0.5194,
+    0.3432
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tajuk",
+   "label": "Tajuk",
+   "type": "text",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.1695,
+    0.3726,
+    0.88,
+    0.39
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tempat",
+   "label": "Tempat",
+   "type": "text",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.1889,
+    0.4205,
+    0.5162,
+    0.4458
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tarikh_masa",
+   "label": "Tarikh Masa",
+   "type": "date",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.6458,
+    0.4256,
+    0.88,
+    0.4407
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_penganjur",
+   "label": "Penganjur",
+   "type": "text",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.2074,
+    0.4495,
+    0.88,
+    0.4715
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_no_rujukan_surat_kepada_peserta",
+   "label": "*No, Rujukan Surat Kepada Peserta",
+   "type": "text",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.4024,
+    0.478,
+    0.88,
+    0.4932
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_tarikh_surat",
+   "label": "*Tarikh Surat",
+   "type": "date",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.2254,
+    0.4927,
+    0.3445,
+    0.5087
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tarikh_surat_kepada_peserfa",
+   "label": "*Tarikh Surat Kepada Peserfa",
+   "type": "date",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.3533,
+    0.5043,
+    0.88,
+    0.52
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PROGRAM OU",
+   "page": 1,
+   "box": [
+    0.6903,
+    0.5908,
+    0.8578,
+    0.6068
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_cop_tandatangan",
+   "label": "Cop & Tandatangan",
+   "type": "signature",
+   "section": "UNTUK TINDAKAN UNIT LATIHAN",
+   "page": 1,
+   "box": [
+    0.1126,
+    0.7516,
+    0.2736,
+    0.7806
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "UNTUK TINDAKAN UNIT LATIHAN",
+   "page": 1,
+   "box": [
+    0.6879,
+    0.7652,
+    0.8554,
+    0.7812
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_sila",
+   "label": "Sila",
+   "type": "text",
+   "section": "UNTUK TINDAKAN UNIT LATIHAN",
+   "page": 1,
+   "box": [
+    0.1722,
+    0.8234,
+    0.2422,
+    0.8394
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_dapat_mata_diproses_pbu_selewat_le",
+   "label": "dapat mata diproses PBU selewat-lewatnya 7 hari",
+   "type": "number",
+   "section": "UNTUK TINDAKAN UNIT LATIHAN",
+   "page": 1,
+   "box": [
+    0.7105,
+    0.8524,
+    0.8248,
+    0.8684
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_tempat",
+   "label": "Tempat",
+   "type": "text",
+   "section": "Pbu Application Form",
+   "page": 2,
+   "box": [
+    0.2131,
+    0.1719,
+    0.88,
+    0.1876
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": -0.45,
+  "2": -0.75
+ }
+}

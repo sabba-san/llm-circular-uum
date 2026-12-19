@@ -1,0 +1,214 @@
+{
+ "_meta": {
+  "title": "BORANG PERMOHONAN CAPAIAN SISTEM KEWANGAN UUM (FIMS)",
+  "source": "circular_forms/Bedahari/02_forms/borang-permohonan-capaian-sistem-kewangan-8-5-2025-7.xlsx"
+ },
+ "f01_nama_pegawai": {
+  "sheet": "BORANG AKSES",
+  "cell": "D4",
+  "label": "Nama Pegawai",
+  "section": "MAKLUMAT PEMOHON",
+  "type": "text",
+  "autofill": true
+ },
+ "f02_no_pekerja": {
+  "sheet": "BORANG AKSES",
+  "cell": "K4",
+  "label": "No. Pekerja",
+  "section": "MAKLUMAT PEMOHON",
+  "type": "text",
+  "autofill": true
+ },
+ "f03_nama_ptj": {
+  "sheet": "BORANG AKSES",
+  "cell": "D5",
+  "label": "Nama PTJ",
+  "section": "MAKLUMAT PEMOHON",
+  "type": "text",
+  "autofill": true
+ },
+ "f04_permohonan_baru": {
+  "sheet": "BORANG AKSES",
+  "cell": "E6",
+  "label": "Permohonan: Baru",
+  "section": "MAKLUMAT PEMOHON",
+  "type": "checkbox",
+  "autofill": true
+ },
+ "f05_permohonan_tambahan": {
+  "sheet": "BORANG AKSES",
+  "cell": "E7",
+  "label": "Permohonan: Tambahan",
+  "section": "MAKLUMAT PEMOHON",
+  "type": "checkbox",
+  "autofill": true
+ },
+ "f06_permohonan_kurangan": {
+  "sheet": "BORANG AKSES",
+  "cell": "E8",
+  "label": "Permohonan: Kurangan / Gugur",
+  "section": "MAKLUMAT PEMOHON",
+  "type": "checkbox",
+  "autofill": true
+ },
+ "f07_permohonan_ganti": {
+  "sheet": "BORANG AKSES",
+  "cell": "E9",
+  "label": "Permohonan: Ganti / Tukar",
+  "section": "MAKLUMAT PEMOHON",
+  "type": "checkbox",
+  "autofill": true
+ },
+ "f08_tambah_1_nama_ptj": {
+  "sheet": "BORANG AKSES",
+  "cell": "B14",
+  "label": "Tambah Pengguna 1: Nama PTJ",
+  "section": "TAMBAH PENGGUNA BARU (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f09_tambah_1_kod_ptj": {
+  "sheet": "BORANG AKSES",
+  "cell": "D14",
+  "label": "Tambah Pengguna 1: Kod PTJ",
+  "section": "TAMBAH PENGGUNA BARU (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f10_tambah_1_kod_cost_centre": {
+  "sheet": "BORANG AKSES",
+  "cell": "E14",
+  "label": "Tambah Pengguna 1: Kod Cost Centre",
+  "section": "TAMBAH PENGGUNA BARU (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f11_tambah_1_hak_capaian": {
+  "sheet": "BORANG AKSES",
+  "cell": "G14",
+  "label": "Tambah Pengguna 1: Hak Capaian (Peranan)",
+  "section": "TAMBAH PENGGUNA BARU (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f12_tambah_1_no_staf": {
+  "sheet": "BORANG AKSES",
+  "cell": "H14",
+  "label": "Tambah Pengguna 1: No Staf",
+  "section": "TAMBAH PENGGUNA BARU (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f13_tambah_1_nama": {
+  "sheet": "BORANG AKSES",
+  "cell": "I14",
+  "label": "Tambah Pengguna 1: Nama",
+  "section": "TAMBAH PENGGUNA BARU (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f14_tambah_1_tarikh_kuatkuasa": {
+  "sheet": "BORANG AKSES",
+  "cell": "K14",
+  "label": "Tambah Pengguna 1: Tarikh Kuatkuasa",
+  "section": "TAMBAH PENGGUNA BARU (KEGUNAAN PTJ)",
+  "type": "date",
+  "autofill": true
+ },
+ "f15_gugur_1_nama_ptj": {
+  "sheet": "BORANG AKSES",
+  "cell": "B22",
+  "label": "Gugur Pengguna 1: Nama PTJ",
+  "section": "GUGUR PENGGUNA LAMA (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f16_gugur_1_kod_ptj": {
+  "sheet": "BORANG AKSES",
+  "cell": "D22",
+  "label": "Gugur Pengguna 1: Kod PTJ",
+  "section": "GUGUR PENGGUNA LAMA (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f17_gugur_1_kod_cost_centre": {
+  "sheet": "BORANG AKSES",
+  "cell": "E22",
+  "label": "Gugur Pengguna 1: Kod Cost Centre",
+  "section": "GUGUR PENGGUNA LAMA (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f18_gugur_1_hak_capaian": {
+  "sheet": "BORANG AKSES",
+  "cell": "G22",
+  "label": "Gugur Pengguna 1: Hak Capaian (Peranan)",
+  "section": "GUGUR PENGGUNA LAMA (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f19_gugur_1_no_staf": {
+  "sheet": "BORANG AKSES",
+  "cell": "H22",
+  "label": "Gugur Pengguna 1: No Staf",
+  "section": "GUGUR PENGGUNA LAMA (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f20_gugur_1_nama": {
+  "sheet": "BORANG AKSES",
+  "cell": "I22",
+  "label": "Gugur Pengguna 1: Nama",
+  "section": "GUGUR PENGGUNA LAMA (KEGUNAAN PTJ)",
+  "type": "text",
+  "autofill": true
+ },
+ "f21_gugur_1_tarikh_kuatkuasa": {
+  "sheet": "BORANG AKSES",
+  "cell": "K22",
+  "label": "Gugur Pengguna 1: Tarikh Kuatkuasa",
+  "section": "GUGUR PENGGUNA LAMA (KEGUNAAN PTJ)",
+  "type": "date",
+  "autofill": true
+ },
+ "f22_justifikasi": {
+  "sheet": "BORANG AKSES",
+  "cell": "B29",
+  "label": "Justifikasi Tambah/Batal Pengguna",
+  "section": "JUSTIFIKASI TAMBAH/BATAL PENGGUNA",
+  "type": "long_text",
+  "autofill": true
+ },
+ "f23_bendahari_peranan_fims": {
+  "sheet": "BORANG AKSES",
+  "cell": "L14",
+  "label": "Peranan FIMS (Kegunaan Bendahari)",
+  "section": "KEGUNAAN BENDAHARI",
+  "type": "text",
+  "autofill": false
+ },
+ "f24_ketua_ptj_tandatangan": {
+  "sheet": "BORANG AKSES",
+  "cell": "D33:H33",
+  "label": "Tandatangan Ketua PTJ",
+  "section": "KELULUSAN KETUA PTJ",
+  "type": "signature",
+  "autofill": false
+ },
+ "f25_ketua_ptj_tarikh": {
+  "sheet": "BORANG AKSES",
+  "cell": "D35",
+  "label": "Tarikh Kelulusan Ketua PTJ",
+  "section": "KELULUSAN KETUA PTJ",
+  "type": "date",
+  "autofill": false
+ },
+ "f26_bendahari_tandatangan": {
+  "sheet": "BORANG AKSES",
+  "cell": "D38:H38",
+  "label": "Tandatangan Jabatan Bendahari",
+  "section": "UNTUK KEGUNAAN JABATAN BENDAHARI",
+  "type": "signature",
+  "autofill": false
+ }
+}

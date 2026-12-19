@@ -1,0 +1,381 @@
+{
+ "title": "Borang Tukar Mod",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/student_forms/smmtc/borang_tukar_mod.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.2265,
+    0.2817,
+    0.5489,
+    0.2977
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_no_matrik",
+   "label": "No. Matrik",
+   "type": "text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.6726,
+    0.2817,
+    0.8512,
+    0.2977
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_program",
+   "label": "Program",
+   "type": "text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.2456,
+    0.3114,
+    0.5518,
+    0.3274
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_no_k_p",
+   "label": "No. K/P",
+   "type": "text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.6512,
+    0.3114,
+    0.8468,
+    0.3274
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_jumlah_jam_kredit",
+   "label": "Jumlah Jam Kredit",
+   "type": "number",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.7324,
+    0.3405,
+    0.8512,
+    0.3565
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_alamat_dewan",
+   "label": "Alamat Dewan",
+   "type": "long_text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.5708,
+    0.3633,
+    0.6507,
+    0.3793
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_pmk_terkini",
+   "label": "PMK Terkini",
+   "type": "text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.2714,
+    0.3701,
+    0.4235,
+    0.3861
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_alamat_dewan_penginapan_pelajar",
+   "label": "Alamat Dewan Penginapan Pelajar",
+   "type": "long_text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.7316,
+    0.3701,
+    0.8498,
+    0.3861
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_alamat_surat_menyurat",
+   "label": "Alamat Surat Menyurat",
+   "type": "long_text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.3526,
+    0.4283,
+    0.8476,
+    0.4443
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_telefon_rumah",
+   "label": "Telefon Rumah",
+   "type": "text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.3201,
+    0.487,
+    0.5327,
+    0.503
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_sebab_sebab_pertukaran_mod_pengaji",
+   "label": "Sebab-Sebab Pertukaran Mod Pengajian",
+   "type": "long_text",
+   "section": "Bahagian A Diisi oleh pelajar",
+   "page": 1,
+   "box": [
+    0.4827,
+    0.5242,
+    0.88,
+    0.5371
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_saya",
+   "label": "Saya",
+   "type": "text",
+   "section": "Pengesahan Dekan",
+   "page": 2,
+   "box": [
+    0.2242,
+    0.1523,
+    0.3844,
+    0.1683
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_bahawa_pelajar_tersebut_telah",
+   "label": "bahawa pelajar tersebut telah",
+   "type": "text",
+   "section": "Pengesahan Dekan",
+   "page": 2,
+   "box": [
+    0.5826,
+    0.1523,
+    0.8512,
+    0.1683
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_ulasan_lain",
+   "label": "Ulasan lain",
+   "type": "long_text",
+   "section": "Pengesahan Dekan",
+   "page": 2,
+   "box": [
+    0.2755,
+    0.2255,
+    0.88,
+    0.2383
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_tandatangan_dan_cop_rasmi",
+   "label": "Tandatangan dan Cop Rasmi",
+   "type": "signature",
+   "section": "Pengesahan Dekan",
+   "page": 2,
+   "box": [
+    0.2088,
+    0.3366,
+    0.4545,
+    0.3656
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Pengesahan Dekan",
+   "page": 2,
+   "box": [
+    0.6203,
+    0.3496,
+    0.8151,
+    0.3656
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_pengesahan_pengarah",
+   "label": "Pengesahan Pengarah/",
+   "type": "text",
+   "section": "Pengesahan Pengarah/ Timbalan Pengarah (PJJ)",
+   "page": 2,
+   "box": [
+    0.3607,
+    0.434,
+    0.4774,
+    0.45
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f18_ulasan_lain",
+   "label": "Ulasan lain",
+   "type": "long_text",
+   "section": "Pengesahan Pengarah/ Timbalan Pengarah (PJJ)",
+   "page": 2,
+   "box": [
+    0.2755,
+    0.5368,
+    0.88,
+    0.5496
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_tandatangan_dan_cop_rasmi",
+   "label": "Tandatangan dan Cop Rasmi",
+   "type": "signature",
+   "section": "Pengesahan Pengarah/ Timbalan Pengarah (PJJ)",
+   "page": 2,
+   "box": [
+    0.2383,
+    0.6188,
+    0.4847,
+    0.6478
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Pengesahan Pengarah/ Timbalan Pengarah (PJJ)",
+   "page": 2,
+   "box": [
+    0.6203,
+    0.6318,
+    0.8151,
+    0.6478
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_bahagian_d_diisi_oleh_pusat",
+   "label": "Bahagian D Diisi oleh Pusat",
+   "type": "text",
+   "section": "Bahagian D Diisi oleh Pusat Pengajian (Unit Kemasukan dan Rekod)",
+   "page": 2,
+   "box": [
+    0.4012,
+    0.6865,
+    0.4715,
+    0.7025
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_kelulusan",
+   "label": "Kelulusan",
+   "type": "text",
+   "section": "Kelulusan :",
+   "page": 2,
+   "box": [
+    0.2652,
+    0.7306,
+    0.88,
+    0.7435
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f23_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "Kelulusan :",
+   "page": 2,
+   "box": [
+    0.243,
+    0.7888,
+    0.88,
+    0.8016
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f24_tandatangan_dan_cop_rasmi",
+   "label": "Tandatangan dan Cop Rasmi",
+   "type": "signature",
+   "section": "Kelulusan :",
+   "page": 2,
+   "box": [
+    0.2383,
+    0.8714,
+    0.4847,
+    0.9004
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f25_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Kelulusan :",
+   "page": 2,
+   "box": [
+    0.6203,
+    0.8844,
+    0.8151,
+    0.9004
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "title": "Report Duty Form-",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/practicum_training_forms/sog/report-duty-form-.pdf",
+ "fields": [
+  {
+   "key": "f01_programme_of_study",
+   "label": "Programme of Study",
+   "type": "text",
+   "section": "CONFIRMATION OF UUM PRACTICUM DUTY REPORT",
+   "page": 1,
+   "box": [
+    0.447,
+    0.4214,
+    0.8911,
+    0.4374
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_signature_name_official_stamp",
+   "label": "Signature Name & : Official Stamp",
+   "type": "signature",
+   "section": "CONFIRMATION OF UUM PRACTICUM DUTY REPORT",
+   "page": 1,
+   "box": [
+    0.1675,
+    0.7499,
+    0.5032,
+    0.7789
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_name",
+   "label": "Name",
+   "type": "text",
+   "section": "CONFIRMATION OF UUM PRACTICUM DUTY REPORT",
+   "page": 1,
+   "box": [
+    0.3691,
+    0.799,
+    0.88,
+    0.813
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_designation",
+   "label": "Designation",
+   "type": "text",
+   "section": "CONFIRMATION OF UUM PRACTICUM DUTY REPORT",
+   "page": 1,
+   "box": [
+    0.3691,
+    0.8167,
+    0.88,
+    0.8307
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "CONFIRMATION OF UUM PRACTICUM DUTY REPORT",
+   "page": 1,
+   "box": [
+    0.3691,
+    0.8526,
+    0.88,
+    0.8666
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

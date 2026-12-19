@@ -1,0 +1,118 @@
+{
+ "_meta": {
+  "title": "Cost-Volume-Profit (CVP) Analysis Template",
+  "source": "circular_forms/Bedahari/02_forms/template-cvp.xlsx"
+ },
+ "f01_program_name": {
+  "sheet": "Sheet1",
+  "cell": "B4",
+  "label": "Program Name",
+  "section": "Program Details",
+  "type": "text",
+  "autofill": true
+ },
+ "f02_department_school": {
+  "sheet": "Sheet1",
+  "cell": "B5",
+  "label": "Department / School Name",
+  "section": "Program Details",
+  "type": "text",
+  "autofill": true
+ },
+ "f03_tuition_rate": {
+  "sheet": "Sheet1",
+  "cell": "D14",
+  "label": "Tuition Fees: Rate (RM)",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f04_tuition_pax": {
+  "sheet": "Sheet1",
+  "cell": "E14",
+  "label": "Tuition Fees: Headcount / Pax",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f05_tuition_freq": {
+  "sheet": "Sheet1",
+  "cell": "F14",
+  "label": "Tuition Fees: Frequency",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f06_registration_rate": {
+  "sheet": "Sheet1",
+  "cell": "D17",
+  "label": "Registration Fees: Rate (RM)",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f07_registration_pax": {
+  "sheet": "Sheet1",
+  "cell": "E17",
+  "label": "Registration Fees: Headcount / Pax",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f08_registration_freq": {
+  "sheet": "Sheet1",
+  "cell": "F17",
+  "label": "Registration Fees: Frequency",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f09_service_rate": {
+  "sheet": "Sheet1",
+  "cell": "D20",
+  "label": "Service Fees: Rate (RM)",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f10_service_pax": {
+  "sheet": "Sheet1",
+  "cell": "E20",
+  "label": "Service Fees: Headcount / Pax",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f11_service_freq": {
+  "sheet": "Sheet1",
+  "cell": "F20",
+  "label": "Service Fees: Frequency (Semesters)",
+  "section": "Revenue",
+  "type": "number",
+  "autofill": true
+ },
+ "f12_exam_rate": {
+  "sheet": "Sheet1",
+  "cell": "D25",
+  "label": "Exam Papers (Variable Cost): Rate (RM)",
+  "section": "Variable Costs",
+  "type": "number",
+  "autofill": true
+ },
+ "f13_exam_pax": {
+  "sheet": "Sheet1",
+  "cell": "E25",
+  "label": "Exam Papers: Headcount / Pax",
+  "section": "Variable Costs",
+  "type": "number",
+  "autofill": true
+ },
+ "f14_exam_freq": {
+  "sheet": "Sheet1",
+  "cell": "F25",
+  "label": "Exam Papers: Frequency",
+  "section": "Variable Costs",
+  "type": "number",
+  "autofill": true
+ }
+}

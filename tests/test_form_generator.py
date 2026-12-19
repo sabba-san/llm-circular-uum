@@ -257,8 +257,8 @@ def test_fill_official_docx_rmc008_full_package_fixes_collisions_and_fills_subfo
             "phone": "0123456789",
             "email": "abbas@soc.uum.my",
             "school": "SOC",
-            "ic_no": "000101-02-1234",
-            "bank_account": "02011020345678 (Bank Islam)",
+            "ic_no": "900101-02-5678",
+            "bank_account": "1234567890 (Bank Islam)",
             "qualification": "Ijazah Sarjana Muda / Bachelor's Degree",
             "appointment_from": "01/01/2027",
             "appointment_to": "01/01/2028",
@@ -310,7 +310,7 @@ def test_fill_official_docx_rmc008_full_package_fixes_collisions_and_fills_subfo
     # 3. BAHAGIAN B CV (TBL #10, #11, #13, #14)
     tbl10_txt = _cell_text(tbls[10])
     assert "ABBAS ABU DZARR" in tbl10_txt
-    assert "000101-02-1234" in tbl10_txt
+    assert "900101-02-5678" in tbl10_txt
     assert "01/01/2000" in tbl10_txt
     assert "Telefon Bimbit/Handphone : 0123456789 Emel : abbas@soc.uum.my" in tbl10_txt
     assert "Inasis TM, 06010 UUM Sintok, Kedah" in tbl10_txt
@@ -320,7 +320,7 @@ def test_fill_official_docx_rmc008_full_package_fixes_collisions_and_fills_subfo
 
     # 4. BORANG PENGISYTIHARAN KONFLIK KEPENTINGAN RA/GRA
     full_txt = _all_text(root)
-    assert "Saya, Abbas Abu Dzarr No. Kad Pengenalan 000101-02-1234 dari (Pusat Pengajian/Pusat Tanggungjawab) SOC" in full_txt
+    assert "Saya, Abbas Abu Dzarr No. Kad Pengenalan 900101-02-5678 dari (Pusat Pengajian/Pusat Tanggungjawab) SOC" in full_txt
     assert "bertajuk AI Agent Drive for University Governance" in full_txt
     assert "Nama GRA/RA: Abbas Abu Dzarr" in full_txt
     assert "Kod SO: S/O 21999" in full_txt
@@ -329,7 +329,7 @@ def test_fill_official_docx_rmc008_full_package_fixes_collisions_and_fills_subfo
     # 5. BORANG MAKLUMAT AKAUN (INDIVIDU) (TBL #18) — preserves "(Untuk Tujuan Pembayaran)"
     tbl18_txt = _cell_text(tbls[18])
     assert "Abbas Abu Dzarr" in tbl18_txt
-    assert "02011020345678" in tbl18_txt
+    assert "1234567890" in tbl18_txt
     assert "Bank Islam" in tbl18_txt
     assert "Cawangan UUM Sintok, 06010 Kedah" in tbl18_txt
     assert "(Untuk Tujuan Pembayaran)" in tbl18_txt
@@ -343,9 +343,9 @@ def test_fill_standalone_bank_account_individu_and_other_curated_forms():
         {
             "bank_form_date": "24/11/2026",
             "bank_holder_name": "Nurul Aina",
-            "bank_ic_no": "980505-02-5678",
+            "bank_ic_no": "900101-02-5678",
             "bank_phone": "019-9876543",
-            "bank_account_no": "162012345678",
+            "bank_account_no": "1234567890",
             "bank_name_branch": "Maybank Cawangan Changlun",
             "bank_address": "No 12 Pekan Changlun, 06010 Kedah",
             "bank_applicant_address": "UUM Sintok, Kedah",
@@ -357,7 +357,7 @@ def test_fill_standalone_bank_account_individu_and_other_curated_forms():
     txt_bank = _all_text(root_bank)
     assert "Tarikh: 24/11/2026" in txt_bank
     assert "Nurul Aina" in txt_bank
-    assert "162012345678" in txt_bank
+    assert "1234567890" in txt_bank
     assert "Maybank Cawangan Changlun" in txt_bank
     assert "(Untuk Tujuan Pembayaran)" in txt_bank
 
@@ -426,7 +426,7 @@ def test_split_run_handling_strips_prooferr_and_sets_xml_space_preserve():
         b"</w:tc></w:tr></w:tbl></w:body></w:document>"
     )
     root, ns_pairs, attrs = parse_docx_xml(sample_xml)
-    assert _inject_dotted_template_in_root(root, "Saya,", ["Ali Bin Abu", "990101-02-1111"])
+    assert _inject_dotted_template_in_root(root, "Saya,", ["Ali Bin Abu", "900101-02-5678"])
     tc = root.find(f".//{W}tc")
     assert tc is not None
     assert _inject_inline_fill_between(tc, "Dari", "Dari 01/01/2027 hingga 31/12/2027")
@@ -439,7 +439,7 @@ def test_split_run_handling_strips_prooferr_and_sets_xml_space_preserve():
     for t_node in t_nodes:
         assert t_node.get(XML_SPACE_ATTR) == "preserve"
     assert "Ali Bin Abu" in (t_nodes[0].text or "")
-    assert "990101-02-1111" in (t_nodes[0].text or "")
+    assert "900101-02-5678" in (t_nodes[0].text or "")
     assert "Dari 01/01/2027 hingga 31/12/2027" == (t_nodes[1].text or "")
 
     out_xml = serialize_docx_xml(root, ns_pairs, attrs).decode("utf-8")
@@ -597,7 +597,7 @@ def test_autofill_form_fields_blocks_hallucinated_sensitive_ids(monkeypatch):
             '{"project_title": "AI Governance Assistant", '
             '"school": "School of Computing (SOC)", '
             '"staff_id": "99999", '
-            '"ic_no": "900101-02-5555", '
+            '"ic_no": "900101-02-5678", '
             '"phone": "012-3456789", '
             '"email": "fake@uum.edu.my"}'
         ),
@@ -882,7 +882,7 @@ def test_validate_form_values_tracks_required_conditional_budget_and_preview():
         "staff_id": "2822",
         "leader_name": "DR. SYAFIQ BIN AHMAD",
         "school": "School of Computing (SOC)",
-        "ic_no": "850101-02-5123",
+        "ic_no": "900101-02-5678",
         "employment_status": "Permanent / Tetap",
         "retirement_date": "01/01/2045",
         "position": "Senior Lecturer / Pensyarah Kanan",
@@ -966,8 +966,9 @@ def test_grant_package_steps_are_ordered_and_carry_only_the_right_person():
         (1, "FORM-RMC-073", "now"),
         (2, "FORM-RMC-069", "approved"),
         (3, "FORM-RMC-060", "hiring"),
-        (4, "FORM-BEN-036", "withRmc008"),
     ]
+    # RMC 008 already embeds the bank form, so the standalone one stays out of the package
+    assert _related_forms_for("FORM-BEN-036") == []
     by_id = {f["doc_id"]: f for f in forms}
     assert by_id["FORM-RMC-069"]["current"] is True
     # RMC 001 takes the leader from RMC-073
@@ -975,9 +976,6 @@ def test_grant_package_steps_are_ordered_and_carry_only_the_right_person():
     # RMC 008's own phone/email are the candidate's: only the PI block comes from RMC-073
     rmc008 = by_id["FORM-RMC-060"]["carry"]["FORM-RMC-073"]
     assert rmc008["pi_email"] == "email" and "email" not in rmc008 and "phone" not in rmc008
-    # BEN-036 is the candidate's bank form: it never takes from RMC-073
-    assert set(by_id["FORM-BEN-036"]["carry"]) == {"FORM-RMC-060"}
-    assert by_id["FORM-BEN-036"]["carry"]["FORM-RMC-060"]["bank_holder_name"] == "candidate_name"
     # Every carried key exists in both forms' schemas
     for f in forms:
         target_keys = _schema_keys(f["doc_id"])
@@ -996,10 +994,11 @@ def test_rmc_073_keeps_subtables_together_strips_journal_italic_and_lists_relate
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
     schema = get_form_template_schema({"doc_id": "FORM-RMC-073", "title": "University Grant", "file_path": orig_path})
     rel_ids = [r["doc_id"] for r in schema.get("related_forms", [])]
-    assert rel_ids == ["FORM-RMC-073", "FORM-RMC-069", "FORM-RMC-060", "FORM-BEN-036"]
+    assert rel_ids == ["FORM-RMC-073", "FORM-RMC-069", "FORM-RMC-060"]
     assert schema["related_forms"][0]["current"] is True
 
-    # Even with co_researchers_rows empty, C(vi) R06..R12 must get cantSplit + keepNext so rows never orphan across pages
+    # Even with co_researchers_rows empty, C(vi) R06..R12 must stay unsplittable and the heading rows must stay
+    # with the first data row; later rows may flow to the next page like the blank, so filling adds no page.
     filled_bytes, _report = fill_official_docx(
         orig_path,
         "FORM-RMC-073",
@@ -1022,14 +1021,16 @@ def test_rmc_073_keeps_subtables_together_strips_journal_italic_and_lists_relate
         r_pr = run.find(f"{W}rPr")
         assert r_pr is None or r_pr.find(f"{W}i") is None
 
-    # C(vi) R06..R12: cantSplit on all 7 rows, keepNext on R06..R11
+    # C(vi) R06..R12: cantSplit on all 7 rows; keepNext only on the heading rows R06..R07
+    def has_keep_next(r_idx):
+        paras = [p for tc in rows[r_idx].findall(f"{W}tc") for p in tc.findall(f"{W}p")]
+        return bool(paras) and all(p.find(f"{W}pPr") is not None and p.find(f"{W}pPr").find(f"{W}keepNext") is not None for p in paras)
+
     for r_idx in range(6, 13):
         tr_pr = rows[r_idx].find(f"{W}trPr")
         assert tr_pr is not None and tr_pr.find(f"{W}cantSplit") is not None
-        if r_idx < 12:
-            paras = [p for tc in rows[r_idx].findall(f"{W}tc") for p in tc.findall(f"{W}p")]
-            assert paras
-            assert all(p.find(f"{W}pPr") is not None and p.find(f"{W}pPr").find(f"{W}keepNext") is not None for p in paras)
+    assert has_keep_next(6) and has_keep_next(7)
+    assert not any(has_keep_next(r_idx) for r_idx in range(8, 13))
 
 
 def test_rmc_073_co_researcher_rows_keep_word_list_numbering_without_duplicate_number():
@@ -1057,9 +1058,9 @@ def test_autofill_detects_4digit_staff_id_offline_and_enriches_from_uum_experts(
     assert _verify_sensitive_value_in_context("3", "I have 3 years of experience") is False
     assert _verify_sensitive_value_in_context("No.Per. 3", "I have 3 years of experience") is False
     # IC digits scattered across unrelated numbers must not pass.
-    assert _verify_sensitive_value_in_context("900101-02-1234", "Born 900101, room 02, code 1234") is False
-    assert _verify_sensitive_value_in_context("900101021234", "IC: 900101-02-1234") is True
-    assert _verify_sensitive_value_in_context("900101-02-1234", "IC: 900101-02-1234") is True
+    assert _verify_sensitive_value_in_context("900101-02-5678", "Born 900101, room 02, code 5678") is False
+    assert _verify_sensitive_value_in_context("900101025678", "IC: 900101-02-5678") is True
+    assert _verify_sensitive_value_in_context("900101-02-5678", "IC: 900101-02-5678") is True
     assert _verify_sensitive_value_in_context("ahmad@uum.edu.my", "Email ahmad@uum.edu.my") is True
 
     orig_path = OFFICIAL_PATHS["FORM-RMC-073"]
@@ -1114,9 +1115,9 @@ def test_bank_account_individu_and_rmc008_coi_layout_compaction():
     ben_vals = {
         "bank_form_date": "03/12/2026",
         "bank_holder_name": "NURUL IZZATI BINTI KAMARULZAMAN",
-        "bank_ic_no": "030418-02-5142",
+        "bank_ic_no": "900101-02-5678",
         "bank_phone": "017-9004411",
-        "bank_account_no": "02011020778899",
+        "bank_account_no": "1234567890",
         "bank_name_branch": "Bank Islam Malaysia Berhad, Cawangan Changlun",
         "bank_address": "No. 12 & 13, Pusat Perniagaan Pekan Changlun, 06010 Changlun, Kedah Darul Aman",
         "bank_applicant_address": "Inasis Tradewinds, Universiti Utara Malaysia, 06010 UUM Sintok, Kedah Darul Aman",
@@ -1152,11 +1153,11 @@ def test_bank_account_individu_and_rmc008_coi_layout_compaction():
                     assert jc is None or jc.get(f"{W}val") != "both"
     assert "(Untuk Tujuan Pembayaran)" in _all_text(tbl)
 
-    # 2. FORM-RMC-060 (RMC 008): COI page has explicit page break before logo (no 18 blank lines) and no dangling dots after Saya,
+    # 2. FORM-RMC-060 (RMC 008): COI page keeps the template's spacer paragraphs and no dangling dots after Saya,
     rmc_path = OFFICIAL_PATHS["FORM-RMC-060"]
     rmc_vals = {
         "candidate_name": "AHMAD DANIAL BIN HAKIM",
-        "ic_no": "010615-02-5011",
+        "ic_no": "900101-02-5678",
         "school": "Pusat Pengajian Pengkomputeran (SOC)",
         "grant_type": "Kementerian Pendidikan Tinggi (FRGS)",
         "project_title": "Data-Augmented Agentic LLM Routing Framework for Edge-Cloud Institutional Computing",
@@ -1180,8 +1181,25 @@ def test_bank_account_individu_and_rmc008_coi_layout_compaction():
         i for i in range(h_idx - 1, max(-1, h_idx - 6), -1)
         if sibs[i].find(f".//{W}drawing") is not None or sibs[i].find(f".//{W}pict") is not None
     )
-    # Explicit page break immediately precedes the RMC logo (zero fake-break blank paragraphs)
-    assert logo_idx > 0 and sibs[logo_idx - 1].find(f".//{W}br[@{W}type='page']") is not None
+    # The COI page lives in a table cell, where Word ignores page breaks: the template's blank
+    # spacer paragraphs are what push it to a new page, so they must all survive filling.
+    def spacers_before_logo(paras, idx):
+        count = 0
+        while idx - 1 - count >= 0 and not _all_text(paras[idx - 1 - count]).strip():
+            count += 1
+        return count
+
+    blank_root = _assert_zip_parts_preserved(rmc_path, open(rmc_path, "rb").read())
+    blank_heading = next(
+        p for p in blank_root.iter(f"{W}p") if "borang pengisytiharan konflik kepentingan ra/gra" in _all_text(p).lower()
+    )
+    blank_sibs = list({c: par for par in blank_root.iter() for c in par}[blank_heading])
+    blank_logo_idx = next(
+        i for i in range(blank_sibs.index(blank_heading) - 1, -1, -1)
+        if blank_sibs[i].find(f".//{W}drawing") is not None or blank_sibs[i].find(f".//{W}pict") is not None
+    )
+    assert spacers_before_logo(sibs, logo_idx) == spacers_before_logo(blank_sibs, blank_logo_idx) >= 18
+    assert all(sib.find(f".//{W}br[@{W}type='page']") is None for sib in sibs[:logo_idx])
 
     # No standalone all-dots continuation paragraph right after Saya,...
     saya_p = next(p for p in container.findall(f"{W}p") if _all_text(p).strip().startswith("Saya,"))
@@ -1216,7 +1234,7 @@ def test_autofill_markdown_test_pack_fills_all_fields_in_one_shot(monkeypatch):
     }
 
     repo_root = pathlib.Path(__file__).resolve().parents[1]
-    md_files = sorted(p for p in (repo_root / "test").rglob("*.md") if p.name != "README.md")
+    md_files = sorted((repo_root / "test").glob("variation_*/*.md"))
     assert len(md_files) == 12
 
     fence_re = re.compile(r"```json\s*(\{[\s\S]*?\})\s*```")
@@ -1252,3 +1270,127 @@ def test_autofill_markdown_test_pack_fills_all_fields_in_one_shot(monkeypatch):
 
 
 
+
+
+def _test_pack_values(md_name):
+    """Auto-Fill JSON blocks from the committed test/ pack, one dict per variation."""
+    import pathlib
+    import re
+
+    out = []
+    for var_dir in sorted(pathlib.Path("test").glob("variation_*")):
+        text = (var_dir / md_name).read_text(encoding="utf-8")
+        block = re.search(r"## Auto-Fill Form.*?```json\s*(\{.*?\})\s*```", text, re.S)
+        out.append((var_dir.name, json.loads(block.group(1))))
+    return out
+
+
+def _office_use_regions(root, doc_id):
+    """Serialized XML of every region RMC fills in by hand, keyed by a readable name."""
+    body = root.find(f"{W}body")
+    regions = {}
+    if doc_id == "FORM-RMC-060":
+        kids = list(body)
+        start = next(i for i, k in enumerate(kids) if k.tag == f"{W}p" and _all_text(k).strip() == "SEMAKAN DI PERINGKAT RMC")
+        regions["SEMAKAN DI PERINGKAT RMC"] = kids[start : start + 2]
+        for heading in ("BAHAGIAN D", "BAHAGIAN E"):  # the Bahagian E table also holds Bahagian F
+            regions[heading] = [t for t in body.findall(f"{W}tbl") if _all_text(t.find(f"{W}tr")).strip().startswith(heading)]
+    elif doc_id == "FORM-RMC-069":
+        tables = list(body.iter(f"{W}tbl"))
+        regions["Kod S/O (Untuk kegunaan RMC)"] = [
+            tr for t in tables for tr in t.findall(f"{W}tr") if _all_text(tr).strip().startswith("Kod S/O (Untuk kegunaan RMC)")
+        ]
+        regions["UNTUK KEGUNAAN PEJABAT RMC"] = [
+            t for t in tables if _all_text(t.find(f"{W}tr")).strip().upper().startswith("UNTUK KEGUNAAN PEJABAT RMC")
+        ]
+    for name, els in regions.items():
+        assert els, f"office-use region not found: {name}"
+    return {name: b"".join(ET.tostring(e) for e in els) for name, els in regions.items()}
+
+
+@pytest.mark.parametrize(
+    "doc_id,md_name",
+    [("FORM-RMC-060", "03_RMC-008.md"), ("FORM-RMC-069", "02_RMC-001.md")],
+)
+def test_office_use_regions_stay_identical_to_blank_template(doc_id, md_name):
+    orig_path = OFFICIAL_PATHS[doc_id]
+    blank_root = ET.fromstring(zipfile.ZipFile(orig_path).read("word/document.xml"))
+    blank_regions = _office_use_regions(blank_root, doc_id)
+    for variation, values in _test_pack_values(md_name):
+        filled_bytes, _report = fill_official_docx(orig_path, doc_id, values)
+        filled_root = ET.fromstring(zipfile.ZipFile(io.BytesIO(filled_bytes)).read("word/document.xml"))
+        filled_regions = _office_use_regions(filled_root, doc_id)
+        for name, blank_xml in blank_regions.items():
+            assert filled_regions[name] == blank_xml, f"{variation}: filler wrote into office-use region {name!r}"
+
+
+def test_summarise_for_form_keeps_whole_sentences_and_points_to_appendix():
+    from src.form_generator import APPENDIX_A_POINTER, summarise_for_form
+
+    assert summarise_for_form("Short background.") == "Short background."
+    one_long_sentence = "A " + "very " * 60 + "long single sentence."
+    assert summarise_for_form(one_long_sentence) == one_long_sentence  # nothing left out, no pointer
+
+    prose = "First sentence about the problem. " + "Second sentence with much more detail. " * 6
+    summary = summarise_for_form(prose)
+    assert summary.startswith("First sentence about the problem.")
+    assert summary.endswith(APPENDIX_A_POINTER)
+    assert all(s.strip() in prose for s in summary.replace(APPENDIX_A_POINTER, "").split(". ") if s.strip())
+
+    objectives = "\n".join(f"{n}) To deliver objective number {n} with a full description of scope." for n in ("i", "ii", "iii"))
+    listed = summarise_for_form(objectives)
+    assert listed.splitlines()[0] == "i) To deliver objective number i with a full description of scope."
+    assert listed.splitlines()[-1] == APPENDIX_A_POINTER
+
+
+def test_rmc_073_section_e_shows_summary_in_form_and_full_text_in_appendix():
+    from src.form_generator import APPENDIX_A_POINTER
+
+    background = "Circulars mix scanned covers with rate tables. " + "Supersession notices make answers stale over time. " * 6
+    values = {"project_title": "Summary Check", "research_background": background}
+    filled_bytes, report = fill_official_docx(OFFICIAL_PATHS["FORM-RMC-073"], "FORM-RMC-073", values)
+    assert report["appendix_appended"] is True
+    text = _all_text(ET.fromstring(zipfile.ZipFile(io.BytesIO(filled_bytes)).read("word/document.xml")))
+    form_part, appendix_part = text.split("APPENDIX A / LAMPIRAN A", 1)
+    assert APPENDIX_A_POINTER in form_part
+    assert background.strip() not in form_part
+    assert background.strip() in appendix_part
+
+    # Form Only has no appendix, so the form keeps the full text.
+    only_bytes, only_report = fill_official_docx(
+        OFFICIAL_PATHS["FORM-RMC-073"], "FORM-RMC-073", {**values, "include_full_appendix": "Form Only (Sections A–H)"}
+    )
+    assert only_report["appendix_appended"] is False
+    only_text = _all_text(ET.fromstring(zipfile.ZipFile(io.BytesIO(only_bytes)).read("word/document.xml")))
+    assert background.strip() in only_text and APPENDIX_A_POINTER not in only_text
+
+
+def _section_e_paragraph_count(docx_bytes):
+    root = ET.fromstring(zipfile.ZipFile(io.BytesIO(docx_bytes)).read("word/document.xml"))
+    tc = next(tc for tc in root.iter(f"{W}tc") if "Research background including" in _all_text(tc))
+    return len(tc.findall(f"{W}p"))
+
+
+def test_section_e_text_takes_the_place_of_trailing_spacers():
+    """Inserted Section E lines replace the cell's empty spacer paragraphs, so the cell keeps its blank height."""
+    path = OFFICIAL_PATHS["FORM-RMC-073"]
+    with open(path, "rb") as f:
+        blank_paras = _section_e_paragraph_count(f.read())
+    values = {"research_background": "One short background line.", "expected_results": "One short result line."}
+    filled_bytes, _report = fill_official_docx(path, "FORM-RMC-073", values)
+    # Two one-line inserts, two spacers removed: same paragraph count as the blank.
+    assert _section_e_paragraph_count(filled_bytes) == blank_paras
+
+
+def test_minor_change_form_asks_for_date_and_takes_an_e_signature():
+    from src.form_generator import form_signature_keys
+
+    path = OFFICIAL_PATHS["CFORM-UNI-006"]
+    schema = get_form_template_schema({"doc_id": "CFORM-UNI-006", "title": "Minor Change", "file_path": path})
+    fields = {f["key"]: f for sec in schema["sections"] for f in sec["fields"]}
+    assert fields["sign_date"]["type"] == "date"
+    assert fields["t1_r4_signature"]["signature"] is True
+    assert form_signature_keys("CFORM-UNI-006", path) == {"t1_r4_signature"}
+    # The date lands in the cell next to "Date", kept as typed (DD/MM/YYYY)
+    filled, _report = fill_official_docx(path, "CFORM-UNI-006", {"sign_date": "21/12/2026"})
+    assert "21/12/2026" in zipfile.ZipFile(io.BytesIO(filled)).read("word/document.xml").decode()

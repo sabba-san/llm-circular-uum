@@ -1,0 +1,426 @@
+{
+ "title": "Intent to Submit Graduate Thesis Dissertation",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Intent_to_Submit_Graduate_Thesis_Dissertation.pdf",
+ "fields": [
+  {
+   "key": "f01_thesis_dissertation_title",
+   "label": "Thesis/Dissertation Title",
+   "type": "text",
+   "section": "PART I: TO BE FILLED UP BY STUDENT",
+   "page": 1,
+   "box": [
+    0.2777,
+    0.425,
+    0.88,
+    0.4413
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_am_satisfied_with_his_her",
+   "label": "| am satisfied with his/her",
+   "type": "text",
+   "section": "PART II: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.281,
+    0.7128,
+    0.3483,
+    0.7288
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_at_least_one_1_article_is_accepted",
+   "label": "At least one (1) article is accepted for",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.4654,
+    0.2304,
+    0.5319,
+    0.2464
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_for",
+   "label": "for",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.4993,
+    0.2549,
+    0.5658,
+    0.2709
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_option_b",
+   "label": "Option B",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2784,
+    0.3144,
+    0.88,
+    0.3301
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_one_1_article_accepted_published_f",
+   "label": "ONE (1) article, accepted/published for",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.6616,
+    0.4471,
+    0.7274,
+    0.4631
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_details_of_publication",
+   "label": "Details of publication",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2674,
+    0.5145,
+    0.88,
+    0.5336
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_title_of_article",
+   "label": "Title of article",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2091,
+    0.5385,
+    0.88,
+    0.5547
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_name_of_journal",
+   "label": "Name of Journal",
+   "type": "text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.2349,
+    0.7306,
+    0.88,
+    0.7469
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_remarks",
+   "label": "Remarks",
+   "type": "long_text",
+   "section": "PART Ill: TO BE FILLED UP BY STUDENT",
+   "page": 2,
+   "box": [
+    0.173,
+    0.8498,
+    0.88,
+    0.866
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_name_of_journal",
+   "label": "Name of Journal",
+   "type": "text",
+   "section": "Intent to Submit Graduate Thesis Dissertation",
+   "page": 3,
+   "box": [
+    0.2349,
+    0.2625,
+    0.88,
+    0.2788
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_remarks",
+   "label": "Remarks",
+   "type": "long_text",
+   "section": "Intent to Submit Graduate Thesis Dissertation",
+   "page": 3,
+   "box": [
+    0.173,
+    0.3908,
+    0.88,
+    0.4071
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_hereby_nominate_the",
+   "label": "| hereby nominate the",
+   "type": "text",
+   "section": "PART IV: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 3,
+   "box": [
+    0.253,
+    0.5189,
+    0.3144,
+    0.5349
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_hereby_nominate_the_examiners_as",
+   "label": "| hereby nominate the examiners as",
+   "type": "text",
+   "section": "PART IV: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 3,
+   "box": [
+    0.3621,
+    0.5189,
+    0.4678,
+    0.5349
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_as_details_below_please_attach_cv_",
+   "label": "as details below: (Please attach CV of the",
+   "type": "text",
+   "section": "PART IV: TO BE FILLED UP BY THE MAIN SUPERVISOR",
+   "page": 3,
+   "box": [
+    0.677,
+    0.5189,
+    0.7384,
+    0.5349
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_external_examiner",
+   "label": "EXTERNAL EXAMINER",
+   "type": "text",
+   "section": "EXTERNAL EXAMINER:",
+   "page": 3,
+   "box": [
+    0.2792,
+    0.5636,
+    0.88,
+    0.5793
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_telephone_hand_phone",
+   "label": "Telephone/ Hand phone",
+   "type": "text",
+   "section": "DL. NAM?",
+   "page": 3,
+   "box": [
+    0.3323,
+    0.6405,
+    0.6183,
+    0.6642
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "DL. NAM?",
+   "page": 3,
+   "box": [
+    0.1899,
+    0.6668,
+    0.88,
+    0.683
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "DL. NAM?",
+   "page": 3,
+   "box": [
+    0.1899,
+    0.7865,
+    0.88,
+    0.8027
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "DL. NAM?",
+   "page": 4,
+   "box": [
+    0.1899,
+    0.1662,
+    0.88,
+    0.1824
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "DL. NAM?",
+   "page": 4,
+   "box": [
+    0.1899,
+    0.2865,
+    0.88,
+    0.3027
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "DL. NAM?",
+   "page": 4,
+   "box": [
+    0.1899,
+    0.4062,
+    0.88,
+    0.4225
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_external_examiner",
+   "label": "External Examiner",
+   "type": "text",
+   "section": "PART V: APPOINTMENT (BASED ON DECISION OF JIL COB)",
+   "page": 4,
+   "box": [
+    0.2239,
+    0.5191,
+    0.88,
+    0.5433
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_internal_examiner",
+   "label": "Internal ExAMiner",
+   "type": "text",
+   "section": "PART V: APPOINTMENT (BASED ON DECISION OF JIL COB)",
+   "page": 4,
+   "box": [
+    0.2224,
+    0.5676,
+    0.88,
+    0.5918
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_date",
+   "label": "Date",
+   "type": "date",
+   "section": "PART V: APPOINTMENT (BASED ON DECISION OF JIL COB)",
+   "page": 4,
+   "box": [
+    0.5668,
+    0.6189,
+    0.88,
+    0.6346
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_receive",
+   "label": "RECEIVE",
+   "type": "text",
+   "section": "RECEIVE:",
+   "page": 4,
+   "box": [
+    0.1852,
+    0.7772,
+    0.2605,
+    0.7932
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_appointment_of_examiners",
+   "label": "Appointment of Examiners",
+   "type": "text",
+   "section": "RECEIVE:",
+   "page": 4,
+   "box": [
+    0.2902,
+    0.8042,
+    0.88,
+    0.8278
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_thesis_dissertation_submitted_to_e",
+   "label": "Thesis/Dissertation Submitted to Examiners",
+   "type": "text",
+   "section": "RECEIVE:",
+   "page": 4,
+   "box": [
+    0.4289,
+    0.8287,
+    0.88,
+    0.8529
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

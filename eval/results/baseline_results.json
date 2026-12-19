@@ -1,6 +1,6 @@
 {
   "eval_set_size": 36,
-  "embedding_mode": "offline_fallback",
+  "embedding_mode": "live_gemini",
   "baseline_weights": {
     "semantic": 0.4,
     "keyword": 0.6
@@ -11,11 +11,11 @@
       "p3": 0.4352,
       "r3": 0.8889,
       "mrr3": 0.9352,
-      "ndcg3": 0.8933,
+      "ndcg3": 0.8943,
       "p5": 0.2611,
       "r5": 0.8889,
       "mrr5": 0.9352,
-      "ndcg5": 0.8933
+      "ndcg5": 0.8943
     },
     "en": {
       "count": 12,
@@ -33,11 +33,11 @@
       "p3": 0.4444,
       "r3": 0.9583,
       "mrr3": 1.0,
-      "ndcg3": 0.9336,
+      "ndcg3": 0.9366,
       "p5": 0.2667,
       "r5": 0.9583,
       "mrr5": 1.0,
-      "ndcg5": 0.9336
+      "ndcg5": 0.9366
     },
     "cross_en_to_bm": {
       "count": 6,
@@ -86,11 +86,11 @@
         "p3": 0.4352,
         "r3": 0.8889,
         "mrr3": 0.9352,
-        "ndcg3": 0.8933,
+        "ndcg3": 0.8943,
         "p5": 0.2611,
         "r5": 0.8889,
         "mrr5": 0.9352,
-        "ndcg5": 0.8933
+        "ndcg5": 0.8943
       }
     },
     {
@@ -98,14 +98,14 @@
       "keyword_weight": 0.5,
       "ALL": {
         "count": 36,
-        "p3": 0.4259,
-        "r3": 0.875,
-        "mrr3": 0.9491,
-        "ndcg3": 0.8998,
+        "p3": 0.4352,
+        "r3": 0.8889,
+        "mrr3": 0.9352,
+        "ndcg3": 0.8933,
         "p5": 0.2611,
         "r5": 0.8889,
-        "mrr5": 0.9491,
-        "ndcg5": 0.9031
+        "mrr5": 0.9352,
+        "ndcg5": 0.8933
       }
     },
     {
@@ -128,14 +128,14 @@
       "keyword_weight": 0.3,
       "ALL": {
         "count": 36,
-        "p3": 0.4074,
-        "r3": 0.8472,
-        "mrr3": 0.9259,
-        "ndcg3": 0.875,
-        "p5": 0.2556,
-        "r5": 0.875,
-        "mrr5": 0.9259,
-        "ndcg5": 0.8816
+        "p3": 0.4259,
+        "r3": 0.875,
+        "mrr3": 0.9537,
+        "ndcg3": 0.9018,
+        "p5": 0.2611,
+        "r5": 0.8889,
+        "mrr5": 0.9537,
+        "ndcg5": 0.9051
       }
     },
     {
@@ -143,14 +143,14 @@
       "keyword_weight": 0.0,
       "ALL": {
         "count": 36,
-        "p3": 0.3796,
-        "r3": 0.7917,
-        "mrr3": 0.8565,
-        "ndcg3": 0.8162,
+        "p3": 0.3889,
+        "r3": 0.8194,
+        "mrr3": 0.8981,
+        "ndcg3": 0.8519,
         "p5": 0.25,
         "r5": 0.8611,
-        "mrr5": 0.8704,
-        "ndcg5": 0.8443
+        "mrr5": 0.9051,
+        "ndcg5": 0.8736
       }
     }
   ],
@@ -222,7 +222,7 @@
         "CDOC-CAS-010",
         "CDOC-CAS-061",
         "CDOC-CAS-074",
-        "CDOC-CAS-055"
+        "CDOC-CAS-071"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -251,7 +251,7 @@
         "CIRC-RMC-149",
         "FORM-RMC-060",
         "CIRC-RMC-169",
-        "CIRC-RMC-165"
+        "CIRC-RMC-164"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -376,8 +376,8 @@
       "retrieved_top5": [
         "CDOC-UNI-013",
         "CDOC-UNI-005",
-        "CDOC-UNI-001",
-        "CDOC-UNI-004"
+        "CDOC-UNI-004",
+        "CDOC-UNI-001"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -402,9 +402,9 @@
       "retrieved_top5": [
         "CIRC-BEN-048",
         "CIRC-BEN-049",
+        "CIRC-BEN-043",
         "CIRC-BEN-080",
-        "CIRC-BEN-096",
-        "CIRC-BEN-043"
+        "CIRC-BEN-096"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -479,10 +479,10 @@
       },
       "retrieved_top5": [
         "CDOC-CLG-026",
-        "CFORM-CLG-004",
-        "CDOC-CLG-016",
         "CDOC-CLG-013",
-        "CDOC-CLG-014"
+        "CFORM-CLG-004",
+        "CDOC-CLG-017",
+        "CDOC-CLG-020"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -508,7 +508,7 @@
         "CDOC-COB-032",
         "CDOC-COB-029",
         "CDOC-COB-030",
-        "CDOC-COB-041"
+        "CDOC-COB-031"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -534,8 +534,8 @@
         "CDOC-CLG-024",
         "CDOC-CLG-025",
         "CFORM-CLG-028",
-        "CDOC-CLG-003",
-        "CDOC-CLG-026"
+        "CDOC-CLG-026",
+        "CDOC-CLG-003"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -559,8 +559,8 @@
       },
       "retrieved_top5": [
         "CIRC-BEN-010",
-        "CIRC-BEN-079",
         "CIRC-BEN-011",
+        "CIRC-BEN-079",
         "CIRC-BEN-014",
         "CIRC-BEN-091"
       ],
@@ -568,11 +568,11 @@
         "p3": 0.6667,
         "r3": 1.0,
         "mrr3": 1.0,
-        "ndcg3": 0.9639,
+        "ndcg3": 1.0,
         "p5": 0.4,
         "r5": 1.0,
         "mrr5": 1.0,
-        "ndcg5": 0.9639
+        "ndcg5": 1.0
       }
     },
     {
@@ -614,7 +614,7 @@
         "CIRC-BEN-081",
         "FORM-BEN-040",
         "CIRC-BEN-018",
-        "CIRC-BEN-079"
+        "CIRC-BEN-036"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -691,8 +691,8 @@
       },
       "retrieved_top5": [
         "CIRC-RMC-165",
-        "CIRC-RMC-149",
         "CIRC-RMC-164",
+        "CIRC-RMC-149",
         "CIRC-RMC-169",
         "CIRC-RMC-171"
       ],
@@ -771,8 +771,8 @@
         "CDOC-CAS-010",
         "CDOC-CAS-001",
         "CDOC-CAS-007",
-        "CDOC-CAS-055",
-        "CDOC-CAS-056"
+        "CDOC-CAS-013",
+        "CDOC-CAS-055"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -822,9 +822,9 @@
       "retrieved_top5": [
         "CIRC-CIRC-004",
         "FORM-FORM-013",
-        "FORM-FORM-007",
         "FORM-FORM-009",
-        "FORM-FORM-015"
+        "FORM-FORM-007",
+        "FORM-FORM-014"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -955,8 +955,8 @@
         "CIRC-BEN-103",
         "CIRC-BEN-012",
         "CIRC-BEN-009",
-        "FORM-BEN-022",
-        "FORM-BEN-030"
+        "FORM-BEN-030",
+        "FORM-BEN-022"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -1009,7 +1009,7 @@
         "CDOC-CAS-010",
         "CDOC-CAS-061",
         "CDOC-CAS-074",
-        "CDOC-CAS-055"
+        "CDOC-CAS-071"
       ],
       "metrics": {
         "p3": 0.3333,
@@ -1058,8 +1058,8 @@
         "CIRC-BEN-048",
         "CIRC-BEN-049",
         "CIRC-BEN-080",
-        "CIRC-BEN-081",
-        "CIRC-BEN-096"
+        "CIRC-BEN-096",
+        "CIRC-BEN-043"
       ],
       "metrics": {
         "p3": 0.6667,
@@ -1133,7 +1133,7 @@
         "CDOC-CAS-030",
         "CDOC-CAS-029",
         "CDOC-CAS-005",
-        "FORM-CPD-076"
+        "CDOC-CAS-001"
       ],
       "metrics": {
         "p3": 0.3333,

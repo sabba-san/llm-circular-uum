@@ -60,14 +60,6 @@
         <div class="threads-list" id="threadsList"></div>
       </div>
 
-      <details class="sidebar-demo-section" id="sidebarDemoSection">
-        <summary class="sidebar-demo-summary">
-          <span data-i18n="rail.demo">Demo Questions</span>
-          <svg class="sidebar-demo-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-        </summary>
-        <div class="sidebar-demo-list" id="sidebarDemoList"></div>
-      </details>
-
       <div class="sidebar-footer">
         <div class="account-block" id="accountBlock"></div>
         <div class="kb-status">
@@ -123,26 +115,24 @@
         <div class="thread-scroll-area is-welcome" id="threadScrollArea">
           <!-- Hero Welcome State -->
           <div class="welcome-hero" id="welcomeHero">
+            <div class="welcome-hero-head">
+              <h2 class="hero-heading" data-i18n="welcome.heading">Find UUM procedures, circulars, and official forms</h2>
+              <p class="hero-subtext">
+                <span data-i18n="welcome.subPre">Ask in English or Bahasa Melayu. Get answers with sources, and forms you can fill in, from</span>
+                <span id="heroDocCount">{{TOTAL_DOCS}}</span>
+                <span data-i18n="welcome.subPost">official documents.</span>
+              </p>
+            </div>
+            <div class="hero-starters-stack" id="heroStartersGrid" role="list" aria-label="Starter questions" data-i18n-attr="aria-label:welcome.starters"></div>
             <div class="guest-banner hidden" id="guestBanner" role="region" aria-label="Guest mode" data-i18n-attr="aria-label:guest.region">
-              <p class="guest-banner-text" data-i18n="guest.banner">Browsing as guest. Chats, drafts and bookmarks stay on this device only. Sign in to sync them.</p>
+              <p class="guest-banner-text" data-i18n="guest.banner">Your chats and drafts are saved on this device only.</p>
               <div class="guest-banner-actions">
-                <a href="/register" class="account-btn" data-i18n="account.register">Create account</a>
                 <a href="/login" class="account-btn account-btn-primary" data-i18n="account.signIn">Sign in</a>
                 <button type="button" class="btn-guest-dismiss" id="btnGuestBannerDismiss" aria-label="Dismiss" data-i18n-attr="aria-label:guest.dismiss">
                   <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
               </div>
             </div>
-            <div class="welcome-hero-head">
-              <div class="hero-badge" data-i18n="welcome.tag">Universiti Utara Malaysia</div>
-              <h2 class="hero-heading" data-i18n="welcome.heading">Find UUM procedures, circulars, and official forms</h2>
-              <p class="hero-subtext">
-                <span data-i18n="welcome.subPre">Ask in English or Bahasa Melayu for cited answers and fillable .docx forms across</span>
-                <span id="heroDocCount">{{TOTAL_DOCS}}</span>
-                <span data-i18n="welcome.subPost">official documents.</span>
-              </p>
-            </div>
-            <div class="hero-starters-stack" id="heroStartersGrid" role="list" aria-label="Starter questions" data-i18n-attr="aria-label:welcome.starters"></div>
           </div>
 
           <!-- Conversation Turns Container -->
@@ -163,7 +153,7 @@
                 aria-autocomplete="list"
                 aria-controls="autoPredictMenu"
                 aria-expanded="false"
-                placeholder="Ask how to apply for a grant, claim travel, register a minor, or find a form... (press / to focus)"
+                placeholder="Ask about a procedure or form"
                 aria-label="Search query"
               ></textarea>
             </div>
@@ -283,16 +273,24 @@
         <div class="form-studio-container">
           <div class="form-studio-topbar">
             <div class="form-studio-topbar-left">
+              <button type="button" class="btn-mobile-menu" id="btnFormStudioMenu" title="Open navigation" aria-label="Open navigation" data-i18n-attr="title:rail.openMenu;aria-label:rail.openMenu" aria-expanded="false" aria-controls="leftSidebar">
+                <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              </button>
               <button type="button" class="btn-form-back" id="btnFormStudioBack" title="Back to Chat (Esc)">
                 <svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                 <span>Back to Chat</span>
               </button>
               <div class="form-studio-title-wrap">
-                <h2 class="form-studio-title" id="formStudioTitle" tabindex="-1">Official Form Workspace</h2>
+                <h1 class="form-studio-title" id="formStudioTitle" tabindex="-1">Official Form Workspace</h1>
                 <div class="form-studio-sub" id="formStudioSub">Select any UUM form to view steps, checklist, and fill fields</div>
               </div>
             </div>
             <div class="form-studio-actions">
+              <button type="button" class="btn-header-pill hidden" id="btnFormStudioSources" title="Toggle Sources Panel">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Sources</span>
+                <span class="header-badge-count" id="formStudioRefsCount">0</span>
+              </button>
               <button type="button" class="btn-form-studio-action" id="btnFormStudioOriginal" title="Inspect original official file">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>View Original</span>
@@ -316,7 +314,7 @@
             </div>
           </div>
           <div class="guest-banner-inline guest-form-notice" id="guestFormNotice">
-            <span>Temporary session draft: sign in to keep this proposal synced across devices (guest edits merge automatically).</span>
+            <span data-i18n="draft.privateGuestNotice">Private fields aren't kept after you close this tab — sign in to save them.</span>
             <a href="/login">Sign in to save</a>
           </div>
           <div class="form-studio-body" id="formStudioBody"></div>
@@ -370,7 +368,7 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
           </div>
-          <h3>Cited Sources &amp; Forms Will Appear Here</h3>
+          <h2>Cited Sources &amp; Forms Will Appear Here</h2>
           <p>Ask a question or pick a document from Documents &amp; Forms to view the exact supporting excerpt, page number, and file preview.</p>
         </div>
         <div class="refs-cards-list" id="refsCardsList"></div>
@@ -394,7 +392,7 @@
             <div class="empty-icon-wrap">
               <svg class="icon-empty-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </div>
-            <h3>No Document Selected</h3>
+            <h2>No Document Selected</h2>
             <p>Click any citation pill, source card, or document row to open its PDF, image, or form preview here.</p>
           </div>
         </div>
@@ -414,7 +412,7 @@
             <div class="empty-icon-wrap">
               <svg class="icon-empty-svg" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </div>
-            <h3>Choose a Form to View Its Checklist</h3>
+            <h2>Choose a Form to View Its Checklist</h2>
             <p>Click <strong>Checklist</strong> on any form chip in chat, in the Viewer toolbar, or in Documents &amp; Forms to track your submission steps and download the official UUM file.</p>
           </div>
         </div>

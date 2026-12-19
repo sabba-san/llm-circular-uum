@@ -1,0 +1,162 @@
+{
+ "title": "BORANG PENGESAHAN PENGGANTIAN KELAS",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_pengesahan_penggantian_kelas_tissa-uum.pdf",
+ "fields": [
+  {
+   "key": "f01_semester",
+   "label": "SEMESTER",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.521,
+    0.177,
+    0.591,
+    0.193
+   ]
+  },
+  {
+   "key": "f02_sesi",
+   "label": "SESI",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.529,
+    0.217,
+    0.612,
+    0.233
+   ]
+  },
+  {
+   "key": "f03_nama_pensyarah",
+   "label": "NAMA PENSYARAH :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.384,
+    0.259,
+    0.836,
+    0.275
+   ]
+  },
+  {
+   "key": "f04_kod_kursus",
+   "label": "KOD KURSUS :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.384,
+    0.29,
+    0.837,
+    0.306
+   ]
+  },
+  {
+   "key": "f05_tarikh_masa_ganti",
+   "label": "TARIKH/MASA GANTI :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.385,
+    0.319,
+    0.838,
+    0.335
+   ]
+  },
+  {
+   "key": "f06_saya_nama_pensyarah",
+   "label": "Saya (nama pensyarah)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.565,
+    0.404,
+    0.69,
+    0.44
+   ]
+  },
+  {
+   "key": "f07_menggantikan_kelas_nama_kelas",
+   "label": "menggantikan kelas (nama kelas)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.584,
+    0.457,
+    0.719,
+    0.492
+   ]
+  },
+  {
+   "key": "f08_kod_kursus",
+   "label": "(kod kursus)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.131,
+    0.501,
+    0.506,
+    0.517
+   ]
+  },
+  {
+   "key": "f09_tarikh_dan_masa",
+   "label": "(tarikh dan masa)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.579,
+    0.502,
+    0.841,
+    0.518
+   ]
+  },
+  {
+   "key": "f10_nama_pensyarah",
+   "label": "Nama Pensyarah :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.339,
+    0.721,
+    0.68,
+    0.737
+   ]
+  },
+  {
+   "key": "f11_cop_rasmi",
+   "label": "Cop rasmi :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.34,
+    0.764,
+    0.681,
+    0.78
+   ]
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.341,
+    0.801,
+    0.68,
+    0.817
+   ]
+  }
+ ]
+}

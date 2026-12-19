@@ -1,0 +1,51 @@
+{
+ "title": "Templat Laporan Teknikal / Buku Profil Penyelidikan (Pindaan 2021)",
+ "pages_from": "circular_forms/.word_converted/RMC/01_Forms/Templat_Laporan_Teknikal_atau_Buku_Profil_Penyelidikan_Kemaskini_29.12.21.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_title_of_paper",
+   "label": "Title of Paper",
+   "type": "text",
+   "section": "ACHIEVEMENT",
+   "page": 2,
+   "box": [
+    0.309,
+    0.5748,
+    0.4125,
+    0.5908
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_title_of_paper_presentations",
+   "label": "Title of Paper presentations",
+   "type": "text",
+   "section": "ACHIEVEMENT",
+   "page": 2,
+   "box": [
+    0.4477,
+    0.5754,
+    0.5216,
+    0.5914
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_human_capital",
+   "label": "| Human Capital",
+   "type": "text",
+   "section": "ACHIEVEMENT",
+   "page": 2,
+   "box": [
+    0.3496,
+    0.6067,
+    0.422,
+    0.6227
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

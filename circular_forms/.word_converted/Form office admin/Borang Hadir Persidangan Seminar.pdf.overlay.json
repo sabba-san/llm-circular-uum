@@ -1,0 +1,141 @@
+{
+ "title": "BORANG HADIR PERSIDANGAN / SEMINAR",
+ "pages_from": "circular_forms/Form office admin/Borang Hadir Persidangan Seminar.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_persidangan",
+   "label": "Nama Persidangan / Seminar / Lawatan Rasmi",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.426, 0.195, 0.840, 0.212],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_tempat",
+   "label": "Tempat",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.426, 0.278, 0.829, 0.295],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_bilangan_peserta_ketua",
+   "label": "Bilangan Peserta dan Nama Ketua",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.571, 0.335, 0.830, 0.351],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_keterangan_peserta",
+   "label": "Keterangan Peserta (Nama & Pangkat)",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.529, 0.412, 0.880, 0.425],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_kekerapan_persidangan",
+   "label": "Kekerapan Persidangan / Seminar",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.543, 0.604, 0.827, 0.620],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_jumlah_perbelanjaan",
+   "label": "Jumlah Perbelanjaan dan Ditanggung Oleh",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.569, 0.633, 0.828, 0.650],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.287, 0.708, 0.383, 0.725],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.578, 0.694, 0.830, 0.724],
+   "autofill": true
+  },
+  {
+   "key": "f09_nama_pegawai",
+   "label": "Nama Pegawai",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.623, 0.757, 0.845, 0.774],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "MAKLUMAT PERSIDANGAN / SEMINAR",
+   "page": 1,
+   "box": [0.626, 0.792, 0.846, 0.808],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tandatangan_ketua_jabatan",
+   "label": "Tandatangan Ketua Jabatan",
+   "type": "signature",
+   "section": "PERAKUAN KETUA JABATAN",
+   "page": 2,
+   "box": [0.607, 0.177, 0.865, 0.206],
+   "autofill": false
+  },
+  {
+   "key": "f12_ulasan_bahagian_kewangan",
+   "label": "Ulasan Bahagian Kewangan",
+   "type": "long_text",
+   "section": "ULASAN BAHAGIAN KEWANGAN",
+   "page": 2,
+   "box": [0.440, 0.258, 0.881, 0.275],
+   "autofill": false
+  },
+  {
+   "key": "f13_tandatangan_naib_canselor",
+   "label": "Tandatangan Naib Canselor",
+   "type": "signature",
+   "section": "PERAKUAN NAIB CANSELOR",
+   "page": 2,
+   "box": [0.610, 0.506, 0.866, 0.535],
+   "autofill": false
+  },
+  {
+   "key": "f14_tandatangan_ketua_setiausaha_kpt",
+   "label": "Tandatangan Ketua Setiausaha KPT",
+   "type": "signature",
+   "section": "KELULUSAN KPT",
+   "page": 3,
+   "box": [0.597, 0.290, 0.850, 0.319],
+   "autofill": false
+  }
+ ]
+}

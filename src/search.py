@@ -32,6 +32,28 @@ logger = logging.getLogger("SearchEngine")
 
 ROOT_DIR = find_root_dir()
 SQLITE_DB = get_sqlite_path()
+CONVERTED_FORMS_PREFIX = "circular_forms/.word_converted/"
+
+
+def converted_docx_rel_path(rel_path: str) -> str:
+    """Where scripts/convert_forms_to_docx.py keeps the fillable Word copy of a .pdf/.doc form."""
+    return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".docx"
+
+
+def fillsheet_docx_rel_path(rel_path: str) -> str:
+    """Where scripts/convert_forms_to_docx.py keeps the re-typed fill-in sheet of a scanned/image/Excel form."""
+    return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".fillsheet.docx"
+
+
+def overlay_json_rel_path(rel_path: str) -> str:
+    """Where scripts/convert_forms_to_docx.py keeps the original-layout field map (src/form_overlay.py)."""
+    return CONVERTED_FORMS_PREFIX + rel_path.removeprefix("circular_forms/") + ".overlay.json"
+
+
+def excel_cellmap_rel_path(rel_path: str) -> str:
+    """Where original-layout Excel cellmaps live (`<name>.xlsx.cellmap.json`, normalizing .xls -> .xlsx)."""
+    norm = re.sub(r"\.xls$", ".xlsx", rel_path.removeprefix("circular_forms/"), flags=re.IGNORECASE)
+    return CONVERTED_FORMS_PREFIX + norm + ".cellmap.json"
 
 ENGLISH_TO_MALAY_EXPANSION = {
     "gra": ["gra", "pembantu", "penyelidik", "siswazah", "lantikan", "rmc008"],
@@ -68,6 +90,10 @@ ENGLISH_TO_MALAY_EXPANSION = {
     "quotation": ["sebutharga", "tender", "perolehan"],
     "tender": ["tender", "sebutharga", "perolehan"],
     "salary": ["gaji", "upah", "elaun"],
+    "early": ["awal", "balik"],
+    "late": ["lewat"],
+    "office": ["pejabat"],
+    "part": ["sambilan", "partime"],
     "allowance": ["elaun", "upah", "vot"],
     "medical": ["rawatan", "perubatan", "klinik"],
     "conference": ["persidangan", "seminar", "bengkel"],
@@ -178,6 +204,52 @@ _FORM_GENERIC_PREFIX_RE = re.compile(
     r"^(?:senarai\s+semak\s*(?:&|dan)?\s*)?(?:borang\s+)?(?:permohonan\s+)?",
     re.IGNORECASE,
 )
+
+
+# University-wide forms that schools re-file under their own folders: same form, several copies.
+# Checked by text overlap; "Pinjaman Peralatan" (TISSA vs SOG) is NOT here: those are different forms.
+_CENTRAL_FORM_FAMILIES = {
+    "cuti gantian": re.compile(r"cuti\s+gantian", re.IGNORECASE),
+    "balik awal": re.compile(r"balik\s+awal", re.IGNORECASE),
+    "masuk lewat": re.compile(r"masuk\s+lewat", re.IGNORECASE),
+    "cuti haji": re.compile(r"cuti\s+haji", re.IGNORECASE),
+    "kebajikan staf": re.compile(r"kebajikan\s+staf", re.IGNORECASE),
+    "kenderaan sendiri": re.compile(r"kenderaan\s+sendiri", re.IGNORECASE),
+    "penggantian kuliah": re.compile(r"pengesahan\s+penggantian\s+kuliah", re.IGNORECASE),
+    "e-logbook": re.compile(r"acknowledgement.of.e.logbook", re.IGNORECASE),
+}
+
+
+def _central_form_family(meta: dict[str, Any]) -> str | None:
+    """Family key when meta is a copy of a university-wide form, else None."""
+    if meta.get("doc_type") not in ("admin_form", "college_form"):
+        return None
+    title = meta.get("title") or ""
+    return next((fam for fam, pat in _CENTRAL_FORM_FAMILIES.items() if pat.search(title)), None)
+
+
+def _mirror_rank(meta: dict[str, Any], school_match: bool = False) -> tuple[bool, bool, bool]:
+    """Lower sorts first: the named school's copy, then the central office copy (FORM-*), then non-fillsheet."""
+    return (
+        not school_match,
+        not str(meta.get("doc_id") or "").startswith("FORM-"),
+        meta.get("converted_kind") == "fillsheet",
+    )
+
+
+# A chunk whose tail promises a list/table ("seperti berikut:", "as follows:") was cut before its content.
+_TABLE_LEAD_IN_RE = re.compile(r"(seperti\s+berikut|sebagaimana\s+berikut|as\s+follows|the\s+following)\s*:?|:\s*$", re.IGNORECASE)
+
+
+def _ends_with_lead_in(text: str) -> bool:
+    """True when the last ~300 chars of a chunk introduce content that continues in the next chunk."""
+    return bool(_TABLE_LEAD_IN_RE.search((text or "").rstrip()[-300:]))
+
+
+def _next_chunk_id(chunk_id: str) -> str | None:
+    """CHK-CIRC-BEN-080-011 -> CHK-CIRC-BEN-080-012 (same zero-padding); None when there is no counter."""
+    m = re.match(r"^(.*-)(\d+)$", chunk_id or "")
+    return f"{m.group(1)}{int(m.group(2)) + 1:0{len(m.group(2))}d}" if m else None
 
 
 _FOLLOWUP_ATTRIBUTE_TOKENS = {
@@ -808,6 +880,32 @@ class UUMAssistant:
         except sqlite3.OperationalError as exc:
             logger.debug(f"college_forms table unavailable: {exc}")
 
+        # Point fillers at the Word copy, Excel cellmap, or overlay map; source_file_path keeps preview/download on the official file.
+        for entry in forms_list:
+            fp = entry["file_path"]
+            if fp and not fp.lower().endswith(".docx"):
+                candidates: tuple[tuple[str, str], ...]
+                if fp.lower().endswith((".xlsx", ".xls")):
+                    candidates = (
+                        (excel_cellmap_rel_path(fp), "excel_cellmap"),
+                        (overlay_json_rel_path(fp), "overlay"),
+                        (fillsheet_docx_rel_path(fp), "fillsheet"),
+                    )
+                else:
+                    candidates = (
+                        (converted_docx_rel_path(fp), "word"),
+                        (overlay_json_rel_path(fp), "overlay"),
+                        (excel_cellmap_rel_path(fp), "excel_cellmap"),
+                        (fillsheet_docx_rel_path(fp), "fillsheet"),
+                    )
+                for converted, kind in candidates:
+                    if os.path.isfile(os.path.join(ROOT_DIR, converted)):
+                        entry["source_file_path"] = fp
+                        entry["file_path"] = converted
+                        entry["converted_from"] = os.path.splitext(fp)[1].lstrip(".").upper()
+                        entry["converted_kind"] = kind
+                        break
+
         return registry, forms_list
 
     def _match_Scope(self, chunk_row, scope):
@@ -885,7 +983,21 @@ class UUMAssistant:
             if code_match or title_match:
                 linked.append(fm)
                 seen.add(fm["doc_id"])
-        return linked[:4]
+        # Prefer original-layout fillable forms (native .docx, word, overlay, excel_cellmap) ahead of fillsheet copies.
+        linked.sort(key=lambda m: (
+            1 if m.get("converted_kind") == "fillsheet" else 0,
+            _mirror_rank(m)[1] if _central_form_family(m) else False,
+        ))
+        families: set[str] = set()
+        unique: list[dict[str, Any]] = []
+        for m in linked:
+            fam = _central_form_family(m)
+            if fam in families:
+                continue
+            if fam:
+                families.add(fam)
+            unique.append(m)
+        return unique[:4]
 
     def _enrich_chunk(self, chk):
         """Attach file_path, file_format, college, school, and linked_forms to a retrieved chunk."""
@@ -893,7 +1005,7 @@ class UUMAssistant:
         meta = self.doc_registry.get(cid, {})
         chk["doc_id"] = cid or chk.get("chunk_id", "")
         chk["title"] = meta.get("title") or chk.get("circular_ref_no") or "UUM Document"
-        chk["file_path"] = meta.get("file_path", "")
+        chk["file_path"] = meta.get("source_file_path") or meta.get("file_path", "")
         chk["file_format"] = meta.get("file_format", "PDF")
         chk["doc_type"] = chk.get("doc_type") or meta.get("doc_type", "circular")
         chk["college"] = chk.get("college") or meta.get("college") or chk.get("department", "UUM")
@@ -1379,6 +1491,22 @@ class UUMAssistant:
             mismatched = [c for c in results if c.get("school_mismatch")]
             results = matched_or_neutral + mismatched
 
+        # Several copies of one university-wide form would repeat the same source: keep the best copy only.
+        best_copy: dict[str, tuple[tuple[bool, bool, bool], str]] = {}
+        for c in results:
+            meta = self.doc_registry.get(c.get("circular_id") or "", {})
+            fam = _central_form_family(meta)
+            if fam:
+                rank = _mirror_rank(meta, bool(c.get("school_match")))
+                if fam not in best_copy or rank < best_copy[fam][0]:
+                    best_copy[fam] = (rank, c.get("circular_id") or "")
+        keep_ids = {cid for _, cid in best_copy.values()}
+        results = [
+            c for c in results
+            if c.get("circular_id") in keep_ids
+            or not _central_form_family(self.doc_registry.get(c.get("circular_id") or "", {}))
+        ]
+
         # Per-document diversity cap over expanded candidate pool
         pool = results[:max(top_k * 4, 24)]
         selected: list[dict[str, Any]] = []
@@ -1404,9 +1532,29 @@ class UUMAssistant:
         if len(selected) < top_k and overflow:
             selected.extend(overflow[: top_k - len(selected)])
 
+        self._attach_continuations(selected)
         for c in selected:
             self._enrich_chunk(c)
         return selected
+
+    def _attach_continuations(self, selected: list[dict[str, Any]]) -> None:
+        """Append the next same-page chunk to a chunk cut right before its list/table (e.g. a rate table)."""
+        selected_ids = {c.get("chunk_id") for c in selected}
+        for c in selected:
+            nxt_id = _next_chunk_id(c.get("chunk_id") or "")
+            if not nxt_id or nxt_id in selected_ids or not _ends_with_lead_in(c.get("chunk_text") or ""):
+                continue
+            sql = "SELECT circular_id, page_number, chunk_text FROM document_chunks WHERE chunk_id = {}"
+            if self.use_postgres and self.pg_con is not None:
+                with self.pg_con.cursor() as cur:
+                    cur.execute(sql.format("%s"), (nxt_id,))
+                    row = cur.fetchone()
+            else:
+                con = self._get_sqlite_con()
+                row = con.execute(sql.format("?"), (nxt_id,)).fetchone() if con else None
+            # Same page only, so the chunk's [Source N, p. X] citation stays correct.
+            if row and row[0] == c.get("circular_id") and row[1] == c.get("page_number") and not _is_junk_chunk(row[2]):
+                c["chunk_text"] = f"{c['chunk_text']}\n{row[2]}"
 
     def get_document_preview(self, doc_id):
         """Return full metadata and extracted sections/clauses for any document or form ID."""
@@ -1414,7 +1562,7 @@ class UUMAssistant:
         meta = self.doc_registry.get(doc_id)
         if not meta:
             for k, v in self.doc_registry.items():
-                if v.get("code") == doc_id or v.get("file_path") == doc_id:
+                if doc_id in (v.get("code"), v.get("file_path"), v.get("source_file_path")):
                     meta = v
                     doc_id = k
                     break
@@ -1441,8 +1589,9 @@ class UUMAssistant:
                     "text": r["chunk_text"],
                 })
 
-        if not sections and meta.get("file_path"):
-            full_path = os.path.join(ROOT_DIR, meta["file_path"])
+        source_path = meta.get("source_file_path") or meta.get("file_path")
+        if not sections and source_path:
+            full_path = os.path.join(ROOT_DIR, source_path)
             if os.path.exists(full_path):
                 try:
                     from src.college_extractor import extract_document_chunks
@@ -1661,6 +1810,7 @@ class UUMAssistant:
 
         all_forms = []
         seen_fids = set()
+        seen_families: set[str] = set()
         if effective_sources:
             top_score = max(float(s.get("combined_score", 0.0)) for s in effective_sources)
             form_floor = top_score * 0.65
@@ -1675,9 +1825,12 @@ class UUMAssistant:
                 if apply_score_floor and score < form_floor and not (is_form_doc and score >= direct_form_floor):
                     continue
                 for fm in s.get("linked_forms", []):
-                    if fm["doc_id"] not in seen_fids:
+                    fam = _central_form_family(fm)
+                    if fm["doc_id"] not in seen_fids and fam not in seen_families:
                         all_forms.append(fm)
                         seen_fids.add(fm["doc_id"])
+                        if fam:
+                            seen_families.add(fam)
                         if len(all_forms) >= 6:
                             break
                 if len(all_forms) >= 6:

@@ -1,0 +1,171 @@
+{
+ "title": "Borang Kehilangan Aset",
+ "pages_from": "circular_forms/Form office admin/Borang kehilangan aset.pdf",
+ "fields": [
+  {
+   "key": "f01_denis_aset",
+   "label": "denis Aset",
+   "type": "text",
+   "section": "1.0 KETERANGAN ASET YANG HILANG",
+   "page": 1,
+   "box": [
+    0.312,
+    0.1677,
+    0.6882,
+    0.1837
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_jenama_model",
+   "label": "Jenama & Model",
+   "type": "text",
+   "section": "1.0 KETERANGAN ASET YANG HILANG",
+   "page": 1,
+   "box": [
+    0.312,
+    0.1877,
+    0.6882,
+    0.2037
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_kuantiti",
+   "label": "Kuantiti",
+   "type": "number",
+   "section": "1.0 KETERANGAN ASET YANG HILANG",
+   "page": 1,
+   "box": [
+    0.3112,
+    0.2076,
+    0.6882,
+    0.2236
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_harga_perolehan",
+   "label": "Harga Perolehan",
+   "type": "text",
+   "section": "1.0 KETERANGAN ASET YANG HILANG",
+   "page": 1,
+   "box": [
+    0.3112,
+    0.247,
+    0.6874,
+    0.263
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh_kehilangan_berlaku",
+   "label": "TARIKH KEHILANGAN BERLAKU",
+   "type": "date",
+   "section": "2.0 TEMPAT SEBENAR KEHILANGAN BERLAKU",
+   "page": 1,
+   "box": [
+    0.1718,
+    0.2835,
+    0.7001,
+    0.2995
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "5.0 NAMA JAWATAN PEGAWAI YANG AKHIR MENYIMPAN MENGGUNA ASET YANG HILANG",
+   "page": 1,
+   "box": [
+    0.312,
+    0.418,
+    0.6826,
+    0.434
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_no_rujukan_dan_tarikh_laporan_poli",
+   "label": "NO RUJUKAN DAN TARIKH LAPORAN POLIS",
+   "type": "date",
+   "section": "7.0 SAMA ADA PEGAWAI TELAH DI TAHAN KERJA",
+   "page": 1,
+   "box": [
+    0.1718,
+    0.4933,
+    0.4417,
+    0.5093
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_no_rujukan",
+   "label": "No Rujukan",
+   "type": "text",
+   "section": "8.0 NO RUJUKAN DAN TARIKH LAPORAN POLIS",
+   "page": 1,
+   "box": [
+    0.312,
+    0.5303,
+    0.5178,
+    0.5463
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_tarikh_laporan",
+   "label": "Tarikh Laporan",
+   "type": "date",
+   "section": "8.0 NO RUJUKAN DAN TARIKH LAPORAN POLIS",
+   "page": 1,
+   "box": [
+    0.312,
+    0.5508,
+    0.5178,
+    0.5668
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_tandatangan_ketua_jabatan",
+   "label": "Tandatangan Ketua Jabatan",
+   "type": "signature",
+   "section": "11.0 CATATAN",
+   "page": 1,
+   "box": [
+    0.1258,
+    0.7841,
+    0.3736,
+    0.8131
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f11_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "11.0 CATATAN",
+   "page": 1,
+   "box": [
+    0.2239,
+    0.8652,
+    0.88,
+    0.8769
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

@@ -1,0 +1,216 @@
+{
+ "title": "Borang Pemindahan Kredit",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/student_forms/smmtc/borang_pemindahan_kredit.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "Borang Pemindahan Kredit",
+   "page": 1,
+   "box": [
+    0.2257,
+    0.2344,
+    0.5105,
+    0.2504
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "Borang Pemindahan Kredit",
+   "page": 1,
+   "box": [
+    0.6638,
+    0.2344,
+    0.8387,
+    0.2504
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_program",
+   "label": "Program",
+   "type": "text",
+   "section": "Borang Pemindahan Kredit",
+   "page": 1,
+   "box": [
+    0.2412,
+    0.2538,
+    0.5113,
+    0.2698
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_semester",
+   "label": "Semester",
+   "type": "text",
+   "section": "Borang Pemindahan Kredit",
+   "page": 1,
+   "box": [
+    0.6564,
+    0.2538,
+    0.838,
+    0.2698
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_kemasukan",
+   "label": "Kemasukan",
+   "type": "text",
+   "section": "Borang Pemindahan Kredit",
+   "page": 1,
+   "box": [
+    0.2585,
+    0.2785,
+    0.88,
+    0.2925
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_kelayakan_akademik_institusi",
+   "label": "Kelayakan Akademik & Institusi",
+   "type": "text",
+   "section": "Borang Pemindahan Kredit",
+   "page": 1,
+   "box": [
+    0.3843,
+    0.2931,
+    0.8453,
+    0.3091
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_butir_butir_kursus_yang_dipohon",
+   "label": "Butir-Butir Kursus Yang Dipohon",
+   "type": "text",
+   "section": "Borang Pemindahan Kredit",
+   "page": 1,
+   "box": [
+    0.3905,
+    0.3178,
+    0.88,
+    0.3341
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_saya_mengaku_bahawa_maklumat_yang",
+   "label": "Saya mengaku bahawa maklumat yang",
+   "type": "text",
+   "section": "KREDIT",
+   "page": 1,
+   "box": [
+    0.354,
+    0.6398,
+    0.4154,
+    0.6558
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_tandatangan_pelajar",
+   "label": "Tandatangan Pelajar",
+   "type": "signature",
+   "section": "KREDIT",
+   "page": 1,
+   "box": [
+    0.6048,
+    0.6718,
+    0.8748,
+    0.7008
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "KREDIT",
+   "page": 1,
+   "box": [
+    0.1711,
+    0.6848,
+    0.3158,
+    0.7008
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_ulasan_jika_ada",
+   "label": "Ulasan (jika ada)",
+   "type": "long_text",
+   "section": "KEGUNAAN PEJABAT PUSAT PENGAJIAN",
+   "page": 1,
+   "box": [
+    0.2349,
+    0.7597,
+    0.88,
+    0.7708
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "KEGUNAAN PEJABAT PUSAT PENGAJIAN",
+   "page": 1,
+   "box": [
+    0.1711,
+    0.7914,
+    0.3306,
+    0.8074
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f13_tandatangan_cop_penolong_pendaftar",
+   "label": "Tandatangan & Cop Penolong Pendaftar",
+   "type": "signature",
+   "section": "KEGUNAAN PEJABAT PUSAT PENGAJIAN",
+   "page": 1,
+   "box": [
+    0.5318,
+    0.7916,
+    0.7952,
+    0.8206
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f14_tarikh_terima",
+   "label": "Tarikh terima",
+   "type": "date",
+   "section": "KEGUNAAN PEJABAT (UNIT PENGKULIAHAN LOGISTIK)",
+   "page": 1,
+   "box": [
+    0.3385,
+    0.8849,
+    0.4397,
+    0.9009
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

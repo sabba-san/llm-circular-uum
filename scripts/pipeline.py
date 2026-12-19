@@ -22,6 +22,7 @@ from src.tracker_sorter import run_sorter  # noqa: E402
 from src.college_tracker import run_college_tracker  # noqa: E402
 from src.ingestion import run_ingestion as run_circular_ingestion  # noqa: E402
 from src.college_ingestion import run_college_ingestion  # noqa: E402
+from scripts.convert_forms_to_docx import make_forms_fillable  # noqa: E402
 
 
 def main():
@@ -35,6 +36,7 @@ def main():
     parser.add_argument("--clean", action="store_true", help="Remove Windows artifact files (:Zone.Identifier / desktop.ini)")
     parser.add_argument("--force-ocr", action="store_true", help="Force OCR re-extraction on all documents")
     parser.add_argument("--force-reembed", action="store_true", help="Force re-generation of all vector embeddings")
+    parser.add_argument("--skip-fillable", action="store_true", help="Do not make new forms fillable (Word copy / fill-in sheet)")
     args = parser.parse_args()
 
     run_circulars = not args.college_only
@@ -45,7 +47,7 @@ def main():
     print("  🚀 UUM DOCUMENT INTELLIGENCE — UNIFIED AUTOMATION PIPELINE")
     print("=" * 75)
 
-    print("\n[STEP 1/2] Scanning Documents & Updating Master Trackers...")
+    print("\n[STEP 1/3] Scanning Documents & Updating Master Trackers...")
     if run_circulars:
         print("  -> Updating PTJ Circulars & Forms Tracker...")
         run_sorter(clean=args.clean, force_ocr=args.force_ocr)
@@ -54,13 +56,17 @@ def main():
         print("  -> Updating College Documents & Forms Tracker...")
         run_college_tracker()
 
-    print("\n[STEP 2/2] Updating Search Index & Vector Embeddings...")
+    print("\n[STEP 2/3] Updating Search Index & Vector Embeddings...")
     if run_circulars:
         print("  -> Ingesting Circulars & Financial Guidelines...")
         run_circular_ingestion(force_reembed=args.force_reembed)
     if run_college:
         print("  -> Ingesting College Academic Handbooks, Catalogues & Forms...")
         run_college_ingestion(force_reembed=args.force_reembed)
+
+    if not args.skip_fillable:
+        print("\n[STEP 3/3] Making New Forms Fillable (Word copy or fill-in sheet)...")
+        make_forms_fillable()
 
     elapsed = time.time() - start_time
     print("\n" + "=" * 75)

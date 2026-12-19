@@ -17,6 +17,9 @@ def _make_offline_assistant(monkeypatch):
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "gemini_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "groq_key", "")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "openrouter_key", "")
+    # A local .env with OLLAMA_FALLBACK=1 would make offline tests wait OLLAMA_TIMEOUT on a stopped Ollama.
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "ollama_fallback", False)
+    monkeypatch.setattr(_SHARED_ASSISTANT.ai, "primary_provider", "gemini")
     monkeypatch.setattr(_SHARED_ASSISTANT.ai, "embedding_provider", "gemini")  # no key -> offline vectors
     return _SHARED_ASSISTANT
 
@@ -744,3 +747,122 @@ def test_tidy_display_title_fixes_tracker_casing():
     assert tidy_display_title("PEKELILING BENDAHARI BIL. 8/2023") == "PEKELILING BENDAHARI BIL. 8/2023"
     assert tidy_display_title("Kursus Persijilan CoPED") == "Kursus Persijilan CoPED"
     assert tidy_display_title(None) == ""
+
+
+def test_doc_registry_points_fillers_at_word_copy_but_keeps_official_source(monkeypatch, tmp_path):
+    """A .pdf form with a converted Word copy is filled from the .docx; preview/download keep the PDF."""
+    import sqlite3
+
+    import src.search as search_mod
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute(
+        "CREATE TABLE required_documents_forms (id, form_code, form_title, department, related_circular,"
+        " project_activity_type, is_mandatory, file_path, file_format)"
+    )
+    pdf = "circular_forms/RMC/01_Forms/Borang Ujian.pdf"
+    con.execute("INSERT INTO required_documents_forms VALUES ('FORM-T-1','T-1','Borang Ujian','RMC','','','',?, 'PDF')", (pdf,))
+    con.execute("INSERT INTO required_documents_forms VALUES ('FORM-T-2','T-2','Tiada Salinan','RMC','','','','circular_forms/x.pdf','PDF')")
+    converted = tmp_path / search_mod.converted_docx_rel_path(pdf)
+    converted.parent.mkdir(parents=True)
+    converted.write_bytes(b"docx")
+    monkeypatch.setattr(search_mod, "ROOT_DIR", str(tmp_path))
+
+    assistant = object.__new__(UUMAssistant)
+    assistant.sqlite_con = con
+    registry, _forms = assistant._load_doc_registry()
+
+    assert registry["FORM-T-1"]["file_path"] == "circular_forms/.word_converted/RMC/01_Forms/Borang Ujian.pdf.docx"
+    assert registry["FORM-T-1"]["source_file_path"] == pdf
+    assert registry["FORM-T-1"]["converted_from"] == "PDF"
+    assert registry["FORM-T-2"]["file_path"] == "circular_forms/x.pdf"
+    assert "source_file_path" not in registry["FORM-T-2"]
+
+
+def test_doc_registry_prefers_word_copy_then_overlay_then_fillsheet(monkeypatch, tmp_path):
+    """Word conversion > original-layout overlay > re-typed fill-in sheet; each marks converted_kind."""
+    import sqlite3
+
+    import src.search as search_mod
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute(
+        "CREATE TABLE required_documents_forms (id, form_code, form_title, department, related_circular,"
+        " project_activity_type, is_mandatory, file_path, file_format)"
+    )
+    both, sheet_only, scan = "circular_forms/A/both.pdf", "circular_forms/A/scan.png", "circular_forms/A/scan2.pdf"
+    for i, fp in enumerate((both, sheet_only, scan)):
+        con.execute("INSERT INTO required_documents_forms VALUES (?,?,?,'RMC','','','',?,'')", (f"FORM-T-{i}", f"T-{i}", "t", fp))
+    for rel in (
+        search_mod.converted_docx_rel_path(both),
+        search_mod.overlay_json_rel_path(both),
+        search_mod.fillsheet_docx_rel_path(both),
+        search_mod.fillsheet_docx_rel_path(sheet_only),
+        search_mod.overlay_json_rel_path(scan),
+        search_mod.fillsheet_docx_rel_path(scan),
+    ):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(b"docx")
+    monkeypatch.setattr(search_mod, "ROOT_DIR", str(tmp_path))
+
+    assistant = object.__new__(UUMAssistant)
+    assistant.sqlite_con = con
+    registry, _forms = assistant._load_doc_registry()
+
+    assert registry["FORM-T-0"]["file_path"].endswith("both.pdf.docx")
+    assert registry["FORM-T-0"]["converted_kind"] == "word"
+    assert registry["FORM-T-1"]["file_path"].endswith("scan.png.fillsheet.docx")
+    assert registry["FORM-T-1"]["converted_kind"] == "fillsheet"
+    assert registry["FORM-T-1"]["source_file_path"] == sheet_only
+    assert registry["FORM-T-2"]["file_path"].endswith("scan2.pdf.overlay.json")
+    assert registry["FORM-T-2"]["converted_kind"] == "overlay"
+    assert registry["FORM-T-2"]["source_file_path"] == scan
+
+
+_CUTI_GANTIAN_COPIES = {"FORM-ADM-091", "CFORM-CAS-071", "CFORM-COB-013", "CFORM-COB-088"}
+
+
+def test_university_wide_form_copies_collapse_to_one(monkeypatch):
+    """Cuti Gantian is filed under 4 folders: All UUM shows only the central office copy."""
+    assistant = _make_offline_assistant(monkeypatch)
+    res = assistant.ask("saya nak mohon cuti gantian", filter_active=True, scope="All", top_k=6)
+    source_copies = {s["doc_id"] for s in res["sources"]} & _CUTI_GANTIAN_COPIES
+    form_copies = {f["doc_id"] for f in res["linked_forms"]} & _CUTI_GANTIAN_COPIES
+    assert source_copies == {"FORM-ADM-091"}
+    assert form_copies == {"FORM-ADM-091"}
+
+
+def test_named_school_gets_its_own_copy_of_university_wide_form(monkeypatch):
+    """Naming TISSA returns TISSA's Cuti Gantian copy instead of the central one."""
+    assistant = _make_offline_assistant(monkeypatch)
+    results = assistant.hybrid_search("borang cuti gantian TISSA", top_k=6, filter_active=True, scope="All")
+    assert {r["doc_id"] for r in results} & _CUTI_GANTIAN_COPIES == {"CFORM-COB-088"}
+
+
+def test_different_school_forms_with_shared_name_stay_separate():
+    """Pinjaman Peralatan (TISSA vs SOG) and thesis forms are different per school, so they are never collapsed."""
+    from src.search import _central_form_family
+
+    assert _central_form_family({"doc_type": "college_form", "title": "Borang Pinjaman Peralatan"}) is None
+    assert _central_form_family({"doc_type": "college_form", "title": "Submission of Final Thesis"}) is None
+    assert _central_form_family({"doc_type": "college_form", "title": "Borang permohonan cuti gantian - pink"}) == "cuti gantian"
+    assert _central_form_family({"doc_type": "circular", "title": "Cuti Gantian"}) is None
+
+
+def test_rate_table_split_across_chunks_is_joined(monkeypatch):
+    """CIRC-BEN-080 p.8 cuts the speaker-fee table after its header: the RM rows must reach the answer."""
+    from src.search import _ends_with_lead_in, _next_chunk_id
+
+    assert _next_chunk_id("CHK-CIRC-BEN-080-011") == "CHK-CIRC-BEN-080-012"
+    assert _next_chunk_id("no-counter") is None
+    assert _ends_with_lead_in("... adalah layak dibayar saguhati atas kadar seperti berikut:\nKadar Bayaran Saguhati Had")
+    assert not _ends_with_lead_in("Pegawai yang menuntut Bayaran Saguhati tidak layak menuntut Elaun Lebih Masa.")
+
+    assistant = _make_offline_assistant(monkeypatch)
+    q = "Berapakah kadar bayaran saguhati pensyarah penceramah dan fasilitator sambilan?"
+    results = assistant.hybrid_search(q, top_k=6, filter_active=True, scope="All")
+    ben080 = [r for r in results if r["doc_id"] == "CIRC-BEN-080"]
+    assert ben080
+    assert any("RM300.00" in r["chunk_text"] for r in ben080)

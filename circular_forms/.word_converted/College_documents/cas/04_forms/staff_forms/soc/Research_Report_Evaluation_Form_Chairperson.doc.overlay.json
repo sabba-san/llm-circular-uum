@@ -1,0 +1,51 @@
+{
+ "title": "Research Report Evaluation Form Chairperson",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/staff_forms/soc/Research_Report_Evaluation_Form_Chairperson.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_it_is",
+   "label": "It is",
+   "type": "text",
+   "section": "(CHAIRPERSON)",
+   "page": 1,
+   "box": [
+    0.1409,
+    0.4665,
+    0.2082,
+    0.4825
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_that_the_final_report_of_this_rese",
+   "label": "that the final report of this research has been",
+   "type": "text",
+   "section": "(CHAIRPERSON)",
+   "page": 1,
+   "box": [
+    0.545,
+    0.4665,
+    0.6138,
+    0.4825
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_name",
+   "label": "Name",
+   "type": "text",
+   "section": "(CHAIRPERSON)",
+   "page": 1,
+   "box": [
+    0.1667,
+    0.8462,
+    0.4692,
+    0.8622
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

@@ -1,0 +1,355 @@
+{
+ "title": "Borang Permohonan Cuti Haji",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_permohonan_cuti_haji.pdf",
+ "fields": [
+  {
+   "key": "f01_no_pekerja_i",
+   "label": "No, Pekerja i",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJI",
+   "page": 1,
+   "box": [
+    0.3374,
+    0.1939,
+    0.4791,
+    0.2099
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJI",
+   "page": 1,
+   "box": [
+    0.6388,
+    0.1945,
+    0.9029,
+    0.2105
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jabatan_fakulti",
+   "label": "Jabatan/Fakulti",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJI",
+   "page": 1,
+   "box": [
+    0.3374,
+    0.2225,
+    0.9029,
+    0.2385
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tarikh_cuti_yang_dipohon",
+   "label": "Tarikh Cuti Yang Dipohon",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJI",
+   "page": 1,
+   "box": [
+    0.3986,
+    0.2504,
+    0.5234,
+    0.2664
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJI",
+   "page": 1,
+   "box": [
+    0.5928,
+    0.2504,
+    0.7039,
+    0.2664
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tempoh",
+   "label": "Tempoh",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJI",
+   "page": 1,
+   "box": [
+    0.7846,
+    0.251,
+    0.9029,
+    0.267
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_belum",
+   "label": "Belum",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.8064,
+    0.2726,
+    0.8723,
+    0.2886
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_2_pernah_tidak",
+   "label": "2 Pernah/tidak",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.2721,
+    0.2994,
+    0.4186,
+    0.3154
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_mengambil_cuti_haji_sebelum_ini_ji",
+   "label": "mengambil Cuti Haji sebelum ini. Jika",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.6267,
+    0.3,
+    0.753,
+    0.316
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_sebelum_ini_jika_pernah_nyatakan_t",
+   "label": "sebelum ini. Jika pernah nyatakan tarikh",
+   "type": "date",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.812,
+    0.3068,
+    0.8997,
+    0.3228
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.3382,
+    0.3491,
+    0.5854,
+    0.3781
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.7564,
+    0.3621,
+    0.8981,
+    0.3781
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_saya_menyokong_tidak",
+   "label": "Saya *menyokong/tidak",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.3954,
+    0.4534,
+    0.5468,
+    0.4694
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_menyokong_permohonan_di_atas",
+   "label": "menyokong permohonan di atas",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.6184,
+    0.4655,
+    0.88,
+    0.4806
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.2778,
+    0.4876,
+    0.9061,
+    0.5589
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.277,
+    0.5846,
+    0.5242,
+    0.6136
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.7057,
+    0.5976,
+    0.9013,
+    0.6136
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_tanda_dalam_kotak_yang",
+   "label": "Tanda ( “) dalam kotak yang",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.4615,
+    0.7435,
+    0.5403,
+    0.7595
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_dalam_kotak_yang_disediakan_jika",
+   "label": "( “) dalam kotak yang disediakan, jika",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.5961,
+    0.7435,
+    0.6668,
+    0.7595
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_sila",
+   "label": "Sila",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.2536,
+    0.7988,
+    0.326,
+    0.8148
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_surat_dari_agensi_pengurusan_haji",
+   "label": "surat dari Agensi Pengurusan Haji",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.6638,
+    0.7983,
+    0.7667,
+    0.8143
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_mengesahkan_farikh",
+   "label": "mengesahkan farikh",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.8386,
+    0.7988,
+    0.9069,
+    0.8148
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_tempoh_cuti_haji_bukan",
+   "label": "Tempoh Cuti Haji bukan",
+   "type": "text",
+   "section": "Pengesahan dalam perkhidmaian : eal Sudah Disahkan Belum disahkan",
+   "page": 1,
+   "box": [
+    0.4212,
+    0.8405,
+    0.5089,
+    0.8565
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": -0.45,
+  "2": -2.4
+ }
+}

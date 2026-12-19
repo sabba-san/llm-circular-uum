@@ -1,0 +1,435 @@
+{
+ "title": "PERINGATAN KEPADA PENYELIDIK",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/soe/borang_Permohonan_Kajian.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_penyelidik_encik_puan_cik",
+   "label": "Nama Penyelidik : (Encik/Puan/Cik/Dr.)",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.1,
+    0.347,
+    0.862,
+    0.385
+   ]
+  },
+  {
+   "key": "f02_no_kad_pengenalan",
+   "label": "No Kad Pengenalan :",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.306,
+    0.415,
+    0.742,
+    0.434
+   ]
+  },
+  {
+   "key": "f03_alamat_surat_menyurat",
+   "label": "Alamat Surat Menyurat :",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.1,
+    0.499,
+    0.868,
+    0.537
+   ]
+  },
+  {
+   "key": "f04_poskod",
+   "label": "Poskod",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.1,
+    0.558,
+    0.248,
+    0.577
+   ]
+  },
+  {
+   "key": "f05_bandar",
+   "label": "Bandar",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.445,
+    0.558,
+    0.886,
+    0.577
+   ]
+  },
+  {
+   "key": "f06_negeri",
+   "label": "Negeri",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.1,
+    0.595,
+    0.542,
+    0.613
+   ]
+  },
+  {
+   "key": "f07_no_tel",
+   "label": "No. Tel. :",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.226,
+    0.647,
+    0.55,
+    0.667
+   ]
+  },
+  {
+   "key": "f08_no_h_p",
+   "label": "No. h/p.:",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.226,
+    0.694,
+    0.55,
+    0.713
+   ]
+  },
+  {
+   "key": "f09_e_mel",
+   "label": "E Mel :",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.172,
+    0.754,
+    0.63,
+    0.77
+   ]
+  },
+  {
+   "key": "f10_pekerjaan_untuk_mereka_yang_be",
+   "label": "Pekerjaan (Untuk mereka yang bekerja) :",
+   "type": "text",
+   "section": "BAHAGIAN A : Butir-Butir Diri Penyelidik (Untuk diisi oleh pemohon)",
+   "page": 2,
+   "box": [
+    0.462,
+    0.806,
+    0.866,
+    0.822
+   ]
+  },
+  {
+   "key": "f11_nama_institusi",
+   "label": "Nama Institusi",
+   "type": "text",
+   "section": "BAHAGIAN B : Maklumat mengenai institusi tempat anda belajar",
+   "page": 3,
+   "box": [
+    0.115,
+    0.115,
+    0.889,
+    0.153
+   ]
+  },
+  {
+   "key": "f12_alamat_institusi",
+   "label": "Alamat Institusi",
+   "type": "long_text",
+   "section": "BAHAGIAN B : Maklumat mengenai institusi tempat anda belajar",
+   "page": 3,
+   "box": [
+    0.113,
+    0.205,
+    0.894,
+    0.353
+   ]
+  },
+  {
+   "key": "f13_no_telefon",
+   "label": "No Telefon",
+   "type": "number",
+   "section": "BAHAGIAN B : Maklumat mengenai institusi tempat anda belajar",
+   "page": 3,
+   "box": [
+    0.246,
+    0.383,
+    0.571,
+    0.406
+   ]
+  },
+  {
+   "key": "f14_fakulti_jabatan_tahun_pengajia",
+   "label": "Fakulti / Jabatan / Tahun Pengajian",
+   "type": "text",
+   "section": "BAHAGIAN B : Maklumat mengenai institusi tempat anda belajar",
+   "page": 3,
+   "box": [
+    0.435,
+    0.447,
+    0.807,
+    0.463
+   ]
+  },
+  {
+   "key": "f15_12_tajuk_penyelidikan",
+   "label": "12. Tajuk Penyelidikan :",
+   "type": "long_text",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.115,
+    0.125,
+    0.922,
+    0.307
+   ]
+  },
+  {
+   "key": "f16_14_tarikh_menjalankan_kajian_r",
+   "label": "14. Tarikh menjalankan kajian rintis : Dari",
+   "type": "date",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.467,
+    0.409,
+    0.644,
+    0.432
+   ]
+  },
+  {
+   "key": "f17_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.747,
+    0.409,
+    0.924,
+    0.432
+   ]
+  },
+  {
+   "key": "f18_15_tarikh_penyelidikan_sebenar",
+   "label": "15. Tarikh penyelidikan sebenar : Dari",
+   "type": "date",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.467,
+    0.469,
+    0.644,
+    0.493
+   ]
+  },
+  {
+   "key": "f19_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.747,
+    0.469,
+    0.924,
+    0.493
+   ]
+  },
+  {
+   "key": "f20_16_tarikh_laporan_tesis_disert",
+   "label": "16. Tarikh laporan / tesis / disertasi dijangka siap :",
+   "type": "date",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.526,
+    0.515,
+    0.703,
+    0.539
+   ]
+  },
+  {
+   "key": "f21_17_dengan_ini_saya",
+   "label": "17. Dengan ini saya",
+   "type": "text",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.248,
+    0.591,
+    0.763,
+    0.607
+   ]
+  },
+  {
+   "key": "f22_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.203,
+    0.711,
+    0.38,
+    0.735
+   ]
+  },
+  {
+   "key": "f23_tandatangan_penyelidik",
+   "label": "(Tandatangan Penyelidik)",
+   "type": "signature",
+   "section": "BAHAGIAN C : Maklumat mengenai penyelidikan",
+   "page": 4,
+   "box": [
+    0.674,
+    0.694,
+    0.911,
+    0.724
+   ]
+  },
+  {
+   "key": "f24_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "BAHAGIAN D : Untuk diisi oleh Ketua Jabatan / Fakulti Penyelidik",
+   "page": 5,
+   "box": [
+    0.07,
+    0.215,
+    0.924,
+    0.398
+   ]
+  },
+  {
+   "key": "f25_tarikh",
+   "label": "Tarikh :",
+   "type": "date",
+   "section": "BAHAGIAN D : Untuk diisi oleh Ketua Jabatan / Fakulti Penyelidik",
+   "page": 5,
+   "box": [
+    0.14,
+    0.516,
+    0.316,
+    0.534
+   ]
+  },
+  {
+   "key": "f26_tandatangan_ketua_jabatan_faku",
+   "label": "Tandatangan Ketua Jabatan/Fakulti",
+   "type": "signature",
+   "section": "BAHAGIAN D : Untuk diisi oleh Ketua Jabatan / Fakulti Penyelidik",
+   "page": 5,
+   "box": [
+    0.6,
+    0.503,
+    0.905,
+    0.533
+   ]
+  },
+  {
+   "key": "f27_nama",
+   "label": "Nama :",
+   "type": "text",
+   "section": "BAHAGIAN D : Untuk diisi oleh Ketua Jabatan / Fakulti Penyelidik",
+   "page": 5,
+   "box": [
+    0.667,
+    0.585,
+    0.803,
+    0.601
+   ]
+  },
+  {
+   "key": "f28_cop_rasmi",
+   "label": "Cop Rasmi :",
+   "type": "text",
+   "section": "BAHAGIAN D : Untuk diisi oleh Ketua Jabatan / Fakulti Penyelidik",
+   "page": 5,
+   "box": [
+    0.712,
+    0.621,
+    0.848,
+    0.637
+   ]
+  },
+  {
+   "key": "f29_objektif_kajian",
+   "label": "Objektif Kajian :",
+   "type": "long_text",
+   "section": "BAHAGIAN E : Ringkasan Cadangan Penyelidikan (Untuk diisi oleh pemohon)",
+   "page": 6,
+   "box": [
+    0.099,
+    0.101,
+    0.91,
+    0.205
+   ]
+  },
+  {
+   "key": "f30_kepentingan_kajian_kepada_keme",
+   "label": "Kepentingan kajian kepada Kementerian Pengajian Tinggi Malaysia :",
+   "type": "long_text",
+   "section": "BAHAGIAN E : Ringkasan Cadangan Penyelidikan (Untuk diisi oleh pemohon)",
+   "page": 6,
+   "box": [
+    0.099,
+    0.249,
+    0.91,
+    0.353
+   ]
+  },
+  {
+   "key": "f31_tempat_kajian_akan_dijalankan_",
+   "label": "Tempat kajian akan dijalankan (Senaraikan IPTA, IPTS, Politeknik, Kolej Komuniti atau Baha",
+   "type": "long_text",
+   "section": "BAHAGIAN E : Ringkasan Cadangan Penyelidikan (Untuk diisi oleh pemohon)",
+   "page": 6,
+   "box": [
+    0.099,
+    0.421,
+    0.91,
+    0.523
+   ]
+  },
+  {
+   "key": "f32_sampel_kajian_sila_nyatakan_bi",
+   "label": "Sampel kajian (Sila nyatakan bilangan pelajar/pensyarah/pegawai-pegawai yang akan dijadika",
+   "type": "long_text",
+   "section": "BAHAGIAN E : Ringkasan Cadangan Penyelidikan (Untuk diisi oleh pemohon)",
+   "page": 6,
+   "box": [
+    0.099,
+    0.619,
+    0.91,
+    0.739
+   ]
+  },
+  {
+   "key": "f33_instrumen_kajian",
+   "label": "Instrumen kajian",
+   "type": "long_text",
+   "section": "BAHAGIAN E : Ringkasan Cadangan Penyelidikan (Untuk diisi oleh pemohon)",
+   "page": 6,
+   "box": [
+    0.099,
+    0.781,
+    0.91,
+    0.898
+   ]
+  }
+ ]
+}

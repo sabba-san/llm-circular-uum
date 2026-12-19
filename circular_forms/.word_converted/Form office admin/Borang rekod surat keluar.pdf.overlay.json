@@ -1,0 +1,36 @@
+{
+ "title": "Borang Rekod Surat Keluar",
+ "pages_from": "circular_forms/Form office admin/Borang rekod surat keluar.pdf",
+ "fields": [
+  {
+   "key": "f01_tarikh",
+   "label": "TARIKH",
+   "type": "date",
+   "section": "TARIKH",
+   "page": 1,
+   "box": [
+    0.313,
+    0.2259,
+    0.4633,
+    0.2419
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_urusan_ee_nue",
+   "label": "urusan : ee nue",
+   "type": "long_text",
+   "section": "RUJUKAN/TAJUK JENIS NAMA/ALAMAT PENERIMA HARGA",
+   "page": 1,
+   "box": [
+    0.5227,
+    0.7469,
+    0.9036,
+    0.8147
+   ],
+   "align": "center",
+   "autofill": true
+  }
+ ]
+}

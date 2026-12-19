@@ -1,0 +1,111 @@
+{
+ "title": "borang PENYERAHAN LAPORAN LATIHAN ILMIAH",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/practicum_training_forms/sog/borang PENYERAHAN LAPORAN LATIHAN ILMIAH.pdf",
+ "fields": [
+  {
+   "key": "f01_kod_kursus",
+   "label": "KOD KURSUS",
+   "type": "text",
+   "section": "KOD KURSUS :",
+   "page": 1,
+   "box": [
+    0.4792,
+    0.1529,
+    0.6708,
+    0.1689
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_semester",
+   "label": "SEMESTER",
+   "type": "text",
+   "section": "SEMESTER: SESI:",
+   "page": 1,
+   "box": [
+    0.3954,
+    0.1911,
+    0.5339,
+    0.2071
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_sesi",
+   "label": "SESI",
+   "type": "text",
+   "section": "SEMESTER: SESI:",
+   "page": 1,
+   "box": [
+    0.5904,
+    0.1911,
+    0.7281,
+    0.2071
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_nama_pensyarah_penyelia",
+   "label": "Nama Pensyarah/Penyelia",
+   "type": "text",
+   "section": "BAHAGIAN A",
+   "page": 1,
+   "box": [
+    0.3382,
+    0.3205,
+    0.9005,
+    0.3365
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tandatangan_penyelia_dan_cop",
+   "label": "Tandatangan Penyelia dan Cop",
+   "type": "signature",
+   "section": "BAHAGIAN A",
+   "page": 1,
+   "box": [
+    0.3406,
+    0.466,
+    0.9029,
+    0.495
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BAHAGIAN A",
+   "page": 1,
+   "box": [
+    0.1658,
+    0.5092,
+    0.5516,
+    0.5252
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BAHAGIAN B (Diisis oleh Pensyarah/Penyelia)",
+   "page": 1,
+   "box": [
+    0.1674,
+    0.6113,
+    0.2494,
+    0.6273
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

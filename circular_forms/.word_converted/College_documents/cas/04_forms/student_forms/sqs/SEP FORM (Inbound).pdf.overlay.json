@@ -1,0 +1,890 @@
+{
+ "title": "STUDENT EXCHANGE PROGRAMME APPLICATION FORM (INBOUND)",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/sqs/SEP FORM (Inbound).pdf",
+ "fields": [
+  {
+   "key": "f01_full_name_as_appear_on_the_pas",
+   "label": "Full Name (as appear on the passport):",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.412,
+    0.366,
+    0.912,
+    0.383
+   ]
+  },
+  {
+   "key": "f02_date_of_birth_dd_mmm_yyyy",
+   "label": "Date of Birth (dd/mmm/yyyy):",
+   "type": "date",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.345,
+    0.413,
+    0.501,
+    0.429
+   ]
+  },
+  {
+   "key": "f03_nationality",
+   "label": "Nationality:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.187,
+    0.418,
+    0.5,
+    0.434
+   ]
+  },
+  {
+   "key": "f04_passport_no",
+   "label": "Passport No.:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.627,
+    0.418,
+    0.912,
+    0.434
+   ]
+  },
+  {
+   "key": "f05_passport_expiry_date",
+   "label": "Passport Expiry Date:",
+   "type": "date",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.278,
+    0.444,
+    0.5,
+    0.46
+   ]
+  },
+  {
+   "key": "f06_place_of_issue",
+   "label": "Place of Issue:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.637,
+    0.445,
+    0.912,
+    0.461
+   ]
+  },
+  {
+   "key": "f07_address",
+   "label": "Address:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.169,
+    0.472,
+    0.912,
+    0.488
+   ]
+  },
+  {
+   "key": "f08_post_code",
+   "label": "Post code:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.177,
+    0.498,
+    0.331,
+    0.514
+   ]
+  },
+  {
+   "key": "f09_state",
+   "label": "State:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.386,
+    0.498,
+    0.574,
+    0.514
+   ]
+  },
+  {
+   "key": "f10_country",
+   "label": "Country:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.662,
+    0.498,
+    0.912,
+    0.514
+   ]
+  },
+  {
+   "key": "f11_phone_no",
+   "label": "Phone No.:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.18,
+    0.524,
+    0.311,
+    0.54
+   ]
+  },
+  {
+   "key": "f12_mobile_no",
+   "label": "Mobile No.:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.424,
+    0.524,
+    0.574,
+    0.54
+   ]
+  },
+  {
+   "key": "f13_e_mail_address",
+   "label": "E-mail Address:",
+   "type": "text",
+   "section": "Section A: Personal Details",
+   "page": 1,
+   "box": [
+    0.72,
+    0.524,
+    0.912,
+    0.54
+   ]
+  },
+  {
+   "key": "f14_name_of_university",
+   "label": "Name of University:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.254,
+    0.607,
+    0.912,
+    0.623
+   ]
+  },
+  {
+   "key": "f15_name_of_current_degree",
+   "label": "Name of Current Degree:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.3,
+    0.634,
+    0.563,
+    0.65
+   ]
+  },
+  {
+   "key": "f16_major_field_of_study",
+   "label": "Major Field of Study:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.745,
+    0.635,
+    0.912,
+    0.651
+   ]
+  },
+  {
+   "key": "f17_degree_start_date_dd_mmm_yyyy",
+   "label": "Degree start date (dd/mmm/yyyy):",
+   "type": "date",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.382,
+    0.661,
+    0.619,
+    0.677
+   ]
+  },
+  {
+   "key": "f18_current_semester",
+   "label": "Current Semester:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.791,
+    0.66,
+    0.912,
+    0.676
+   ]
+  },
+  {
+   "key": "f19_expected_degree_completion_dat",
+   "label": "Expected Degree Completion date(dd/mmm/yyyy):",
+   "type": "date",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.517,
+    0.687,
+    0.619,
+    0.703
+   ]
+  },
+  {
+   "key": "f20_current_cgpa",
+   "label": "Current CGPA:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.755,
+    0.687,
+    0.912,
+    0.703
+   ]
+  },
+  {
+   "key": "f21_score",
+   "label": "Score:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.668,
+    0.795,
+    0.794,
+    0.811
+   ]
+  },
+  {
+   "key": "f22_score",
+   "label": "Score:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.668,
+    0.849,
+    0.794,
+    0.865
+   ]
+  },
+  {
+   "key": "f23_score",
+   "label": "Score:",
+   "type": "text",
+   "section": "Section B: Academic Details",
+   "page": 1,
+   "box": [
+    0.668,
+    0.876,
+    0.794,
+    0.892
+   ]
+  },
+  {
+   "key": "f24_year",
+   "label": "Year:",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.169,
+    0.19,
+    0.266,
+    0.206
+   ]
+  },
+  {
+   "key": "f25_year",
+   "label": "Year:",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.483,
+    0.315,
+    0.913,
+    0.331
+   ]
+  },
+  {
+   "key": "f26_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.388,
+    0.235,
+    0.423
+   ]
+  },
+  {
+   "key": "f27_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.388,
+    0.793,
+    0.423
+   ]
+  },
+  {
+   "key": "f28_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.388,
+    0.919,
+    0.423
+   ]
+  },
+  {
+   "key": "f29_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.425,
+    0.235,
+    0.461
+   ]
+  },
+  {
+   "key": "f30_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.425,
+    0.793,
+    0.461
+   ]
+  },
+  {
+   "key": "f31_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.425,
+    0.919,
+    0.461
+   ]
+  },
+  {
+   "key": "f32_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.462,
+    0.235,
+    0.497
+   ]
+  },
+  {
+   "key": "f33_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.462,
+    0.793,
+    0.497
+   ]
+  },
+  {
+   "key": "f34_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.462,
+    0.919,
+    0.497
+   ]
+  },
+  {
+   "key": "f35_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.499,
+    0.235,
+    0.534
+   ]
+  },
+  {
+   "key": "f36_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.499,
+    0.793,
+    0.534
+   ]
+  },
+  {
+   "key": "f37_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.499,
+    0.919,
+    0.534
+   ]
+  },
+  {
+   "key": "f38_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.535,
+    0.235,
+    0.571
+   ]
+  },
+  {
+   "key": "f39_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.535,
+    0.793,
+    0.571
+   ]
+  },
+  {
+   "key": "f40_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.535,
+    0.919,
+    0.571
+   ]
+  },
+  {
+   "key": "f41_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.573,
+    0.235,
+    0.608
+   ]
+  },
+  {
+   "key": "f42_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.573,
+    0.793,
+    0.608
+   ]
+  },
+  {
+   "key": "f43_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.573,
+    0.919,
+    0.608
+   ]
+  },
+  {
+   "key": "f44_year",
+   "label": "Year:",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.483,
+    0.645,
+    0.913,
+    0.661
+   ]
+  },
+  {
+   "key": "f45_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.718,
+    0.235,
+    0.755
+   ]
+  },
+  {
+   "key": "f46_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.718,
+    0.793,
+    0.755
+   ]
+  },
+  {
+   "key": "f47_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.718,
+    0.919,
+    0.755
+   ]
+  },
+  {
+   "key": "f48_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.756,
+    0.235,
+    0.791
+   ]
+  },
+  {
+   "key": "f49_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.756,
+    0.793,
+    0.791
+   ]
+  },
+  {
+   "key": "f50_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.756,
+    0.919,
+    0.791
+   ]
+  },
+  {
+   "key": "f51_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.793,
+    0.235,
+    0.828
+   ]
+  },
+  {
+   "key": "f52_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.793,
+    0.793,
+    0.828
+   ]
+  },
+  {
+   "key": "f53_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.793,
+    0.919,
+    0.828
+   ]
+  },
+  {
+   "key": "f54_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.83,
+    0.235,
+    0.866
+   ]
+  },
+  {
+   "key": "f55_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.83,
+    0.793,
+    0.866
+   ]
+  },
+  {
+   "key": "f56_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.83,
+    0.919,
+    0.866
+   ]
+  },
+  {
+   "key": "f57_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.866,
+    0.235,
+    0.902
+   ]
+  },
+  {
+   "key": "f58_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.866,
+    0.793,
+    0.902
+   ]
+  },
+  {
+   "key": "f59_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.866,
+    0.919,
+    0.902
+   ]
+  },
+  {
+   "key": "f60_course_code",
+   "label": "Course Code",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.08,
+    0.904,
+    0.235,
+    0.939
+   ]
+  },
+  {
+   "key": "f61_course_name",
+   "label": "Course Name",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.236,
+    0.904,
+    0.793,
+    0.939
+   ]
+  },
+  {
+   "key": "f62_unit_credit_hours",
+   "label": "Unit/Credit Hours",
+   "type": "text",
+   "section": "Section C: Details of Exchange Programme",
+   "page": 2,
+   "box": [
+    0.794,
+    0.904,
+    0.919,
+    0.939
+   ]
+  },
+  {
+   "key": "f63_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "Section D: Declaration",
+   "page": 3,
+   "box": [
+    0.175,
+    0.331,
+    0.5,
+    0.361
+   ]
+  },
+  {
+   "key": "f64_date",
+   "label": "Date",
+   "type": "date",
+   "section": "Section D: Declaration",
+   "page": 3,
+   "box": [
+    0.607,
+    0.343,
+    0.912,
+    0.359
+   ]
+  },
+  {
+   "key": "f65_name_of_international_office_o",
+   "label": "Name of International Office Officer",
+   "type": "text",
+   "section": "PART II: TO BE COMPLETED BY APPLICANT INTERNATIONAL OFFICE",
+   "page": 3,
+   "box": [
+    0.395,
+    0.648,
+    0.912,
+    0.664
+   ]
+  },
+  {
+   "key": "f66_position",
+   "label": "Position",
+   "type": "text",
+   "section": "PART II: TO BE COMPLETED BY APPLICANT INTERNATIONAL OFFICE",
+   "page": 3,
+   "box": [
+    0.167,
+    0.675,
+    0.912,
+    0.691
+   ]
+  },
+  {
+   "key": "f67_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "PART II: TO BE COMPLETED BY APPLICANT INTERNATIONAL OFFICE",
+   "page": 3,
+   "box": [
+    0.175,
+    0.711,
+    0.501,
+    0.741
+   ]
+  },
+  {
+   "key": "f68_date",
+   "label": "Date",
+   "type": "date",
+   "section": "PART II: TO BE COMPLETED BY APPLICANT INTERNATIONAL OFFICE",
+   "page": 3,
+   "box": [
+    0.136,
+    0.774,
+    0.5,
+    0.79
+   ]
+  }
+ ]
+}

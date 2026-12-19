@@ -717,9 +717,15 @@ def _extract_linked_forms(retrieved_chunks: list[dict[str, Any]]) -> list[dict[s
 
 
 def main() -> None:
+    global RESULTS_PATH, REPORT_PATH
     parser = argparse.ArgumentParser(description="Run end-to-end generation evaluation for llm_uum.")
     parser.add_argument("--delay", type=float, default=1.5, help="Delay in seconds between live LLM calls.")
     parser.add_argument("--limit", type=int, default=0, help="Optional limit on number of cases for quick testing.")
+    parser.add_argument(
+        "--ids",
+        default="",
+        help="Comma-separated case ids to run (e.g. GEN-BM-02,GEN-CLR-03); results go to *_subset files so the full run is kept.",
+    )
     parser.add_argument(
         "--rejudge",
         action="store_true",
@@ -733,6 +739,12 @@ def main() -> None:
     validate_ground_truth(eval_cases)
     if args.limit > 0:
         eval_cases = eval_cases[: args.limit]
+    if args.ids:
+        wanted = {i.strip() for i in args.ids.split(",") if i.strip()}
+        unknown = wanted - {c["id"] for c in eval_cases}
+        if unknown:
+            parser.error(f"unknown case ids: {', '.join(sorted(unknown))}")
+        eval_cases = [c for c in eval_cases if c["id"] in wanted]
 
     existing_by_id: dict[str, dict[str, Any]] = {}
     if args.rejudge and os.path.exists(RESULTS_PATH):
@@ -741,6 +753,10 @@ def main() -> None:
             for item in prev_payload.get("results", []):
                 if item.get("id") and item.get("answer"):
                     existing_by_id[item["id"]] = item
+
+    if args.ids:
+        RESULTS_PATH = RESULTS_PATH.replace(".json", "_subset.json")
+        REPORT_PATH = REPORT_PATH.replace(".md", "_subset.md")
 
     print(f"Validated {len(eval_cases)} generation evaluation cases against {SQLITE_DB}.")
     assistant = UUMAssistant()

@@ -22,48 +22,48 @@
   ];
 
   const GUEST_BANNER_KEY = "uum_guest_banner_dismissed";
-  // The first starters fill the welcome screen; the rest become the rail Demo Questions.
+  // The first starters fill the welcome screen; all of them feed the question suggestions.
   const WELCOME_STARTER_COUNT = 4;
 
   const STARTERS = [
     {
       role: "Lecturer / Researcher",
-      title: "How to Apply for a UUM Research Grant",
+      title: "How do I apply for a research grant?",
       summary: "FORM-RMC-073 eligibility, budget and Dean endorsement steps.",
       scope: "RMC",
       query: "How do I apply for a UUM research grant and which official form is required?",
     },
     {
       role: "Student",
-      title: "HEA Minor Course Registration",
-      summary: "Prosedur dan borang rasmi permohonan pendaftaran kursus Minor di HEA.",
+      title: "Bagaimana menukar kursus Minor?",
+      summary: "Prosedur dan borang rasmi pertukaran kursus Minor di HEA.",
       scope: "HEA",
-      query: "Apakah prosedur dan borang yang diperlukan untuk permohonan pendaftaran kursus Minor di HEA?",
+      query: "Bagaimana menukar kursus Minor?",
     },
     {
       role: "Postgrad",
-      title: "Postgraduate Thesis Proposal Notice (SAPSP)",
+      title: "Which form do I submit before my thesis proposal?",
       summary: "Required CAS postgraduate form for Notice of Intention to Submit Research Proposal.",
       scope: "CAS",
       query: "Which form should a postgraduate student submit for Notice of Intention to Submit Research Proposal in SAPSP?",
     },
     {
       role: "Lecturer / GRA",
-      title: "GRA Appointment & Allowance Ceilings",
+      title: "How much can I pay a graduate research assistant?",
       summary: "Qualification rules, monthly allowance limits, and RMC 008 appointment package.",
       scope: "RMC",
       query: "What are the requirements and allowance ceilings to appoint a Graduate Research Assistant (GRA)?",
     },
     {
       role: "Lecturer / Staff",
-      title: "External Speaker Honorarium Rates",
+      title: "Berapakah kadar saguhati penceramah luar?",
       summary: "Kadar bayaran saguhati penceramah luar sektor swasta mengikut Pekeliling Bendahari.",
       scope: "Bendahari",
       query: "Berapakah kadar bayaran saguhati penceramah luar daripada sektor swasta mengikut Pekeliling Bendahari?",
     },
     {
       role: "Staff / PTJ",
-      title: "University Asset Disposal Procedure",
+      title: "Bagaimana melupuskan aset universiti yang rosak?",
       summary: "Langkah dan borang rasmi Jabatan Bendahari bagi pelupusan aset universiti rosak.",
       scope: "Bendahari",
       query: "Apakah proses dan borang yang diperlukan untuk pelupusan aset universiti yang rosak?",
@@ -86,6 +86,8 @@
   const LAST_SESSION_KEY = "uum_last_session";
   const FORM_DRAFTS_KEY = "uum_form_drafts";
   const FORM_DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  // Guest drafts keep private fields in sessionStorage only, so they are gone when the tab closes.
+  const FORM_DRAFTS_PRIVATE_KEY = "uum_form_drafts_private";
 
   // SVG Icon Templates
   const ICONS = {
@@ -339,15 +341,11 @@
     const out = {};
     let mutated = false;
     try {
-      const raw = localStorage.getItem(FORM_DRAFTS_KEY);
-      if (!raw) return out;
-      const parsed = JSON.parse(raw);
-      if (!isPlainRecord(parsed) || parsed.v !== 1 || !isPlainRecord(parsed.drafts)) {
-        return out;
-      }
+      const parsed = JSON.parse(localStorage.getItem(FORM_DRAFTS_KEY) || "null");
+      const stored = isPlainRecord(parsed) && parsed.v === 1 && isPlainRecord(parsed.drafts) ? parsed.drafts : {};
       const now = Date.now();
-      for (const docId of Object.keys(parsed.drafts)) {
-        const entry = parsed.drafts[docId];
+      for (const docId of Object.keys(stored)) {
+        const entry = stored[docId];
         if (!isPlainRecord(entry) || !isPlainRecord(entry.data)) {
           mutated = true;
           continue;
@@ -356,6 +354,16 @@
         if (!Number.isFinite(ts) || now - ts > FORM_DRAFT_MAX_AGE_MS) {
           mutated = true;
           continue;
+        }
+        const legacyValues = isPlainRecord(entry.data.values) ? entry.data.values : {};
+        if (
+          Object.keys(legacyValues).some((k) => isGuestPrivateKey(k)) ||
+          entry.data.contextNote ||
+          entry.data.expertLeaderStaffId ||
+          entry.data.expertTrackStats
+        ) {
+          // Saved before private fields moved to sessionStorage: rewrite below to take them out of localStorage.
+          mutated = true;
         }
         out[docId] = {
           values: isPlainRecord(entry.data.values) ? { ...entry.data.values } : {},
@@ -374,15 +382,31 @@
     } catch (_) {
       return {};
     }
-    if (mutated) {
-      try {
-        const cleaned = {};
-        for (const k of Object.keys(out)) {
-          cleaned[k] = { updatedAt: out[k].updatedAt || Date.now(), data: out[k] };
-        }
-        localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: cleaned }));
-      } catch (_) {}
+    let privateMap = {};
+    try {
+      privateMap = JSON.parse(sessionStorage.getItem(FORM_DRAFTS_PRIVATE_KEY) || "{}");
+    } catch (_) {
+      privateMap = {};
     }
+    if (isPlainRecord(privateMap)) {
+      // Another tab may have dropped a draft that holds only private data: this tab's sessionStorage still owns it.
+      for (const docId of Object.keys(privateMap)) {
+        const p = privateMap[docId];
+        if (!isPlainRecord(p)) continue;
+        if (!out[docId]) {
+          out[docId] = {
+            values: {}, contextNote: "", uploadedFileName: "", includeOlderExpertRecords: false,
+            expertLeaderStaffId: "", expertLeaderName: "", expertTrackStats: null, aiFilled: {},
+            completion: 0, carryDeclined: false, updatedAt: Date.now(),
+          };
+        }
+        if (isPlainRecord(p.values)) Object.assign(out[docId].values, p.values);
+        if (p.contextNote) out[docId].contextNote = String(p.contextNote);
+        if (p.expertLeaderStaffId) out[docId].expertLeaderStaffId = String(p.expertLeaderStaffId);
+        if (isPlainRecord(p.expertTrackStats)) out[docId].expertTrackStats = { ...p.expertTrackStats };
+      }
+    }
+    if (mutated) writeGuestDraftStores(out);
     return out;
   }
 
@@ -446,13 +470,15 @@
     sidebarBackdrop: document.getElementById("sidebarBackdrop"),
     centerPane: document.getElementById("centerPane"),
     btnMobileMenu: document.getElementById("btnMobileMenu"),
+    btnFormStudioMenu: document.getElementById("btnFormStudioMenu"),
+    btnFormStudioSources: document.getElementById("btnFormStudioSources"),
+    formStudioRefsCount: document.getElementById("formStudioRefsCount"),
     btnCollapseSidebar: document.getElementById("btnCollapseSidebar"),
     btnCloseMobileSidebar: document.getElementById("btnCloseMobileSidebar"),
     btnNewThread: document.getElementById("btnNewThread"),
     btnClearThreads: document.getElementById("btnClearThreads"),
     threadsList: document.getElementById("threadsList"),
     kbStatsFooter: document.getElementById("kbStatsFooter"),
-    sidebarDemoList: document.getElementById("sidebarDemoList"),
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
     heroDocCount: document.getElementById("heroDocCount"),
@@ -690,6 +716,33 @@
     window.UUMToast.show({ message, onUndo, undoneMessage });
   }
 
+  // Drafts and the filled Word form keep dates as DD/MM/YYYY; <input type="date"> works in YYYY-MM-DD.
+  function dmyToIso(text) {
+    const raw = String(text || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/);
+    if (!m) return "";
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return "";
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  }
+
+  function isoToDmy(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  }
+
+  // A date control shows nothing for text it can't read; the draft keeps that text until the user picks a date.
+  // Returns the value the draft should store: ISO dates (from AI fill) become DD/MM/YYYY for the Word form.
+  function setFieldControlValue(control, value) {
+    const isDate = control.type === "date";
+    control.value = isDate ? dmyToIso(value) : value;
+    return isDate && /^\d{4}-\d{2}-\d{2}$/.test(String(value).trim()) ? isoToDmy(String(value).trim()) : value;
+  }
+
   function tr(key, vars) {
     return window.UUMi18n ? window.UUMi18n.t(key, vars) : key;
   }
@@ -824,6 +877,9 @@
         localStorage.removeItem(key);
       } catch (_) {}
     }
+    try {
+      sessionStorage.removeItem(FORM_DRAFTS_PRIVATE_KEY);
+    } catch (_) {}
   }
 
   function readCookieValue(name) {
@@ -945,7 +1001,10 @@
     for (const el of [dom.guestSavedNotice, dom.guestFormNotice]) {
       if (el) el.classList.toggle("hidden", isSignedIn);
     }
-    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed());
+    // The banner only matters once a guest has something stored on this device.
+    const hasLocalData =
+      state.threads.length > 0 || state.savedItems.length > 0 || Object.keys(state.formDraftByDoc || {}).length > 0;
+    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed() || !hasLocalData);
     if (dom.savedHeaderDesc) {
       dom.savedHeaderDesc.textContent = isSignedIn
         ? "Pinned conversations, bookmarked circulars, and form drafts synced to your account."
@@ -1025,30 +1084,6 @@
     // "synced" only when an account actually holds the data; guests keep it in this browser.
     const key = state.authUser ? "rail.synced" : "rail.local";
     dom.kbStatsFooter.textContent = total ? tr(key, { n: total }) : tr("rail.loadingIndex");
-  }
-
-  // Rail Demo Questions reuse the welcome STARTERS so there is one curated list.
-  function renderSidebarDemoQuestions() {
-    if (!dom.sidebarDemoList) return;
-    dom.sidebarDemoList.replaceChildren();
-    for (const bm of STARTERS.slice(WELCOME_STARTER_COUNT)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "demo-question-btn";
-      btn.setAttribute("aria-label", tr("rail.demoAsk", { q: bm.query }));
-      const scope = document.createElement("span");
-      scope.className = "demo-question-scope";
-      scope.textContent = `${bm.scope} · ${isMalayText(bm.query) ? "BM" : "EN"}`;
-      const text = document.createElement("span");
-      text.className = "demo-question-text";
-      text.textContent = bm.title;
-      btn.append(scope, text);
-      btn.addEventListener("click", () => {
-        closeMobileSidebar();
-        triggerSearch(bm.query, bm.scope, { persistScope: false });
-      });
-      dom.sidebarDemoList.appendChild(btn);
-    }
   }
 
   function applyLanguageButtons() {
@@ -1185,9 +1220,12 @@
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.add("hidden");
     if (dom.centerPane) dom.centerPane.inert = false;
     if (dom.rightPane) dom.rightPane.inert = false;
-    if (dom.btnMobileMenu) {
-      dom.btnMobileMenu.setAttribute("aria-expanded", "false");
-      if (restoreFocus) dom.btnMobileMenu.focus();
+    // The page header and the Form Studio title row each have a menu button; focus the one on screen.
+    const menuButtons = [dom.btnMobileMenu, dom.btnFormStudioMenu].filter(Boolean);
+    for (const btn of menuButtons) btn.setAttribute("aria-expanded", "false");
+    if (restoreFocus) {
+      const visibleBtn = menuButtons.find((btn) => btn.offsetParent !== null);
+      if (visibleBtn) visibleBtn.focus();
     }
   }
 
@@ -1198,8 +1236,8 @@
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.toggle("hidden", !willOpen);
     if (dom.centerPane) dom.centerPane.inert = willOpen;
     if (dom.rightPane) dom.rightPane.inert = willOpen;
-    if (dom.btnMobileMenu) {
-      dom.btnMobileMenu.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    for (const btn of [dom.btnMobileMenu, dom.btnFormStudioMenu]) {
+      if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     }
     if (willOpen && dom.btnCloseMobileSidebar) {
       dom.btnCloseMobileSidebar.focus();
@@ -1269,6 +1307,7 @@
     if (dom.btnToggleRightPane) {
       const showSourcesBtn = (onSearch && hasSources) || Boolean(state.currentDocInViewer);
       dom.btnToggleRightPane.classList.toggle("hidden", !showSourcesBtn);
+      if (dom.btnFormStudioSources) dom.btnFormStudioSources.classList.toggle("hidden", !showSourcesBtn);
     }
   }
 
@@ -1632,31 +1671,11 @@
       pill.setAttribute("role", "listitem");
       pill.title = bm.query;
 
-      const topRow = document.createElement("div");
-      topRow.className = "scenario-card-top";
-
-      const metaRow = document.createElement("div");
-      metaRow.className = "scenario-pill-meta";
-
-      const scopeTag = document.createElement("span");
-      scopeTag.className = "scenario-role-tag";
-      scopeTag.textContent = bm.scope || bm.role;
-
-      const langTag = document.createElement("span");
-      langTag.className = "scenario-lang-tag";
-      langTag.textContent = isMalayText(bm.query) ? "BM" : "EN";
-
-      metaRow.appendChild(scopeTag);
-      metaRow.appendChild(langTag);
-
-      topRow.appendChild(metaRow);
-
       const titleSpan = document.createElement("span");
       titleSpan.className = "scenario-title-text";
       titleSpan.textContent = bm.title;
 
       pill.appendChild(titleSpan);
-      pill.appendChild(topRow);
 
       // Starter uses its domain scope for this query without locking future typed queries
       pill.addEventListener("click", () => triggerSearch(bm.query, bm.scope, { persistScope: false }));
@@ -1673,6 +1692,7 @@
     const citedCount = citedIndexes ? citedIndexes.length : checkedCount;
     if (dom.refsCountPill) dom.refsCountPill.textContent = citedCount;
     if (dom.headerRefsCount) dom.headerRefsCount.textContent = citedCount;
+    if (dom.formStudioRefsCount) dom.formStudioRefsCount.textContent = citedCount;
     if (dom.rightMetaLabel) {
       dom.rightMetaLabel.textContent = citedIndexes
         ? `${citedCount} cited · ${checkedCount} checked`
@@ -2032,7 +2052,7 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
-          <h3>No Document Selected</h3>
+          <h2>No Document Selected</h2>
           <p>Click any citation pill, source card, or document row to open its PDF, image, or form preview here.</p>
         </div>
       `;
@@ -2067,44 +2087,81 @@
     } catch (_) {}
   }
 
-  function persistFormDrafts() {
-    if (state.authUser) {
-      scheduleServerUserSync();
-      renderSavedDraftsList();
-      return;
+  // Private fields, pasted notes (they often hold the same IC/bank numbers) and the looked-up
+  // Staff ID stay in this tab only; everything else may go to localStorage.
+  // Keys of converted forms come from printed labels (f02_phone_no, f05_kad_pengenalan_passport_no), so match words, not exact names.
+  function isGuestPrivateKey(key) {
+    return /(^|_)(ic|nric|mykad|kp|kad_pengenalan|passport|pasport|phone|telefon|tel|hp|handphone|mobile|email|emel|e_mel|address|alamat|staff_id|matric|matrik|account|akaun)(_|$)/i.test(String(key || ""));
+  }
+
+  function splitGuestPrivateDraft(d) {
+    const shared = {};
+    const privateValues = {};
+    const values = isPlainRecord(d && d.values) ? d.values : {};
+    for (const k of Object.keys(values)) {
+      if (isGuestPrivateKey(k)) privateValues[k] = values[k];
+      else shared[k] = values[k];
     }
+    return {
+      shared,
+      private: {
+        values: privateValues,
+        contextNote: String((d && d.contextNote) || ""),
+        expertLeaderStaffId: String((d && d.expertLeaderStaffId) || ""),
+        expertTrackStats: (d && d.expertTrackStats) || null,
+      },
+    };
+  }
+
+  function writeGuestDraftStores(drafts) {
     const wrapped = {};
+    const privateMap = {};
     const now = Date.now();
-    for (const docId of Object.keys(state.formDraftByDoc)) {
-      const d = state.formDraftByDoc[docId];
+    for (const docId of Object.keys(drafts || {})) {
+      const d = drafts[docId];
       if (!isPlainRecord(d)) continue;
       const hasValues = isPlainRecord(d.values) && Object.keys(d.values).some((k) => String(d.values[k] || "").trim() !== "");
       const hasNote = Boolean(String(d.contextNote || "").trim());
       if (!hasValues && !hasNote) continue;
       const ts = Number.isFinite(Number(d.updatedAt)) ? Number(d.updatedAt) : now;
       d.updatedAt = ts;
+      const split = splitGuestPrivateDraft(d);
       wrapped[docId] = {
         updatedAt: ts,
         data: {
-          values: isPlainRecord(d.values) ? d.values : {},
-          contextNote: String(d.contextNote || ""),
+          values: split.shared,
+          contextNote: "",
           uploadedFileName: String(d.uploadedFileName || ""),
           includeOlderExpertRecords: Boolean(d.includeOlderExpertRecords),
-          expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
+          expertLeaderStaffId: "",
           expertLeaderName: String(d.expertLeaderName || ""),
-          expertTrackStats: d.expertTrackStats || null,
+          expertTrackStats: null,
           aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
           completion: Number(d.completion) || 0,
           carryDeclined: Boolean(d.carryDeclined),
         },
       };
+      const p = split.private;
+      if (Object.keys(p.values).length > 0 || p.contextNote || p.expertLeaderStaffId || p.expertTrackStats) {
+        privateMap[docId] = p;
+      }
     }
-    let saved = true;
     try {
       localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: wrapped }));
+      sessionStorage.setItem(FORM_DRAFTS_PRIVATE_KEY, JSON.stringify(privateMap));
+      return true;
     } catch (_) {
-      saved = false;
+      return false;
     }
+  }
+
+  function persistFormDrafts() {
+    if (state.authUser) {
+      scheduleServerUserSync();
+      renderSavedDraftsList();
+      return;
+    }
+    const saved = writeGuestDraftStores(state.formDraftByDoc);
     setDraftSaveStatus(saved ? "draft.savedLocal" : "draft.saveFailed");
     renderSavedDraftsList();
     return saved;
@@ -2122,6 +2179,7 @@
     } else {
       try {
         localStorage.removeItem(FORM_DRAFTS_KEY);
+        sessionStorage.removeItem(FORM_DRAFTS_PRIVATE_KEY);
       } catch (_) {}
     }
     renderSavedDraftsList();
@@ -2824,7 +2882,8 @@
         if (!key) continue;
         const isVisible = isConditionalFieldVisible(fld, vals);
         visibleByKey[key] = isVisible;
-        if (!isVisible) {
+        // Signatures are uploaded images kept outside draft.values, so they never count as typed fields.
+        if (!isVisible || fld.signature) {
           requiredByKey[key] = false;
           continue;
         }
@@ -2989,8 +3048,11 @@
           ? Math.round((totalFilled / totalFields) * 100)
           : 100;
 
+    const ready = missingRequired.length === 0 && placeholderWarnings.length === 0;
     return {
-      ready: missingRequired.length === 0 && placeholderWarnings.length === 0,
+      ready,
+      // A form with no required fields is downloadable at once, but only complete when every field is filled.
+      complete: ready && (requiredTotal > 0 || totalFilled === totalFields),
       completionPct,
       requiredFilled,
       requiredTotal,
@@ -3069,6 +3131,9 @@
       } else {
         checked = Boolean(checkedStore[text]);
       }
+      // Attachments only count for paper documents; computed items always follow the form state.
+      const stored = checkedStore[text];
+      const attachment = mode === "manual" && !afterDownload && isPlainRecord(stored) ? stored : null;
 
       items.push({
         index: idx,
@@ -3079,6 +3144,7 @@
         afterDownload,
         tag,
         blocking: mode === "computed" && !afterDownload,
+        attachment,
         jumpSectionIndex,
         jumpKey,
       });
@@ -3250,6 +3316,113 @@
     return notice;
   }
 
+  // Uploaded e-signatures stay in this page's memory only: never saved to drafts, localStorage or the server disk.
+  const formSignatures = {};
+  const SIGNATURE_MAX_BYTES = 1024 * 1024;
+  const SIGNATURE_MAX_PX = 2000; // same limit as src/form_overlay.py, checked here so the user learns at upload, not download
+
+  function buildSignatureControl(docId, field, labelEl) {
+    const store = (formSignatures[docId] = formSignatures[docId] || {});
+    const wrap = document.createElement("div");
+    wrap.className = "builder-signature";
+    const group = document.createElement("div");
+    group.className = "builder-signature-options";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-labelledby", labelEl.id);
+    const name = `sig_${docId}_${field.key}`.replace(/[^A-Za-z0-9_-]/g, "_");
+    const makeOption = (value, text) => {
+      const opt = document.createElement("label");
+      opt.className = "builder-signature-option";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = name;
+      radio.value = value;
+      opt.append(radio, document.createTextNode(` ${text}`));
+      group.appendChild(opt);
+      return radio;
+    };
+    const paperRadio = makeOption("paper", "Sign on paper after printing");
+    const uploadRadio = makeOption("upload", "Upload e-signature (PNG/JPG, max 1 MB)");
+
+    const uploadRow = document.createElement("div");
+    uploadRow.className = "builder-signature-upload";
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/png,image/jpeg";
+    fileInput.setAttribute("aria-label", `${field.label}: e-signature image`);
+    const thumb = document.createElement("img");
+    thumb.className = "builder-signature-thumb";
+    thumb.alt = `${field.label}: uploaded e-signature`;
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn-proposal-tool";
+    removeBtn.textContent = "Remove";
+    uploadRow.append(fileInput, thumb, removeBtn);
+
+    const refresh = () => {
+      const url = store[field.key];
+      if (url) thumb.src = url;
+      else thumb.removeAttribute("src");
+      thumb.classList.toggle("hidden", !url);
+      removeBtn.classList.toggle("hidden", !url);
+      uploadRow.classList.toggle("hidden", !uploadRadio.checked);
+    };
+    paperRadio.addEventListener("change", () => {
+      delete store[field.key];
+      fileInput.value = "";
+      refresh();
+    });
+    uploadRadio.addEventListener("change", () => {
+      refresh();
+      fileInput.focus();
+    });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg"].includes(file.type)) {
+        showToast("Signature must be a PNG or JPG image");
+        fileInput.value = "";
+        return;
+      }
+      if (file.size > SIGNATURE_MAX_BYTES) {
+        showToast("Signature image must be 1 MB or smaller");
+        fileInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = String(reader.result || "");
+        const probe = new Image();
+        probe.onload = () => {
+          if (Math.max(probe.naturalWidth, probe.naturalHeight) > SIGNATURE_MAX_PX) {
+            showToast(`Signature image must be ${SIGNATURE_MAX_PX} × ${SIGNATURE_MAX_PX} pixels or smaller`);
+            fileInput.value = "";
+            return;
+          }
+          store[field.key] = url;
+          refresh();
+        };
+        probe.onerror = () => {
+          showToast("Signature image could not be read");
+          fileInput.value = "";
+        };
+        probe.src = url;
+      };
+      reader.readAsDataURL(file);
+    });
+    removeBtn.addEventListener("click", () => {
+      delete store[field.key];
+      fileInput.value = "";
+      refresh();
+      fileInput.focus();
+    });
+
+    (store[field.key] ? uploadRadio : paperRadio).checked = true;
+    refresh();
+    wrap.append(group, uploadRow);
+    return wrap;
+  }
+
   function renderFormBuilderSchema(schema, docMeta) {
     if (!dom.formStudioBody || !schema) return;
     const docId = schema.doc_id || docMeta.doc_id;
@@ -3277,7 +3450,10 @@
     }
     const fmt = (schema.file_format || docMeta.file_format || "PDF").toUpperCase();
 
-    const fullTitle = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
+    const baseTitle = schema.title || "UUM Form";
+    const titleCode = schema.form_code || docId;
+    // Many official titles already end with their code, e.g. "... (RMC 008)".
+    const fullTitle = baseTitle.includes(titleCode) ? baseTitle : `${baseTitle} (${titleCode})`;
     const fullSub = schema.subtitle || `${schema.department || "UUM"} • Official Submission Checklist`;
     if (dom.formStudioTitle) dom.formStudioTitle.textContent = fullTitle;
     if (dom.formStudioSub) dom.formStudioSub.textContent = fullSub;
@@ -3286,16 +3462,25 @@
 
     dom.formStudioBody.replaceChildren();
 
-    // Optional Related Forms Quick-Switcher Bar (e.g., RMC Grant Package: RMC-073 / RMC 001 / RMC 008 / BEN-036)
+    // Related forms in the same process (e.g., RMC grant: RMC-073 / RMC 001 / RMC 008), collapsed so it doesn't read as part of this form
     if (packageForms.length > 1) {
+      const currentStep = packageForms.find((f) => f.current);
+      const relDetails = document.createElement("details");
+      relDetails.className = "builder-related-details";
+      relDetails.id = "builderRelatedFormsBar";
+      const relLbl = document.createElement("summary");
+      relLbl.className = "builder-related-label";
+      relLbl.textContent = tr("package.title", { n: currentStep ? currentStep.step : 1, total: packageForms.length });
       const relBar = document.createElement("nav");
       relBar.className = "builder-related-bar";
-      relBar.id = "builderRelatedFormsBar";
-      relBar.setAttribute("aria-label", tr("package.title"));
-      const relLbl = document.createElement("span");
-      relLbl.className = "builder-related-label";
-      relLbl.textContent = tr("package.title");
-      relBar.appendChild(relLbl);
+      relBar.setAttribute("aria-label", tr("package.navLabel"));
+      const relChevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      relChevron.setAttribute("class", "disclosure-chevron");
+      relChevron.setAttribute("viewBox", "0 0 24 24");
+      relChevron.setAttribute("aria-hidden", "true");
+      relChevron.innerHTML = '<polyline points="9 18 15 12 9 6"/>';
+      relLbl.appendChild(relChevron);
+      relDetails.append(relLbl, relBar);
       for (const rf of packageStepStatus(packageForms, state.formDraftByDoc)) {
         const pill = document.createElement("button");
         pill.type = "button";
@@ -3316,7 +3501,7 @@
           rf.state === "done" ? tr("package.done") : rf.state === "partial" ? tr("package.percent", { n: rf.percent }) : tr("package.notStarted");
         const pillMeta = document.createElement("span");
         pillMeta.className = "pkg-step-meta";
-        pillMeta.textContent = tr(`package.when.${rf.stage}`);
+        pillMeta.textContent = rf.current ? tr(`package.when.${rf.stage}`) : `${tr(`package.when.${rf.stage}`)} · ${tr("package.opensSeparate")}`;
         const pillHead = document.createElement("span");
         pillHead.className = "pkg-step-head";
         pillHead.append(pillNum, pillCode, pillStatus);
@@ -3332,7 +3517,7 @@
         }
         relBar.appendChild(pill);
       }
-      dom.formStudioBody.appendChild(relBar);
+      dom.formStudioBody.appendChild(relDetails);
     }
 
     const gridWrap = document.createElement("div");
@@ -3522,10 +3707,12 @@
           entry.cb.checked = itemState.checked;
           entry.row.classList.toggle("checked", itemState.checked);
           if (entry.fileLine) {
-            const att = isPlainRecord(checkedMap[itemState.text]) ? checkedMap[itemState.text] : null;
+            const att = itemState.attachment;
             const [, attachBtn, fileName, removeBtn] = entry.fileLine.children;
             attachBtn.textContent = att ? tr("checklist.replaceFile") : tr("checklist.attach");
-            fileName.textContent = att ? `📎 ${att.name} · ${Math.max(1, Math.round(Number(att.size) / 1024))} KB` : "";
+            fileName.textContent = att
+              ? `📎 ${att.name} · ${Math.max(1, Math.round(Number(att.size) / 1024))} KB · ${tr("checklist.attachedHere")}`
+              : "";
             removeBtn.classList.toggle("hidden", !att);
           }
         }
@@ -3591,7 +3778,15 @@
       autoSumRight.className = "builder-collapsible-meta";
       const mcpBadge = document.createElement("span");
       mcpBadge.className = "builder-optional-badge builder-mcp-badge";
-      mcpBadge.textContent = schema.fill_mode === "dynamic_mcp" ? "Dynamic .docx" : "Official .docx";
+      mcpBadge.textContent = schema.converted_kind === "excel_cellmap"
+        ? "Original layout (editable Excel)"
+        : schema.converted_kind === "overlay"
+        ? "Original layout (editable Word)"
+        : schema.converted_kind === "fillsheet"
+        ? `Fill-in sheet (re-typed from ${schema.converted_from})`
+        : schema.converted_from
+        ? `Word copy of ${schema.converted_from}`
+        : schema.fill_mode === "dynamic_mcp" ? "Dynamic .docx" : "Official .docx";
       const autoChev = document.createElement("span");
       autoChev.className = "builder-collapsible-chev";
       autoChev.textContent = "▾";
@@ -3696,9 +3891,8 @@
             }
             draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
             for (const k of drafted) {
-              draft.values[k] = String(got[k]).trim();
+              draft.values[k] = setFieldControlValue(inputMap[k], String(got[k]).trim());
               draft.aiFilled[k] = true;
-              inputMap[k].value = draft.values[k];
               markAiFilled(k, true);
             }
             draft.updatedAt = Date.now();
@@ -3708,7 +3902,7 @@
               // Targets were empty before drafting, so undo empties them again.
               for (const k of drafted) {
                 draft.values[k] = "";
-                if (inputMap[k]) inputMap[k].value = "";
+                if (inputMap[k]) setFieldControlValue(inputMap[k], "");
                 delete draft.aiFilled[k];
                 markAiFilled(k, false);
               }
@@ -3838,7 +4032,7 @@
           }
         }
 
-        const isReady = report.ready;
+        const isReady = report.complete;
         draft.completion = isReady ? 100 : Math.min(report.completionPct, 99);
         btnNextForm.classList.toggle("hidden", !(isReady && packageNext));
         progPctPill.textContent = isReady ? "100% Ready" : `${report.completionPct}%`;
@@ -3968,11 +4162,8 @@
 
       const setBuilderFieldValue = (key, value) => {
         const strVal = String(value == null ? "" : value);
-        draft.values[key] = strVal;
+        draft.values[key] = inputMap[key] ? setFieldControlValue(inputMap[key], strVal) : strVal;
         draft.updatedAt = Date.now();
-        if (inputMap[key]) {
-          inputMap[key].value = strVal;
-        }
         persistFormDrafts();
       };
 
@@ -4576,6 +4767,11 @@
               if (optVal === savedVal) opt.selected = true;
               control.appendChild(opt);
             }
+          } else if (f.type === "date") {
+            control = document.createElement("input");
+            control.type = "date";
+            control.className = "builder-input";
+            control.value = dmyToIso(savedVal);
           } else {
             control = document.createElement("input");
             control.type = "text";
@@ -4594,7 +4790,7 @@
               delete draft.aiFilled[f.key];
               markAiFilled(f.key, false);
             }
-            draft.values[f.key] = control.value;
+            draft.values[f.key] = control.type === "date" ? isoToDmy(control.value) : control.value;
             draft.updatedAt = Date.now();
             persistFormDrafts();
             updateSecCount();
@@ -5042,6 +5238,10 @@
             staffRow.appendChild(lookupBtn);
             fieldWrap.appendChild(staffRow);
             fieldWrap.appendChild(staffResults);
+          } else if (f.signature) {
+            lbl.id = `${inputId}_label`;
+            lbl.removeAttribute("for");
+            fieldWrap.appendChild(buildSignatureControl(docId, f, lbl));
           } else {
             if (f.key === "staff_id" && sectionExpertLookupMode) {
               control.addEventListener("keydown", (ev) => {
@@ -5151,9 +5351,7 @@
             const before = { values: { ...draft.values }, aiFilled: { ...draft.aiFilled } };
             const { applied, kept } = mergeAutofillValues(draft.values, suggested, draft.aiFilled);
             for (const k of applied) {
-              const v = String(suggested[k]).trim();
-              inputMap[k].value = v;
-              draft.values[k] = v;
+              draft.values[k] = setFieldControlValue(inputMap[k], String(suggested[k]).trim());
               draft.aiFilled[k] = true;
               markAiFilled(k, true);
             }
@@ -5174,7 +5372,7 @@
               for (const k of applied) {
                 const prev = before.values[k] || "";
                 draft.values[k] = prev;
-                if (inputMap[k]) inputMap[k].value = prev;
+                if (inputMap[k]) setFieldControlValue(inputMap[k], prev);
                 markAiFilled(k, Boolean(before.aiFilled[k]));
               }
               draft.aiFilled = before.aiFilled;
@@ -5287,8 +5485,13 @@
           if (ctxTextarea) ctxTextarea.value = "";
           if (uploadedChip) uploadedChip.classList.add("hidden");
           for (const k of Object.keys(inputMap)) {
-            inputMap[k].value = "";
+            setFieldControlValue(inputMap[k], "");
           }
+          // Back to "sign on paper": its change handler drops the uploaded image so the next download omits it.
+          dom.formStudioBody.querySelectorAll('.builder-signature-options input[value="paper"]').forEach((radio) => {
+            radio.checked = true;
+            radio.dispatchEvent(new Event("change"));
+          });
           if (updateTrackRecordBanner) {
             updateTrackRecordBanner();
           }
@@ -5683,7 +5886,7 @@
         fetch("/api/form-preview-filled", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ doc_id: docId, values: draft.values }),
+          body: JSON.stringify({ doc_id: docId, values: draft.values, signatures: formSignatures[docId] || {} }),
         })
           .then((res) => {
             if (!res.ok) throw new Error("Preview failed");
@@ -5748,19 +5951,30 @@
 
       const executeOfficialDocxDownload = () => {
         setDownloadButtonsDisabled(true);
-        let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}_filled.docx`;
+        const defaultExt = schema.converted_kind === "excel_cellmap" ? "_filled.xlsx" : "_filled.docx";
+        let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}${defaultExt}`;
         fetch("/api/form-fill-official", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             doc_id: docId,
             values: draft.values,
+            signatures: formSignatures[docId] || {},
           }),
         })
-          .then((res) => {
-            if (!res.ok) throw new Error("Failed to fill official .docx");
+          .then(async (res) => {
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err.error || "");
+            }
             const disp = res.headers.get("Content-Disposition") || "";
             downloadFilename = parseDispositionFilename(disp, downloadFilename);
+            const fitKeys = (res.headers.get("X-Fit-Notices") || "").split(",").filter(Boolean);
+            if (fitKeys.length > 0) {
+              const schemaFields = (schema.sections || []).flatMap((sec) => sec.fields || []);
+              const labels = fitKeys.map((k) => (schemaFields.find((f) => f.key === k) || { label: k }).label);
+              showToast(tr("download.fitNotice", { fields: labels.join(", ") }));
+            }
             return res.blob();
           })
           .then((blob) => {
@@ -5774,8 +5988,9 @@
             setTimeout(() => URL.revokeObjectURL(url), 1500);
             showNextStepsCard();
           })
-          .catch(() => {
-            showToast("Could not fill official .docx — use Blank Template above");
+          .catch((err) => {
+            // fetch rejects with TypeError when offline; only server-sent reasons are worth showing as-is.
+            showToast((!(err instanceof TypeError) && err.message) || "Could not fill official .docx — use Blank Template above");
           })
           .finally(() => {
             setDownloadButtonsDisabled(false);
@@ -5884,6 +6099,7 @@
       if (th && th.pinned) pinnedCount += 1;
     }
     if (dom.badgeSavedCount) dom.badgeSavedCount.textContent = state.savedItems.length + pinnedCount;
+    updateGuestNoticesVisibility();
   }
 
   function renderSavedChatsList() {
@@ -6049,8 +6265,18 @@
           </div>
           <h3>No Saved Items Yet</h3>
           <p>Click the star icon on any source card or document viewer to bookmark important circulars and forms here.</p>
+          <div class="empty-state-actions">
+            <button type="button" class="btn-empty-primary" data-empty-go="search">${escapeHtml(tr("nav.ask"))}</button>
+            <button type="button" class="btn-empty-secondary" data-empty-go="catalog">${escapeHtml(tr("nav.docs"))}</button>
+          </div>
         </div>
       `;
+      for (const btn of dom.savedList.querySelectorAll("[data-empty-go]")) {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.emptyGo);
+          if (btn.dataset.emptyGo === "search" && dom.queryInput) dom.queryInput.focus();
+        });
+      }
       return;
     }
 
@@ -6860,7 +7086,6 @@
     assistantTurn.innerHTML = `
       <div class="turn-assistant-meta">
         <span class="assistant-identity">${ICONS.academic}<span>UUM Guide</span></span>
-        ${sources.length > 0 ? `<span class="assistant-engine-badge">${escapeHtml(checkedLabel)}</span>` : ""}
       </div>
       ${limitedHtml}
       ${traceHtml}
@@ -7310,7 +7535,6 @@
         applyLanguageButtons();
         renderHeaderAuthUI();
         renderKbStatus();
-        renderSidebarDemoQuestions();
         renderThreadHistory();
       });
     }
@@ -7331,6 +7555,7 @@
     }
 
     if (dom.btnMobileMenu) dom.btnMobileMenu.addEventListener("click", toggleMobileSidebar);
+    if (dom.btnFormStudioMenu) dom.btnFormStudioMenu.addEventListener("click", toggleMobileSidebar);
     if (dom.btnCloseMobileSidebar) dom.btnCloseMobileSidebar.addEventListener("click", () => closeMobileSidebar(true));
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.addEventListener("click", () => closeMobileSidebar(true));
 
@@ -7343,10 +7568,8 @@
       });
     }
 
-    if (dom.btnToggleRightPane) {
-      dom.btnToggleRightPane.addEventListener("click", () => {
-        dom.rightPane.classList.toggle("collapsed");
-      });
+    for (const btn of [dom.btnToggleRightPane, dom.btnFormStudioSources]) {
+      if (btn) btn.addEventListener("click", () => dom.rightPane.classList.toggle("collapsed"));
     }
 
     if (dom.btnCloseRightPane) dom.btnCloseRightPane.addEventListener("click", closeInspectorPane);
@@ -7592,25 +7815,7 @@
       syncScopeControls();
     }
 
-    // Opening the site starts on a fresh question; earlier chats stay one click away in Recents.
-    if (session.activeView === "catalog") {
-      switchView("catalog");
-    } else if (session.activeView === "saved") {
-      switchView("saved");
-    } else if (session.activeView === "form" && isPlainRecord(session.activeFormDoc) && session.activeFormDoc.doc_id) {
-      const formDocId = String(session.activeFormDoc.doc_id).trim();
-      fetch(`/api/doc/${encodeURIComponent(formDocId)}`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((preview) => {
-          if (preview && preview.meta && preview.meta.doc_id) {
-            openFormBuilder(preview.meta, { skipPushState: true, animate: false });
-          } else {
-            state.currentFormDoc = null;
-            persistLastSession();
-          }
-        })
-        .catch(() => {});
-    }
+    // A bare "/" always opens Ask; other views are reached by their own URLs (?view=, ?form=) or Recents.
   }
 
   // ==================== Initialization ====================
@@ -7621,7 +7826,6 @@
     }
     initRightPaneResizer();
     renderWelcomeStarters();
-    renderSidebarDemoQuestions();
     applyLanguageButtons();
     renderKbStatus();
     renderThreadHistory();

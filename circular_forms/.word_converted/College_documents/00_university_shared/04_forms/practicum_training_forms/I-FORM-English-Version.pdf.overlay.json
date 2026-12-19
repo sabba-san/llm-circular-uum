@@ -1,0 +1,351 @@
+{
+ "title": "I-FORM-English-Version",
+ "pages_from": "circular_forms/College_documents/00_university_shared/04_forms/practicum_training_forms/I-FORM-English-Version.pdf",
+ "fields": [
+  {
+   "key": "f01_matric_no",
+   "label": "Matric NO?",
+   "type": "text",
+   "section": "STUDENT’S DECLARATION FORM",
+   "page": 1,
+   "box": [
+    0.281,
+    0.1426,
+    0.6547,
+    0.1586
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_no_passport",
+   "label": "No./Passport",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.3696,
+    0.3182,
+    0.6104,
+    0.3342
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_student_in",
+   "label": "student, in",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.2576,
+    0.3388,
+    0.3421,
+    0.3548
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_in_consideration_of_being_given_th",
+   "label": "in consideration of being given the",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.5542,
+    0.3382,
+    0.6547,
+    0.3542
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_of_being_given_the_opportunity_to",
+   "label": "of being given the opportunity to",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.6912,
+    0.3388,
+    0.7579,
+    0.3548
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_organization_do",
+   "label": "organization, do",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.3439,
+    0.3638,
+    0.467,
+    0.3798
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_your_organization_do_hereby_declar",
+   "label": "your organization, do hereby declare that",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.5201,
+    0.3743,
+    0.88,
+    0.3905
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_respect_and_abide_by_all_the_rules",
+   "label": "respect and abide by all the rules and",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.5977,
+    0.3884,
+    0.6596,
+    0.4044
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_being_rules_and",
+   "label": "being rules and",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.3551,
+    0.4134,
+    0.4178,
+    0.4294
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_i_will_not",
+   "label": "I will not",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.3003,
+    0.4642,
+    0.3646,
+    0.4802
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_i_will_not_disclose_to_others",
+   "label": "I will not disclose to others,",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.5002,
+    0.4636,
+    0.5693,
+    0.4796
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_information_pertaining_to",
+   "label": "information pertaining to",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.7733,
+    0.4642,
+    0.8425,
+    0.4802
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_directly_or",
+   "label": "directly or",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.3165,
+    0.5144,
+    0.3775,
+    0.5304
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_or_indirectly_in_the_course_of",
+   "label": "or indirectly, in the course of",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.5606,
+    0.5138,
+    0.6547,
+    0.5298
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_bonafide",
+   "label": "bonafide",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.6863,
+    0.5645,
+    0.77,
+    0.5805
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_university_as_part_of_or",
+   "label": "University as part of or",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.4309,
+    0.5896,
+    0.5057,
+    0.6056
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_as_part_of_or_incidental_to_the",
+   "label": "as part of or incidental to the",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.6065,
+    0.589,
+    0.7692,
+    0.605
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_to_the_university_s_academic",
+   "label": "to the University’s academic",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.8112,
+    0.5902,
+    0.8779,
+    0.6062
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_and",
+   "label": "and",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.2528,
+    0.6153,
+    0.3654,
+    0.6313
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_injury",
+   "label": "injury",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.4631,
+    0.6643,
+    0.5532,
+    0.6803
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_i_will_be",
+   "label": "I will be",
+   "type": "text",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.2883,
+    0.7396,
+    0.3695,
+    0.7556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.6791,
+    0.8064,
+    0.8763,
+    0.8354
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_date",
+   "label": "Date",
+   "type": "date",
+   "section": "DECLARATION BY STUDENT TRAINEE",
+   "page": 1,
+   "box": [
+    0.1867,
+    0.8194,
+    0.3711,
+    0.8354
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

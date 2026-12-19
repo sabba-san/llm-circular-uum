@@ -1,0 +1,231 @@
+{
+ "title": "Borang Pesan Perkhidmatan Grafik Cetak",
+ "pages_from": "circular_forms/Form office admin/Borang pesan perkhidmatan grafik cetak.pdf",
+ "fields": [
+  {
+   "key": "f01_tarikh_date",
+   "label": "Tarikh Date",
+   "type": "date",
+   "section": "1. MAKLUMAT PEMOHON! APPLICANT'S INFORMATION",
+   "page": 1,
+   "box": [
+    0.6629,
+    0.5328,
+    0.88,
+    0.5456
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_others",
+   "label": "others",
+   "type": "text",
+   "section": "SERVICE DETAILS. PLEASE TICK IN THE BOX PROVIDED",
+   "page": 1,
+   "box": [
+    0.4168,
+    0.7709,
+    0.8709,
+    0.7869
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_tarikh_penyerahan_date_of_submissi",
+   "label": "Tarikh Penyerahan/ Date Of Submission",
+   "type": "date",
+   "section": "SERVICE DETAILS. PLEASE TICK IN THE BOX PROVIDED",
+   "page": 1,
+   "box": [
+    0.3309,
+    0.8863,
+    0.4801,
+    0.8997
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tarikh_diperlukan_date_required",
+   "label": "Tarikh Diperlukan/ Date Required",
+   "type": "date",
+   "section": "SERVICE DETAILS. PLEASE TICK IN THE BOX PROVIDED",
+   "page": 1,
+   "box": [
+    0.6875,
+    0.8857,
+    0.88,
+    0.9002
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_others",
+   "label": "others",
+   "type": "text",
+   "section": "GRAPHIC SERVICE. PLEASE TICK JIN THE BOXES PROVIDED",
+   "page": 2,
+   "box": [
+    0.4082,
+    0.1939,
+    0.842,
+    0.2099
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_farikh_penyeraharv_date_of_submiss",
+   "label": "farikh Penyeraharv Date of Submission",
+   "type": "date",
+   "section": "GRAPHIC SERVICE. PLEASE TICK JIN THE BOXES PROVIDED",
+   "page": 2,
+   "box": [
+    0.3123,
+    0.3349,
+    0.4712,
+    0.3484
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tarikh_dipertukar_date_required",
+   "label": "Tarikh Dipertukar/ Date Required",
+   "type": "date",
+   "section": "GRAPHIC SERVICE. PLEASE TICK JIN THE BOXES PROVIDED",
+   "page": 2,
+   "box": [
+    0.6865,
+    0.3367,
+    0.88,
+    0.3512
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_fatatan_tambahan_additional_commen",
+   "label": "fatatan Tambahan/ Additional Comments",
+   "type": "text",
+   "section": "GRAPHIC SERVICE. PLEASE TICK JIN THE BOXES PROVIDED",
+   "page": 2,
+   "box": [
+    0.3237,
+    0.3543,
+    0.88,
+    0.3677
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_lain_lain_others",
+   "label": "Lain-Lain/ Others",
+   "type": "text",
+   "section": "PRINTING SERVICE. PLEASE TICK JIN THE BOXES PROVIDED",
+   "page": 2,
+   "box": [
+    0.4569,
+    0.6154,
+    0.88,
+    0.6289
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_nombor_vot_ptj_name_of_office_depa",
+   "label": "Nombor Vot PTJ/ Name of Office/Department Vot",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/ PAYMENT INFORMATION",
+   "page": 3,
+   "box": [
+    0.2591,
+    0.2714,
+    0.9115,
+    0.3005
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f11_pegawai_bertanggungjawab_officer_i",
+   "label": "Pegawai Bertanggungjawab/ Officer in Charge",
+   "type": "text",
+   "section": "MAKLUMAT BAYARAN/ PAYMENT INFORMATION",
+   "page": 3,
+   "box": [
+    0.541,
+    0.3458,
+    0.88,
+    0.3603
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh_date",
+   "label": "Tarikh/ Date",
+   "type": "date",
+   "section": "2. PERAKUAN KETUA PUSAT TANGGUNGJAWAB/ DECLARATION BY HEAD OF DEPARTMENT",
+   "page": 3,
+   "box": [
+    0.6641,
+    0.49,
+    0.88,
+    0.5029
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f13_tarikhy_date",
+   "label": "Tarikhy Date",
+   "type": "date",
+   "section": "SINGNATURE OFFICIAL STAMP SINGNATURE OFFICIAL STAMP",
+   "page": 3,
+   "box": [
+    0.5868,
+    0.6639,
+    0.88,
+    0.6767
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_tarikhy_date",
+   "label": "Tarikhy Date",
+   "type": "date",
+   "section": "SINGNATURE OFFICIAL STAMP SINGNATURE OFFICIAL STAMP",
+   "page": 3,
+   "box": [
+    0.1709,
+    0.6662,
+    0.4952,
+    0.679
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_tarikh_date",
+   "label": "Tarikh/ Date",
+   "type": "date",
+   "section": "Kelulusan/ Approval Lutus! Approved Tidak Lulus/ Not Approved",
+   "page": 3,
+   "box": [
+    0.6657,
+    0.8138,
+    0.88,
+    0.8267
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

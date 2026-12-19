@@ -1,0 +1,162 @@
+{
+ "title": "BORANG PENGESAHAN PENGGANTIAN KULIAH",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sbm/Borang_Pengesahan_Penggantian_Kuliah.pdf",
+ "fields": [
+  {
+   "key": "f01_masa",
+   "label": "MASA",
+   "type": "text",
+   "section": "1. SAYA MENGESAHKAN BAHAWA PADA TARIKH BERKENAAN DI ATAS, SAYA",
+   "page": 1,
+   "box": [
+    0.172,
+    0.268,
+    0.818,
+    0.284
+   ]
+  },
+  {
+   "key": "f02_ada_urusan_pemurnian_dan_trans",
+   "label": "Ada urusan pemurnian dan transmit markah peperiksaan/RLM/latihan ilmiah/projek/disertasi",
+   "type": "long_text",
+   "section": "",
+   "page": 2,
+   "box": [
+    0.27,
+    0.263,
+    0.895,
+    0.294
+   ]
+  },
+  {
+   "key": "f03_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "3. TANDATANGAN PEMOHON:",
+   "page": 2,
+   "box": [
+    0.319,
+    0.338,
+    0.878,
+    0.368
+   ]
+  },
+  {
+   "key": "f04_nama_pensyarah",
+   "label": "Nama Pensyarah:",
+   "type": "text",
+   "section": "3. TANDATANGAN PEMOHON:",
+   "page": 2,
+   "box": [
+    0.345,
+    0.381,
+    0.88,
+    0.397
+   ]
+  },
+  {
+   "key": "f05_jawatan",
+   "label": "Jawatan:",
+   "type": "text",
+   "section": "3. TANDATANGAN PEMOHON:",
+   "page": 2,
+   "box": [
+    0.281,
+    0.409,
+    0.881,
+    0.425
+   ]
+  },
+  {
+   "key": "f06_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "3. TANDATANGAN PEMOHON:",
+   "page": 2,
+   "box": [
+    0.256,
+    0.437,
+    0.881,
+    0.453
+   ]
+  },
+  {
+   "key": "f07_saya",
+   "label": "Saya",
+   "type": "text",
+   "section": "4. PERAKUAN OLEH PENSYARAH YANG MENGGANTIKAN PEMOHON",
+   "page": 2,
+   "box": [
+    0.256,
+    0.523,
+    0.814,
+    0.539
+   ]
+  },
+  {
+   "key": "f08_untuk_menggantikan_kuliah_bagi",
+   "label": "untuk menggantikan kuliah bagi kursus",
+   "type": "text",
+   "section": "4. PERAKUAN OLEH PENSYARAH YANG MENGGANTIKAN PEMOHON",
+   "page": 2,
+   "box": [
+    0.518,
+    0.544,
+    0.833,
+    0.56
+   ]
+  },
+  {
+   "key": "f09_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "4. PERAKUAN OLEH PENSYARAH YANG MENGGANTIKAN PEMOHON",
+   "page": 2,
+   "box": [
+    0.319,
+    0.583,
+    0.88,
+    0.613
+   ]
+  },
+  {
+   "key": "f10_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "4. PERAKUAN OLEH PENSYARAH YANG MENGGANTIKAN PEMOHON",
+   "page": 2,
+   "box": [
+    0.255,
+    0.625,
+    0.88,
+    0.641
+   ]
+  },
+  {
+   "key": "f11_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "5. PENGESAHAN DEKAN PUSAT PENGAJIAN:",
+   "page": 2,
+   "box": [
+    0.318,
+    0.724,
+    0.882,
+    0.754
+   ]
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "5. PENGESAHAN DEKAN PUSAT PENGAJIAN:",
+   "page": 2,
+   "box": [
+    0.255,
+    0.766,
+    0.882,
+    0.782
+   ]
+  }
+ ]
+}

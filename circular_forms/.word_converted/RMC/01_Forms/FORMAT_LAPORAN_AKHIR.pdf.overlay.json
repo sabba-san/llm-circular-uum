@@ -1,0 +1,366 @@
+{
+ "title": "Format & Panduan Penyediaan Laporan Akhir Projek Penyelidikan",
+ "pages_from": "circular_forms/RMC/01_Forms/FORMAT_LAPORAN_AKHIR.pdf",
+ "fields": [
+  {
+   "key": "f01_semua_laporan_perlu",
+   "label": "Semua laporan perlu",
+   "type": "text",
+   "section": "UNIVERSITI UTARA MALAYSIA",
+   "page": 1,
+   "box": [
+    0.4728,
+    0.2093,
+    0.5754,
+    0.2253
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_margin",
+   "label": "Margin",
+   "type": "text",
+   "section": "JKPP/MOSTI.",
+   "page": 1,
+   "box": [
+    0.3518,
+    0.2994,
+    0.4169,
+    0.3154
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_bahagian_atas_bagi_semua_muka_sura",
+   "label": "bahagian atas bagi semua muka surat",
+   "type": "text",
+   "section": "JKPP/MOSTI.",
+   "page": 1,
+   "box": [
+    0.6431,
+    0.2994,
+    0.7082,
+    0.3154
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_semua_laporan_akhir",
+   "label": "Semua_ laporan akhir",
+   "type": "text",
+   "section": "JKPP/MOSTI.",
+   "page": 1,
+   "box": [
+    0.4912,
+    0.4648,
+    0.5651,
+    0.4808
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_jarak_engsot_bagi_garis_pertama_se",
+   "label": "Jarak engsot bagi garis pertama setiap",
+   "type": "text",
+   "section": "JKPP/MOSTI.",
+   "page": 1,
+   "box": [
+    0.6151,
+    0.5548,
+    0.692,
+    0.5708
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_surat_kecuali_muka_surat_tajuk_dan",
+   "label": "surat kecuali muka surat tajuk dan helai",
+   "type": "text",
+   "section": "JKPP/MOSTI.",
+   "page": 1,
+   "box": [
+    0.7014,
+    0.6597,
+    0.7731,
+    0.6757
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_kertas_a4",
+   "label": "Kertas A4",
+   "type": "text",
+   "section": "Format & Panduan Penyediaan Laporan Akhir Projek Penyelidikan",
+   "page": 2,
+   "box": [
+    0.3865,
+    0.1643,
+    0.4604,
+    0.1803
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_pengakuan",
+   "label": "Pengakuan",
+   "type": "text",
+   "section": "Format & Panduan Penyediaan Laporan Akhir Projek Penyelidikan",
+   "page": 2,
+   "box": [
+    0.4388,
+    0.2396,
+    0.5009,
+    0.2556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_pengakuan_tanggungjawab",
+   "label": "Pengakuan Tanggungjawab",
+   "type": "text",
+   "section": "Format & Panduan Penyediaan Laporan Akhir Projek Penyelidikan",
+   "page": 2,
+   "box": [
+    0.5244,
+    0.2396,
+    0.5961,
+    0.2556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_metodologi_hasil",
+   "label": "Metodologi Hasil",
+   "type": "text",
+   "section": "Format & Panduan Penyediaan Laporan Akhir Projek Penyelidikan",
+   "page": 2,
+   "box": [
+    0.3968,
+    0.3599,
+    0.498,
+    0.3759
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_warna_kulit_buku_bagi_laporan_akhi",
+   "label": "Warna kulit buku bagi laporan akhir",
+   "type": "text",
+   "section": "Format & Panduan Penyediaan Laporan Akhir Projek Penyelidikan",
+   "page": 2,
+   "box": [
+    0.5981,
+    0.54,
+    0.6588,
+    0.556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_2_warna_kulit_buku_bagi_laporan_ak",
+   "label": "2 Warna kulit buku bagi laporan akhir penyelidikan",
+   "type": "text",
+   "section": "Format & Panduan Penyediaan Laporan Akhir Projek Penyelidikan",
+   "page": 2,
+   "box": [
+    0.6678,
+    0.5516,
+    0.88,
+    0.5701
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_kami_dengan_ini",
+   "label": "Kami, dengan ini,",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.3223,
+    0.1643,
+    0.5268,
+    0.1803
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_ini_mengaku_bertanggungjawab_di_at",
+   "label": "ini, mengaku bertanggungjawab di atas",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.5974,
+    0.1643,
+    0.6676,
+    0.1803
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_bertanggungjawab_di_atas_ketepatan",
+   "label": "bertanggungjawab di atas ketepatan semua",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.7331,
+    0.1643,
+    0.8136,
+    0.1803
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_we_are",
+   "label": "We are",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.2449,
+    0.3445,
+    0.3269,
+    0.3605
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_of_all",
+   "label": "of all",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.5045,
+    0.3445,
+    0.706,
+    0.3605
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_ketua_penyelidik",
+   "label": "Ketua Penyelidik",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.3197,
+    0.4912,
+    0.88,
+    0.5097
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.1829,
+    0.5498,
+    0.4545,
+    0.5788
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.2386,
+    0.612,
+    0.88,
+    0.6271
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.1829,
+    0.7305,
+    0.4545,
+    0.7595
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.2386,
+    0.7928,
+    0.88,
+    0.8079
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.1829,
+    0.8355,
+    0.4545,
+    0.8645
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "PENGAKUAN TANGGUNGJAWAB (DISCLAIMER)",
+   "page": 3,
+   "box": [
+    0.2386,
+    0.8977,
+    0.88,
+    0.9128
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

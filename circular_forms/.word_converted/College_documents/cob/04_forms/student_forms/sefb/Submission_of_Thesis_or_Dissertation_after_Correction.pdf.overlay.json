@@ -1,0 +1,126 @@
+{
+ "title": "Submission of Thesis or Dissertation after Correction",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Submission_of_Thesis_or_Dissertation_after_Correction.pdf",
+ "fields": [
+  {
+   "key": "f01_date",
+   "label": "Date",
+   "type": "date",
+   "section": "RR UUMCOB/PSU/TO7",
+   "page": 1,
+   "box": [
+    0.1682,
+    0.1381,
+    0.3505,
+    0.1541
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_here_by_submit",
+   "label": "here by submit",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.343,
+    0.3752,
+    0.425,
+    0.3912
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_of_thesis",
+   "label": "of thesis/",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.5443,
+    0.4705,
+    0.633,
+    0.4865
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_candidate_s_signature",
+   "label": "Candidate’s Signature",
+   "type": "signature",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.1203,
+    0.6103,
+    0.3822,
+    0.6393
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "SUBMISSION OF THESIS/ DISSERTATION AFTER CORRECTION",
+   "page": 1,
+   "box": [
+    0.559,
+    0.6103,
+    0.8815,
+    0.6393
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_recipient",
+   "label": "Recipient",
+   "type": "text",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.2084,
+    0.75,
+    0.88,
+    0.7691
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f07_signature_stamp",
+   "label": "Signature Stamp",
+   "type": "signature",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.2814,
+    0.7734,
+    0.88,
+    0.7919
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 1,
+   "box": [
+    0.1686,
+    0.8526,
+    0.88,
+    0.8683
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

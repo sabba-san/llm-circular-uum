@@ -1,0 +1,266 @@
+{
+ "title": "TINJAUAN MAJIKAN BAGI PENILAIAN PROGRAM YANG SEDANG DITAWARKAN (SCVXK3958 LATIHAN INDUSTRI) PUSAT PENGAJIAN TEKNOLOGI MULTIMEDIA DAN KOMUNIKASI (SMMTC), UNIVERSITI UTARA MALAYSIA",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/practicum_training_forms/smmtc/a251-employer-survey-employer.pdf",
+ "fields": [
+  {
+   "key": "f01_1",
+   "label": "1.",
+   "type": "text",
+   "section": "Adakah kursus yang dicadangkan ini meliputi semua mata pelajaran / subjek yang difikirkan ",
+   "page": 2,
+   "box": [
+    0.367,
+    0.746,
+    0.817,
+    0.762
+   ]
+  },
+  {
+   "key": "f02_2",
+   "label": "2.",
+   "type": "text",
+   "section": "Adakah kursus yang dicadangkan ini meliputi semua mata pelajaran / subjek yang difikirkan ",
+   "page": 2,
+   "box": [
+    0.367,
+    0.786,
+    0.817,
+    0.802
+   ]
+  },
+  {
+   "key": "f03_3",
+   "label": "3.",
+   "type": "text",
+   "section": "Adakah kursus yang dicadangkan ini meliputi semua mata pelajaran / subjek yang difikirkan ",
+   "page": 2,
+   "box": [
+    0.367,
+    0.827,
+    0.817,
+    0.843
+   ]
+  },
+  {
+   "key": "f04_4",
+   "label": "4.",
+   "type": "text",
+   "section": "Adakah kursus yang dicadangkan ini meliputi semua mata pelajaran / subjek yang difikirkan ",
+   "page": 2,
+   "box": [
+    0.367,
+    0.867,
+    0.817,
+    0.883
+   ]
+  },
+  {
+   "key": "f05_1",
+   "label": "1.",
+   "type": "text",
+   "section": "",
+   "page": 3,
+   "box": [
+    0.365,
+    0.375,
+    0.818,
+    0.391
+   ]
+  },
+  {
+   "key": "f06_2",
+   "label": "2.",
+   "type": "text",
+   "section": "",
+   "page": 3,
+   "box": [
+    0.366,
+    0.415,
+    0.818,
+    0.431
+   ]
+  },
+  {
+   "key": "f07_3",
+   "label": "3.",
+   "type": "text",
+   "section": "",
+   "page": 3,
+   "box": [
+    0.365,
+    0.455,
+    0.818,
+    0.471
+   ]
+  },
+  {
+   "key": "f08_4",
+   "label": "4.",
+   "type": "text",
+   "section": "",
+   "page": 3,
+   "box": [
+    0.365,
+    0.497,
+    0.818,
+    0.513
+   ]
+  },
+  {
+   "key": "f09_jika_tidak_nyatakan_jangkamasa",
+   "label": "Jika tidak, nyatakan jangkamasa pengajian yang sesuai. Sila jelaskan",
+   "type": "long_text",
+   "section": "Adakah anda berpendapat program yang sedang dijalankan ini mencukupi dari segi:",
+   "page": 4,
+   "box": [
+    0.323,
+    0.608,
+    0.816,
+    0.642
+   ]
+  },
+  {
+   "key": "f10_jika_tidak_nyatakan_tempoh_lat",
+   "label": "Jika tidak, nyatakan tempoh latihan praktikal yang sesuai. Sila jelaskan.",
+   "type": "long_text",
+   "section": "Adakah anda berpendapat program yang sedang dijalankan ini mencukupi dari segi:",
+   "page": 4,
+   "box": [
+    0.323,
+    0.851,
+    0.816,
+    0.885
+   ]
+  },
+  {
+   "key": "f11_1",
+   "label": "1.",
+   "type": "text",
+   "section": "BAHAGIAN II: PELUANG KERJAYA / SECTION II: CAREER OPPORTUNITIES",
+   "page": 5,
+   "box": [
+    0.366,
+    0.385,
+    0.817,
+    0.401
+   ]
+  },
+  {
+   "key": "f12_2",
+   "label": "2.",
+   "type": "text",
+   "section": "BAHAGIAN II: PELUANG KERJAYA / SECTION II: CAREER OPPORTUNITIES",
+   "page": 5,
+   "box": [
+    0.367,
+    0.418,
+    0.817,
+    0.434
+   ]
+  },
+  {
+   "key": "f13_3",
+   "label": "3.",
+   "type": "text",
+   "section": "BAHAGIAN II: PELUANG KERJAYA / SECTION II: CAREER OPPORTUNITIES",
+   "page": 5,
+   "box": [
+    0.367,
+    0.451,
+    0.817,
+    0.467
+   ]
+  },
+  {
+   "key": "f14_4",
+   "label": "4.",
+   "type": "text",
+   "section": "BAHAGIAN II: PELUANG KERJAYA / SECTION II: CAREER OPPORTUNITIES",
+   "page": 5,
+   "box": [
+    0.366,
+    0.485,
+    0.817,
+    0.501
+   ]
+  },
+  {
+   "key": "f15_1",
+   "label": "1.",
+   "type": "text",
+   "section": "Social Officer",
+   "page": 6,
+   "box": [
+    0.368,
+    0.124,
+    0.816,
+    0.14
+   ]
+  },
+  {
+   "key": "f16_2",
+   "label": "2.",
+   "type": "text",
+   "section": "Social Officer",
+   "page": 6,
+   "box": [
+    0.368,
+    0.158,
+    0.816,
+    0.174
+   ]
+  },
+  {
+   "key": "f17_3",
+   "label": "3.",
+   "type": "text",
+   "section": "Social Officer",
+   "page": 6,
+   "box": [
+    0.368,
+    0.19,
+    0.816,
+    0.206
+   ]
+  },
+  {
+   "key": "f18_4",
+   "label": "4.",
+   "type": "text",
+   "section": "Social Officer",
+   "page": 6,
+   "box": [
+    0.366,
+    0.223,
+    0.816,
+    0.239
+   ]
+  },
+  {
+   "key": "f19_lain_lain_nyatakan_others_plea",
+   "label": "Lain-lain. Nyatakan\nOthers. Please specify",
+   "type": "text",
+   "section": "Social Officer",
+   "page": 6,
+   "box": [
+    0.636,
+    0.515,
+    0.788,
+    0.531
+   ]
+  },
+  {
+   "key": "f20_lain_lain_sila_nyatakan_others",
+   "label": "Lain-lain. Sila nyatakan: Others. Please specify:",
+   "type": "text",
+   "section": "",
+   "page": 10,
+   "box": [
+    0.567,
+    0.407,
+    0.827,
+    0.423
+   ]
+  }
+ ]
+}
