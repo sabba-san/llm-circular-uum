@@ -63,32 +63,24 @@ def _graphic(rid: str, pic_id: int, cx: int, cy: int) -> str:
     )
 
 
-def inline_picture_xml(rid: str, pic_id: int, cx: int, cy: int) -> str:
-    """A <w:r> holding an inline picture of cx x cy EMU (namespaces declared on the run)."""
-    return (
-        f'<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" {DRAWING_NS}><w:drawing>'
-        f'<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/>'
-        f'<wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{pic_id}" name="Picture {pic_id}"/>'
-        f"<wp:cNvGraphicFramePr/>{_graphic(rid, pic_id, cx, cy)}</wp:inline></w:drawing></w:r>"
-    )
-
-
-def anchored_picture_xml(rid: str, pic_id: int, x: int, y: int, cx: int, cy: int, behind: bool) -> str:
-    """A <w:r> with a picture placed at (x, y) EMU from the page's top-left corner, not moving text."""
+def anchored_picture_xml(
+    rid: str, pic_id: int, x: int, y: int, cx: int, cy: int, behind: bool, relative_to: tuple[str, str] = ("page", "page")
+) -> str:
+    """A <w:r> with a picture placed at (x, y) EMU from `relative_to` (default: the page's top-left corner), not moving text."""
     return (
         f"<w:r><w:drawing>"
         f'<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{pic_id + (0 if behind else 1000)}" '
         f'behindDoc="{1 if behind else 0}" locked="{1 if behind else 0}" layoutInCell="1" allowOverlap="1">'
         '<wp:simplePos x="0" y="0"/>'
-        f'<wp:positionH relativeFrom="page"><wp:posOffset>{x}</wp:posOffset></wp:positionH>'
-        f'<wp:positionV relativeFrom="page"><wp:posOffset>{y}</wp:posOffset></wp:positionV>'
+        f'<wp:positionH relativeFrom="{relative_to[0]}"><wp:posOffset>{x}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="{relative_to[1]}"><wp:posOffset>{y}</wp:posOffset></wp:positionV>'
         f'<wp:extent cx="{cx}" cy="{cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>'
         f'<wp:docPr id="{pic_id}" name="Picture {pic_id}"/><wp:cNvGraphicFramePr/>{_graphic(rid, pic_id, cx, cy)}'
         "</wp:anchor></w:drawing></w:r>"
     )
 
 
-SIGNATURE_MAX_EMU = (1_620_000, 540_000)  # 4.5 cm x 1.5 cm in a table cell
+SIGNATURE_MAX_EMU = (1_620_000, 324_000)  # 4.5 cm x 0.9 cm, floating over a table cell
 
 
 def _fit_emu(png: bytes, max_cx: int, max_cy: int) -> tuple[int, int]:
@@ -110,7 +102,8 @@ def insert_signatures(docx_bytes: bytes, mapping: list[dict], signatures: dict[s
     pic_id = 9000
     for key, spec in cells.items():
         try:
-            tc = tables[spec["table_index"]].findall(f"{W}tr")[spec["row_index"]].findall(f"{W}tc")[spec["col_index"]]
+            tr = tables[spec["table_index"]].findall(f"{W}tr")[spec["row_index"]]
+            tc = tr.findall(f"{W}tc")[spec["col_index"]]
         except IndexError:
             continue
         para = tc.find(f"{W}p")
@@ -118,7 +111,13 @@ def insert_signatures(docx_bytes: bytes, mapping: list[dict], signatures: dict[s
             para = ET.SubElement(tc, f"{W}p")
         pic_id += 1
         cx, cy = _fit_emu(signatures[key], *SIGNATURE_MAX_EMU)
-        para.append(ET.fromstring(inline_picture_xml(add_image(parts, signatures[key], "png"), pic_id, cx, cy)))
+        # Float over the cell, centred on the row: an inline picture makes short rows taller and can push
+        # the rest of an official form onto another page.
+        tr_h = tr.find(f"{W}trPr/{W}trHeight")
+        row_cy = int(tr_h.get(f"{W}val", "0")) * EMU_PER_TWIP if tr_h is not None else cy
+        rid = add_image(parts, signatures[key], "png")
+        run = anchored_picture_xml(rid, pic_id, 0, (row_cy - cy) // 2, cx, cy, False, ("column", "paragraph"))
+        para.append(ET.fromstring(run.replace("<w:r>", f'<w:r xmlns:w="{W[1:-1]}" {DRAWING_NS}>', 1)))
     ns_pairs = [*ns_pairs, *DRAWING_PREFIXES]
     parts["word/document.xml"] = serialize_docx_xml(root, ns_pairs, root_attrs)
     out = io.BytesIO()

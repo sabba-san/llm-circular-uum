@@ -138,7 +138,7 @@ def excel_sections(spec: dict[str, Any]) -> list[dict[str, Any]]:
         ui_field: dict[str, Any] = {
             "key": key,
             "label": label,
-            "type": "textarea" if ftype == "long_text" else "select" if ftype == "checkbox" else "text",
+            "type": {"long_text": "textarea", "checkbox": "select", "date": "date"}.get(ftype, "text"),
             "autofill": True,
         }
         if ftype == "checkbox":

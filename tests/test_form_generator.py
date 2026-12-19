@@ -1380,3 +1380,17 @@ def test_section_e_text_takes_the_place_of_trailing_spacers():
     filled_bytes, _report = fill_official_docx(path, "FORM-RMC-073", values)
     # Two one-line inserts, two spacers removed: same paragraph count as the blank.
     assert _section_e_paragraph_count(filled_bytes) == blank_paras
+
+
+def test_minor_change_form_asks_for_date_and_takes_an_e_signature():
+    from src.form_generator import form_signature_keys
+
+    path = OFFICIAL_PATHS["CFORM-UNI-006"]
+    schema = get_form_template_schema({"doc_id": "CFORM-UNI-006", "title": "Minor Change", "file_path": path})
+    fields = {f["key"]: f for sec in schema["sections"] for f in sec["fields"]}
+    assert fields["sign_date"]["type"] == "date"
+    assert fields["t1_r4_signature"]["signature"] is True
+    assert form_signature_keys("CFORM-UNI-006", path) == {"t1_r4_signature"}
+    # The date lands in the cell next to "Date", kept as typed (DD/MM/YYYY)
+    filled, _report = fill_official_docx(path, "CFORM-UNI-006", {"sign_date": "21/12/2026"})
+    assert "21/12/2026" in zipfile.ZipFile(io.BytesIO(filled)).read("word/document.xml").decode()

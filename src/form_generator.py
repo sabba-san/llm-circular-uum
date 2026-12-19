@@ -1205,6 +1205,13 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "occurrence": 0,
             "match": "exact",
         },
+        {
+            "key": "sign_date",
+            "anchor": "Date",
+            "col_offset": 1,
+            "occurrence": 0,
+            "match": "exact",
+        },
     ],
 }
 
@@ -1219,13 +1226,18 @@ def is_official_docx_fillable(doc_id: str, file_path: str = "") -> bool:
 
 
 def form_signature_keys(doc_id: str, abs_path: str) -> set[str]:
-    """Signature field keys a user may attach an e-signature image to (curated mapped forms: none, sign on paper)."""
+    """Signature field keys a user may attach an e-signature image to."""
     if abs_path.lower().endswith(OVERLAY_SUFFIX):
         return signature_keys(overlay_sections(load_overlay_spec(abs_path)))
     if abs_path.lower().endswith(EXCEL_CELLMAP_SUFFIX):
         return excel_signature_keys(load_cellmap_spec(abs_path))
     if (doc_id or "").strip().upper() in OFFICIAL_DOCX_MAPPINGS:
-        return set()
+        # Curated forms take an e-signature only where their schema asks for one and the Word table has that cell.
+        curated = _curated_schemas().get(_match_curated_key(doc_id, "", "") or "")
+        if not curated:
+            return set()
+        _sections, mapping = build_dynamic_docx_schema_and_mapping(abs_path)
+        return signature_keys(curated["sections"]) & {m["key"] for m in mapping}
     sections, _mapping = build_dynamic_docx_schema_and_mapping(abs_path)
     return signature_keys(sections)
 
@@ -1283,8 +1295,8 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., School of Computing (SOC), UUM CAS", "required": True},
                         {"key": "ic_no", "label": "I/C No. / No. Kad Pengenalan", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "employment_status", "label": "Status / Taraf Perkhidmatan", "type": "select", "options": ["", "Permanent / Tetap", "Contract / Kontrak"], "required": True},
-                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "text", "placeholder": "Required if Permanent", "required_if": {"key": "employment_status", "in": ["Permanent / Tetap"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
-                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "text", "placeholder": "Required if Contract", "required_if": {"key": "employment_status", "in": ["Contract / Kontrak"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
+                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "date", "placeholder": "Required if Permanent", "required_if": {"key": "employment_status", "in": ["Permanent / Tetap"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
+                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "date", "placeholder": "Required if Contract", "required_if": {"key": "employment_status", "in": ["Contract / Kontrak"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
                         {"key": "position", "label": "Position / Jawatan", "type": "select", "options": ["", "Professor / Profesor", "Associate Professor / Prof. Madya", "Senior Lecturer / Pensyarah Kanan", "Lecturer / Pensyarah"], "required": True},
                         {"key": "phone", "label": "Handphone No. / Tel. Bimbit", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
                         {"key": "office_phone", "label": "Office No. / Tel. Pej.", "type": "text", "placeholder": "04-928XXXX", "sensitive": True},
@@ -1349,7 +1361,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "fields": [
                         {"key": "declaration_accurate", "label": "Section G Accuracy Declaration / Perakuan Maklumat Benar", "type": "select", "options": ["", "Yes — Tick (√) Accurate Information Declaration", "No"], "required": True},
                         {"key": "other_grants_details", "label": "Other Research Grants Applied For (Grant Name & Amount, if any)", "type": "textarea", "placeholder": "Leave blank if not submitted elsewhere; entering details automatically ticks the second declaration box"},
-                        {"key": "declaration_date", "label": "Declaration Date / Tarikh Akuan Ketua Projek", "type": "text", "placeholder": "e.g., 02/12/2026", "required": True},
+                        {"key": "declaration_date", "label": "Declaration Date / Tarikh Akuan Ketua Projek", "type": "date", "placeholder": "e.g., 02/12/2026", "required": True},
                         {"key": "include_full_appendix", "label": "Single-Document Output Mode", "type": "select", "options": ["", "Yes — Combine Form + Full Proposal & Gantt Appendix into Single .docx", "Form Only (Sections A–H)"]},
                     ],
                 },
@@ -1397,8 +1409,8 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "ic_no", "label": "No. IC / Passport Calon", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "bank_account", "label": "No. Akaun & Bank (Ringkasan Bahagian A)", "type": "text", "placeholder": "e.g., 1234567890 (Bank Islam)", "sensitive": True},
                         {"key": "qualification", "label": "Sijil Kelayakan Tertinggi (SPM/Diploma/Ijazah/Master/PhD)", "type": "select", "options": ["", "Ijazah Sarjana Muda / Bachelor's Degree", "Sarjana / Master's Degree", "PhD / Doktor Falsafah", "Diploma / SPM"], "required": True},
-                        {"key": "appointment_from", "label": "Tempoh Dari / Start Date", "type": "text", "placeholder": "e.g., 01/02/2027", "required": True},
-                        {"key": "appointment_to", "label": "Tempoh Hingga / End Date", "type": "text", "placeholder": "e.g., 31/01/2028", "required": True},
+                        {"key": "appointment_from", "label": "Tempoh Dari / Start Date", "type": "date", "placeholder": "e.g., 01/02/2027", "required": True},
+                        {"key": "appointment_to", "label": "Tempoh Hingga / End Date", "type": "date", "placeholder": "e.g., 31/01/2028", "required": True},
                         {"key": "allowance_rate", "label": "Bayaran / Payment Rate (RM)", "type": "text", "placeholder": "e.g., RM 1,800.00 sebulan", "required": True},
                     ],
                 },
@@ -1406,7 +1418,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "title": "Bahagian B: Curriculum Vitae (CV) — Personal Particulars & Background",
                     "hint": "Auto-reuses Candidate Name (UPPERCASE), IC/Passport, Phone & Email from Bahagian A.",
                     "fields": [
-                        {"key": "cv_dob", "label": "Tarikh Lahir / Date of Birth", "type": "text", "placeholder": "e.g., 15/06/2001"},
+                        {"key": "cv_dob", "label": "Tarikh Lahir / Date of Birth", "type": "date", "placeholder": "e.g., 15/06/2001"},
                         {"key": "cv_age", "label": "Umur / Age", "type": "text", "placeholder": "e.g., 25"},
                         {"key": "cv_gender", "label": "Jantina / Gender", "type": "select", "options": ["", "Lelaki / Male", "Perempuan / Female"]},
                         {"key": "cv_ethnicity", "label": "Bangsa / Ethnicity", "type": "text", "placeholder": "e.g., Melayu / Chinese / Indian / Others"},
@@ -1436,7 +1448,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "hint": "Automatically populated from Bahagian A (Name, IC, School, Project Title, S/O Code). Override below only if needed.",
                     "fields": [
                         {"key": "coi_grant_provider", "label": "Penyelidikan / Agensi / Ketua Projek (fills 'yang diperoleh ...')", "type": "text", "placeholder": "Auto-uses Grant Type & PI Name from Bahagian A"},
-                        {"key": "declaration_date", "label": "Tarikh Pengisytiharan & Borang Akaun / Declaration Date", "type": "text", "placeholder": "e.g., 24/11/2026"},
+                        {"key": "declaration_date", "label": "Tarikh Pengisytiharan & Borang Akaun / Declaration Date", "type": "date", "placeholder": "e.g., 24/11/2026"},
                     ],
                 },
                 {
@@ -1467,7 +1479,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                 {
                     "title": "Maklumat Akaun Bank Individu (Bendahari UUM)",
                     "fields": [
-                        {"key": "bank_form_date", "label": "Tarikh / Date", "type": "text", "placeholder": "e.g., 24/11/2026", "required": True},
+                        {"key": "bank_form_date", "label": "Tarikh / Date", "type": "date", "placeholder": "e.g., 24/11/2026", "required": True},
                         {"key": "bank_holder_name", "label": "Nama Penuh / Full Name", "type": "text", "placeholder": "Full name as per IC / Bank Account", "required": True},
                         {"key": "bank_ic_no", "label": "No. Kad Pengenalan / IC No.", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "bank_phone", "label": "No. Telefon / Phone No.", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
@@ -1511,8 +1523,8 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "grant_scheme", "label": "Geran / Grant Scheme", "type": "text", "placeholder": "e.g., FRGS KPT / Geran Universiti / Industry", "required": True},
                         {"key": "approved_amount", "label": "Jumlah Peruntukan (RM)", "type": "text", "placeholder": "e.g., RM 50,000.00", "required": True},
                         {"key": "duration_months", "label": "Tempoh (Bulan)", "type": "text", "placeholder": "e.g., 24", "required": True},
-                        {"key": "start_date", "label": "Tarikh Mula", "type": "text", "placeholder": "e.g., 01/03/2027", "required": True},
-                        {"key": "end_date", "label": "Tarikh Jangka Tamat", "type": "text", "placeholder": "e.g., 28/02/2029", "required": True},
+                        {"key": "start_date", "label": "Tarikh Mula", "type": "date", "placeholder": "e.g., 01/03/2027", "required": True},
+                        {"key": "end_date", "label": "Tarikh Jangka Tamat", "type": "date", "placeholder": "e.g., 28/02/2029", "required": True},
                         {"key": "research_category", "label": "Kategori Penyelidikan (i)", "type": "select", "options": ["", "S&T", "Non S&T"], "required": True},
                         {"key": "niche_area", "label": "Niche Area (Pilih SATU)", "type": "select", "options": ["", "Leadership & Institutional Building", "Creative & Media Management", "Law & Governance", "Smart Digital Opportunities", "Business Innovation & Entrepreneurship", "Economic & Financial Analysis and Policy", "International Relations, Security & Regional Cooperation", "Community Development & Socio-Cultural"], "required": True},
                     ],
@@ -1561,6 +1573,9 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "email", "label": "e-mail", "type": "text", "placeholder": "student@student.uum.edu.my", "sensitive": True, "required": True},
                         {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., SOC — B.Sc. IT (Hons)", "required": True},
                         {"key": "intake_session", "label": "Intake session / Sesi Kemasukan", "type": "text", "placeholder": "e.g., A261 (2026/2027)", "required": True},
+                        # Same key as the dynamic Word mapping, so an uploaded e-signature lands in the Signature cell.
+                        {"key": "t1_r4_signature", "label": "Signature / Tandatangan", "type": "text", "signature": True},
+                        {"key": "sign_date", "label": "Date / Tarikh", "type": "date"},
                         {"key": "current_minor", "label": "Current Minor", "type": "text", "placeholder": "Current registered minor", "required": True},
                         {"key": "target_minor", "label": "New Minor", "type": "text", "placeholder": "e.g., Minor in Entrepreneurship", "required": True},
                         {"key": "reason", "label": "Reason of exchange", "type": "textarea", "placeholder": "Briefly state reason for changing minor", "required": True},

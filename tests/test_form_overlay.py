@@ -127,7 +127,8 @@ def test_insert_signatures_puts_picture_in_word_signature_cell(tmp_path):
     out = insert_signatures(path.read_bytes(), mapping, {sig_fields[0]["key"]: fo.load_signature(_data_url(_png_bytes()))})
     z = zipfile.ZipFile(io.BytesIO(out))
     doc = z.read("word/document.xml").decode()
-    assert doc.count("<wp:inline") == 1 and "r:embed=" in doc
+    # Floats over its cell so the official layout never reflows
+    assert doc.count("<wp:anchor") == 1 and 'relativeFrom="column"' in doc and "r:embed=" in doc
     assert any(n.startswith("word/media/") for n in z.namelist())
     assert "image/png" in z.read("[Content_Types].xml").decode()
 

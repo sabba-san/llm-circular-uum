@@ -549,7 +549,7 @@ def overlay_sections(spec: dict[str, Any]) -> list[dict[str, Any]]:
         entry: dict[str, Any] = {
             "key": f["key"],
             "label": f["label"],
-            "type": "textarea" if f["type"] == "long_text" else "text",
+            "type": {"long_text": "textarea", "date": "date"}.get(f["type"], "text"),
             "placeholder": "DD/MM/YYYY" if f["type"] == "date" else f"Enter {f['label'][:40]}",
             "autofill": True,
         }

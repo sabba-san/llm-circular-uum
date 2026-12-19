@@ -22,7 +22,7 @@
   ];
 
   const GUEST_BANNER_KEY = "uum_guest_banner_dismissed";
-  // The first starters fill the welcome screen; the rest become the rail Demo Questions.
+  // The first starters fill the welcome screen; all of them feed the question suggestions.
   const WELCOME_STARTER_COUNT = 4;
 
   const STARTERS = [
@@ -35,10 +35,10 @@
     },
     {
       role: "Student",
-      title: "Bagaimana mendaftar kursus Minor?",
-      summary: "Prosedur dan borang rasmi permohonan pendaftaran kursus Minor di HEA.",
+      title: "Bagaimana menukar kursus Minor?",
+      summary: "Prosedur dan borang rasmi pertukaran kursus Minor di HEA.",
       scope: "HEA",
-      query: "Apakah prosedur dan borang yang diperlukan untuk permohonan pendaftaran kursus Minor di HEA?",
+      query: "Bagaimana menukar kursus Minor?",
     },
     {
       role: "Postgrad",
@@ -482,7 +482,6 @@
     btnClearThreads: document.getElementById("btnClearThreads"),
     threadsList: document.getElementById("threadsList"),
     kbStatsFooter: document.getElementById("kbStatsFooter"),
-    sidebarDemoList: document.getElementById("sidebarDemoList"),
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
     heroDocCount: document.getElementById("heroDocCount"),
@@ -718,6 +717,30 @@
   function showUndoToast(message, onUndo, undoneMessage) {
     if (!window.UUMToast) return;
     window.UUMToast.show({ message, onUndo, undoneMessage });
+  }
+
+  // Drafts and the filled Word form keep dates as DD/MM/YYYY; <input type="date"> works in YYYY-MM-DD.
+  function dmyToIso(text) {
+    const raw = String(text || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/);
+    if (!m) return "";
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return "";
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  }
+
+  function isoToDmy(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  }
+
+  // A date control shows nothing for text it can't read; the draft keeps that text until the user picks a date.
+  function setFieldControlValue(control, value) {
+    control.value = control.type === "date" ? dmyToIso(value) : value;
   }
 
   function tr(key, vars) {
@@ -1061,30 +1084,6 @@
     // "synced" only when an account actually holds the data; guests keep it in this browser.
     const key = state.authUser ? "rail.synced" : "rail.local";
     dom.kbStatsFooter.textContent = total ? tr(key, { n: total }) : tr("rail.loadingIndex");
-  }
-
-  // Rail Demo Questions reuse the welcome STARTERS so there is one curated list.
-  function renderSidebarDemoQuestions() {
-    if (!dom.sidebarDemoList) return;
-    dom.sidebarDemoList.replaceChildren();
-    for (const bm of STARTERS.slice(WELCOME_STARTER_COUNT)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "demo-question-btn";
-      btn.setAttribute("aria-label", tr("rail.demoAsk", { q: bm.query }));
-      const scope = document.createElement("span");
-      scope.className = "demo-question-scope";
-      scope.textContent = `${bm.scope} · ${isMalayText(bm.query) ? "BM" : "EN"}`;
-      const text = document.createElement("span");
-      text.className = "demo-question-text";
-      text.textContent = bm.title;
-      btn.append(scope, text);
-      btn.addEventListener("click", () => {
-        closeMobileSidebar();
-        triggerSearch(bm.query, bm.scope, { persistScope: false });
-      });
-      dom.sidebarDemoList.appendChild(btn);
-    }
   }
 
   function applyLanguageButtons() {
@@ -3452,7 +3451,7 @@
       relBar.className = "builder-related-bar";
       relBar.setAttribute("aria-label", tr("package.navLabel"));
       const relChevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      relChevron.setAttribute("class", "sidebar-demo-chevron");
+      relChevron.setAttribute("class", "disclosure-chevron");
       relChevron.setAttribute("viewBox", "0 0 24 24");
       relChevron.setAttribute("aria-hidden", "true");
       relChevron.innerHTML = '<polyline points="9 18 15 12 9 6"/>';
@@ -3870,7 +3869,7 @@
             for (const k of drafted) {
               draft.values[k] = String(got[k]).trim();
               draft.aiFilled[k] = true;
-              inputMap[k].value = draft.values[k];
+              setFieldControlValue(inputMap[k], draft.values[k]);
               markAiFilled(k, true);
             }
             draft.updatedAt = Date.now();
@@ -3880,7 +3879,7 @@
               // Targets were empty before drafting, so undo empties them again.
               for (const k of drafted) {
                 draft.values[k] = "";
-                if (inputMap[k]) inputMap[k].value = "";
+                if (inputMap[k]) setFieldControlValue(inputMap[k], "");
                 delete draft.aiFilled[k];
                 markAiFilled(k, false);
               }
@@ -4143,7 +4142,7 @@
         draft.values[key] = strVal;
         draft.updatedAt = Date.now();
         if (inputMap[key]) {
-          inputMap[key].value = strVal;
+          setFieldControlValue(inputMap[key], strVal);
         }
         persistFormDrafts();
       };
@@ -4748,6 +4747,11 @@
               if (optVal === savedVal) opt.selected = true;
               control.appendChild(opt);
             }
+          } else if (f.type === "date") {
+            control = document.createElement("input");
+            control.type = "date";
+            control.className = "builder-input";
+            control.value = dmyToIso(savedVal);
           } else {
             control = document.createElement("input");
             control.type = "text";
@@ -4766,7 +4770,7 @@
               delete draft.aiFilled[f.key];
               markAiFilled(f.key, false);
             }
-            draft.values[f.key] = control.value;
+            draft.values[f.key] = control.type === "date" ? isoToDmy(control.value) : control.value;
             draft.updatedAt = Date.now();
             persistFormDrafts();
             updateSecCount();
@@ -5328,7 +5332,7 @@
             const { applied, kept } = mergeAutofillValues(draft.values, suggested, draft.aiFilled);
             for (const k of applied) {
               const v = String(suggested[k]).trim();
-              inputMap[k].value = v;
+              setFieldControlValue(inputMap[k], v);
               draft.values[k] = v;
               draft.aiFilled[k] = true;
               markAiFilled(k, true);
@@ -5350,7 +5354,7 @@
               for (const k of applied) {
                 const prev = before.values[k] || "";
                 draft.values[k] = prev;
-                if (inputMap[k]) inputMap[k].value = prev;
+                if (inputMap[k]) setFieldControlValue(inputMap[k], prev);
                 markAiFilled(k, Boolean(before.aiFilled[k]));
               }
               draft.aiFilled = before.aiFilled;
@@ -5463,7 +5467,7 @@
           if (ctxTextarea) ctxTextarea.value = "";
           if (uploadedChip) uploadedChip.classList.add("hidden");
           for (const k of Object.keys(inputMap)) {
-            inputMap[k].value = "";
+            setFieldControlValue(inputMap[k], "");
           }
           if (updateTrackRecordBanner) {
             updateTrackRecordBanner();
@@ -7507,7 +7511,6 @@
         applyLanguageButtons();
         renderHeaderAuthUI();
         renderKbStatus();
-        renderSidebarDemoQuestions();
         renderThreadHistory();
       });
     }
@@ -7799,7 +7802,6 @@
     }
     initRightPaneResizer();
     renderWelcomeStarters();
-    renderSidebarDemoQuestions();
     applyLanguageButtons();
     renderKbStatus();
     renderThreadHistory();

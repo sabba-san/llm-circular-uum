@@ -221,3 +221,30 @@ def test_tracker_has_no_cut_off_form_codes():
     codes = {f["id"]: f["form_code"] for f in forms}
     assert codes["FORM-ADM-091"] == "FORM-ADM-091"
     assert codes["FORM-FORM-001"] == "ICC004"
+
+
+def test_college_tracker_reader_accepts_openpyxl_saved_workbooks(tmp_path):
+    """openpyxl writes absolute sheet targets and inline strings; both are valid .xlsx and must read the same."""
+    import openpyxl
+    from src.college_ingestion import read_sheet
+
+    path = tmp_path / "tracker.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "college_forms"
+    ws.append(["Form_ID", "Form_Code", "Form_Title"])
+    ws.append(["CFORM-UNI-006", "HEA-M05", "Borang Pertukaran Minor / Minor Change Application"])
+    wb.save(path)
+
+    assert read_sheet(str(path), "college_forms") == [
+        ["Form_ID", "Form_Code", "Form_Title"],
+        ["CFORM-UNI-006", "HEA-M05", "Borang Pertukaran Minor / Minor Change Application"],
+    ]
+
+
+def test_known_college_forms_get_their_printed_code_and_title():
+    from src.college_tracker import clean_readable_title, infer_form_code
+
+    fn = "HEA- BORANG PERTUKARAN MINOR- NEW FORM- BI_.docx"
+    assert clean_readable_title(fn) == "Borang Pertukaran Minor / Minor Change Application"
+    assert infer_form_code(fn, "shared", "student_forms") == "HEA-M05"

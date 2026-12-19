@@ -104,9 +104,18 @@ def extract_session_info(filename):
     return "Current", 2026
 
 
+# Official code and title for forms whose file names don't yield them (both HEA forms print HEA-M05 in the header).
+KNOWN_FORM_TITLES = {
+    "hea- borang pertukaran minor- new form- bi_": ("HEA-M05", "Borang Pertukaran Minor / Minor Change Application"),
+    "hea-_borang_pendaftaran_minor-_new_form-_bi": ("HEA-M05", "Borang Pendaftaran Minor / Minor Registration Application"),
+}
+
+
 def clean_readable_title(filename):
     """Produce a clean human-readable document/form title from filename."""
     stem = os.path.splitext(filename)[0]
+    if stem.lower() in KNOWN_FORM_TITLES:
+        return KNOWN_FORM_TITLES[stem.lower()][1]
     # Fix known typo in original filename for display title while keeping File_Path exact
     stem = re.sub(r"hanbdooks", "Handbooks", stem, flags=re.IGNORECASE)
     stem = re.sub(r"gudelines", "Guidelines", stem, flags=re.IGNORECASE)
@@ -128,6 +137,9 @@ def clean_readable_title(filename):
 def infer_form_code(filename, school_key, form_sub):
     """Extract official UUM form code if present, else generate a clean structured code."""
     low = filename.lower()
+    known = KNOWN_FORM_TITLES.get(os.path.splitext(low)[0])
+    if known:
+        return known[0]
     patterns = [
         (r"\b(pg\d{4})\b", lambda m: m.group(1).upper()),
         (r"\b(pli-\d{2})\b", lambda m: m.group(1).upper()),
