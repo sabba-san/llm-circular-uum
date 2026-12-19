@@ -11,6 +11,7 @@ Usage:
 """
 
 import base64
+import logging
 import os
 import mimetypes
 import threading
@@ -73,6 +74,7 @@ REGISTER_TEMPLATE_PATH = os.path.join(ROOT_DIR, "templates", "register.html")
 STATIC_DIR = os.path.join(ROOT_DIR, "static")
 
 _auth_rate_limiter = AuthRateLimiter()
+logger = logging.getLogger(__name__)
 _CSRF_COOKIE_NAME = "uum_csrf"
 _SESSION_COOKIE_HTTP = "uum_session"
 _SESSION_COOKIE_HTTPS = "__Host-uum_session"
@@ -631,7 +633,9 @@ async def api_form_fill_official(request):
         try:
             out_bytes = await run_in_threadpool(fill_excel_form, resolved_path, ROOT_DIR, values, signatures)
         except (OSError, ValueError, RuntimeError) as exc:
-            return JSONResponse({"error": str(exc)}, status_code=400)
+            # Server-side file or LibreOffice trouble: the detail (with server paths) goes to the log, not the user.
+            logger.warning("Excel fill failed for %s: %s", doc_id, exc)
+            return JSONResponse({"error": "This Excel form could not be filled right now. Download the official file instead."}, status_code=500)
         report = {"filled": [k for k, v in values.items() if v.strip()], "fill_mode": "excel_cellmap"}
         download_name = os.path.basename(str(meta.get("source_file_path") or rel_path))
         media_type = EXCEL_MIME_TYPE

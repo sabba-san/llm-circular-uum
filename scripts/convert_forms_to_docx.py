@@ -205,6 +205,15 @@ def drop_junk_word_copies() -> int:
     return dropped
 
 
+def _office_batch_or_empty(abs_paths: list[str], mode: str) -> dict[str, bytes]:
+    """office_batch, but a failed or timed-out Office run leaves this batch for the overlay/fill-in sheet steps."""
+    try:
+        return office_batch(abs_paths, mode)
+    except (subprocess.SubprocessError, OSError) as exc:
+        print(f"  [office {mode} batch failed] {len(abs_paths)} form(s): {exc}")
+        return {}
+
+
 def make_forms_fillable(
     force: bool = False, limit: int = 0, use_word: bool = True, dry_run: bool = False, redo_fillsheets: bool = False
 ) -> dict[str, int]:
@@ -223,7 +232,7 @@ def make_forms_fillable(
     word_todo = [r for r in todo if r.lower().endswith(WORD_EXTS) and not has_copy(r, redo_fillsheets)] if office else []
     for start in range(0, len(word_todo), BATCH_SIZE):
         batch = word_todo[start : start + BATCH_SIZE]
-        converted = office_batch([_abs(r) for r in batch], "docx")
+        converted = _office_batch_or_empty([_abs(r) for r in batch], "docx")
         for rel in batch:
             fields = keep_if_fillable(rel, converted[_abs(rel)]) if _abs(rel) in converted else 0
             if fields >= MIN_FIELDS:
@@ -234,7 +243,7 @@ def make_forms_fillable(
     render_todo = [r for r in render_todo if force or not os.path.isfile(_abs(render_pdf_rel_path(r)))]
     for start in range(0, len(render_todo), BATCH_SIZE):
         batch = render_todo[start : start + BATCH_SIZE]
-        rendered = office_batch([_abs(r) for r in batch], "pdf")
+        rendered = _office_batch_or_empty([_abs(r) for r in batch], "pdf")
         for rel in batch:
             if _abs(rel) in rendered:
                 target = pathlib.Path(_abs(render_pdf_rel_path(rel)))
@@ -247,17 +256,23 @@ def make_forms_fillable(
         fillsheet = _abs(fillsheet_docx_rel_path(rel))
         pages_rel = overlay_pages_rel(rel)
         outcome, fields = "no_pages", 0
-        if os.path.isfile(_abs(pages_rel)):
-            outcome, fields = generate_overlay(_abs(pages_rel), pages_rel, _abs(overlay_json_rel_path(rel)), os.path.basename(rel))
-        if outcome == "kept":
-            outcome = "overlay"
-            if os.path.isfile(fillsheet):
-                os.remove(fillsheet)
-        elif os.path.isfile(fillsheet):
-            outcome = f"kept_fillsheet ({outcome})"
-        elif outcome not in ("not_a_form", "looks_filled_in"):
-            # No page pictures or no vision answer: the text-based fill-in sheet still makes the form fillable.
-            outcome, fields = generate_fillsheet(_abs(rel), fillsheet)
+        try:
+            if os.path.isfile(_abs(pages_rel)):
+                outcome, fields = generate_overlay(_abs(pages_rel), pages_rel, _abs(overlay_json_rel_path(rel)), os.path.basename(rel))
+            if outcome == "kept":
+                outcome = "overlay"
+                if os.path.isfile(fillsheet):
+                    os.remove(fillsheet)
+            elif os.path.isfile(fillsheet):
+                outcome = f"kept_fillsheet ({outcome})"
+            elif outcome not in ("not_a_form", "looks_filled_in"):
+                # No page pictures or no vision answer: the text-based fill-in sheet still makes the form fillable.
+                outcome, fields = generate_fillsheet(_abs(rel), fillsheet)
+        except (subprocess.SubprocessError, OSError, ValueError) as exc:
+            # A corrupt file must not stop every later form; it is not recorded, so the next run tries it again.
+            counts["failed"] = counts.get("failed", 0) + 1
+            print(f"  [failed] {rel}: {exc}")
+            continue
         counts[outcome] = counts.get(outcome, 0) + 1
         print(f"  [{outcome}] {rel}" + (f" ({fields} fields)" if fields else ""))
         if outcome in ("not_a_form", "looks_filled_in", "no_fields"):

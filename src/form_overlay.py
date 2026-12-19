@@ -71,7 +71,8 @@ Rules:
 - Keep labels in the form's own language, under 80 characters. Include name, date and signature lines.
 - Skip tick boxes, office-use-only parts ("Untuk Kegunaan Pejabat") and instructions."""
 
-_XML_BAD_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+# Lone surrogates (valid in JSON, invalid in UTF-8 XML) would crash the docx encoder.
+_XML_BAD_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff]")
 _DATA_URL = re.compile(r"^data:image/(png|jpeg);base64,([A-Za-z0-9+/=\s]+)$")
 
 

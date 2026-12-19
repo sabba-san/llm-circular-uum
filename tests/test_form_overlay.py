@@ -172,3 +172,11 @@ def test_image_page_layout_picks_a4_or_letter_and_centers():
     letter_page, letter_canvas = fo._image_page_layout(Image.new("RGB", (1000, 1250), "white"))
     assert letter_page == (fo.LETTER_SHORT_TW, fo.LETTER_LONG_TW) and letter_canvas[2] <= fo.LETTER_SHORT_TW
 
+
+
+def test_overlay_answer_with_lone_surrogate_is_cleaned_not_a_crash():
+    """JSON can carry '\\ud800'; it is dropped like other characters XML cannot hold."""
+    pages = [Image.new("RGB", (620, 877), "white"), Image.new("RGB", (620, 877), "white")]
+    data = fo.build_overlay_docx(pages, FIELDS, {"f01_nama": "Siti\ud800 Ali"})
+    doc = zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml").decode()
+    assert "Siti Ali" in doc

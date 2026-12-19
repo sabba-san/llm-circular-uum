@@ -22,3 +22,14 @@ test("empty or impossible dates leave the picker empty", () => {
   assert.equal(dmyToIso("next week"), "");
   assert.equal(isoToDmy(""), "");
 });
+
+test("AI-filled ISO dates are stored as DD/MM/YYYY for the Word form", () => {
+  const { setFieldControlValue } = loadAppFunctions(["setFieldControlValue", "dmyToIso", "isoToDmy"], {});
+  const dateCtl = { type: "date", value: "" };
+  assert.equal(setFieldControlValue(dateCtl, "2026-11-24"), "24/11/2026");
+  assert.equal(dateCtl.value, "2026-11-24");
+  assert.equal(setFieldControlValue(dateCtl, "24/11/2026"), "24/11/2026");
+  assert.equal(setFieldControlValue(dateCtl, "next week"), "next week");
+  const textCtl = { type: "text", value: "" };
+  assert.equal(setFieldControlValue(textCtl, "2026-11-24"), "2026-11-24");
+});

@@ -21,7 +21,7 @@ from typing import Any
 import openpyxl
 from openpyxl.drawing.image import Image as OpenpyxlImage
 from openpyxl.styles import Alignment, Font
-from openpyxl.utils import column_index_from_string, coordinate_to_tuple, get_column_letter
+from openpyxl.utils import coordinate_to_tuple, get_column_letter
 from PIL import Image
 
 EXCEL_CELLMAP_SUFFIX = ".cellmap.json"
@@ -278,6 +278,9 @@ def fill_excel_form(
             cell.value = _coerce_number(raw_val)
         else:
             cell.value = raw_val
+        if isinstance(cell.value, str):
+            # openpyxl stores text starting with "=" as a live formula; an answer is always plain text.
+            cell.data_type = "s"
 
         # Preserve workbook font geometry while ensuring readable Arial 10pt black answers.
         cur_font = cell.font
@@ -298,6 +301,4 @@ def fill_excel_form(
 
     out = io.BytesIO()
     wb.save(out)
-    # Touch column_index_from_string so unused-import linters stay satisfied when helpers evolve.
-    _ = column_index_from_string
     return out.getvalue()

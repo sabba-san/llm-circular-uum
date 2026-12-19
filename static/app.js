@@ -88,13 +88,6 @@
   const FORM_DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
   // Guest drafts keep private fields in sessionStorage only, so they are gone when the tab closes.
   const FORM_DRAFTS_PRIVATE_KEY = "uum_form_drafts_private";
-  const GUEST_PRIVATE_FIELD_KEYS = new Set([
-    "ic_no", "cv_ic_no", "bank_ic_no",
-    "phone", "bank_phone", "office_phone",
-    "email", "pi_email", "bank_email",
-    "staff_id",
-    "bank_account", "bank_account_no",
-  ]);
 
   // SVG Icon Templates
   const ICONS = {
@@ -348,15 +341,11 @@
     const out = {};
     let mutated = false;
     try {
-      const raw = localStorage.getItem(FORM_DRAFTS_KEY);
-      if (!raw) return out;
-      const parsed = JSON.parse(raw);
-      if (!isPlainRecord(parsed) || parsed.v !== 1 || !isPlainRecord(parsed.drafts)) {
-        return out;
-      }
+      const parsed = JSON.parse(localStorage.getItem(FORM_DRAFTS_KEY) || "null");
+      const stored = isPlainRecord(parsed) && parsed.v === 1 && isPlainRecord(parsed.drafts) ? parsed.drafts : {};
       const now = Date.now();
-      for (const docId of Object.keys(parsed.drafts)) {
-        const entry = parsed.drafts[docId];
+      for (const docId of Object.keys(stored)) {
+        const entry = stored[docId];
         if (!isPlainRecord(entry) || !isPlainRecord(entry.data)) {
           mutated = true;
           continue;
@@ -368,7 +357,7 @@
         }
         const legacyValues = isPlainRecord(entry.data.values) ? entry.data.values : {};
         if (
-          Object.keys(legacyValues).some((k) => GUEST_PRIVATE_FIELD_KEYS.has(k)) ||
+          Object.keys(legacyValues).some((k) => isGuestPrivateKey(k)) ||
           entry.data.contextNote ||
           entry.data.expertLeaderStaffId ||
           entry.data.expertTrackStats
@@ -400,9 +389,17 @@
       privateMap = {};
     }
     if (isPlainRecord(privateMap)) {
-      for (const docId of Object.keys(out)) {
+      // Another tab may have dropped a draft that holds only private data: this tab's sessionStorage still owns it.
+      for (const docId of Object.keys(privateMap)) {
         const p = privateMap[docId];
         if (!isPlainRecord(p)) continue;
+        if (!out[docId]) {
+          out[docId] = {
+            values: {}, contextNote: "", uploadedFileName: "", includeOlderExpertRecords: false,
+            expertLeaderStaffId: "", expertLeaderName: "", expertTrackStats: null, aiFilled: {},
+            completion: 0, carryDeclined: false, updatedAt: Date.now(),
+          };
+        }
         if (isPlainRecord(p.values)) Object.assign(out[docId].values, p.values);
         if (p.contextNote) out[docId].contextNote = String(p.contextNote);
         if (p.expertLeaderStaffId) out[docId].expertLeaderStaffId = String(p.expertLeaderStaffId);
@@ -739,8 +736,11 @@
   }
 
   // A date control shows nothing for text it can't read; the draft keeps that text until the user picks a date.
+  // Returns the value the draft should store: ISO dates (from AI fill) become DD/MM/YYYY for the Word form.
   function setFieldControlValue(control, value) {
-    control.value = control.type === "date" ? dmyToIso(value) : value;
+    const isDate = control.type === "date";
+    control.value = isDate ? dmyToIso(value) : value;
+    return isDate && /^\d{4}-\d{2}-\d{2}$/.test(String(value).trim()) ? isoToDmy(String(value).trim()) : value;
   }
 
   function tr(key, vars) {
@@ -2089,12 +2089,17 @@
 
   // Private fields, pasted notes (they often hold the same IC/bank numbers) and the looked-up
   // Staff ID stay in this tab only; everything else may go to localStorage.
+  // Keys of converted forms come from printed labels (f02_phone_no, f05_kad_pengenalan_passport_no), so match words, not exact names.
+  function isGuestPrivateKey(key) {
+    return /(^|_)(ic|nric|mykad|kp|kad_pengenalan|passport|pasport|phone|telefon|tel|hp|handphone|mobile|email|emel|e_mel|address|alamat|staff_id|matric|matrik|account|akaun)(_|$)/i.test(String(key || ""));
+  }
+
   function splitGuestPrivateDraft(d) {
     const shared = {};
     const privateValues = {};
     const values = isPlainRecord(d && d.values) ? d.values : {};
     for (const k of Object.keys(values)) {
-      if (GUEST_PRIVATE_FIELD_KEYS.has(k)) privateValues[k] = values[k];
+      if (isGuestPrivateKey(k)) privateValues[k] = values[k];
       else shared[k] = values[k];
     }
     return {
@@ -2877,7 +2882,8 @@
         if (!key) continue;
         const isVisible = isConditionalFieldVisible(fld, vals);
         visibleByKey[key] = isVisible;
-        if (!isVisible) {
+        // Signatures are uploaded images kept outside draft.values, so they never count as typed fields.
+        if (!isVisible || fld.signature) {
           requiredByKey[key] = false;
           continue;
         }
@@ -3042,8 +3048,11 @@
           ? Math.round((totalFilled / totalFields) * 100)
           : 100;
 
+    const ready = missingRequired.length === 0 && placeholderWarnings.length === 0;
     return {
-      ready: missingRequired.length === 0 && placeholderWarnings.length === 0,
+      ready,
+      // A form with no required fields is downloadable at once, but only complete when every field is filled.
+      complete: ready && (requiredTotal > 0 || totalFilled === totalFields),
       completionPct,
       requiredFilled,
       requiredTotal,
@@ -3310,6 +3319,7 @@
   // Uploaded e-signatures stay in this page's memory only: never saved to drafts, localStorage or the server disk.
   const formSignatures = {};
   const SIGNATURE_MAX_BYTES = 1024 * 1024;
+  const SIGNATURE_MAX_PX = 2000; // same limit as src/form_overlay.py, checked here so the user learns at upload, not download
 
   function buildSignatureControl(docId, field, labelEl) {
     const store = (formSignatures[docId] = formSignatures[docId] || {});
@@ -3381,8 +3391,22 @@
       }
       const reader = new FileReader();
       reader.onload = () => {
-        store[field.key] = String(reader.result || "");
-        refresh();
+        const url = String(reader.result || "");
+        const probe = new Image();
+        probe.onload = () => {
+          if (Math.max(probe.naturalWidth, probe.naturalHeight) > SIGNATURE_MAX_PX) {
+            showToast(`Signature image must be ${SIGNATURE_MAX_PX} × ${SIGNATURE_MAX_PX} pixels or smaller`);
+            fileInput.value = "";
+            return;
+          }
+          store[field.key] = url;
+          refresh();
+        };
+        probe.onerror = () => {
+          showToast("Signature image could not be read");
+          fileInput.value = "";
+        };
+        probe.src = url;
       };
       reader.readAsDataURL(file);
     });
@@ -3867,9 +3891,8 @@
             }
             draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
             for (const k of drafted) {
-              draft.values[k] = String(got[k]).trim();
+              draft.values[k] = setFieldControlValue(inputMap[k], String(got[k]).trim());
               draft.aiFilled[k] = true;
-              setFieldControlValue(inputMap[k], draft.values[k]);
               markAiFilled(k, true);
             }
             draft.updatedAt = Date.now();
@@ -4009,7 +4032,7 @@
           }
         }
 
-        const isReady = report.ready;
+        const isReady = report.complete;
         draft.completion = isReady ? 100 : Math.min(report.completionPct, 99);
         btnNextForm.classList.toggle("hidden", !(isReady && packageNext));
         progPctPill.textContent = isReady ? "100% Ready" : `${report.completionPct}%`;
@@ -4139,11 +4162,8 @@
 
       const setBuilderFieldValue = (key, value) => {
         const strVal = String(value == null ? "" : value);
-        draft.values[key] = strVal;
+        draft.values[key] = inputMap[key] ? setFieldControlValue(inputMap[key], strVal) : strVal;
         draft.updatedAt = Date.now();
-        if (inputMap[key]) {
-          setFieldControlValue(inputMap[key], strVal);
-        }
         persistFormDrafts();
       };
 
@@ -5331,9 +5351,7 @@
             const before = { values: { ...draft.values }, aiFilled: { ...draft.aiFilled } };
             const { applied, kept } = mergeAutofillValues(draft.values, suggested, draft.aiFilled);
             for (const k of applied) {
-              const v = String(suggested[k]).trim();
-              setFieldControlValue(inputMap[k], v);
-              draft.values[k] = v;
+              draft.values[k] = setFieldControlValue(inputMap[k], String(suggested[k]).trim());
               draft.aiFilled[k] = true;
               markAiFilled(k, true);
             }
@@ -5469,6 +5487,11 @@
           for (const k of Object.keys(inputMap)) {
             setFieldControlValue(inputMap[k], "");
           }
+          // Back to "sign on paper": its change handler drops the uploaded image so the next download omits it.
+          dom.formStudioBody.querySelectorAll('.builder-signature-options input[value="paper"]').forEach((radio) => {
+            radio.checked = true;
+            radio.dispatchEvent(new Event("change"));
+          });
           if (updateTrackRecordBanner) {
             updateTrackRecordBanner();
           }
@@ -5966,7 +5989,8 @@
             showNextStepsCard();
           })
           .catch((err) => {
-            showToast(err.message || "Could not fill official .docx — use Blank Template above");
+            // fetch rejects with TypeError when offline; only server-sent reasons are worth showing as-is.
+            showToast((!(err instanceof TypeError) && err.message) || "Could not fill official .docx — use Blank Template above");
           })
           .finally(() => {
             setDownloadButtonsDisabled(false);

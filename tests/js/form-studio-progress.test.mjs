@@ -303,3 +303,22 @@ test("checklist: an attachment never ticks a computed item; it only ticks paper 
   assert.equal(clPaper.items[5].checked, true);
   assert.deepEqual(clPaper.items[5].attachment, file);
 });
+
+test("progress: an all-optional form is not complete until every field is filled", () => {
+  const schema = {
+    doc_id: "CFORM-TEST-OPT",
+    sections: [{ title: "Part I", fields: [{ key: "a", label: "A" }, { key: "b", label: "B" }] }],
+  };
+  const partial = computeProgress({ a: "x" }, schema, schema.doc_id);
+  assert.equal(partial.ready, true, "nothing required, so download is not blocked");
+  assert.equal(partial.complete, false);
+  assert.equal(partial.completionPct, 50);
+  assert.equal(computeProgress({ a: "x", b: "y" }, schema, schema.doc_id).complete, true);
+  const signed = { ...schema, sections: [{ ...schema.sections[0], fields: [...schema.sections[0].fields, { key: "sig", label: "Signature", signature: true }] }] };
+  const allTyped = computeProgress({ a: "x", b: "y" }, signed, schema.doc_id);
+  assert.equal(allTyped.complete, true, "an uploaded signature is not a typed field");
+  assert.equal(allTyped.totalFields, 2);
+  assert.equal(allTyped.sections[0].optionalLeft, 0);
+  const required = computeProgress(FULL_VALUES, RMC_SCHEMA, "FORM-RMC-073");
+  assert.equal(required.complete, required.ready);
+});

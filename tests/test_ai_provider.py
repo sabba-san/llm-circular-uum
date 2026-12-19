@@ -1,5 +1,6 @@
 """Unit tests for dynamic Gemini/Groq model discovery, ranking, TTL cache, and 404 self-healing."""
 
+import pytest
 from unittest.mock import MagicMock
 import requests
 from src.ai_provider import (
@@ -556,3 +557,47 @@ def test_complete_json_falls_back_from_gemini_429_to_groq_and_keeps_brackets(mon
     monkeypatch.setattr(requests, "post", fake_post)
     assert provider.complete_json("sys", "user") == {"sections": [1, 2], "title": "Borang [1]"}
     assert len(calls) == 2
+
+
+def test_complete_json_sends_nothing_off_machine_in_internal_mode(monkeypatch):
+    """AI_PRIMARY_PROVIDER=ollama keeps form images and text local even when cloud keys are set."""
+    monkeypatch.setenv("GEMINI_API_KEY", "gem_test")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
+    monkeypatch.setenv("AI_PRIMARY_PROVIDER", "ollama")
+    provider = AIProvider()
+    monkeypatch.setattr(requests, "post", lambda *a, **kw: pytest.fail("no HTTP call expected in internal mode"))
+    assert provider.complete_json("sys", "user", images=[b"png"]) is None
+
+
+def test_complete_json_keeps_gemini_key_out_of_the_url(monkeypatch):
+    """The key travels in a header, so a logged request exception never contains it."""
+    monkeypatch.setenv("GEMINI_API_KEY", "gem_secret")
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("AI_PRIMARY_PROVIDER", raising=False)
+    provider = AIProvider()
+    monkeypatch.setattr(provider, "_get_gemini_models", lambda: ["gemini-x"])
+    seen = []
+
+    def fake_post(url, json=None, headers=None, timeout=None, **kw):
+        seen.append((url, headers))
+        raise requests.ConnectionError(f"failed to reach {url}")
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    assert provider.complete_json("sys", "user") is None
+    assert "gem_secret" not in seen[0][0]
+    assert seen[0][1] == {"x-goog-api-key": "gem_secret"}
+
+
+def test_ollama_connect_timeout_is_short(monkeypatch):
+    """An unreachable Ollama fails in seconds instead of holding the request for the read timeout."""
+    monkeypatch.setenv("OLLAMA_TIMEOUT", "120")
+    provider = AIProvider()
+    seen = {}
+
+    def fake_post(url, json=None, timeout=None, **kw):
+        seen["timeout"] = timeout
+        raise requests.ConnectTimeout("down")
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    assert provider._call_ollama("sys", "user") is None
+    assert seen["timeout"] == (3, 120.0)

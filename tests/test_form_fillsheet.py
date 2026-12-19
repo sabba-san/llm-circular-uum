@@ -56,3 +56,37 @@ def test_curated_match_without_official_docx_fills_from_its_copy(tmp_path):
     assert schema["fillable"] is True and schema["fill_mode"] == "dynamic_mcp"
     assert schema["converted_kind"] == "fillsheet"
     assert [f["label"] for s in schema["sections"] for f in s["fields"]] == ["Nama Pemohon", "No. Kakitangan", "Tarikh", "Tarikh"]
+
+
+def test_fillsheet_ignores_malformed_llm_sections_and_fields(tmp_path):
+    """LLM output with strings where objects belong is skipped, not a crash for the whole pipeline step."""
+    spec = {**SPEC, "sections": ["junk", {"title": "A", "fields": ["oops", None, {"label": "Nama", "type": "text"}]}]}
+    out = tmp_path / "f.docx"
+    out.write_bytes(fs.build_fillsheet_docx(spec, "x.pdf"))
+    sections, _mapping = build_dynamic_docx_schema_and_mapping(str(out))
+    assert [f["label"] for s in sections for f in s["fields"]] == ["Nama"]
+
+
+def test_one_broken_form_does_not_stop_the_rest(monkeypatch, tmp_path):
+    """A corrupt file is counted as failed, left out of skipped.json, and later forms still get processed."""
+    import scripts.convert_forms_to_docx as conv
+
+    saved = {}
+    monkeypatch.setattr(conv, "load_skipped", lambda: {})
+    monkeypatch.setattr(conv, "save_skipped", lambda s: saved.update(s))
+    monkeypatch.setattr(conv, "form_rows_to_convert", lambda force, skipped, redo: ["a.pdf", "b.pdf"])
+    monkeypatch.setattr(conv, "has_copy", lambda rel, redo=False: False)
+    monkeypatch.setattr(conv, "_abs", lambda rel: str(tmp_path / rel))
+    monkeypatch.setattr(conv, "overlay_pages_rel", lambda rel: rel)
+    (tmp_path / "a.pdf").write_bytes(b"x")
+    (tmp_path / "b.pdf").write_bytes(b"x")
+
+    def overlay(abs_pages, pages_rel, out_json, name):
+        if name == "a.pdf":
+            raise OSError("pdftoppm: corrupt file")
+        return "kept", 5
+
+    monkeypatch.setattr(conv, "generate_overlay", overlay)
+    counts = conv.make_forms_fillable(use_word=False)
+    assert counts == {"failed": 1, "overlay": 1}
+    assert "a.pdf" not in saved

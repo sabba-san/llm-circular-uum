@@ -104,3 +104,16 @@ def test_excel_applicant_signature_scales_and_embeds_into_sheet(tmp_path):
     assert counts["media"] == 1
     loaded = openpyxl.load_workbook(io.BytesIO(out))
     assert loaded["Sheet1"]["C5"].value == "Siti"
+
+
+def test_excel_answers_starting_with_equals_stay_text():
+    """A typed '=...' answer must not become a live formula in the workbook sent to the office."""
+    root = os.getcwd()
+    map_json = os.path.join(
+        root,
+        "circular_forms/.word_converted/Bedahari/02_forms/borang-permohonan-capaian-sistem-kewangan-8-5-2025-7.xlsx.cellmap.json",
+    )
+    out = fill_excel_form(map_json, root, {"f22_justifikasi": '=HYPERLINK("http://x","y")'}, {})
+    ws = openpyxl.load_workbook(io.BytesIO(out))["BORANG AKSES"]
+    cells = [c for row in ws.iter_rows() for c in row if c.value == '=HYPERLINK("http://x","y")']
+    assert cells and all(c.data_type == "s" for c in cells)

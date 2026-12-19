@@ -103,9 +103,10 @@ def build_fillsheet_docx(spec: dict[str, Any], source_name: str) -> bytes:
             _make_appendix_rpr(size_half_pt="16", color_hex="6B7280"),
         )
     )
-    for section in spec.get("sections") or []:
+    # The spec is LLM output: skip any section or field that is not an object instead of crashing the batch.
+    for section in [s for s in spec.get("sections") or [] if isinstance(s, dict)]:
         rows = []
-        for field in section.get("fields") or []:
+        for field in [f for f in section.get("fields") or [] if isinstance(f, dict)]:
             label = str(field.get("label") or "").strip()[:90]
             if not label:
                 continue

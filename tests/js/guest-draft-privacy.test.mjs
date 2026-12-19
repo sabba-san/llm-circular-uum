@@ -16,17 +16,13 @@ function setup() {
   const localStorage = fakeStorage();
   const sessionStorage = fakeStorage();
   const fns = loadAppFunctions(
-    ["splitGuestPrivateDraft", "writeGuestDraftStores", "loadStoredFormDrafts", "isPlainRecord"],
+    ["isGuestPrivateKey", "splitGuestPrivateDraft", "writeGuestDraftStores", "loadStoredFormDrafts", "isPlainRecord"],
     {
       localStorage,
       sessionStorage,
       FORM_DRAFTS_KEY: "uum_form_drafts",
       FORM_DRAFTS_PRIVATE_KEY: "uum_form_drafts_private",
       FORM_DRAFT_MAX_AGE_MS: 7 * 24 * 60 * 60 * 1000,
-      GUEST_PRIVATE_FIELD_KEYS: new Set([
-        "ic_no", "cv_ic_no", "bank_ic_no", "phone", "bank_phone", "office_phone",
-        "email", "pi_email", "bank_email", "staff_id", "bank_account", "bank_account_no",
-      ]),
     }
   );
   return { ...fns, localStorage, sessionStorage };
@@ -85,4 +81,27 @@ test("guest drafts: old drafts with private fields in localStorage are moved out
   assert.equal(loaded.values.ic_no, "900101-02-5678");
   assert.ok(!localStorage.getItem("uum_form_drafts").includes("900101-02-5678"));
   assert.ok(sessionStorage.getItem("uum_form_drafts_private").includes("900101-02-5678"));
+});
+
+test("guest drafts: label-derived keys of converted forms are private too", () => {
+  const { isGuestPrivateKey } = setup();
+  for (const k of ["f02_phone_no", "f03_matric_no", "f04_email", "f02_no_passport", "f05_kad_pengenalan_passport_no",
+    "f09_alamat_rumah_home_address", "f09_nombor_telefon", "f06_emel_email", "ic_no", "bank_account_no", "staff_id"]) {
+    assert.ok(isGuestPrivateKey(k), `${k} should be private`);
+  }
+  for (const k of ["f01_name", "f05_school", "f06_intake_session", "project_title", "f08_date", "f07_signature"]) {
+    assert.ok(!isGuestPrivateKey(k), `${k} should be shared`);
+  }
+});
+
+test("guest drafts: another tab's save does not drop this tab's private-only draft", () => {
+  const { writeGuestDraftStores, loadStoredFormDrafts, sessionStorage } = setup();
+  writeGuestDraftStores({ X: { values: { f02_phone_no: "012-1111111" }, updatedAt: Date.now() } });
+  const tabA = structuredClone(Object.fromEntries(sessionStorage.data));
+  sessionStorage.data.clear(); // tab B has its own, empty sessionStorage
+  const tabB = loadStoredFormDrafts();
+  tabB.Y = { values: { project_title: "Y" }, updatedAt: Date.now() };
+  writeGuestDraftStores(tabB);
+  for (const [k, v] of Object.entries(tabA)) sessionStorage.data.set(k, v); // back in tab A, storage event reload
+  assert.equal(loadStoredFormDrafts().X.values.f02_phone_no, "012-1111111");
 });

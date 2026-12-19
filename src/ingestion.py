@@ -493,6 +493,12 @@ def run_ingestion(force_reembed=False):
         f_path = f["file_path"].replace("\\", "/")
         # A file moved out of circular_forms/ (e.g. a personal filled copy) must not stay listed as a form.
         if not os.path.exists(os.path.join(ROOT_DIR, f_path)):
+            # Rows are upserted, never pruned: drop the earlier row too, or the moved file stays listed with a dead path.
+            if use_postgres:
+                with pg_con.cursor() as cur:
+                    cur.execute("DELETE FROM required_documents_forms WHERE id = %s;", (f["id"],))
+            else:
+                sqlite_con.execute("DELETE FROM required_documents_forms WHERE id = ?;", (f["id"],))
             continue
         if use_postgres:
             with pg_con.cursor() as cur:

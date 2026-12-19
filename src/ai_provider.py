@@ -911,7 +911,8 @@ class AIProvider:
             "think": False,
         }
         try:
-            res = requests.post(f"{self.ollama_url}/api/chat", json=payload, timeout=self.ollama_timeout)
+            # Short connect timeout: an unreachable host must not stall the request for the whole read budget.
+            res = requests.post(f"{self.ollama_url}/api/chat", json=payload, timeout=(3, self.ollama_timeout))
             if res.status_code == 200:
                 content = (res.json().get("message") or {}).get("content") or ""
                 cleaned = normalize_citation_tags(_strip_reasoning_tags(content))
@@ -928,14 +929,18 @@ class AIProvider:
         """Return a JSON object from Gemini, then Groq; None when every model fails or replies with non-JSON.
 
         images (PNG bytes) are sent to Gemini only; Groq is skipped for image requests.
+        Internal mode (AI_PRIMARY_PROVIDER=ollama) returns None: forms must not leave the machine.
         """
+        if self.primary_provider == "ollama":
+            return None
         # Raw text on purpose: normalize_citation_tags would rewrite bracketed numbers inside the JSON.
         attempts: list[tuple[str, str, dict[str, Any], dict[str, str]]] = []
         if self.gemini_key:
             for model in self._get_gemini_models():
                 attempts.append((
                     model,
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={self.gemini_key}",
+                    # Key in a header, not the URL: requests puts the URL into exception text that gets logged.
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                     {
                         "systemInstruction": {"parts": [{"text": system_prompt}]},
                         "contents": [{"parts": [
@@ -944,7 +949,7 @@ class AIProvider:
                         ]}],
                         "generationConfig": {"temperature": 0.1, "maxOutputTokens": 8192, "responseMimeType": "application/json"},
                     },
-                    {},
+                    {"x-goog-api-key": self.gemini_key},
                 ))
         if self.groq_key and not images:
             for model in self._get_groq_models():
