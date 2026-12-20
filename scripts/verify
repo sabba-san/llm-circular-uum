@@ -181,6 +181,21 @@ def step_smoke():
         return False, "exception", str(exc)
 
 
+def step_bm_ui():
+    node = find_node()
+    if not node:
+        return False, "node not installed", "Install Node.js to run scripts/check_bm_ui.mjs"
+    proc = subprocess.run(
+        [node, "scripts/check_bm_ui.mjs"],
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    out = (proc.stdout + "\n" + proc.stderr).strip()
+    summary = out.splitlines()[-1] if out else ""
+    return proc.returncode == 0, summary, out
+
+
 def step_eval():
     proc = subprocess.run(
         [sys.executable, "eval/run_ir_eval.py"],
@@ -325,6 +340,7 @@ def main():
         ("pytest", step_pytest),
         ("js-tests", step_js_tests),
         ("smoke", step_smoke),
+        ("bm-ui", step_bm_ui),
     ]
     if args.eval:
         steps.append(("ir-eval", step_eval))
