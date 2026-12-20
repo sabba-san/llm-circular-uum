@@ -1251,7 +1251,10 @@
   // ==================== Theme Controller ====================
   function applyTheme(theme) {
     state.activeTheme = theme;
+    dom.html.classList.add("no-transitions");
     dom.html.setAttribute("data-theme", theme);
+    void dom.html.offsetHeight; // flush styles with transitions off, then restore next frame
+    requestAnimationFrame(() => dom.html.classList.remove("no-transitions"));
     localStorage.setItem("uum_theme", theme);
     if (dom.themeDarkBtn && dom.themeLightBtn) {
       dom.themeDarkBtn.classList.toggle("active", theme === "dark");
@@ -6566,13 +6569,13 @@
     syncHeaderUI();
 
     const userTurn = document.createElement("div");
-    userTurn.className = "turn-user";
+    userTurn.className = "turn-user turn-enter";
     fillUserTurn(userTurn, queryText);
     dom.turnsContainer.appendChild(userTurn);
 
     const totalDocs = state.catalogStats.total_documents || state.catalogItems.length || "official";
     const assistantTurn = document.createElement("div");
-    assistantTurn.className = "turn-assistant";
+    assistantTurn.className = "turn-assistant turn-enter";
 
     const metaRow = document.createElement("div");
     metaRow.className = "turn-assistant-meta";

@@ -156,6 +156,8 @@ button {
   scrollbar-width: none;
   -ms-overflow-style: none;
   user-select: none;
+  /* Collapse glides; labels hide instantly so nothing squeezes mid-animation */
+  transition: width var(--dur-pane) var(--ease-pane), min-width var(--dur-pane) var(--ease-pane), padding var(--dur-pane) var(--ease-pane);
 }
 
 .sidebar::-webkit-scrollbar {
@@ -602,6 +604,11 @@ button {
   color: var(--warning);
 }
 
+.btn-thread-pin svg,
+.btn-unpin-saved-chat svg {
+  transition: fill 150ms ease-out;
+}
+
 .btn-thread-pin.pinned svg,
 .thread-item-row.pinned .btn-thread-pin svg,
 .btn-unpin-saved-chat svg {
@@ -872,7 +879,7 @@ button {
   font-weight: 500;
   color: var(--text-muted);
   text-align: center;
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
 }
 
 .theme-btn.active {
@@ -952,7 +959,7 @@ button {
   padding: 6px;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
 }
 
 .btn-header-ghost:hover {
@@ -971,7 +978,7 @@ button {
   font-size: 12px;
   font-weight: 500;
   color: var(--text);
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
   white-space: nowrap;
 }
 
@@ -1190,7 +1197,7 @@ html[data-theme="dark"] .header-badge-count {
   background-color: var(--surface-container);
   overflow: hidden;
   margin-bottom: 8px;
-  transition: all 0.15s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
 }
 
 .rag-steps-summary {
@@ -1632,7 +1639,7 @@ html[data-theme="dark"] .scope-clear-pill {
   color: var(--text);
   font-size: 13px;
   font-weight: 600;
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
 }
 
 .btn-load-more:hover {
@@ -2000,7 +2007,7 @@ html[data-theme="dark"] .prompt-box:focus-within {
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
   white-space: nowrap;
 }
 
@@ -2303,7 +2310,7 @@ body.is-resizing-pane .pdf-iframe {
   border-radius: var(--radius-xs);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
 }
 
 .btn-icon-xs:hover {
@@ -2459,7 +2466,7 @@ body.is-resizing-pane .pdf-iframe {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
 }
 
 .ref-save-btn:hover {
@@ -2512,7 +2519,7 @@ body.is-resizing-pane .pdf-iframe {
   font-size: 11px;
   font-weight: 600;
   border-radius: var(--radius-xs);
-  transition: all 0.12s ease;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -5505,7 +5512,7 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
 .builder-collapsible-chev {
   font-size: 12px;
   color: var(--text-muted);
-  transition: transform 0.15s ease;
+  transition: transform 200ms ease-out;
 }
 
 .builder-collapsible-card[open] > .builder-collapsible-summary .builder-collapsible-chev,
@@ -7088,4 +7095,68 @@ body.page-standalone {
   border: 1px solid var(--input-border);
   border-radius: var(--radius-xs);
   background-color: var(--sheet-bg);
+}
+
+/* ==================== Motion polish (interfaces:better-motion) ==================== */
+/* Press feedback: 0.96 over 150ms. `scale` is separate from `transform`, so hover transforms keep working. */
+:is(.btn-send, .btn-new-thread, .btn-auth-submit, .btn-form-studio-action, .btn-form-back, .btn-export-docx,
+    .btn-autofill-spark, .btn-autofill-upload, .btn-builder-clear, .btn-form-ask, .btn-draft-ai,
+    .prompt-pill-btn, .btn-header-pill, .btn-load-more, .btn-inspect-doc) {
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state),
+    color var(--dur-state) var(--ease-state), transform 120ms ease-out, scale 150ms ease-out;
+}
+
+:is(.btn-send, .btn-new-thread, .btn-auth-submit, .btn-form-studio-action, .btn-form-back, .btn-export-docx,
+    .btn-autofill-spark, .btn-autofill-upload, .btn-builder-clear, .btn-form-ask, .btn-draft-ai,
+    .prompt-pill-btn, .btn-header-pill, .btn-load-more, .btn-inspect-doc):not(:disabled):active {
+  scale: 0.96;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Collapsible sections glide open (Chromium 131+; other browsers open instantly) */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 250ms var(--ease-pane), content-visibility 250ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    height: auto;
+  }
+
+  /* New chat turns slide in; restored chats render without this class */
+  .turn-enter {
+    animation: turnEnter 300ms ease-out both;
+  }
+
+  .turn-assistant.turn-enter {
+    animation-delay: 60ms;
+  }
+
+  /* Auth pages: staggered first-load entrance */
+  .auth-container > * {
+    animation: authEnter 300ms ease-out both;
+  }
+
+  .auth-container > :nth-child(2) { animation-delay: 100ms; }
+  .auth-container > :nth-child(n + 3) { animation-delay: 200ms; }
+}
+
+@keyframes turnEnter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes authEnter {
+  from { opacity: 0; filter: blur(4px); transform: translateY(12px); }
+}
+
+/* Theme switch: suppress every colour transition for one frame so the swap does not smear */
+html.no-transitions *,
+html.no-transitions *::before,
+html.no-transitions *::after {
+  transition: none !important;
 }
