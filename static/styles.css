@@ -548,8 +548,48 @@ button {
 
 .thread-item-row:hover .btn-thread-pin,
 .thread-item-row:focus-within .btn-thread-pin,
-.thread-item-row.pinned .btn-thread-pin {
+.thread-item-row.pinned .btn-thread-pin,
+.thread-item-row:hover .btn-thread-rename,
+.thread-item-row:focus-within .btn-thread-rename {
   opacity: 1;
+}
+
+.btn-thread-rename {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, background-color 0.12s, color 0.12s;
+}
+
+.btn-thread-rename:hover {
+  background-color: var(--surface-low);
+  color: var(--text);
+}
+
+.thread-rename-input {
+  flex: 1;
+  min-width: 0;
+  margin: 2px 4px 2px 0;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: var(--text);
+  background-color: var(--surface-container);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xs);
+}
+
+.thread-rename-input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 0;
 }
 
 .btn-thread-pin:hover {
@@ -560,6 +600,12 @@ button {
 .btn-thread-pin.pinned,
 .thread-item-row.pinned .btn-thread-pin {
   color: var(--warning);
+}
+
+.btn-thread-pin.pinned svg,
+.thread-item-row.pinned .btn-thread-pin svg,
+.btn-unpin-saved-chat svg {
+  fill: currentColor;
 }
 
 .saved-header-row {
@@ -630,6 +676,7 @@ button {
 
 @media (hover: none) {
   .btn-thread-pin,
+  .btn-thread-rename,
   .btn-thread-delete {
     opacity: 0.65;
   }

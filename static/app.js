@@ -99,6 +99,8 @@
     shrinkWidth: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
     starFilled: '<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     starOutline: '<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    bookmark: '<svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    pencil: '<svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     message: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     close: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
     academic: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
@@ -6140,7 +6142,7 @@
           </div>
         </div>
         <div class="cat-item-right">
-          <button type="button" class="btn-action-icon btn-unpin-saved-chat" title="${escapeHtml(tr("saved.unpin"))}">★</button>
+          <button type="button" class="btn-action-icon btn-unpin-saved-chat" title="${escapeHtml(tr("saved.unpin"))}">${ICONS.bookmark}</button>
         </div>
       `;
       card.querySelector(".btn-unpin-saved-chat").addEventListener("click", (e) => {
@@ -7351,6 +7353,14 @@
     showToast(tr(target.pinned ? "chats.pinned" : "chats.unpinned"));
   }
 
+  function renameThread(threadId, title) {
+    const target = state.threads.find((t) => t.id === threadId);
+    if (!target) return;
+    target.title = title.slice(0, 120);
+    persistThreads();
+    showToast(tr("chats.renamed"));
+  }
+
   function restoreSavedThread(th) {
     if (!th || !Array.isArray(th.turns) || th.turns.length === 0) return;
     hideAutoPredict();
@@ -7456,10 +7466,43 @@
       btn.title = th.turns && th.turns[0] ? th.turns[0].query : th.title;
       btn.addEventListener("click", () => restoreSavedThread(th));
 
+      const renameBtn = document.createElement("button");
+      renameBtn.type = "button";
+      renameBtn.className = "btn-thread-rename";
+      renameBtn.appendChild(createIconNode(ICONS.pencil));
+      renameBtn.title = tr("chats.rename");
+      renameBtn.setAttribute("aria-label", `${tr("chats.rename")}: ${th.title}`);
+      renameBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "thread-rename-input";
+        input.maxLength = 120;
+        input.value = th.title;
+        input.setAttribute("aria-label", tr("chats.rename"));
+        let done = false;
+        const finish = (save) => {
+          if (done) return;
+          done = true;
+          const next = input.value.trim();
+          if (save && next && next !== th.title) renameThread(th.id, next);
+          else renderThreadHistory();
+        };
+        input.addEventListener("click", (ev) => ev.stopPropagation());
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") finish(true);
+          else if (ev.key === "Escape") finish(false);
+        });
+        input.addEventListener("blur", () => finish(true));
+        btn.replaceWith(input);
+        input.focus();
+        input.select();
+      });
+
       const pinBtn = document.createElement("button");
       pinBtn.type = "button";
       pinBtn.className = `btn-thread-pin${isPinned ? " pinned" : ""}`;
-      pinBtn.textContent = "★";
+      pinBtn.appendChild(createIconNode(ICONS.bookmark));
       pinBtn.title = isPinned ? "Unpin saved chat" : "Pin / Save chat";
       pinBtn.setAttribute("aria-label", `${isPinned ? "Unpin" : "Pin"} chat ${th.title}`);
       pinBtn.addEventListener("click", (e) => {
@@ -7479,6 +7522,7 @@
       });
 
       row.appendChild(btn);
+      row.appendChild(renameBtn);
       row.appendChild(pinBtn);
       row.appendChild(delBtn);
       dom.threadsList.appendChild(row);
