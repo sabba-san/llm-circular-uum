@@ -6559,7 +6559,7 @@ body.page-standalone {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px 20px;
+  padding: 28px 20px;
 }
 
 .auth-container {
@@ -6567,11 +6567,11 @@ body.page-standalone {
   max-width: 450px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
 }
 
 .auth-container-wide {
-  max-width: 560px;
+  max-width: 620px;
 }
 
 .auth-header {
@@ -6597,10 +6597,10 @@ body.page-standalone {
   background-color: var(--surface-container);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  padding: 20px 24px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .auth-error-banner {
@@ -6615,7 +6615,7 @@ body.page-standalone {
 .auth-field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .auth-label {
@@ -6679,7 +6679,8 @@ body.page-standalone {
 .auth-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
+  align-items: start;
 }
 
 .auth-field-hint {
@@ -6711,9 +6712,9 @@ body.page-standalone {
 
 .auth-pdpa-notice {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.5;
   color: var(--text-muted);
-  padding: 8px 11px;
+  padding: 10px 12px;
   border-radius: var(--radius-xs);
   background-color: var(--surface-low);
   border: 1px solid var(--hairline);
