@@ -700,7 +700,7 @@
       "pane.widthReset": "Lebar panel dokumen ditetapkan semula",
       "cat.intro": "Layari pekeliling rasmi UUM, buku panduan akademik dan borang yang boleh dimuat turun. Klik mana-mana item untuk pratonton atau muat turun.",
       "cat.searchLabel": "Cari dokumen dan borang",
-      "cat.searchPlaceholder": "Cari tajuk, kod, pusat pengajian atau kata kunci (cth. RMC 008, PG001, Geran, Minor)...",
+      "cat.searchPlaceholder": "Cari tajuk, kod atau kata kunci (cth. RMC 008, Geran, Minor)…",
       "cat.typeLabel": "Tapis mengikut jenis dokumen",
       "cat.type.all": "Semua Jenis",
       "cat.type.college_doc": "Buku Panduan & Garis Panduan Akademik",
