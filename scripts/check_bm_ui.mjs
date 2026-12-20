@@ -29,7 +29,7 @@ const KNOWN_ENGLISH = [
   "Browse official UUM circulars", "All Types", "Showing ", "matching documents", "Loading documents",
   "Saved Chats", "Clear drafts", "No Saved Chats Yet", "Saved Documents & Forms",
   "Back to Chat", "View Original", "Open in New Tab", "Save draft", "Blank Template", "Download Complete Proposal",
-  "Active Docs Only", "Official Form Workspace",
+  "Active Docs Only", "Official Form Workspace", "Search title, code", "Student Form", "Academic Handbook", "All Colleges",
 ];
 // Finding 05: the action that opens Form Studio has one name. These old names must not label anything, in any language.
 const OLD_ACTION_NAMES = ["Checklist", "Fill & Checklist", "Form Studio"];
@@ -87,6 +87,7 @@ const COLLECT = `(() => {
     const own = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").replace(/\\s+/g, " ").trim();
     if (own) runs.push(own);
     const ph = el.getAttribute("placeholder"); if (ph) runs.push(ph.trim());
+    if (el.tagName === "SELECT" && el.selectedIndex >= 0) runs.push(el.options[el.selectedIndex].text.trim());
   }
   const sw = document.querySelector('[data-lang-val="ms"]');
   return { runs, lang: document.documentElement.lang, switchVisible: Boolean(sw && seen(sw)) };
