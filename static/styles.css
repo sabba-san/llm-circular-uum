@@ -5530,8 +5530,10 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   background: transparent;
 }
 
+/* AI helper, not a form section: tinted summary + accent bar so it never reads as a section title */
 .builder-autofill-details {
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--primary-container);
+  border-left: 3px solid var(--primary);
   border-radius: var(--radius-sm);
   background: var(--surface-container);
   overflow: hidden;
@@ -5555,11 +5557,18 @@ html:active-view-transition-type(backward)::view-transition-new(main-workspace) 
   user-select: none;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface-container));
+}
+
+.builder-autofill-summary-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .builder-autofill-details[open] > .builder-autofill-summary {
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--primary-container);
 }
 
 .builder-autofill-details > .builder-autofill-card {

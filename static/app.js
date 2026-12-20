@@ -3805,6 +3805,7 @@
       const autoSumLeft = document.createElement("span");
       autoSumLeft.className = "builder-autofill-summary-left";
       autoSumLeft.textContent = tr("studio.autofillSummary");
+      autoSumLeft.prepend(createIconNode(ICONS.sparkle));
       const autoSumRight = document.createElement("span");
       autoSumRight.className = "builder-collapsible-meta";
       const mcpBadge = document.createElement("span");
