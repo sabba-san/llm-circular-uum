@@ -269,16 +269,16 @@
       </section>
 
       <!-- VIEW D: FULL-PAGE FORM WORKSPACE -->
-      <section class="center-view hidden" id="viewFormStudio" aria-label="Official Form Workspace">
+      <section class="center-view hidden" id="viewFormStudio" aria-label="Official Form Workspace" data-i18n-attr="aria-label:studio.workspace">
         <div class="form-studio-container">
           <div class="form-studio-topbar">
             <div class="form-studio-topbar-left">
               <button type="button" class="btn-mobile-menu" id="btnFormStudioMenu" title="Open navigation" aria-label="Open navigation" data-i18n-attr="title:rail.openMenu;aria-label:rail.openMenu" aria-expanded="false" aria-controls="leftSidebar">
                 <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
               </button>
-              <button type="button" class="btn-form-back" id="btnFormStudioBack" title="Back to Chat (Esc)">
+              <button type="button" class="btn-form-back" id="btnFormStudioBack" title="Back to Chat (Esc)" data-i18n-attr="title:studio.backTitle">
                 <svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                <span>Back to Chat</span>
+                <span data-i18n="studio.back">Back to Chat</span>
               </button>
               <div class="form-studio-title-wrap">
                 <h1 class="form-studio-title" id="formStudioTitle" tabindex="-1">Official Form Workspace</h1>
@@ -286,36 +286,36 @@
               </div>
             </div>
             <div class="form-studio-actions">
-              <button type="button" class="btn-header-pill hidden" id="btnFormStudioSources" title="Toggle Sources Panel">
+              <button type="button" class="btn-header-pill hidden" id="btnFormStudioSources" title="Toggle Sources Panel" data-i18n-attr="title:studio.sourcesTitle">
                 <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                <span>Sources</span>
+                <span data-i18n="inspector.sources">Sources</span>
                 <span class="header-badge-count" id="formStudioRefsCount">0</span>
               </button>
-              <button type="button" class="btn-form-studio-action" id="btnFormStudioOriginal" title="Inspect original official file">
+              <button type="button" class="btn-form-studio-action" id="btnFormStudioOriginal" title="Inspect original official file" data-i18n-attr="title:studio.viewOriginalTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span>View Original</span>
+                <span data-i18n="studio.viewOriginal">View Original</span>
               </button>
-              <a href="/" target="_blank" rel="noopener" class="btn-form-studio-action" id="btnFormStudioNewTab" title="Open this form workspace in a new browser tab">
-                <span>Open in New Tab &#8599;</span>
+              <a href="/" target="_blank" rel="noopener" class="btn-form-studio-action" id="btnFormStudioNewTab" title="Open this form workspace in a new browser tab" data-i18n-attr="title:studio.newTabTitle">
+                <span data-i18n="studio.newTab">Open in New Tab &#8599;</span>
               </a>
               <span class="form-studio-save-status" id="formStudioSaveStatus" aria-live="polite"></span>
-              <button type="button" class="btn-form-studio-action hidden" id="btnFormStudioSave" title="Save this draft to continue later (Ctrl+S)">
+              <button type="button" class="btn-form-studio-action hidden" id="btnFormStudioSave" title="Save this draft to continue later (Ctrl+S)" data-i18n-attr="title:studio.saveDraftTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                <span>Save draft</span>
+                <span data-i18n="studio.saveDraft">Save draft</span>
               </button>
-              <a href="#" download class="btn-form-studio-action" id="btnFormStudioDownload" title="Download blank unmodified official template">
+              <a href="#" download class="btn-form-studio-action" id="btnFormStudioDownload" title="Download blank unmodified official template" data-i18n-attr="title:studio.blankTemplateTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Blank Template</span>
+                <span data-i18n="studio.blankTemplate">Blank Template</span>
               </a>
-              <button type="button" class="btn-form-studio-primary hidden" id="btnFormStudioDownloadFilled" title="Download completed official .docx">
+              <button type="button" class="btn-form-studio-primary hidden" id="btnFormStudioDownloadFilled" title="Download completed official .docx" data-i18n-attr="title:studio.downloadFilledTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="btnFormStudioDownloadFilledLabel">Download Complete Proposal</span>
+                <span id="btnFormStudioDownloadFilledLabel" data-i18n="studio.downloadProposal">Download Complete Proposal</span>
               </button>
             </div>
           </div>
           <div class="guest-banner-inline guest-form-notice" id="guestFormNotice">
             <span data-i18n="draft.privateGuestNotice">Private fields aren't kept after you close this tab — sign in to save them.</span>
-            <a href="/login">Sign in to save</a>
+            <a href="/login" data-i18n="studio.signInToSave">Sign in to save</a>
           </div>
           <div class="form-studio-body" id="formStudioBody"></div>
         </div>
