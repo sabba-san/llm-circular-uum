@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overview | UUM Guide &amp; Official Forms</title>
+  <title data-i18n="std.title.welcome">Overview | UUM Guide &amp; Official Forms</title>
   <link rel="stylesheet" href="/static/tokens.css" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body class="page-standalone">
-  <a href="#welcomeMain" class="skip-link">Skip to main content</a>
+  <a href="#welcomeMain" class="skip-link" data-i18n="std.skip.main">Skip to main content</a>
   <div class="standalone-shell">
     <header class="standalone-header">
       <a href="/" class="standalone-brand">
@@ -21,46 +21,50 @@
         </span>
       </a>
 
-      <nav class="standalone-nav" aria-label="Primary">
-        <a href="/?view=catalog" class="standalone-nav-link">Documents &amp; Forms</a>
-        <a href="/?form=FORM-RMC-073" class="standalone-nav-link">Form Studio</a>
-        <a href="/login" class="standalone-nav-link">Sign in</a>
-        <button type="button" class="btn-standalone-theme" id="btnStandaloneTheme" aria-label="Toggle color theme" title="Toggle light or dark theme">
-          <span id="standaloneThemeLabel">Dark</span>
+      <nav class="standalone-nav" aria-label="Primary" data-i18n-attr="aria-label:std.nav.primary">
+        <a href="/?view=catalog" class="standalone-nav-link" data-i18n="nav.docs">Documents &amp; Forms</a>
+        <a href="/?form=FORM-RMC-073" class="standalone-nav-link" data-i18n="action.fillForm">Fill form</a>
+        <a href="/login" class="standalone-nav-link" data-i18n="account.signIn">Sign in</a>
+        <button type="button" class="btn-standalone-theme" id="btnStandaloneTheme" aria-label="Toggle color theme" title="Toggle light or dark theme" data-i18n-attr="aria-label:std.theme.toggleLabel;title:std.theme.toggleTitle">
+          <span id="standaloneThemeLabel" data-i18n="theme.dark">Dark</span>
         </button>
-        <a href="/" class="btn-standalone-primary">Open Workspace</a>
+        <div class="theme-switcher lang-switcher" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.group">
+          <button type="button" class="theme-btn" data-lang-val="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+          <button type="button" class="theme-btn" data-lang-val="ms" lang="ms" aria-label="Bahasa Melayu" aria-pressed="false">BM</button>
+        </div>
+        <a href="/" class="btn-standalone-primary" data-i18n="std.nav.openWorkspace">Open Workspace</a>
       </nav>
     </header>
 
     <main id="welcomeMain" class="welcome-page-main">
       <section class="welcome-hero-split">
         <div class="welcome-hero-copy">
-          <div class="hero-badge">Universiti Utara Malaysia &middot; {{TOTAL_DOCS}} official documents</div>
-          <h1 class="welcome-page-h1">Ask university procedures. Verify the exact circular.</h1>
-          <p class="welcome-page-sub">
+          <div class="hero-badge">Universiti Utara Malaysia &middot; {{TOTAL_DOCS}} <span data-i18n="std.docsOfficial">official documents</span></div>
+          <h1 class="welcome-page-h1" data-i18n="std.hero.title">Ask university procedures. Verify the exact circular.</h1>
+          <p class="welcome-page-sub" data-i18n="std.hero.sub">
             A bilingual English and Bahasa Melayu workspace for UUM students, lecturers, and PTJ staff, combining page-cited answers with fillable official .docx forms.
           </p>
           <div class="welcome-cta-row">
             <a href="/" class="btn-standalone-primary btn-standalone-lg">
-              <span>Open Ask UUM</span>
+              <span data-i18n="std.hero.openAsk">Open Ask UUM</span>
               <svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
-            <a href="/register" class="btn-standalone-secondary btn-standalone-lg">Create free account</a>
+            <a href="/register" class="btn-standalone-secondary btn-standalone-lg" data-i18n="std.createFree">Create free account</a>
           </div>
         </div>
 
-        <article class="welcome-sample-card" aria-label="Sample verified citation">
+        <article class="welcome-sample-card" aria-label="Sample verified citation" data-i18n-attr="aria-label:std.sample.label">
           <div class="welcome-sample-head">
-            <span class="cat-doc-code">Sample verified citation</span>
-            <span class="cat-status-pill">Active circular</span>
+            <span class="cat-doc-code" data-i18n="std.sample.label">Sample verified citation</span>
+            <span class="cat-status-pill" data-i18n="std.sample.status">Active circular</span>
           </div>
-          <p class="welcome-sample-question">Who can lead a Social Innovation Fund project?</p>
-          <p class="welcome-sample-answer">
+          <p class="welcome-sample-question" data-i18n="std.sample.question">Who can lead a Social Innovation Fund project?</p>
+          <p class="welcome-sample-answer" data-i18n="std.sample.answer">
             A Malaysian citizen who is a permanent or contract researcher at a listed university, with at least 24 months of service left on the project start date.
           </p>
           <div class="welcome-sample-foot">
             <div class="welcome-sample-links">
-              <a href="/api/document/CIRC-RMC-149/preview#page=7" class="cite-pill" target="_blank" rel="noopener">CIRC-RMC-149 &middot; p. 7</a>
+              <a href="/api/document/CIRC-RMC-149/preview#page=7" class="cite-pill" target="_blank" rel="noopener">CIRC-RMC-149 &middot; <span data-i18n="cite.page">p.</span> 7</a>
             </div>
           </div>
         </article>
@@ -68,38 +72,38 @@
 
       <section class="welcome-capabilities" aria-labelledby="capHeading">
         <div class="welcome-cap-head">
-          <h2 id="capHeading" class="welcome-cap-title">Built for UUM academic and administrative workflows</h2>
+          <h2 id="capHeading" class="welcome-cap-title" data-i18n="std.cap.title">Built for UUM academic and administrative workflows</h2>
           <span class="scenario-lang-tag">EN / BM</span>
         </div>
 
         <div class="welcome-cap-grid">
           <div class="welcome-cap-item">
             <div class="welcome-cap-row">
-              <h3>Bilingual cited answers</h3>
-              <span class="cat-doc-code">Ask UUM</span>
+              <h3 data-i18n="std.cap.1.title">Bilingual cited answers</h3>
+              <span class="cat-doc-code" data-i18n="nav.ask">Ask UUM</span>
             </div>
-            <p>Ask procedural questions in English or Bahasa Melayu with inline circular codes and exact PDF page references.</p>
+            <p data-i18n="std.cap.1.body">Ask procedural questions in English or Bahasa Melayu with inline circular codes and exact PDF page references.</p>
           </div>
           <div class="welcome-cap-item">
             <div class="welcome-cap-row">
-              <h3>Official .docx form studio</h3>
-              <span class="cat-doc-code">FORM-RMC-073</span>
+              <h3 data-i18n="std.cap.2.title">Official .docx form studio</h3>
+              <span class="cat-doc-code">RMC-APP-GU</span>
             </div>
-            <p>Pre-fill grant applications with UUM Experts lookup, Q1-Q4 milestone Gantt grids, and university OpenXML tables intact.</p>
+            <p data-i18n="std.cap.2.body">Pre-fill grant applications with UUM Experts lookup, Q1-Q4 milestone Gantt grids, and university OpenXML tables intact.</p>
           </div>
           <div class="welcome-cap-item">
             <div class="welcome-cap-row">
-              <h3>Side-by-side PDF inspector</h3>
-              <span class="cat-doc-code">Viewer</span>
+              <h3 data-i18n="std.cap.3.title">Side-by-side PDF inspector</h3>
+              <span class="cat-doc-code" data-i18n="std.cap.3.tag">Viewer</span>
             </div>
-            <p>Inspect ranked excerpts and open the exact PDF page beside your answer before downloading or citing.</p>
+            <p data-i18n="std.cap.3.body">Inspect ranked excerpts and open the exact PDF page beside your answer before downloading or citing.</p>
           </div>
           <div class="welcome-cap-item">
             <div class="welcome-cap-row">
-              <h3>College and PTJ scope filtering</h3>
-              <span class="cat-doc-code">{{TOTAL_DOCS}} docs</span>
+              <h3 data-i18n="std.cap.4.title">College and PTJ scope filtering</h3>
+              <span class="cat-doc-code">{{TOTAL_DOCS}} <span data-i18n="std.docsShort">docs</span></span>
             </div>
-            <p>Filter across RMC, Jabatan Bendahari, HEA, UUM CAS, UUM COB, UUM COLGIS, ICC, JUU, and CoPED with active status tags.</p>
+            <p data-i18n="std.cap.4.body">Filter across RMC, Jabatan Bendahari, HEA, UUM CAS, UUM COB, UUM COLGIS, ICC, JUU, and CoPED with active status tags.</p>
           </div>
         </div>
       </section>
@@ -107,17 +111,18 @@
 
     <footer class="standalone-footer">
       <div class="standalone-footer-meta">
-        <span class="cat-doc-code">{{TOTAL_DOCS}} official documents indexed</span>
-        <span>Procedural reference index. Verify signed PTJ circulars before official submission.</span>
+        <span class="cat-doc-code">{{TOTAL_DOCS}} <span data-i18n="std.docsIndexed">official documents indexed</span></span>
+        <span data-i18n="std.footer.note">Procedural reference index. Verify signed PTJ circulars before official submission.</span>
       </div>
       <div class="standalone-footer-links">
-        <a href="/login">Sign in</a>
-        <a href="/register">Create account</a>
-        <a href="/">Continue as guest</a>
+        <a href="/login" data-i18n="account.signIn">Sign in</a>
+        <a href="/register" data-i18n="std.createAccount">Create account</a>
+        <a href="/" data-i18n="std.guest">Continue as guest</a>
       </div>
     </footer>
   </div>
 
+  <script src="/static/i18n.js"></script>
   <script src="/static/auth.js"></script>
 </body>
 </html>
