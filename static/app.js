@@ -3846,8 +3846,7 @@
               ${ICONS.sparkle}
               <span>${escapeHtml(tr("studio.autoFillBtn"))}</span>
             </button>
-            <button type="button" class="btn-builder-clear" id="btnBuilderClear">${escapeHtml(tr("rail.clear"))}</button>
-            <button type="button" class="btn-builder-clear" id="btnBuilderClearDrafts" title="${escapeHtml(tr("studio.clearDraftsTitle"))}">${escapeHtml(tr("studio.clearDrafts"))}</button>
+            <button type="button" class="btn-builder-clear" id="btnBuilderClear" title="${escapeHtml(tr("studio.clearFormTitle"))}">${escapeHtml(tr("studio.clearForm"))}</button>
           </div>
         </div>
         <div class="builder-autofill-status hidden" id="builderAutoFillStatus" role="status" aria-live="polite">
@@ -5492,41 +5491,22 @@
         });
       }
 
-      // Wire Clear & Clear all drafts
+      // Clear form: drop this form's saved draft and signatures, then re-render so typing starts a fresh draft.
       const btnClear = autoCard.querySelector("#btnBuilderClear");
-      const btnClearDrafts = autoCard.querySelector("#btnBuilderClearDrafts");
-      if (btnClearDrafts) {
-        btnClearDrafts.addEventListener("click", () => {
-          clearAllFormDrafts();
-        });
-      }
       if (btnClear) {
         btnClear.addEventListener("click", () => {
-          draft.values = {};
-          draft.contextNote = "";
-          draft.uploadedFileName = "";
-          draft.expertLeaderStaffId = "";
-          draft.expertLeaderName = "";
-          draft.expertTrackStats = null;
-          draft.updatedAt = Date.now();
+          const removedDraft = state.formDraftByDoc[docId];
+          const removedSignatures = formSignatures[docId];
+          delete state.formDraftByDoc[docId];
+          delete formSignatures[docId];
           persistFormDrafts();
-          if (ctxTextarea) ctxTextarea.value = "";
-          if (uploadedChip) uploadedChip.classList.add("hidden");
-          for (const k of Object.keys(inputMap)) {
-            setFieldControlValue(inputMap[k], "");
-          }
-          // Back to "sign on paper": its change handler drops the uploaded image so the next download omits it.
-          dom.formStudioBody.querySelectorAll('.builder-signature-options input[value="paper"]').forEach((radio) => {
-            radio.checked = true;
-            radio.dispatchEvent(new Event("change"));
-          });
-          if (updateTrackRecordBanner) {
-            updateTrackRecordBanner();
-          }
-          refreshAllSectionCounters();
-          mcpPreviewBox.replaceChildren();
-          mcpPreviewBox.classList.add("hidden");
-          showToast(tr("studio.clearedFill"));
+          renderFormBuilderSchema(schema, docMeta);
+          showUndoToast(tr("studio.formCleared"), () => {
+            if (removedDraft) state.formDraftByDoc[docId] = removedDraft;
+            if (removedSignatures) formSignatures[docId] = removedSignatures;
+            persistFormDrafts();
+            renderFormBuilderSchema(schema, docMeta);
+          }, tr("drafts.restored"));
         });
       }
 
