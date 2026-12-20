@@ -1167,6 +1167,9 @@
       "viewer.excerpt": "Petikan Dokumen",
       "viewer.loadingPreview": "Memuatkan bahagian pratonton...",
       "viewer.useDownload": "Gunakan butang Muat turun di atas untuk membuka borang rasmi ini.",
+      "builder.title": "Ruang kerja borang",
+      "builder.desc": "Borang berbilang bahagian dibuka dalam ruang kerja skrin penuh, dengan ruang untuk senarai semak, carian UUM Experts dan pratonton Word.",
+      "builder.sub": "Dibuka dalam ruang kerja borang skrin penuh",
     },
   };
 
@@ -1244,9 +1247,6 @@
     onChange: (fn) => listeners.add(fn),
     get lang() {
       return current;
-      "builder.title": "Ruang kerja borang",
-      "builder.desc": "Borang berbilang bahagian dibuka dalam ruang kerja skrin penuh, dengan ruang untuk senarai semak, carian UUM Experts dan pratonton Word.",
-      "builder.sub": "Dibuka dalam ruang kerja borang skrin penuh",
     },
   };
 
