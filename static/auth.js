@@ -14,6 +14,15 @@
     '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>' +
     '<line x1="1" y1="1" x2="23" y2="23"/></svg>';
 
+  const i18n = window.UUMi18n;
+  const t = (key) => i18n.t(key);
+
+  // Text that follows the language: data-i18n lets UUMi18n re-render it when the language changes.
+  function setI18nText(el, key) {
+    el.dataset.i18n = key;
+    el.textContent = t(key);
+  }
+
   function createSvgNode(svgMarkup) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(svgMarkup, "image/svg+xml");
@@ -29,9 +38,7 @@
       // Storage unavailable in restricted browser mode
     }
     const label = document.getElementById("standaloneThemeLabel");
-    if (label) {
-      label.textContent = normalized === "dark" ? "Light" : "Dark";
-    }
+    if (label) setI18nText(label, normalized === "dark" ? "theme.light" : "theme.dark");
   }
 
   function initTheme() {
@@ -62,31 +69,45 @@
         const showing = input.type === "password";
         input.type = showing ? "text" : "password";
         btn.setAttribute("aria-pressed", showing ? "true" : "false");
-        btn.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+        const key = showing ? "std.pw.hide" : "std.pw.show";
+        btn.dataset.i18nAttr = `aria-label:${key}`;
+        btn.setAttribute("aria-label", t(key));
         btn.replaceChildren(createSvgNode(showing ? EYE_OFF_SVG : EYE_OPEN_SVG));
       });
     }
   }
 
-  function setFieldError(inputEl, errEl, message) {
+  // message is an i18n key for client messages; server text (fromServer) is shown as received.
+  function showMessage(el, message, fromServer) {
+    if (fromServer) {
+      delete el.dataset.i18n;
+      el.textContent = message;
+    } else {
+      setI18nText(el, message);
+    }
+  }
+
+  function setFieldError(inputEl, errEl, message, fromServer) {
     if (!inputEl || !errEl) return;
     if (message) {
       inputEl.setAttribute("aria-invalid", "true");
-      errEl.textContent = message;
+      showMessage(errEl, message, fromServer);
       errEl.classList.remove("hidden");
     } else {
       inputEl.removeAttribute("aria-invalid");
+      delete errEl.dataset.i18n;
       errEl.textContent = "";
       errEl.classList.add("hidden");
     }
   }
 
-  function setBannerError(bannerEl, message) {
+  function setBannerError(bannerEl, message, fromServer) {
     if (!bannerEl) return;
     if (message) {
-      bannerEl.textContent = message;
+      showMessage(bannerEl, message, fromServer);
       bannerEl.classList.remove("hidden");
     } else {
+      delete bannerEl.dataset.i18n;
       bannerEl.textContent = "";
       bannerEl.classList.add("hidden");
     }
@@ -94,7 +115,7 @@
 
   // Client-side rejection must be obvious: a banner plus focus on the first bad field.
   function reportInvalid(bannerEl) {
-    setBannerError(bannerEl, "Please fix the highlighted field(s).");
+    setBannerError(bannerEl, "std.err.fix");
     const first = document.querySelector('.auth-input[aria-invalid="true"]');
     if (first) {
       first.focus();
@@ -120,6 +141,35 @@
     return getCookieValue("uum_csrf") || fromInput;
   }
 
+  // Disable the submit button and swap its label to busyKey; "" restores the original label.
+  function setBusy(btn, busyKey) {
+    if (!btn) return;
+    const label = btn.querySelector("span");
+    btn.disabled = Boolean(busyKey);
+    if (!label) return;
+    if (busyKey) {
+      label.dataset.idleKey = label.dataset.i18n;
+      setI18nText(label, busyKey);
+    } else if (label.dataset.idleKey) {
+      setI18nText(label, label.dataset.idleKey);
+      delete label.dataset.idleKey;
+    }
+  }
+
+  function initLangSwitch() {
+    const buttons = document.querySelectorAll("[data-lang-val]");
+    const sync = () => {
+      for (const btn of buttons) {
+        const on = btn.dataset.langVal === i18n.lang;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    };
+    for (const btn of buttons) btn.addEventListener("click", () => i18n.setLang(btn.dataset.langVal));
+    i18n.onChange(sync);
+    sync();
+  }
+
   function initLoginForm() {
     const form = document.getElementById("loginForm");
     if (!form) return;
@@ -139,13 +189,13 @@
 
       let ok = true;
       if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        setFieldError(emailEl, emailErr, "Enter a valid email address.");
+        setFieldError(emailEl, emailErr, "std.err.email");
         ok = false;
       } else {
         setFieldError(emailEl, emailErr, "");
       }
       if (!password) {
-        setFieldError(pwEl, pwErr, "Enter your password.");
+        setFieldError(pwEl, pwErr, "std.err.password");
         ok = false;
       } else {
         setFieldError(pwEl, pwErr, "");
@@ -155,7 +205,7 @@
         return;
       }
 
-      if (submitBtn) submitBtn.disabled = true;
+      setBusy(submitBtn, "std.login.busy");
       fetch("/api/auth/login", {
         method: "POST",
         headers: {
@@ -173,16 +223,18 @@
         )
         .then((result) => {
           if (!result.ok) {
-            setBannerError(banner, (result.data && result.data.error) || "Sign in failed. Please try again.");
+            const serverMsg = result.data && result.data.error;
+            if (serverMsg) setBannerError(banner, serverMsg, true);
+            else setBannerError(banner, "std.err.loginFailed");
             return;
           }
           window.location.href = "/";
         })
         .catch(() => {
-          setBannerError(banner, "Connection failed. Please try again.");
+          setBannerError(banner, "std.err.connection");
         })
         .finally(() => {
-          if (submitBtn) submitBtn.disabled = false;
+          setBusy(submitBtn, "");
         });
     });
   }
@@ -211,19 +263,19 @@
 
       let ok = true;
       if (fullName.length < 2) {
-        setFieldError(nameEl, nameErr, "Enter your full name.");
+        setFieldError(nameEl, nameErr, "std.err.fullName");
         ok = false;
       } else {
         setFieldError(nameEl, nameErr, "");
       }
       if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        setFieldError(emailEl, emailErr, "Enter a valid email address.");
+        setFieldError(emailEl, emailErr, "std.err.email");
         ok = false;
       } else {
         setFieldError(emailEl, emailErr, "");
       }
       if (password.length < 8) {
-        setFieldError(pwEl, pwErr, "Password must be at least 8 characters.");
+        setFieldError(pwEl, pwErr, "std.err.passwordMin");
         ok = false;
       } else {
         setFieldError(pwEl, pwErr, "");
@@ -233,7 +285,7 @@
         return;
       }
 
-      if (submitBtn) submitBtn.disabled = true;
+      setBusy(submitBtn, "std.reg.busy");
       fetch("/api/auth/register", {
         method: "POST",
         headers: {
@@ -254,26 +306,28 @@
         )
         .then((result) => {
           if (!result.ok) {
-            const msg = (result.data && result.data.error) || "Registration failed. Please check your details.";
+            const serverMsg = result.data && result.data.error;
+            const msg = serverMsg || "std.err.registerFailed";
             const fld = result.data && result.data.field;
-            if (fld === "email") setFieldError(emailEl, emailErr, msg);
-            else if (fld === "full_name") setFieldError(nameEl, nameErr, msg);
-            else if (fld === "password") setFieldError(pwEl, pwErr, msg);
-            else setBannerError(banner, msg);
+            if (fld === "email") setFieldError(emailEl, emailErr, msg, Boolean(serverMsg));
+            else if (fld === "full_name") setFieldError(nameEl, nameErr, msg, Boolean(serverMsg));
+            else if (fld === "password") setFieldError(pwEl, pwErr, msg, Boolean(serverMsg));
+            else setBannerError(banner, msg, Boolean(serverMsg));
             return;
           }
           window.location.href = "/";
         })
         .catch(() => {
-          setBannerError(banner, "Connection failed. Please try again.");
+          setBannerError(banner, "std.err.connection");
         })
         .finally(() => {
-          if (submitBtn) submitBtn.disabled = false;
+          setBusy(submitBtn, "");
         });
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initLangSwitch();
     initTheme();
     initPasswordToggles();
     initLoginForm();
