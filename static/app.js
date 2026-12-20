@@ -2468,19 +2468,19 @@
 
     const title = document.createElement("h3");
     title.textContent =
-      (docMeta && (docMeta.title || docMeta.code || docMeta.circular_ref_no)) || "Full-Page Form Workspace";
+      (docMeta && (docMeta.title || docMeta.code || docMeta.circular_ref_no)) || tr("builder.title");
     card.appendChild(title);
 
     const desc = document.createElement("p");
     desc.textContent =
-      "Multi-section forms open in a dedicated full-page workspace so checklists, UUM Experts lookup, and Word preview have room to breathe.";
+      tr("builder.desc");
     card.appendChild(desc);
 
     if (docMeta && (docMeta.doc_id || docMeta.circular_id || docMeta.id)) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn-export-docx";
-      btn.textContent = "Open Full-Page Form Workspace";
+      btn.textContent = tr("action.fillForm");
       btn.addEventListener("click", () => openFormBuilder(docMeta));
       card.appendChild(btn);
     }
@@ -2635,7 +2635,7 @@
       if (dom.formStudioTitle) dom.formStudioTitle.textContent = fallbackTitle;
       if (dom.formStudioSub) dom.formStudioSub.textContent = tr("studio.loadingSub");
       if (dom.builderDocTitle) dom.builderDocTitle.textContent = fallbackTitle;
-      if (dom.builderDocSub) dom.builderDocSub.textContent = "Open in Full-Page Form Workspace";
+      if (dom.builderDocSub) dom.builderDocSub.textContent = tr("builder.sub");
       if (dom.btnFormStudioNewTab) {
         dom.btnFormStudioNewTab.href = `/?form=${encodeURIComponent(docId)}`;
       }

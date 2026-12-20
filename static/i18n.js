@@ -589,6 +589,9 @@
       "viewer.excerpt": "Document Excerpt",
       "viewer.loadingPreview": "Loading preview sections...",
       "viewer.useDownload": "Use the Download button above to open this official form.",
+      "builder.title": "Form workspace",
+      "builder.desc": "Multi-section forms open in a full-page workspace, with room for the checklist, UUM Experts lookup and the Word preview.",
+      "builder.sub": "Opens in the full-page form workspace",
     },
     ms: {
       "toast.undo": "Buat asal",
@@ -1241,6 +1244,9 @@
     onChange: (fn) => listeners.add(fn),
     get lang() {
       return current;
+      "builder.title": "Ruang kerja borang",
+      "builder.desc": "Borang berbilang bahagian dibuka dalam ruang kerja skrin penuh, dengan ruang untuk senarai semak, carian UUM Experts dan pratonton Word.",
+      "builder.sub": "Dibuka dalam ruang kerja borang skrin penuh",
     },
   };
 
