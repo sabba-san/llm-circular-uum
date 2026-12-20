@@ -30,16 +30,16 @@
         </button>
       </div>
 
-      <button type="button" class="btn-new-thread" id="btnNewThread">
-        <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span data-i18n="rail.newQuestion">New Question</span>
-      </button>
-
       <nav class="sidebar-nav" aria-label="Workspace views" data-i18n-attr="aria-label:rail.navLabel">
-        <button type="button" class="nav-item active" id="navSearch" data-view="search" aria-current="page">
-          <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="nav-label" data-i18n="nav.ask">Ask UUM</span>
-        </button>
+        <div class="nav-item-row">
+          <button type="button" class="nav-item active" id="navSearch" data-view="search" aria-current="page">
+            <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="nav-label" data-i18n="nav.ask">Ask UUM</span>
+          </button>
+          <button type="button" class="btn-new-thread" id="btnNewThread" title="New Question" aria-label="New Question" data-i18n-attr="title:rail.newQuestion;aria-label:rail.newQuestion">
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
         <button type="button" class="nav-item" id="navCatalog" data-view="catalog">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span class="nav-label" data-i18n="nav.docs">Documents &amp; Forms</span>

@@ -174,7 +174,6 @@ button {
 }
 
 .sidebar.collapsed .brand-left,
-.sidebar.collapsed .btn-new-thread span,
 .sidebar.collapsed .nav-label,
 .sidebar.collapsed .nav-badge,
 .sidebar.collapsed .sidebar-threads-section,
@@ -210,11 +209,17 @@ button {
   width: 44px;
   height: 44px;
   min-width: 44px;
-  padding: 0;
   border-radius: var(--radius-xs);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+
+/* 56px rail: 44px + 34px side by side would overflow, so stack */
+.sidebar.collapsed .nav-item-row {
+  flex-direction: column;
+  width: 100%;
+}
+
+.sidebar.collapsed .nav-item-row .nav-item {
+  flex: 0 0 auto;
 }
 
 .sidebar.collapsed .sidebar-nav {
@@ -311,20 +316,30 @@ button {
   letter-spacing: 0;
 }
 
+.nav-item-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-item-row .nav-item {
+  flex: 1;
+  min-width: 0;
+}
+
 .btn-new-thread {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 38px;
-  padding: 8px 12px;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
   background-color: var(--surface-container);
   color: var(--text);
   border: 1px solid var(--input-border);
-  font-weight: 500;
   border-radius: var(--radius-sm);
-  font-size: 13.5px;
   transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
 }
 
@@ -418,7 +433,6 @@ button {
 }
 
 .sidebar-brand,
-.btn-new-thread,
 .sidebar-nav,
 .sidebar-section-header,
 .sidebar-footer {
@@ -6042,6 +6056,7 @@ summary:focus-visible,
   }
 
   .btn-mobile-menu,
+  .btn-new-thread,
   .btn-send,
   .btn-cat-bookmark,
   .gantt-q-btn {
