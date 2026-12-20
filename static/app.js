@@ -8,17 +8,18 @@
   "use strict";
 
   // ==================== Configuration & Constants ====================
+  // label is the i18n key for the composer's scope menu.
   const SCOPES = [
-    { id: "All", label: "All UUM" },
-    { id: "CAS", label: "CAS (Arts & Sciences)" },
-    { id: "COB", label: "COB (Business)" },
-    { id: "COLGIS", label: "COLGIS (Law & Govt)" },
-    { id: "HEA", label: "HEA Shared (Calendars & Forms)" },
-    { id: "RMC", label: "RMC (Research Grants & GRA)" },
-    { id: "Bendahari", label: "Bendahari (Finance & Claims)" },
-    { id: "ICC", label: "ICC (Innovation & IP)" },
-    { id: "JUU", label: "JUU (Legal & Statutes)" },
-    { id: "CoPED", label: "CoPED & Global ACE (SOC)" },
+    { id: "All", label: "scope.all" },
+    { id: "CAS", label: "scope.CAS" },
+    { id: "COB", label: "scope.COB" },
+    { id: "COLGIS", label: "scope.COLGIS" },
+    { id: "HEA", label: "scope.HEA" },
+    { id: "RMC", label: "scope.RMC" },
+    { id: "Bendahari", label: "scope.Bendahari" },
+    { id: "ICC", label: "scope.ICC" },
+    { id: "JUU", label: "scope.JUU" },
+    { id: "CoPED", label: "scope.CoPED" },
   ];
 
   const GUEST_BANNER_KEY = "uum_guest_banner_dismissed";
@@ -70,11 +71,12 @@
     },
   ];
 
+  // i18n keys for the document-type tags.
   const DOC_TYPE_LABELS = {
-    circular: "Circular",
-    admin_form: "PTJ Form",
-    college_doc: "Academic Handbook",
-    college_form: "Student Form",
+    circular: "cat.tag.circular",
+    admin_form: "cat.tag.admin_form",
+    college_doc: "cat.tag.college_doc",
+    college_form: "cat.tag.college_form",
   };
 
   const MAX_SAVED_THREADS = 25;
@@ -623,7 +625,7 @@
       dom.rightPane.style.width = "";
       dom.rightPane.style.minWidth = "";
     }
-    if (notify) showToast("Document panel width reset");
+    if (notify) showToast(tr("pane.widthReset"));
   }
 
   function isRightPaneWidened() {
@@ -1006,9 +1008,7 @@
       state.threads.length > 0 || state.savedItems.length > 0 || Object.keys(state.formDraftByDoc || {}).length > 0;
     if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed() || !hasLocalData);
     if (dom.savedHeaderDesc) {
-      dom.savedHeaderDesc.textContent = isSignedIn
-        ? "Pinned conversations, bookmarked circulars, and form drafts synced to your account."
-        : "Pinned conversations, bookmarked circulars, and temporary local form drafts.";
+      dom.savedHeaderDesc.textContent = tr(isSignedIn ? "saved.descAccount" : "saved.descGuest");
     }
   }
 
@@ -1187,7 +1187,7 @@
 
     if (hadGuestData) {
       pushUserStateToServer().then(() => {
-        showToast("Merged your guest chats and drafts into your account");
+        showToast(tr("account.merged"));
       });
     }
   }
@@ -1268,9 +1268,9 @@
 
     if (dom.currentThreadTitle) {
       if (state.activeView === "catalog") {
-        dom.currentThreadTitle.textContent = "Documents & Forms";
+        dom.currentThreadTitle.textContent = tr("nav.docs");
       } else if (state.activeView === "saved") {
-        dom.currentThreadTitle.textContent = "Saved";
+        dom.currentThreadTitle.textContent = tr("nav.saved");
       } else if (state.activeView === "form") {
         dom.currentThreadTitle.textContent =
           (state.currentFormDoc && (state.currentFormDoc.title || state.currentFormDoc.code)) || "Form Workspace";
@@ -1313,12 +1313,12 @@
 
   function syncScopeControls() {
     const scopeObj = SCOPES.find((s) => s.id === state.activeScope) || SCOPES[0];
-    if (dom.scopeBtnLabel) dom.scopeBtnLabel.textContent = scopeObj.id === "All" ? "All UUM" : scopeObj.id;
+    if (dom.scopeBtnLabel) dom.scopeBtnLabel.textContent = scopeObj.id === "All" ? tr("scope.all") : scopeObj.id;
     if (dom.btnScopeMenu) dom.btnScopeMenu.classList.toggle("active", state.activeScope !== "All");
     if (dom.btnClearScope) {
       const isScoped = state.activeScope !== "All";
       dom.btnClearScope.classList.toggle("hidden", !isScoped);
-      if (dom.clearScopeLabel) dom.clearScopeLabel.textContent = `Filtering: ${scopeObj.id}`;
+      if (dom.clearScopeLabel) dom.clearScopeLabel.textContent = tr("scope.filtering", { scope: scopeObj.id });
     }
     renderScopePopovers();
     syncHeaderUI();
@@ -1650,7 +1650,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `popover-item ${sc.id === state.activeScope ? "active" : ""}`;
-      btn.innerHTML = `<span class="popover-item-title">${escapeHtml(sc.label)}</span>`;
+      btn.innerHTML = `<span class="popover-item-title">${escapeHtml(tr(sc.label))}</span>`;
       btn.addEventListener("click", () => {
         state.activeScope = sc.id;
         dom.scopePopover.classList.add("hidden");
@@ -1695,8 +1695,8 @@
     if (dom.formStudioRefsCount) dom.formStudioRefsCount.textContent = citedCount;
     if (dom.rightMetaLabel) {
       dom.rightMetaLabel.textContent = citedIndexes
-        ? `${citedCount} cited · ${checkedCount} checked`
-        : `${checkedCount} Sources Cited`;
+        ? tr("pane.metaCited", { cited: citedCount, checked: checkedCount })
+        : tr("pane.metaSources", { n: checkedCount });
     }
     syncHeaderUI();
 
@@ -1744,9 +1744,9 @@
         <div class="ref-badge-num">${idx + 1}</div>
         <div class="ref-title-box">
           <h4 class="ref-title">${escapeHtml(src.title || src.circular_ref_no)}</h4>
-          <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || "Official Clause")}</div>
+          <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || tr("pane.clause"))}</div>
         </div>
-        <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${isSaved ? "Remove Bookmark" : "Save"}">
+        <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${escapeHtml(tr(isSaved ? "bookmark.remove" : "bookmark.add"))}">
           ${isSaved ? ICONS.starFilled : ICONS.starOutline}
         </button>
       </div>
@@ -1759,10 +1759,10 @@
         <div class="ref-footer-left">
           <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(src.file_format || "PDF")}</span>
           <span class="ref-pill-tag">${escapeHtml(viewerPageLabel(src.page_number || 1, src.page_count))}</span>
-          ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">Form Attached</span>` : ""}
+          ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">${escapeHtml(tr("pane.formAttached"))}</span>` : ""}
         </div>
         <button type="button" class="btn-inspect-doc" data-idx="${idx}">
-          <span>Inspect &rarr;</span>
+          <span>${escapeHtml(tr("pane.inspect"))} &rarr;</span>
         </button>
       </div>
     `;
@@ -1845,7 +1845,7 @@
 
   function renderViewerHeader(docMeta) {
     const docId = docMeta.doc_id || docMeta.circular_id;
-    const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
+    const title = docMeta.title || docMeta.circular_ref_no || tr("viewer.untitled");
     const fmt = (docMeta.file_format || "PDF").toUpperCase();
     const page = docMeta.page_number || 1;
 
@@ -1858,7 +1858,7 @@
       dom.viewerDocSub.title = dom.viewerDocSub.textContent;
     }
     if (dom.mobileInspectorCode) {
-      const codeRef = docMeta.code || docMeta.circular_ref_no || docId || "Document";
+      const codeRef = docMeta.code || docMeta.circular_ref_no || docId || tr("viewer.untitled");
       dom.mobileInspectorCode.textContent = `${codeRef} · p.${page}`;
     }
   }
@@ -1868,7 +1868,7 @@
     if (!docMeta) return;
 
     const docId = docMeta.doc_id || docMeta.circular_id;
-    const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
+    const title = docMeta.title || docMeta.circular_ref_no || tr("viewer.untitled");
     const fmt = (docMeta.file_format || "PDF").toUpperCase();
     const page = docMeta.page_number || 1;
     const isInlineViewable = fmt === "PDF" || fmt === "PNG" || fmt === "JPG" || fmt === "JPEG";
@@ -1883,7 +1883,7 @@
       btnWide.id = "btnToggleWideViewer";
       btnWide.className = "btn-action-icon";
       const wide = isRightPaneWidened();
-      btnWide.title = wide ? "Restore Default Panel Width" : "Widen Document Viewer";
+      btnWide.title = tr(wide ? "viewer.restoreWidth" : "viewer.widen");
       btnWide.setAttribute("aria-label", btnWide.title);
       btnWide.innerHTML = wide ? ICONS.shrinkWidth : ICONS.expandWidth;
       btnWide.addEventListener("click", () => {
@@ -1904,17 +1904,17 @@
       btnExternal.href = `/api/document/${encodeURIComponent(docId)}/preview#page=${page}`;
       btnExternal.target = "_blank";
       btnExternal.rel = "noopener noreferrer";
-      btnExternal.title = "Open Document in New Tab";
+      btnExternal.title = tr("viewer.openNewTab");
       btnExternal.innerHTML = '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
       if (dom.viewerActions) dom.viewerActions.appendChild(btnExternal);
     }
 
-    // 1.5. Checklist action button in Viewer toolbar
+    // 1.5. Fill-form action button in Viewer toolbar
     const btnFillForm = document.createElement("button");
     btnFillForm.type = "button";
     btnFillForm.className = "btn-action-icon btn-viewer-fill";
-    btnFillForm.title = "Open Submission Checklist & Official Form Helper";
-    btnFillForm.innerHTML = `${ICONS.checklist}<span>Checklist</span>`;
+    btnFillForm.title = tr("action.fillFormHint");
+    btnFillForm.innerHTML = `${ICONS.checklist}<span>${escapeHtml(tr("action.fillForm"))}</span>`;
     btnFillForm.addEventListener("click", () => {
       openFormBuilder(docMeta);
     });
@@ -1925,7 +1925,7 @@
     btnDownload.className = "btn-action-icon";
     btnDownload.href = `/api/document/${encodeURIComponent(docId)}/download`;
     btnDownload.download = "";
-    btnDownload.title = "Download File";
+    btnDownload.title = tr("viewer.download");
     btnDownload.innerHTML = '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
     if (dom.viewerActions) dom.viewerActions.appendChild(btnDownload);
 
@@ -1935,7 +1935,7 @@
     const btnSave = document.createElement("button");
     btnSave.type = "button";
     btnSave.className = `btn-action-icon ${isSaved ? "saved" : ""}`;
-    btnSave.title = isSaved ? "Remove Bookmark" : "Save";
+    btnSave.title = tr(isSaved ? "bookmark.remove" : "bookmark.add");
     btnSave.innerHTML = isSaved ? ICONS.starFilled : ICONS.starOutline;
     btnSave.addEventListener("click", () => {
       toggleSaveItem(docMeta);
@@ -1968,7 +1968,7 @@
       const iframe = document.createElement("iframe");
       iframe.className = "pdf-iframe";
       iframe.src = `/api/document/${encodeURIComponent(docId)}/preview#page=${page}`;
-      iframe.title = `PDF Document Preview - ${title}`;
+      iframe.title = tr("viewer.pdfTitle", { title });
       dom.viewerBody.appendChild(iframe);
     } else if (fmt === "PNG" || fmt === "JPG" || fmt === "JPEG") {
       const container = document.createElement("div");
@@ -1986,23 +1986,23 @@
         <div class="doc-download-card">
           <div class="doc-download-info">
             <h4>${escapeHtml(title)}</h4>
-            <p>${escapeHtml(fmt)} Document • ${escapeHtml(docMeta.department || docMeta.college || "UUM")}</p>
+            <p>${escapeHtml(tr("viewer.docMeta", { fmt, dept: docMeta.department || docMeta.college || "UUM" }))}</p>
           </div>
           <div class="doc-download-actions">
             <button type="button" class="btn-fill-docx-primary" id="btnViewerCardFillDocx">
               ${ICONS.checklist}
-              <span>Checklist</span>
+              <span>${escapeHtml(tr("action.fillForm"))}</span>
             </button>
             <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-download-primary" download>
               ${ICONS.download}
-              <span>Download ${escapeHtml(fmt)}</span>
+              <span>${escapeHtml(tr("viewer.downloadFmt", { fmt }))}</span>
             </a>
           </div>
         </div>
         <div class="doc-sections-list">
           <div class="doc-section-card">
-            <div class="doc-section-heading">Document Excerpt</div>
-            <div class="doc-section-body">${escapeHtml(docMeta.chunk_text || "Loading preview sections...")}</div>
+            <div class="doc-section-heading">${escapeHtml(tr("viewer.excerpt"))}</div>
+            <div class="doc-section-body">${escapeHtml(docMeta.chunk_text || tr("viewer.loadingPreview"))}</div>
           </div>
         </div>
       `;
@@ -2018,7 +2018,7 @@
           .then((data) => {
             if (!data || !data.sections || data.sections.length === 0) {
               const bodyElem = container.querySelector(".doc-section-body");
-              if (bodyElem && !docMeta.chunk_text) bodyElem.textContent = "Use the Download button above to open this official form.";
+              if (bodyElem && !docMeta.chunk_text) bodyElem.textContent = tr("viewer.useDownload");
               return;
             }
             const sectionsList = container.querySelector(".doc-sections-list");
@@ -2028,7 +2028,7 @@
                 const card = document.createElement("div");
                 card.className = "doc-section-card";
                 card.innerHTML = `
-                  <div class="doc-section-heading">${escapeHtml(sec.heading || `Page ${sec.page}`)}</div>
+                  <div class="doc-section-heading">${escapeHtml(sec.heading || tr("viewer.page", { page: sec.page }))}</div>
                   <div class="doc-section-body">${escapeHtml(sec.text || "")}</div>
                 `;
                 sectionsList.appendChild(card);
@@ -2043,8 +2043,13 @@
   function resetViewerPlaceholder() {
     state.currentDocInViewer = null;
     state.activeCardIndex = null;
-    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = "Select a document to inspect";
-    if (dom.viewerDocSub) dom.viewerDocSub.textContent = "No document loaded";
+    paintViewerPlaceholder();
+  }
+
+  function paintViewerPlaceholder() {
+    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = tr("viewer.noneTitle");
+    if (dom.viewerDocSub) dom.viewerDocSub.textContent = tr("viewer.noneSub");
+    if (dom.mobileInspectorCode) dom.mobileInspectorCode.textContent = tr("pane.sourcesInspector");
     if (dom.viewerActions) dom.viewerActions.replaceChildren();
     if (dom.viewerBody) {
       dom.viewerBody.innerHTML = `
@@ -2052,8 +2057,8 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
-          <h2>No Document Selected</h2>
-          <p>Click any citation pill, source card, or document row to open its PDF, image, or form preview here.</p>
+          <h2>${escapeHtml(tr("viewer.emptyTitle"))}</h2>
+          <p>${escapeHtml(tr("viewer.emptyBody"))}</p>
         </div>
       `;
     }
@@ -2170,7 +2175,7 @@
   function clearAllFormDrafts() {
     const draftsBefore = { ...(state.formDraftByDoc || {}) };
     if (Object.keys(draftsBefore).length === 0) {
-      showToast("No saved form drafts to clear");
+      showToast(tr("drafts.noneToClear"));
       return;
     }
     state.formDraftByDoc = {};
@@ -6114,8 +6119,8 @@
     if (pinnedThreads.length === 0) {
       dom.savedChatsList.innerHTML = `
         <div class="refs-empty-state">
-          <h3>No Saved Chats Yet</h3>
-          <p>Click the ★ icon beside any chat in Recents to pin and save it here.</p>
+          <h3>${escapeHtml(tr("saved.noChatsTitle"))}</h3>
+          <p>${escapeHtml(tr("saved.noChatsBody"))}</p>
         </div>
       `;
       return;
@@ -6129,13 +6134,13 @@
         <div class="cat-item-left">
           <div class="cat-item-title">${escapeHtml(th.title)}</div>
           <div class="cat-item-meta">
-            <span>${escapeHtml(th.scope || "All UUM")}</span>
-            <span>${turnCount} question${turnCount === 1 ? "" : "s"}</span>
+            <span>${escapeHtml(th.scope || tr("scope.all"))}</span>
+            <span>${escapeHtml(tr(turnCount === 1 ? "saved.questionOne" : "saved.questions", { n: turnCount }))}</span>
             ${th.updatedAt ? `<span>${escapeHtml(th.updatedAt)}</span>` : ""}
           </div>
         </div>
         <div class="cat-item-right">
-          <button type="button" class="btn-action-icon btn-unpin-saved-chat" title="Unpin saved chat">★</button>
+          <button type="button" class="btn-action-icon btn-unpin-saved-chat" title="${escapeHtml(tr("saved.unpin"))}">★</button>
         </div>
       `;
       card.querySelector(".btn-unpin-saved-chat").addEventListener("click", (e) => {
@@ -6212,10 +6217,10 @@
       const metaEl = document.createElement("div");
       metaEl.className = "cat-item-meta";
       const countSpan = document.createElement("span");
-      countSpan.textContent = `${filledCnt} field${filledCnt === 1 ? "" : "s"} saved`;
+      countSpan.textContent = tr(filledCnt === 1 ? "saved.fieldOne" : "saved.fields", { n: filledCnt });
       const expirySpan = document.createElement("span");
       expirySpan.className = `draft-expiry-badge${daysLeft <= 2 ? " expiring-soon" : ""}`;
-      expirySpan.textContent = `Expires in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
+      expirySpan.textContent = tr(daysLeft === 1 ? "saved.expiresOne" : "saved.expires", { n: daysLeft });
       metaEl.appendChild(countSpan);
       metaEl.appendChild(expirySpan);
       left.appendChild(titleEl);
@@ -6226,7 +6231,7 @@
       const resumeBtn = document.createElement("button");
       resumeBtn.type = "button";
       resumeBtn.className = "btn-cat-action";
-      resumeBtn.textContent = "Resume";
+      resumeBtn.textContent = tr("saved.resume");
       resumeBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         openFormByDocId(did);
@@ -6234,8 +6239,8 @@
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "btn-draft-delete";
-      delBtn.title = "Delete this saved form draft";
-      delBtn.setAttribute("aria-label", `Delete draft ${(meta && meta.title) || did}`);
+      delBtn.title = tr("saved.deleteOneTitle");
+      delBtn.setAttribute("aria-label", tr("saved.deleteDraft", { title: (meta && meta.title) || did }));
       delBtn.appendChild(createIconNode(ICONS.close));
       delBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -6263,8 +6268,8 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3>No Saved Items Yet</h3>
-          <p>Click the star icon on any source card or document viewer to bookmark important circulars and forms here.</p>
+          <h3>${escapeHtml(tr("saved.noDocsTitle"))}</h3>
+          <p>${escapeHtml(tr("saved.noDocsBody"))}</p>
           <div class="empty-state-actions">
             <button type="button" class="btn-empty-primary" data-empty-go="search">${escapeHtml(tr("nav.ask"))}</button>
             <button type="button" class="btn-empty-secondary" data-empty-go="catalog">${escapeHtml(tr("nav.docs"))}</button>
@@ -6288,12 +6293,12 @@
           <div class="cat-item-title">${escapeHtml(item.title || item.circular_ref_no)}</div>
           <div class="cat-item-meta">
             <span>${escapeHtml(item.department || item.college || "UUM")}</span>
-            <span>Page ${escapeHtml(String(item.page_number || 1))}</span>
+            <span>${escapeHtml(tr("viewer.page", { page: item.page_number || 1 }))}</span>
           </div>
         </div>
         <div class="cat-item-right">
           <span class="fmt-badge ${escapeHtml((item.file_format || "PDF").toLowerCase())}">${escapeHtml(item.file_format || "PDF")}</span>
-          <button type="button" class="btn-action-icon btn-remove-saved" title="Remove Bookmark">
+          <button type="button" class="btn-action-icon btn-remove-saved" title="${escapeHtml(tr("bookmark.remove"))}">
             ${ICONS.close}
           </button>
         </div>
@@ -6316,11 +6321,12 @@
   function updateCatalogTypeCounts() {
     const st = state.catalogStats || {};
     const total = st.total_documents || state.catalogItems.length;
-    if (dom.optTypeAll) dom.optTypeAll.textContent = `All Types (${total})`;
-    if (dom.optTypeCollegeDoc) dom.optTypeCollegeDoc.textContent = `Academic Handbooks & Guides (${st.total_college_docs || 0})`;
-    if (dom.optTypeCollegeForm) dom.optTypeCollegeForm.textContent = `Student & College Forms (${st.total_college_forms || 0})`;
-    if (dom.optTypeCircular) dom.optTypeCircular.textContent = `Circulars & Statutes (${st.total_circulars || 0})`;
-    if (dom.optTypeAdminForm) dom.optTypeAdminForm.textContent = `PTJ & Staff Forms (${st.total_admin_forms || 0})`;
+    const withCount = (key, n) => (n ? `${tr(key)} (${n})` : tr(key));
+    if (dom.optTypeAll) dom.optTypeAll.textContent = withCount("cat.type.all", total);
+    if (dom.optTypeCollegeDoc) dom.optTypeCollegeDoc.textContent = withCount("cat.type.college_doc", st.total_college_docs || 0);
+    if (dom.optTypeCollegeForm) dom.optTypeCollegeForm.textContent = withCount("cat.type.college_form", st.total_college_forms || 0);
+    if (dom.optTypeCircular) dom.optTypeCircular.textContent = withCount("cat.type.circular", st.total_circulars || 0);
+    if (dom.optTypeAdminForm) dom.optTypeAdminForm.textContent = withCount("cat.type.admin_form", st.total_admin_forms || 0);
   }
 
   function loadCatalog() {
@@ -6373,8 +6379,8 @@
     if (dom.catalogCountBar) {
       dom.catalogCountBar.textContent =
         visibleSlice.length < filtered.length
-          ? `Showing ${visibleSlice.length} of ${filtered.length} matching documents`
-          : `Showing ${filtered.length} of ${state.catalogItems.length} documents`;
+          ? tr("cat.countFiltered", { shown: visibleSlice.length, total: filtered.length })
+          : tr("cat.countAll", { shown: filtered.length, total: state.catalogItems.length });
     }
 
     dom.catalogList.replaceChildren();
@@ -6384,10 +6390,10 @@
       emptyBox.className = "refs-empty-state";
 
       const emptyHeading = document.createElement("h3");
-      emptyHeading.textContent = "No matching documents";
+      emptyHeading.textContent = tr("cat.emptyTitle");
 
       const emptyDesc = document.createElement("p");
-      emptyDesc.textContent = "No circulars or forms matched your current filter. Clear filters or ask UUM directly.";
+      emptyDesc.textContent = tr("cat.emptyBody");
 
       const actionsRow = document.createElement("div");
       actionsRow.className = "empty-state-actions";
@@ -6395,7 +6401,7 @@
       const clearBtn = document.createElement("button");
       clearBtn.type = "button";
       clearBtn.className = "btn-empty-secondary";
-      clearBtn.textContent = "Clear filters";
+      clearBtn.textContent = tr("cat.clearFilters");
       clearBtn.addEventListener("click", () => {
         if (dom.catSearchInput) dom.catSearchInput.value = "";
         if (dom.catTypeSelect) dom.catTypeSelect.value = "all";
@@ -6408,7 +6414,7 @@
         const askBtn = document.createElement("button");
         askBtn.type = "button";
         askBtn.className = "btn-empty-primary";
-        askBtn.textContent = "Ask UUM instead";
+        askBtn.textContent = tr("cat.askInstead");
         askBtn.addEventListener("click", () => {
           const rawQ = dom.catSearchInput ? dom.catSearchInput.value.trim() : query;
           switchView("search");
@@ -6431,7 +6437,7 @@
       for (const item of visibleSlice) {
         const row = document.createElement("div");
         row.className = "catalog-item-card";
-        const typeLabel = DOC_TYPE_LABELS[item.doc_type] || item.doc_type || "Document";
+        const typeLabel = DOC_TYPE_LABELS[item.doc_type] ? tr(DOC_TYPE_LABELS[item.doc_type]) : item.doc_type || tr("cat.tag.document");
         const isFormItem = item.doc_type === "admin_form" || item.doc_type === "college_form";
         const itemKey = item.chunk_id || item.doc_id;
         const isSaved = savedKeys.has(itemKey);
@@ -6458,14 +6464,14 @@
 
         if (item.page_count) {
           const pgSpan = document.createElement("span");
-          pgSpan.textContent = `${item.page_count} pages`;
+          pgSpan.textContent = tr("cat.pages", { n: item.page_count });
           metaEl.appendChild(pgSpan);
         }
         if (item.doc_type === "circular") {
           const isHist = String(item.status || "").toLowerCase().includes("supersed") || String(item.status || "").toLowerCase().includes("histor");
           const statusPill = document.createElement("span");
           statusPill.className = `cat-status-pill${isHist ? " historical" : ""}`;
-          statusPill.textContent = isHist ? "Historical" : "Active";
+          statusPill.textContent = tr(isHist ? "cat.status.historical" : "cat.status.active");
           metaEl.appendChild(statusPill);
         }
 
@@ -6478,8 +6484,8 @@
         const bmBtn = document.createElement("button");
         bmBtn.type = "button";
         bmBtn.className = `btn-cat-bookmark${isSaved ? " saved" : ""}`;
-        bmBtn.title = isSaved ? "Remove bookmark" : "Bookmark document";
-        bmBtn.setAttribute("aria-label", `${isSaved ? "Remove bookmark for" : "Bookmark"} ${item.title || item.doc_id}`);
+        bmBtn.title = tr(isSaved ? "bookmark.remove" : "bookmark.add");
+        bmBtn.setAttribute("aria-label", tr(isSaved ? "bookmark.removeFor" : "bookmark.addFor", { title: item.title || item.doc_id }));
         bmBtn.setAttribute("aria-pressed", isSaved ? "true" : "false");
         bmBtn.appendChild(createIconNode(isSaved ? ICONS.starFilled : ICONS.starOutline));
         bmBtn.addEventListener("click", (e) => {
@@ -6493,10 +6499,10 @@
           const fillBtn = document.createElement("button");
           fillBtn.type = "button";
           fillBtn.className = "btn-cat-fill";
-          fillBtn.title = "View submission checklist and official form";
+          fillBtn.title = tr("action.fillFormHint");
           fillBtn.appendChild(createIconNode(ICONS.checklist));
           const fillTxt = document.createElement("span");
-          fillTxt.textContent = "Checklist";
+          fillTxt.textContent = tr("action.fillForm");
           fillBtn.appendChild(fillTxt);
           fillBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -6526,7 +6532,7 @@
       dom.catalogPagination.classList.toggle("hidden", remaining <= 0);
       if (remaining > 0) {
         const nextBatch = Math.min(remaining, CATALOG_PAGE_SIZE);
-        dom.btnCatalogLoadMore.textContent = `Show ${nextBatch} more (${remaining} remaining)`;
+        dom.btnCatalogLoadMore.textContent = tr("cat.loadMore", { n: nextBatch, remaining });
       }
     }
   }
@@ -6758,7 +6764,7 @@
             <div class="form-chip-actions">
               <a href="${dlUrl}" class="form-chip-download icon-btn" download aria-label="${escapeHtml(tr("forms.download"))}: ${escapeHtml(displayTitle)}" title="${escapeHtml(tr("forms.download"))}">${ICONS.download}</a>
               <button type="button" class="form-chip-preview" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.preview"))}</button>
-              <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.fill"))}</button>
+              <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("action.fillForm"))}</button>
             </div>
           </div>
         `;
@@ -7052,8 +7058,8 @@
           recoveryButtonHtml("again", tr("outcome.tryAgain"), false)
         )
       : "";
-    const scopeLabel = targetScope === "All" ? "All UUM" : targetScope;
-    const docsFilterLabel = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
+    const scopeLabel = targetScope === "All" ? tr("scope.all") : targetScope;
+    const docsFilterLabel = tr(state.filterActive ? "filter.activeOnly" : "filter.all");
 
     // Collapsed by default — no noisy developer plumbing above the answer
     const traceHtml =
@@ -7066,7 +7072,7 @@
               ${ICONS.academic}
               <span>${escapeHtml(checkedLabel)}</span>
             </span>
-            <span>Scope: <strong>${escapeHtml(scopeLabel)}</strong></span>
+            <span>${escapeHtml(tr("scope.label"))}: <strong>${escapeHtml(scopeLabel)}</strong></span>
           </div>
           <svg class="rag-steps-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </summary>
@@ -7189,7 +7195,7 @@
         } else if (mode === "historical") {
           state.filterActive = false;
           if (dom.btnActiveToggle) dom.btnActiveToggle.classList.remove("active");
-          if (dom.activeToggleLabel) dom.activeToggleLabel.textContent = "All Docs (incl. Historical)";
+          syncActiveToggleLabel();
           triggerSearch(queryText, targetScope, { persistScope: false });
         }
       });
@@ -7342,7 +7348,7 @@
     if (!target) return;
     target.pinned = !target.pinned;
     persistThreads();
-    showToast(target.pinned ? "Chat pinned to Saved Chats" : "Chat unpinned");
+    showToast(tr(target.pinned ? "chats.pinned" : "chats.unpinned"));
   }
 
   function restoreSavedThread(th) {
@@ -7521,6 +7527,32 @@
     persistLastSession();
   }
 
+  function syncActiveToggleLabel() {
+    if (dom.activeToggleLabel) dom.activeToggleLabel.textContent = tr(state.filterActive ? "filter.activeOnly" : "filter.all");
+  }
+
+  // Text that JS renders (not data-i18n markup) is repainted here when the language changes.
+  function renderLanguageDependentViews() {
+    syncHeaderUI();
+    syncScopeControls();
+    syncActiveToggleLabel();
+    updateCatalogTypeCounts();
+    renderCatalogItems(false);
+    renderSavedChatsList();
+    renderSavedList();
+    updateGuestNoticesVisibility();
+    renderReferenceCards(state.currentSources, state.currentCitedIndexes);
+    if (state.currentDocInViewer) {
+      renderViewerContent();
+    } else {
+      paintViewerPlaceholder();
+    }
+    if (dom.sidebar && dom.btnCollapseSidebar && dom.sidebar.classList.contains("collapsed")) {
+      dom.btnCollapseSidebar.title = tr("rail.expand");
+      dom.btnCollapseSidebar.setAttribute("aria-label", dom.btnCollapseSidebar.title);
+    }
+  }
+
   // ==================== Event Listeners ====================
   function bindEvents() {
     if (dom.themeLightBtn) dom.themeLightBtn.addEventListener("click", () => applyTheme("light"));
@@ -7536,6 +7568,7 @@
         renderHeaderAuthUI();
         renderKbStatus();
         renderThreadHistory();
+        renderLanguageDependentViews();
       });
     }
 
@@ -7563,8 +7596,8 @@
       dom.btnCollapseSidebar.addEventListener("click", () => {
         const isCollapsed = dom.sidebar.classList.toggle("collapsed");
         dom.btnCollapseSidebar.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
-        dom.btnCollapseSidebar.title = isCollapsed ? "Expand sidebar" : "Collapse sidebar";
-        dom.btnCollapseSidebar.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
+        dom.btnCollapseSidebar.title = tr(isCollapsed ? "rail.expand" : "rail.collapse");
+        dom.btnCollapseSidebar.setAttribute("aria-label", dom.btnCollapseSidebar.title);
       });
     }
 
@@ -7626,9 +7659,7 @@
         state.filterActive = !state.filterActive;
         dom.btnActiveToggle.classList.toggle("active", state.filterActive);
         dom.btnActiveToggle.setAttribute("aria-pressed", state.filterActive ? "true" : "false");
-        if (dom.activeToggleLabel) {
-          dom.activeToggleLabel.textContent = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
-        }
+        syncActiveToggleLabel();
       });
     }
 
@@ -7716,9 +7747,9 @@
         if (addedCount > 0) {
           persistSavedItems();
           renderReferenceCards(state.currentSources);
-          showToast(`Saved ${addedCount} cited document${addedCount > 1 ? "s" : ""} to Saved`);
+          showToast(tr(addedCount > 1 ? "saved.addedMany" : "saved.addedOne", { n: addedCount }));
         } else {
-          showToast("All cited sources are already in Saved");
+          showToast(tr("saved.alreadySaved"));
         }
         dom.btnSaveThread.style.color = "var(--primary)";
         setTimeout(() => (dom.btnSaveThread.style.color = ""), 1500);
@@ -7806,9 +7837,7 @@
     if (session.filterActive === true || session.filterActive === false) {
       state.filterActive = session.filterActive;
       if (dom.btnActiveToggle) dom.btnActiveToggle.classList.toggle("active", state.filterActive);
-      if (dom.activeToggleLabel) {
-        dom.activeToggleLabel.textContent = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
-      }
+      syncActiveToggleLabel();
     }
     if (session.activeScope && SCOPES.some((s) => s.id === session.activeScope)) {
       state.activeScope = session.activeScope;
@@ -7834,6 +7863,9 @@
     updateSavedBadge();
     syncScopeControls();
     bindEvents();
+    syncActiveToggleLabel();
+    updateCatalogTypeCounts();
+    paintViewerPlaceholder();
     const urlParams = new URLSearchParams(window.location.search);
     const initialFormParam = urlParams.get("form");
     const initialViewParam = urlParams.get("view");
