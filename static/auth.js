@@ -87,6 +87,14 @@
     }
   }
 
+  // A server error with a known code shows in the page language; anything else shows the server's text.
+  function serverError(data, fallbackKey) {
+    const key = data && data.code ? `std.srv.${data.code}` : "";
+    if (key && t(key) !== key) return { msg: key, fromServer: false };
+    if (data && data.error) return { msg: data.error, fromServer: true };
+    return { msg: fallbackKey, fromServer: false };
+  }
+
   function setFieldError(inputEl, errEl, message, fromServer) {
     if (!inputEl || !errEl) return;
     if (message) {
@@ -223,9 +231,8 @@
         )
         .then((result) => {
           if (!result.ok) {
-            const serverMsg = result.data && result.data.error;
-            if (serverMsg) setBannerError(banner, serverMsg, true);
-            else setBannerError(banner, "std.err.loginFailed");
+            const { msg, fromServer } = serverError(result.data, "std.err.loginFailed");
+            setBannerError(banner, msg, fromServer);
             return;
           }
           window.location.href = "/";
@@ -306,13 +313,12 @@
         )
         .then((result) => {
           if (!result.ok) {
-            const serverMsg = result.data && result.data.error;
-            const msg = serverMsg || "std.err.registerFailed";
+            const { msg, fromServer } = serverError(result.data, "std.err.registerFailed");
             const fld = result.data && result.data.field;
-            if (fld === "email") setFieldError(emailEl, emailErr, msg, Boolean(serverMsg));
-            else if (fld === "full_name") setFieldError(nameEl, nameErr, msg, Boolean(serverMsg));
-            else if (fld === "password") setFieldError(pwEl, pwErr, msg, Boolean(serverMsg));
-            else setBannerError(banner, msg, Boolean(serverMsg));
+            if (fld === "email") setFieldError(emailEl, emailErr, msg, fromServer);
+            else if (fld === "full_name") setFieldError(nameEl, nameErr, msg, fromServer);
+            else if (fld === "password") setFieldError(pwEl, pwErr, msg, fromServer);
+            else setBannerError(banner, msg, fromServer);
             return;
           }
           window.location.href = "/";

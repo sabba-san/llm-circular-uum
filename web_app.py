@@ -308,7 +308,7 @@ async def api_auth_register(request):
     submitted_csrf = request.headers.get("x-csrf-token") or str(body.get("csrf_token") or "")
     if not verify_csrf_tokens(cookie_csrf, submitted_csrf):
         return JSONResponse(
-            {"error": "Invalid or missing CSRF token. Refresh the page and try again."},
+            {"error": "Invalid or missing CSRF token. Refresh the page and try again.", "code": "csrf"},
             status_code=403,
             headers={"Cache-Control": "no-store"},
         )
@@ -317,7 +317,7 @@ async def api_auth_register(request):
     allowed, retry_after = _auth_rate_limiter.check_and_record("register", client_ip, max_attempts=5, window_seconds=900)
     if not allowed:
         return JSONResponse(
-            {"error": "Too many registration attempts. Please try again later."},
+            {"error": "Too many registration attempts. Please try again later.", "code": "rate_register"},
             status_code=429,
             headers={"Retry-After": str(retry_after), "Cache-Control": "no-store"},
         )
@@ -335,7 +335,7 @@ async def api_auth_register(request):
         raw_token, ttl = await run_in_threadpool(create_session, user["id"], False)
     except AuthError as exc:
         return JSONResponse(
-            {"error": exc.message, "field": exc.field},
+            {"error": exc.message, "field": exc.field, "code": exc.code},
             status_code=exc.status_code,
             headers={"Cache-Control": "no-store"},
         )
@@ -363,7 +363,7 @@ async def api_auth_login(request):
     submitted_csrf = request.headers.get("x-csrf-token") or str(body.get("csrf_token") or "")
     if not verify_csrf_tokens(cookie_csrf, submitted_csrf):
         return JSONResponse(
-            {"error": "Invalid or missing CSRF token. Refresh the page and try again."},
+            {"error": "Invalid or missing CSRF token. Refresh the page and try again.", "code": "csrf"},
             status_code=403,
             headers={"Cache-Control": "no-store"},
         )
@@ -373,7 +373,7 @@ async def api_auth_login(request):
     allowed, retry_after = _auth_rate_limiter.check_and_record("login", rate_key, max_attempts=10, window_seconds=900)
     if not allowed:
         return JSONResponse(
-            {"error": "Too many sign-in attempts. Please wait and try again."},
+            {"error": "Too many sign-in attempts. Please wait and try again.", "code": "rate_login"},
             status_code=429,
             headers={"Retry-After": str(retry_after), "Cache-Control": "no-store"},
         )
@@ -386,7 +386,7 @@ async def api_auth_login(request):
         raw_token, ttl = await run_in_threadpool(create_session, user["id"], remember_me)
     except AuthError as exc:
         return JSONResponse(
-            {"error": exc.message, "field": exc.field},
+            {"error": exc.message, "field": exc.field, "code": exc.code},
             status_code=exc.status_code,
             headers={"Cache-Control": "no-store"},
         )
