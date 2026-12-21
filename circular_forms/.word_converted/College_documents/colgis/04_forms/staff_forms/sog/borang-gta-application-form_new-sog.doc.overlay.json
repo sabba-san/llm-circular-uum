@@ -1,0 +1,576 @@
+{
+ "title": "Borang Gta Application Form New SOG",
+ "pages_from": "circular_forms/.word_converted/College_documents/colgis/04_forms/staff_forms/sog/borang-gta-application-form_new-sog.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_terms",
+   "label": "Terms",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.4119,
+    0.2705,
+    0.88,
+    0.2862
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_student_student_must_be_at_the_sta",
+   "label": "student, student must be at the stage of",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.8098,
+    0.3353,
+    0.8874,
+    0.3513
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_student_must_be",
+   "label": "Student must be",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.5627,
+    0.3958,
+    0.6293,
+    0.4118
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_student_will_be_paid",
+   "label": "Student will be paid",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.5657,
+    0.4881,
+    0.7023,
+    0.5041
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_terms",
+   "label": "Terms",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.4119,
+    0.5761,
+    0.88,
+    0.5918
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_open_to_all",
+   "label": "Open to all",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.5104,
+    0.5942,
+    0.5769,
+    0.6102
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_student_can_apply_from",
+   "label": "Student can apply from",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.5937,
+    0.6404,
+    0.7215,
+    0.6564
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_student_must_be",
+   "label": "Student must be",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.5627,
+    0.67,
+    0.6293,
+    0.686
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_student_will_assist_in",
+   "label": "Student will assist in",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.5812,
+    0.747,
+    0.6418,
+    0.763
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_student_will_be_paid_an",
+   "label": "Student will be paid an",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 1,
+   "box": [
+    0.5908,
+    0.7926,
+    0.6617,
+    0.8086
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_important",
+   "label": "Important",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 2,
+   "box": [
+    0.2629,
+    0.2027,
+    0.88,
+    0.2201
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_of_bachelor_s_degree_and_master_s_",
+   "label": "of bachelor’s degree and master’s degree",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 2,
+   "box": [
+    0.7051,
+    0.2173,
+    0.8358,
+    0.2333
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_name_as_in_identity",
+   "label": "Name (as in Identity",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.284,
+    0.3034,
+    0.3645,
+    0.3194
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_name_as_in_identity_card_passport",
+   "label": "Name (as in Identity Card/Passport)",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.371,
+    0.3097,
+    0.9058,
+    0.3257
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.222,
+    0.3388,
+    0.3984,
+    0.3548
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_identity_card_passport_no",
+   "label": "Identity Card/Passport No.",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.7412,
+    0.3388,
+    0.9102,
+    0.3548
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_date_of_birth",
+   "label": "Date of Birth",
+   "type": "date",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.2375,
+    0.3673,
+    0.3992,
+    0.3833
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_place_of_birth",
+   "label": "Place of Birth",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.6557,
+    0.3673,
+    0.9066,
+    0.3833
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_race",
+   "label": "Race",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.4831,
+    0.4254,
+    0.6153,
+    0.4414
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_mailing_address",
+   "label": "Mailing Address",
+   "type": "long_text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.2629,
+    0.5031,
+    0.88,
+    0.5183
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_postal_code",
+   "label": "Postal Code",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.2346,
+    0.5845,
+    0.4633,
+    0.6005
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "A) PERSONAL INFORMATION",
+   "page": 2,
+   "box": [
+    0.5502,
+    0.6136,
+    0.9058,
+    0.6296
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_phd_dba",
+   "label": "PhD / DBA",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 3,
+   "box": [
+    0.4049,
+    0.1438,
+    0.9095,
+    0.1598
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_supervisor_s_name",
+   "label": "Supervisor’s name",
+   "type": "text",
+   "section": "Borang Gta Application Form New SOG",
+   "page": 3,
+   "box": [
+    0.2781,
+    0.2453,
+    0.9095,
+    0.2613
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_others_please_state",
+   "label": "Others, please state",
+   "type": "text",
+   "section": "C) LANGUAGE ABILITY",
+   "page": 3,
+   "box": [
+    0.281,
+    0.3929,
+    0.9125,
+    0.4089
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "D) ACKNOWLEDGEMENT",
+   "page": 3,
+   "box": [
+    0.5613,
+    0.5857,
+    0.9102,
+    0.6147
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_date",
+   "label": "Date",
+   "type": "date",
+   "section": "D) ACKNOWLEDGEMENT",
+   "page": 3,
+   "box": [
+    0.1498,
+    0.5987,
+    0.3372,
+    0.6147
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_frequency_of_consultation_with",
+   "label": "Frequency of consultation with",
+   "type": "text",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.4116,
+    0.1523,
+    0.4781,
+    0.1683
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_please_comment",
+   "label": "Please comment",
+   "type": "text",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.2954,
+    0.3384,
+    0.88,
+    0.3529
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_overall",
+   "label": "Overall",
+   "type": "text",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.2589,
+    0.7031,
+    0.3299,
+    0.7191
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.2648,
+    0.8104,
+    0.5459,
+    0.8394
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f32_name_of",
+   "label": "Name of",
+   "type": "text",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.208,
+    0.8462,
+    0.2775,
+    0.8622
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f33_name_of_supervisor",
+   "label": "Name of Supervisor",
+   "type": "text",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.326,
+    0.8524,
+    0.5481,
+    0.8684
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f34_department_official_seal",
+   "label": "Department Official seal",
+   "type": "text",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.3149,
+    0.8809,
+    0.5518,
+    0.8969
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f35_date",
+   "label": "Date",
+   "type": "date",
+   "section": "E) SUPERVISOR’S RECOMMENDATION AND REPORT",
+   "page": 4,
+   "box": [
+    0.6571,
+    0.8809,
+    0.894,
+    0.8969
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f36_this",
+   "label": "This",
+   "type": "text",
+   "section": "F) FOR COLLEGE USE",
+   "page": 5,
+   "box": [
+    0.1822,
+    0.1233,
+    0.2487,
+    0.1393
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f37_signature_and_college_seal",
+   "label": "Signature and College Seal",
+   "type": "signature",
+   "section": "F) FOR COLLEGE USE",
+   "page": 5,
+   "box": [
+    0.5613,
+    0.3771,
+    0.8653,
+    0.4061
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f38_date",
+   "label": "Date",
+   "type": "date",
+   "section": "F) FOR COLLEGE USE",
+   "page": 5,
+   "box": [
+    0.1498,
+    0.3901,
+    0.2967,
+    0.4061
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

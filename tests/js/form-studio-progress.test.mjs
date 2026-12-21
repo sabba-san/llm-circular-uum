@@ -159,7 +159,7 @@ const FULL_VALUES = {
   leader_name: "Dr. Ahmad Faiz",
   staff_id: "4821",
   school: "SOC",
-  ic_no: "850101-02-5123",
+  ic_no: "900101-02-5678",
   employment_status: "Permanent / Tetap",
   retirement_date: "01/01/2045",
   position: "Senior Lecturer",
@@ -273,15 +273,52 @@ test("checklist: 'section' rule follows a fully filled section; an attached file
       },
     ],
   };
-  const partial = computeProgress({ bank_account_no: "0201102034" }, schema, schema.doc_id);
+  const partial = computeProgress({ bank_account_no: "1234567890" }, schema, schema.doc_id);
   const clPartial = computeSupportingChecklist(partial, schema, {});
   assert.equal(clPartial.items[1].checked, false);
   assert.equal(clPartial.items[1].jumpSectionIndex, 1);
 
-  const full = computeProgress({ bank_account_no: "0201102034", bank_name_branch: "Bank Islam" }, schema, schema.doc_id);
+  const full = computeProgress({ bank_account_no: "1234567890", bank_name_branch: "Bank Islam" }, schema, schema.doc_id);
   const attached = { "Certified IC copy": { name: "ic.pdf", size: 120000, at: 1 } };
   const clFull = computeSupportingChecklist(full, schema, attached);
   assert.equal(clFull.items[1].checked, true);
   assert.equal(clFull.items[0].checked, true);
   assert.equal(clFull.readyCount, 2);
+});
+
+test("checklist: an attachment never ticks a computed item; it only ticks paper documents", () => {
+  const empty = computeProgress({}, RMC_SCHEMA, "FORM-RMC-073");
+  const file = { name: "proposal.pdf", size: 2048, at: 1 };
+  const attachedEverywhere = Object.fromEntries(RMC_SCHEMA.checklist.map((text) => [text, file]));
+  const cl = computeSupportingChecklist(empty, RMC_SCHEMA, attachedEverywhere);
+  for (const item of cl.items.filter((it) => it.mode === "computed")) {
+    assert.equal(item.checked, false, `computed item ticked by attachment: ${item.text}`);
+    assert.equal(item.attachment, null);
+  }
+  // Item 5 (Dean endorsement) is signed after download, so it takes no attachment either.
+  assert.equal(cl.items[4].attachment, null);
+
+  const paperSchema = { ...RMC_SCHEMA, checklist: [...RMC_SCHEMA.checklist, "Certified IC copy"] };
+  const clPaper = computeSupportingChecklist(empty, paperSchema, { "Certified IC copy": file });
+  assert.equal(clPaper.items[5].checked, true);
+  assert.deepEqual(clPaper.items[5].attachment, file);
+});
+
+test("progress: an all-optional form is not complete until every field is filled", () => {
+  const schema = {
+    doc_id: "CFORM-TEST-OPT",
+    sections: [{ title: "Part I", fields: [{ key: "a", label: "A" }, { key: "b", label: "B" }] }],
+  };
+  const partial = computeProgress({ a: "x" }, schema, schema.doc_id);
+  assert.equal(partial.ready, true, "nothing required, so download is not blocked");
+  assert.equal(partial.complete, false);
+  assert.equal(partial.completionPct, 50);
+  assert.equal(computeProgress({ a: "x", b: "y" }, schema, schema.doc_id).complete, true);
+  const signed = { ...schema, sections: [{ ...schema.sections[0], fields: [...schema.sections[0].fields, { key: "sig", label: "Signature", signature: true }] }] };
+  const allTyped = computeProgress({ a: "x", b: "y" }, signed, schema.doc_id);
+  assert.equal(allTyped.complete, true, "an uploaded signature is not a typed field");
+  assert.equal(allTyped.totalFields, 2);
+  assert.equal(allTyped.sections[0].optionalLeft, 0);
+  const required = computeProgress(FULL_VALUES, RMC_SCHEMA, "FORM-RMC-073");
+  assert.equal(required.complete, required.ready);
 });

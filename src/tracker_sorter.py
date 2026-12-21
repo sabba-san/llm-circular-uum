@@ -40,6 +40,7 @@ DEPT_MAPPING = {
     "global ace": "Global ACE Cybersecurity Certification (CoPED / SOC)",
     "coped form": "CoPED — School of Computing (UUM CAS)",
     "coped": "CoPED — School of Computing (UUM CAS)",
+    "form office admin": "Pejabat Pentadbiran (Borang Pejabat)",
 }
 
 CATEGORIES = [
@@ -929,6 +930,10 @@ def parse_circular_metadata(filename, filepath, raw_text, dept_key):
         "filepath": filepath,
     }
 
+# "ICC004_Borang_TRL" -> ICC, 004; plain titles like "Borang_Balik_Awal" do not match.
+_FILENAME_FORM_CODE_RE = re.compile(r"^([A-Za-z]{2,6})[-_ ]?(\d{2,4})(?=[-_ ]|$)")
+
+
 def parse_form_metadata(filename, filepath, raw_text, dept_key):
     """Extract metadata for official forms and templates."""
     dept_name = DEPT_MAPPING.get(dept_key.lower(), dept_key.upper())
@@ -950,8 +955,9 @@ def parse_form_metadata(filename, filepath, raw_text, dept_key):
             "notes": info.get("notes") or f"Standard UUM template ({ext.replace('.', '').upper()})",
         }
 
-    # Fallback heuristic
-    form_code = os.path.splitext(filename)[0][:18].replace("_", " ").title()
+    # Fallback: a real code at the start of the file name (ICC004_Borang_...), else filled with the form ID later.
+    code_match = _FILENAME_FORM_CODE_RE.match(os.path.splitext(filename)[0])
+    form_code = f"{code_match.group(1)}{code_match.group(2)}".upper() if code_match else ""
     title = os.path.splitext(filename)[0].replace("_", " ").replace("-", " ").title()
 
     return {
@@ -1202,6 +1208,7 @@ def process_all_documents(use_ocr=True, force_ocr=False, existing_excel=DEFAULT_
         ("JUU", "04_forms", "form"),
         ("global Ace", "", "mixed"),
         ("coped form", "", "mixed"),
+        ("Form office admin", "", "form"),
     ]
 
     print("[*] Scanning circular_forms directories...")
@@ -1345,11 +1352,15 @@ def process_all_documents(use_ocr=True, force_ocr=False, existing_excel=DEFAULT_
                 f_code = "ACE"
             elif "CoPED" in dept_s:
                 f_code = "CPD"
+            elif "Pejabat Pentadbiran" in dept_s:
+                f_code = "ADM"
             else:
                 f_code = "FORM"
             max_form_seq += 1
             f["id"] = f"FORM-{f_code}-{max_form_seq:03d}"
             used_form_ids.add(f["id"])
+        # Forms with no official code show their stable form ID instead of a cut-off file name.
+        f["form_code"] = f["form_code"] or f["id"]
         f.pop("_hash", None)
 
     return circulars, forms, duplicates

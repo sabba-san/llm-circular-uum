@@ -1,0 +1,383 @@
+{
+ "title": "BORANG_PERMOHONAN_LUPUS_BARANG_TIADA_KOD_PENGENALAN_ID_1.xlsx",
+ "pages_from": "circular_forms/.word_converted/Bedahari/02_forms/BORANG_PERMOHONAN_LUPUS_BARANG_TIADA_KOD_PENGENALAN_ID_1.xlsx.render.pdf",
+ "fields": [
+  {
+   "key": "f01_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.167,
+    0.246,
+    0.401,
+    0.276
+   ]
+  },
+  {
+   "key": "f02_nama_kerani_aset",
+   "label": "Nama Kerani Aset:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.189,
+    0.28,
+    0.401,
+    0.296
+   ]
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "Jawatan:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.152,
+    0.298,
+    0.401,
+    0.314
+   ]
+  },
+  {
+   "key": "f04_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.135,
+    0.318,
+    0.401,
+    0.334
+   ]
+  },
+  {
+   "key": "f05_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.471,
+    0.246,
+    0.66,
+    0.276
+   ]
+  },
+  {
+   "key": "f06_nama_pemeriksa",
+   "label": "Nama Pemeriksa:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.489,
+    0.28,
+    0.66,
+    0.296
+   ]
+  },
+  {
+   "key": "f07_jawatan",
+   "label": "Jawatan:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.447,
+    0.298,
+    0.66,
+    0.314
+   ]
+  },
+  {
+   "key": "f08_tarikh_pemeriksaan",
+   "label": "Tarikh Pemeriksaan:",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.503,
+    0.318,
+    0.66,
+    0.334
+   ]
+  },
+  {
+   "key": "f09_tandatangan",
+   "label": "Tandatangan:",
+   "type": "signature",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.731,
+    0.246,
+    0.932,
+    0.276
+   ]
+  },
+  {
+   "key": "f10_nama",
+   "label": "Nama:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.698,
+    0.28,
+    0.932,
+    0.296
+   ]
+  },
+  {
+   "key": "f11_jawatan",
+   "label": "Jawatan:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.71,
+    0.298,
+    0.932,
+    0.314
+   ]
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH JABATAN/PTJ",
+   "page": 3,
+   "box": [
+    0.697,
+    0.318,
+    0.932,
+    0.334
+   ]
+  },
+  {
+   "key": "f13_tandatangan_pemeriksa_teknikal",
+   "label": "Tandatangan Pemeriksa Teknikal 1:",
+   "type": "signature",
+   "section": "DILENGKAPKAN OLEH SEKURANG-KURANGNYA DUA (2) AHLI JAWATANKUASA PEMERIKSAAN TEKNIKAL",
+   "page": 3,
+   "box": [
+    0.26,
+    0.351,
+    0.538,
+    0.381
+   ]
+  },
+  {
+   "key": "f14_nama_pemeriksa_teknikal_1",
+   "label": "Nama Pemeriksa Teknikal 1:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH SEKURANG-KURANGNYA DUA (2) AHLI JAWATANKUASA PEMERIKSAAN TEKNIKAL",
+   "page": 3,
+   "box": [
+    0.233,
+    0.385,
+    0.538,
+    0.401
+   ]
+  },
+  {
+   "key": "f15_tarikh_pemeriksaan",
+   "label": "Tarikh Pemeriksaan:",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH SEKURANG-KURANGNYA DUA (2) AHLI JAWATANKUASA PEMERIKSAAN TEKNIKAL",
+   "page": 3,
+   "box": [
+    0.197,
+    0.405,
+    0.538,
+    0.421
+   ]
+  },
+  {
+   "key": "f16_tempat_pemeriksaan",
+   "label": "Tempat Pemeriksaan:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH SEKURANG-KURANGNYA DUA (2) AHLI JAWATANKUASA PEMERIKSAAN TEKNIKAL",
+   "page": 3,
+   "box": [
+    0.203,
+    0.426,
+    0.538,
+    0.442
+   ]
+  },
+  {
+   "key": "f17_tandatangan_pemeriksa_teknikal",
+   "label": "Tandatangan Pemeriksa Teknikal 2:",
+   "type": "signature",
+   "section": "DILENGKAPKAN OLEH SEKURANG-KURANGNYA DUA (2) AHLI JAWATANKUASA PEMERIKSAAN TEKNIKAL",
+   "page": 3,
+   "box": [
+    0.699,
+    0.351,
+    0.932,
+    0.381
+   ]
+  },
+  {
+   "key": "f18_nama_pemeriksa_teknikal_2",
+   "label": "Nama Pemeriksa Teknikal 2:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH SEKURANG-KURANGNYA DUA (2) AHLI JAWATANKUASA PEMERIKSAAN TEKNIKAL",
+   "page": 3,
+   "box": [
+    0.67,
+    0.385,
+    0.932,
+    0.401
+   ]
+  },
+  {
+   "key": "f19_nama_mesyuarat_jawatankuasa_pe",
+   "label": "Nama Mesyuarat Jawatankuasa Pelupusan:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.302,
+    0.515,
+    0.405,
+    0.531
+   ]
+  },
+  {
+   "key": "f20_tarikh_mesyuarat_jawatankuasa_",
+   "label": "Tarikh Mesyuarat Jawatankuasa Pelupusan:",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.304,
+    0.536,
+    0.405,
+    0.552
+   ]
+  },
+  {
+   "key": "f21_tarikh_kelulusan_pelupusan_ole",
+   "label": "Tarikh Kelulusan Pelupusan Oleh Pihak Berkuasa Melulus:",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.37,
+    0.619,
+    0.405,
+    0.635
+   ]
+  },
+  {
+   "key": "f22_tandatangan_urusetia_jawatanku",
+   "label": "Tandatangan Urusetia Jawatankuasa Pelupusan (Setiausaha):",
+   "type": "signature",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.384,
+    0.678,
+    0.538,
+    0.708
+   ]
+  },
+  {
+   "key": "f23_nama",
+   "label": "Nama:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.135,
+    0.712,
+    0.538,
+    0.728
+   ]
+  },
+  {
+   "key": "f24_jawatan",
+   "label": "Jawatan:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.146,
+    0.733,
+    0.538,
+    0.749
+   ]
+  },
+  {
+   "key": "f25_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.135,
+    0.753,
+    0.538,
+    0.769
+   ]
+  },
+  {
+   "key": "f26_tandatangan_urusetia_jawatanku",
+   "label": "Tandatangan Urusetia Jawatankuasa Pelupusan (Pegawai):",
+   "type": "signature",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.809,
+    0.678,
+    0.932,
+    0.708
+   ]
+  },
+  {
+   "key": "f27_nama",
+   "label": "Nama:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.571,
+    0.712,
+    0.932,
+    0.728
+   ]
+  },
+  {
+   "key": "f28_jawatan",
+   "label": "Jawatan:",
+   "type": "text",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.581,
+    0.733,
+    0.932,
+    0.749
+   ]
+  },
+  {
+   "key": "f29_tarikh",
+   "label": "Tarikh:",
+   "type": "date",
+   "section": "DILENGKAPKAN OLEH URUSETIA PELUPUSAN UNIVERSITI",
+   "page": 3,
+   "box": [
+    0.572,
+    0.753,
+    0.932,
+    0.769
+   ]
+  }
+ ]
+}

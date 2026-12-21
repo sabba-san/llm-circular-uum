@@ -1,0 +1,126 @@
+{
+ "title": "SEFB-Borang Pindaan Pengkhususan",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/SEFB-BORANG_PINDAAN_PENGKHUSUSAN.pdf",
+ "fields": [
+  {
+   "key": "f01_pengkhususan_baru_pertukaran",
+   "label": "Pengkhususan Baru (Pertukaran",
+   "type": "text",
+   "section": "B. MAKLUMAT PERTUKARAN",
+   "page": 1,
+   "box": [
+    0.4647,
+    0.3815,
+    0.525,
+    0.3975
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_pertukaran_pengkhususan_bidang",
+   "label": "(Pertukaran Pengkhususan Bidang",
+   "type": "text",
+   "section": "B. MAKLUMAT PERTUKARAN",
+   "page": 1,
+   "box": [
+    0.6597,
+    0.3815,
+    0.8127,
+    0.3975
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_pengkhususan_semasa",
+   "label": "Pengkhususan semasa",
+   "type": "text",
+   "section": "B. MAKLUMAT PERTUKARAN",
+   "page": 1,
+   "box": [
+    0.3218,
+    0.4267,
+    0.88,
+    0.4401
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_pengkhususan_baru",
+   "label": "Pengkhususan baru",
+   "type": "text",
+   "section": "B. MAKLUMAT PERTUKARAN",
+   "page": 1,
+   "box": [
+    0.2953,
+    0.4552,
+    0.88,
+    0.4709
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_sebab_sebab_pertukaran",
+   "label": "Sebab-sebab pertukaran",
+   "type": "long_text",
+   "section": "B. MAKLUMAT PERTUKARAN",
+   "page": 1,
+   "box": [
+    0.346,
+    0.486,
+    0.88,
+    0.5046
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_ulasan_jika_ada",
+   "label": "Ulasan (jika ada)",
+   "type": "long_text",
+   "section": "C. KELULUSAN KETUA JABATAN/PENYELARAS",
+   "page": 1,
+   "box": [
+    0.2703,
+    0.6194,
+    0.88,
+    0.638
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f07_tandatangan_dan_cop",
+   "label": "Tandatangan dan Cop",
+   "type": "signature",
+   "section": "C. KELULUSAN KETUA JABATAN/PENYELARAS",
+   "page": 1,
+   "box": [
+    0.5219,
+    0.6787,
+    0.89,
+    0.7077
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_tandatangan_dan_cop_penerima",
+   "label": "Tandatangan dan Cop Penerima",
+   "type": "signature",
+   "section": "D. KEGUNAAN PEJABAT AM SEFB",
+   "page": 1,
+   "box": [
+    0.5219,
+    0.8286,
+    0.89,
+    0.8576
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

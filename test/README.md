@@ -23,3 +23,17 @@ Each `.md` file contains human-readable reference notes at the top and a single 
 2. `02_RMC-001.md` -> Open `/?form=FORM-RMC-069` (**RMC 001: RaIIS Project Registration**)
 3. `03_RMC-008.md` -> Open `/?form=FORM-RMC-060` (**RMC 008: RA / GRA Appointment**)
 4. `04_BEN-EFT-IND.md` -> Open `/?form=FORM-BEN-036` (**BEN-EFT-IND: Individual Bank Account**)
+
+---
+
+## Office Admin Scanned PDF Test Pack (`test/office_admin/`, 3 Variations, 4 Forms Each)
+
+Covers 4 representative Pejabat Pentadbiran scanned PDF forms uploaded under `circular_forms/Form office admin/`, reusing the same 3 UUM personas (`variation_1_cas_computing/`, `variation_2_cob_logistics/`, `variation_3_colgis_law/`) plus a synthetic transparent-ready signature PNG (`test/office_admin/sample_signature.png`).
+
+1. `01_FORM-ADM-083_Borang_Ganti_Kelas.md` -> Open `/?form=FORM-ADM-083` (**Borang Ganti Kelas**, 1 page, attach `sample_signature.png` to `Tandatangan dan Cop`)
+2. `02_FORM-ADM-091_Borang_Cuti_Gantian.md` -> Open `/?form=FORM-ADM-091` (**Borang Permohonan Cuti Gantian**, 2 pages, attach `sample_signature.png` to `Tandatangan Pemohon`)
+3. `03_FORM-ADM-095_Borang_Tempah_Kenderaan.md` -> Open `/?form=FORM-ADM-095` (**Borang Tempah Kenderaan**, 1 page, attach `sample_signature.png` to `Tandatangan Pemohon`)
+4. `04_FORM-ADM-084_Borang_Hadir_Persidangan.md` -> Open `/?form=FORM-ADM-084` (**Borang Hadir Persidangan Seminar**, 3 pages)
+
+Paste the fenced JSON block into **Quick Auto-Fill -> Paste Notes** (or upload the `.md` file via **Upload PDF/CV**), optionally upload `test/office_admin/sample_signature.png` on the applicant signature slot, then click **Preview** and **Download Filled Word (.docx)**.
+

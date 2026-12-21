@@ -140,7 +140,7 @@ const savedStateConsistent = extract((state) => {
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return false;
     savedCount = parsed.length;
-    // The Saved badge also counts pinned chats (sidebar ★ → localStorage["uum_threads"]).
+    // The Saved badge also counts pinned chats (sidebar bookmark → localStorage["uum_threads"]).
     const threads = JSON.parse(win.localStorage.getItem("uum_threads") || "[]");
     if (!Array.isArray(threads)) return false;
     pinnedCount = threads.filter((t) => t && t.pinned).length;

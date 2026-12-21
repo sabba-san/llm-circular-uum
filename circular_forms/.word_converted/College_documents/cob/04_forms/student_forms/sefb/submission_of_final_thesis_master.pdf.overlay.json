@@ -1,0 +1,201 @@
+{
+ "title": "Submission Of Final Thesis Master",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/submission_of_final_thesis_master.pdf",
+ "fields": [
+  {
+   "key": "f01_school_dean_of",
+   "label": "School Dean of",
+   "type": "text",
+   "section": "SUBMISSION OF FINAL THESIS",
+   "page": 1,
+   "box": [
+    0.2316,
+    0.2464,
+    0.2967,
+    0.2624
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f02_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.7677,
+    0.4682,
+    0.8822,
+    0.4842
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_graduate_student",
+   "label": "graduate student",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.2818,
+    0.4927,
+    0.363,
+    0.5087
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_graduate_student_programme",
+   "label": "graduate student programme",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.3703,
+    0.5001,
+    0.8247,
+    0.5161
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_submit_the",
+   "label": "submit the",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.2847,
+    0.5246,
+    0.3653,
+    0.5406
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_title",
+   "label": "title",
+   "type": "text",
+   "section": "SUBMISSION OF THESIS/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.1837,
+    0.5645,
+    0.88,
+    0.5805
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_candidate_s_signature",
+   "label": "Candidate’s signature",
+   "type": "signature",
+   "section": "SUBMISSION OF THESIS/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.1512,
+    0.6787,
+    0.4538,
+    0.7077
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SUBMISSION OF THESIS/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.7294,
+    0.6917,
+    0.8778,
+    0.7077
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_the_above",
+   "label": "The above",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.281,
+    0.7721,
+    0.352,
+    0.7881
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_the_above_thesis_dissertation_is_r",
+   "label": "The above thesis/dissertation is received on",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.4794,
+    0.78,
+    0.6743,
+    0.796
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_received_by",
+   "label": "Received by",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.2482,
+    0.8156,
+    0.88,
+    0.8335
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_for",
+   "label": "for",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.1818,
+    0.8475,
+    0.88,
+    0.8632
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_school_of",
+   "label": "School of",
+   "type": "text",
+   "section": "CERTIFIED",
+   "page": 1,
+   "box": [
+    0.2316,
+    0.8707,
+    0.2967,
+    0.8867
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

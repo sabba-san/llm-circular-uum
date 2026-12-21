@@ -35,6 +35,9 @@ from typing import Any, Callable
 import requests
 
 from src.ai_provider import AIProvider, _strip_reasoning_tags
+from src.docx_images import insert_signatures
+from src.form_excel import EXCEL_CELLMAP_SUFFIX, excel_sections, excel_signature_keys, load_cellmap_spec
+from src.form_overlay import OVERLAY_SUFFIX, load_overlay_spec, overlay_sections, signature_keys
 from src.word_mcp import (
     W,
     W_NS,
@@ -47,7 +50,7 @@ from src.word_mcp import (
     build_dynamic_docx_schema_and_mapping,
     clean_xml_text,
     compact_bank_account_individu_layout,
-    compact_rmc008_coi_layout,
+    keep_heading_rows_with_next,
     extract_docx_sections_preview,
     parse_docx_xml,
     parse_gantt_milestones,
@@ -317,6 +320,8 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "anchor": "School/Pusat Pengajian",
             "col_offset": 0,
             "mode": "append_para",
+            # Page 1 has room for 2 lines here; more pushes Fax/Email onto an extra page.
+            "fit_lines": 2,
         },
         {
             "key": "ic_no",
@@ -859,7 +864,8 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
         {
             "key": "cv_ethnicity",
             "table_anchor": "BUTIRAN DIRI PEMOHON",
-            "anchor": "Bangsa",
+            # Plain "Bangsa" also matches "Antarabangsa" in the COI page's cell.
+            "anchor": "Bangsa Ethnicity",
             "col_offset": 0,
             "mode": "append_para",
         },
@@ -1199,20 +1205,49 @@ OFFICIAL_DOCX_MAPPINGS: dict[str, list[dict[str, Any]]] = {
             "occurrence": 0,
             "match": "exact",
         },
+        {
+            "key": "sign_date",
+            "anchor": "Date",
+            "col_offset": 1,
+            "occurrence": 0,
+            "match": "exact",
+        },
     ],
 }
 
 
 def is_official_docx_fillable(doc_id: str, file_path: str = "") -> bool:
-    """Return True for curated mapped .docx forms AND dynamically fillable .docx forms on disk."""
+    """Return True for curated mapped .docx forms, dynamic .docx forms, overlays, and Excel cellmaps."""
     did = (doc_id or "").strip().upper()
+    fillable_file = file_path.lower().endswith((".docx", OVERLAY_SUFFIX, EXCEL_CELLMAP_SUFFIX))
     if did in OFFICIAL_DOCX_MAPPINGS:
-        if file_path and not file_path.lower().endswith(".docx"):
-            return False
-        return True
-    if file_path and file_path.lower().endswith(".docx"):
-        return True
-    return False
+        return not file_path or fillable_file
+    return bool(file_path) and fillable_file
+
+
+def form_signature_keys(doc_id: str, abs_path: str) -> set[str]:
+    """Signature field keys a user may attach an e-signature image to."""
+    if abs_path.lower().endswith(OVERLAY_SUFFIX):
+        return signature_keys(overlay_sections(load_overlay_spec(abs_path)))
+    if abs_path.lower().endswith(EXCEL_CELLMAP_SUFFIX):
+        return excel_signature_keys(load_cellmap_spec(abs_path))
+    if (doc_id or "").strip().upper() in OFFICIAL_DOCX_MAPPINGS:
+        # Curated forms take an e-signature only where their schema asks for one and the Word table has that cell.
+        curated = _curated_schemas().get(_match_curated_key(doc_id, "", "") or "")
+        if not curated:
+            return set()
+        _sections, mapping = build_dynamic_docx_schema_and_mapping(abs_path)
+        return signature_keys(curated["sections"]) & {m["key"] for m in mapping}
+    sections, _mapping = build_dynamic_docx_schema_and_mapping(abs_path)
+    return signature_keys(sections)
+
+
+def add_word_signatures(docx_bytes: bytes, abs_path: str, signatures: dict[str, bytes]) -> bytes:
+    """Insert validated signature PNGs into the dynamic-mapped cells of a filled Word form."""
+    if not signatures:
+        return docx_bytes
+    _sections, mapping = build_dynamic_docx_schema_and_mapping(abs_path)
+    return insert_signatures(docx_bytes, mapping, signatures)
 
 
 def _curated_schemas() -> dict[str, dict[str, Any]]:
@@ -1260,8 +1295,8 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., School of Computing (SOC), UUM CAS", "required": True},
                         {"key": "ic_no", "label": "I/C No. / No. Kad Pengenalan", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "employment_status", "label": "Status / Taraf Perkhidmatan", "type": "select", "options": ["", "Permanent / Tetap", "Contract / Kontrak"], "required": True},
-                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "text", "placeholder": "Required if Permanent", "required_if": {"key": "employment_status", "in": ["Permanent / Tetap"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
-                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "text", "placeholder": "Required if Contract", "required_if": {"key": "employment_status", "in": ["Contract / Kontrak"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
+                        {"key": "retirement_date", "label": "Expected Retirement Date / Tarikh Jangka Pencen", "type": "date", "placeholder": "Required if Permanent", "required_if": {"key": "employment_status", "in": ["Permanent / Tetap"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
+                        {"key": "contract_expiry_date", "label": "Contract Expiry Date / Tarikh Tamat Kontrak", "type": "date", "placeholder": "Required if Contract", "required_if": {"key": "employment_status", "in": ["Contract / Kontrak"]}, "conditional_group": {"id": "employment_date", "label": "Retirement / contract date", "jump_key": "employment_status"}},
                         {"key": "position", "label": "Position / Jawatan", "type": "select", "options": ["", "Professor / Profesor", "Associate Professor / Prof. Madya", "Senior Lecturer / Pensyarah Kanan", "Lecturer / Pensyarah"], "required": True},
                         {"key": "phone", "label": "Handphone No. / Tel. Bimbit", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
                         {"key": "office_phone", "label": "Office No. / Tel. Pej.", "type": "text", "placeholder": "04-928XXXX", "sensitive": True},
@@ -1298,7 +1333,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "fields": [
                         {"key": "proposal_executive_summary", "label": "Executive Summary / Ringkasan Eksekutif (Appendix A)", "type": "textarea", "placeholder": "Concise 1-paragraph overview of the proposed research, novelty, and expected impact"},
                         {"key": "research_background", "label": "E(a) Research Background, Hypothesis / Questions & Literature Review", "type": "textarea", "placeholder": "Summarize research gap, problem statement, hypothesis, and key literature", "required": True},
-                        {"key": "research_objectives", "label": "E(b) Objective(s) of the Research (replaces template sample lines)", "type": "textarea", "placeholder": "i) To design...\nii) To develop...\niii) To evaluate...", "required": True},
+                        {"key": "research_objectives", "label": "E(b) Objective(s) of the Research", "type": "textarea", "placeholder": "i) To design...\nii) To develop...\niii) To evaluate...", "required": True},
                         {"key": "research_methodology", "label": "E(c) Research Methodology / Description of Methodology", "type": "textarea", "placeholder": "Describe research design, dataset/instruments, experimental evaluation, and validation metrics", "required": True},
                         {"key": "proposal_flowchart", "label": "E(c) Flow Chart of Research Activities (1 stage per line — Appendix A)", "type": "textarea", "placeholder": "Stage 1: Problem Formulation & Systematic Literature Review\nStage 2: Data Collection & Pre-processing\nStage 3: Prototype Architecture & Model Development\nStage 4: Experimental Evaluation, Journal Submission & Final Report", "required": True},
                         {"key": "gantt_milestones_rows", "label": "E(c) Milestone & Gantt Chart (1 per line: Activity | Deliverable | Q1-Q4 or M1-M12)", "type": "textarea", "placeholder": "Literature Review & Ethics Clearance | Review Matrix & Approved Protocol | Q1\nData Collection & System Design | Curated Dataset & Architecture Spec | Q1, Q2\nImplementation & Experiments | Working Prototype & Benchmark Results | Q2, Q3\nValidation, Scopus Manuscript & Closeout | Submitted Paper & Final Report | Q4", "required": True},
@@ -1326,7 +1361,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "fields": [
                         {"key": "declaration_accurate", "label": "Section G Accuracy Declaration / Perakuan Maklumat Benar", "type": "select", "options": ["", "Yes — Tick (√) Accurate Information Declaration", "No"], "required": True},
                         {"key": "other_grants_details", "label": "Other Research Grants Applied For (Grant Name & Amount, if any)", "type": "textarea", "placeholder": "Leave blank if not submitted elsewhere; entering details automatically ticks the second declaration box"},
-                        {"key": "declaration_date", "label": "Declaration Date / Tarikh Akuan Ketua Projek", "type": "text", "placeholder": "e.g., 02/12/2026", "required": True},
+                        {"key": "declaration_date", "label": "Declaration Date / Tarikh Akuan Ketua Projek", "type": "date", "placeholder": "e.g., 02/12/2026", "required": True},
                         {"key": "include_full_appendix", "label": "Single-Document Output Mode", "type": "select", "options": ["", "Yes — Combine Form + Full Proposal & Gantt Appendix into Single .docx", "Form Only (Sections A–H)"]},
                     ],
                 },
@@ -1374,8 +1409,8 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "ic_no", "label": "No. IC / Passport Calon", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "bank_account", "label": "No. Akaun & Bank (Ringkasan Bahagian A)", "type": "text", "placeholder": "e.g., 1234567890 (Bank Islam)", "sensitive": True},
                         {"key": "qualification", "label": "Sijil Kelayakan Tertinggi (SPM/Diploma/Ijazah/Master/PhD)", "type": "select", "options": ["", "Ijazah Sarjana Muda / Bachelor's Degree", "Sarjana / Master's Degree", "PhD / Doktor Falsafah", "Diploma / SPM"], "required": True},
-                        {"key": "appointment_from", "label": "Tempoh Dari / Start Date", "type": "text", "placeholder": "e.g., 01/02/2027", "required": True},
-                        {"key": "appointment_to", "label": "Tempoh Hingga / End Date", "type": "text", "placeholder": "e.g., 31/01/2028", "required": True},
+                        {"key": "appointment_from", "label": "Tempoh Dari / Start Date", "type": "date", "placeholder": "e.g., 01/02/2027", "required": True},
+                        {"key": "appointment_to", "label": "Tempoh Hingga / End Date", "type": "date", "placeholder": "e.g., 31/01/2028", "required": True},
                         {"key": "allowance_rate", "label": "Bayaran / Payment Rate (RM)", "type": "text", "placeholder": "e.g., RM 1,800.00 sebulan", "required": True},
                     ],
                 },
@@ -1383,7 +1418,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "title": "Bahagian B: Curriculum Vitae (CV) — Personal Particulars & Background",
                     "hint": "Auto-reuses Candidate Name (UPPERCASE), IC/Passport, Phone & Email from Bahagian A.",
                     "fields": [
-                        {"key": "cv_dob", "label": "Tarikh Lahir / Date of Birth", "type": "text", "placeholder": "e.g., 15/06/2001"},
+                        {"key": "cv_dob", "label": "Tarikh Lahir / Date of Birth", "type": "date", "placeholder": "e.g., 15/06/2001"},
                         {"key": "cv_age", "label": "Umur / Age", "type": "text", "placeholder": "e.g., 25"},
                         {"key": "cv_gender", "label": "Jantina / Gender", "type": "select", "options": ["", "Lelaki / Male", "Perempuan / Female"]},
                         {"key": "cv_ethnicity", "label": "Bangsa / Ethnicity", "type": "text", "placeholder": "e.g., Melayu / Chinese / Indian / Others"},
@@ -1413,7 +1448,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                     "hint": "Automatically populated from Bahagian A (Name, IC, School, Project Title, S/O Code). Override below only if needed.",
                     "fields": [
                         {"key": "coi_grant_provider", "label": "Penyelidikan / Agensi / Ketua Projek (fills 'yang diperoleh ...')", "type": "text", "placeholder": "Auto-uses Grant Type & PI Name from Bahagian A"},
-                        {"key": "declaration_date", "label": "Tarikh Pengisytiharan & Borang Akaun / Declaration Date", "type": "text", "placeholder": "e.g., 24/11/2026"},
+                        {"key": "declaration_date", "label": "Tarikh Pengisytiharan & Borang Akaun / Declaration Date", "type": "date", "placeholder": "e.g., 24/11/2026"},
                     ],
                 },
                 {
@@ -1444,7 +1479,7 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                 {
                     "title": "Maklumat Akaun Bank Individu (Bendahari UUM)",
                     "fields": [
-                        {"key": "bank_form_date", "label": "Tarikh / Date", "type": "text", "placeholder": "e.g., 24/11/2026", "required": True},
+                        {"key": "bank_form_date", "label": "Tarikh / Date", "type": "date", "placeholder": "e.g., 24/11/2026", "required": True},
                         {"key": "bank_holder_name", "label": "Nama Penuh / Full Name", "type": "text", "placeholder": "Full name as per IC / Bank Account", "required": True},
                         {"key": "bank_ic_no", "label": "No. Kad Pengenalan / IC No.", "type": "text", "placeholder": "Leave blank to fill in Word", "sensitive": True, "required": True},
                         {"key": "bank_phone", "label": "No. Telefon / Phone No.", "type": "text", "placeholder": "01X-XXXXXXX", "sensitive": True, "required": True},
@@ -1488,8 +1523,8 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "grant_scheme", "label": "Geran / Grant Scheme", "type": "text", "placeholder": "e.g., FRGS KPT / Geran Universiti / Industry", "required": True},
                         {"key": "approved_amount", "label": "Jumlah Peruntukan (RM)", "type": "text", "placeholder": "e.g., RM 50,000.00", "required": True},
                         {"key": "duration_months", "label": "Tempoh (Bulan)", "type": "text", "placeholder": "e.g., 24", "required": True},
-                        {"key": "start_date", "label": "Tarikh Mula", "type": "text", "placeholder": "e.g., 01/03/2027", "required": True},
-                        {"key": "end_date", "label": "Tarikh Jangka Tamat", "type": "text", "placeholder": "e.g., 28/02/2029", "required": True},
+                        {"key": "start_date", "label": "Tarikh Mula", "type": "date", "placeholder": "e.g., 01/03/2027", "required": True},
+                        {"key": "end_date", "label": "Tarikh Jangka Tamat", "type": "date", "placeholder": "e.g., 28/02/2029", "required": True},
                         {"key": "research_category", "label": "Kategori Penyelidikan (i)", "type": "select", "options": ["", "S&T", "Non S&T"], "required": True},
                         {"key": "niche_area", "label": "Niche Area (Pilih SATU)", "type": "select", "options": ["", "Leadership & Institutional Building", "Creative & Media Management", "Law & Governance", "Smart Digital Opportunities", "Business Innovation & Entrepreneurship", "Economic & Financial Analysis and Policy", "International Relations, Security & Regional Cooperation", "Community Development & Socio-Cultural"], "required": True},
                     ],
@@ -1538,6 +1573,9 @@ def _curated_schemas() -> dict[str, dict[str, Any]]:
                         {"key": "email", "label": "e-mail", "type": "text", "placeholder": "student@student.uum.edu.my", "sensitive": True, "required": True},
                         {"key": "school", "label": "School / Pusat Pengajian", "type": "text", "placeholder": "e.g., SOC — B.Sc. IT (Hons)", "required": True},
                         {"key": "intake_session", "label": "Intake session / Sesi Kemasukan", "type": "text", "placeholder": "e.g., A261 (2026/2027)", "required": True},
+                        # Same key as the dynamic Word mapping, so an uploaded e-signature lands in the Signature cell.
+                        {"key": "t1_r4_signature", "label": "Signature / Tandatangan", "type": "text", "signature": True},
+                        {"key": "sign_date", "label": "Date / Tarikh", "type": "date"},
                         {"key": "current_minor", "label": "Current Minor", "type": "text", "placeholder": "Current registered minor", "required": True},
                         {"key": "target_minor", "label": "New Minor", "type": "text", "placeholder": "e.g., Minor in Entrepreneurship", "required": True},
                         {"key": "reason", "label": "Reason of exchange", "type": "textarea", "placeholder": "Briefly state reason for changing minor", "required": True},
@@ -1587,6 +1625,7 @@ def _match_curated_key(doc_id: str, code: str, title: str) -> str | None:
 
 
 # Grant package in the order a project leader does it (order confirmed by the project owner 2026-12-12).
+# No separate bank form step: RMC 008 already embeds Borang Maklumat Akaun (Individu); FORM-BEN-036 stays standalone.
 # `stage` is translated in static/i18n.js (package.when.*). `carry` maps target key -> source key per source form:
 # the same key can mean different people (RMC 008's phone/email are the RA/GRA candidate's), so nothing is matched by name.
 _GRANT_PACKAGE_FORMS: list[dict[str, Any]] = [
@@ -1627,25 +1666,6 @@ _GRANT_PACKAGE_FORMS: list[dict[str, Any]] = [
             }
         },
     },
-    {
-        "step": 4,
-        "doc_id": "FORM-BEN-036",
-        "code": "BEN-EFT-IND",
-        "label": "Bank Account (Individual)",
-        "stage": "withRmc008",
-        "carry": {
-            "FORM-RMC-060": {
-                "bank_holder_name": "candidate_name",
-                "bank_ic_no": "ic_no",
-                "bank_phone": "phone",
-                "bank_email": "email",
-                "bank_account_no": "bank_account_no",
-                "bank_name_branch": "bank_name_branch",
-                "bank_address": "bank_address",
-                "bank_applicant_address": "cv_address",
-            }
-        },
-    },
 ]
 
 
@@ -1673,9 +1693,32 @@ def get_form_template_schema(
     curated_key = _match_curated_key(doc_id, code, title)
     is_curated_docx = did_up in OFFICIAL_DOCX_MAPPINGS and (not file_path or file_path.lower().endswith(".docx"))
 
+    # Dynamic MS Word MCP schema synthesis for any other .docx file present on disk
+    dynamic_sections: list[dict[str, Any]] = []
+    candidate_path = file_path if os.path.isabs(file_path) else os.path.join(root_dir, file_path) if root_dir else file_path
+    is_overlay = file_path.lower().endswith(OVERLAY_SUFFIX)
+    is_excel_cellmap = file_path.lower().endswith(EXCEL_CELLMAP_SUFFIX)
+    dynamic_mode = "excel_cellmap" if is_excel_cellmap else "overlay" if is_overlay else "dynamic_mcp"
+    if file_path.lower().endswith(".docx") and os.path.isfile(candidate_path):
+        try:
+            dynamic_sections, _dyn_map = build_dynamic_docx_schema_and_mapping(candidate_path)
+        except (OSError, zipfile.BadZipFile, ValueError) as exc:
+            logger.debug(f"Dynamic MCP inspection skipped for {doc_id}: {exc}")
+    elif is_overlay and os.path.isfile(candidate_path):
+        try:
+            dynamic_sections = overlay_sections(load_overlay_spec(candidate_path))
+        except (OSError, ValueError, KeyError) as exc:
+            logger.warning(f"Overlay map unreadable for {doc_id}: {exc}")
+    elif is_excel_cellmap and os.path.isfile(candidate_path):
+        try:
+            dynamic_sections = excel_sections(load_cellmap_spec(candidate_path))
+        except (OSError, ValueError, KeyError) as exc:
+            logger.warning(f"Excel cellmap unreadable for {doc_id}: {exc}")
+
     if curated_key:
         base = _curated_schemas()[curated_key]
-        curated_sections = base["sections"] if is_curated_docx else []
+        # Not a mapped official .docx: fill from the detected cells of its .docx (e.g. a Word copy of a scan).
+        curated_sections = base["sections"] if is_curated_docx else dynamic_sections
         return {
             "doc_id": doc_id,
             "form_code": base["form_code"],
@@ -1684,9 +1727,11 @@ def get_form_template_schema(
             "file_format": file_format,
             "subtitle": base["subtitle"],
             "is_curated": True,
-            "fillable": is_curated_docx and len(curated_sections) > 0,
-            "fill_mode": "curated_mcp" if (is_curated_docx and curated_sections) else "download_only",
-            "mcp_enabled": is_curated_docx and len(curated_sections) > 0,
+            "fillable": len(curated_sections) > 0,
+            "fill_mode": ("curated_mcp" if is_curated_docx else dynamic_mode) if curated_sections else "download_only",
+            "mcp_enabled": len(curated_sections) > 0,
+            "converted_from": doc_meta.get("converted_from"),
+            "converted_kind": doc_meta.get("converted_kind"),
             "steps": base["steps"],
             "checklist": base["checklist"],
             "checklist_meta": base.get("checklist_meta", []),
@@ -1694,16 +1739,6 @@ def get_form_template_schema(
             "sections": curated_sections,
             "related_forms": _related_forms_for(doc_id),
         }
-
-    # Dynamic MS Word MCP schema synthesis for any other .docx file present on disk
-    dynamic_sections: list[dict[str, Any]] = []
-    if file_path.lower().endswith(".docx"):
-        candidate_path = file_path if os.path.isabs(file_path) else os.path.join(root_dir, file_path) if root_dir else file_path
-        if os.path.isfile(candidate_path):
-            try:
-                dynamic_sections, _dyn_map = build_dynamic_docx_schema_and_mapping(candidate_path)
-            except (OSError, zipfile.BadZipFile, ValueError) as exc:
-                logger.debug(f"Dynamic MCP inspection skipped for {doc_id}: {exc}")
 
     is_dyn_fillable = len(dynamic_sections) > 0
     return {
@@ -1715,8 +1750,10 @@ def get_form_template_schema(
         "subtitle": f"{dept} • Official UUM Submission Checklist",
         "is_curated": False,
         "fillable": is_dyn_fillable,
-        "fill_mode": "dynamic_mcp" if is_dyn_fillable else "download_only",
+        "fill_mode": dynamic_mode if is_dyn_fillable else "download_only",
         "mcp_enabled": is_dyn_fillable,
+        "converted_from": doc_meta.get("converted_from"),
+        "converted_kind": doc_meta.get("converted_kind"),
         "steps": [
             f"Download the official {file_format} file ({title}) directly using the button below."
             + (" Or expand 'Help me fill' to populate detected Word cells via MS Word MCP." if is_dyn_fillable else ""),
@@ -2241,6 +2278,34 @@ def build_complete_proposal_preview(
     }
 
 
+# Section E prose that Appendix A carries in full; with the appendix included, the form shows a summary.
+SECTION_E_SUMMARY_KEYS = ("research_background", "research_objectives", "research_methodology", "expected_results")
+SECTION_E_SUMMARY_CHARS = 160  # about 2 lines in the Section E box at 10pt
+APPENDIX_A_POINTER = "(Full text in Appendix A / Teks penuh di Lampiran A)"
+
+
+def summarise_for_form(text: str, max_chars: int = SECTION_E_SUMMARY_CHARS) -> str:
+    """Opening sentences (or list items) up to max_chars plus a pointer to Appendix A.
+
+    Never cuts inside a sentence or list item: the first one is kept whole even when longer.
+    """
+    text = text.strip()
+    if len(text) <= max_chars:
+        return text
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    is_list = len(lines) > 1
+    units = lines if is_list else re.split(r"(?<=[.!?])\s+", text)
+    joiner = "\n" if is_list else " "
+    kept = [units[0]]
+    for unit in units[1:]:
+        if len(joiner.join([*kept, unit])) > max_chars:
+            break
+        kept.append(unit)
+    if len(kept) == len(units):
+        return text
+    return f"{joiner.join(kept)}{joiner}{APPENDIX_A_POINTER}"
+
+
 def fill_official_docx(
     original_path: str,
     doc_id: str,
@@ -2266,15 +2331,30 @@ def fill_official_docx(
         orig_doc_xml = zin.read("word/document.xml")
 
     root, ns_pairs, root_attrs = parse_docx_xml(orig_doc_xml)
-    exec_report = apply_mapping_specs(root, mapping, resolved_values)
+    include_appendix = did == "FORM-RMC-073" and resolved_values.get("include_full_appendix", "") != "Form Only (Sections A–H)"
+    form_values = resolved_values
+    if include_appendix:
+        form_values = {
+            **resolved_values,
+            **{
+                k: summarise_for_form(str(resolved_values[k]))
+                for k in SECTION_E_SUMMARY_KEYS
+                if str(resolved_values.get(k) or "").strip()
+            },
+        }
+    exec_report = apply_mapping_specs(root, mapping, form_values)
 
     if did in ("FORM-BEN-036", "FORM-RMC-060"):
         compact_bank_account_individu_layout(root, resolved_values)
     if did == "FORM-RMC-060":
-        compact_rmc008_coi_layout(root)
+        keep_heading_rows_with_next(
+            root,
+            # Not Bahagian D/E/F: those are RMC office-use regions and must stay byte-identical to the template.
+            ("BAHAGIAN C", "PENGALAMAN KERJA", "KETERANGAN LAIN", "PENYOKONG", "MAKLUMAT KURSUS"),
+        )
 
     appendix_appended = False
-    if did == "FORM-RMC-073" and resolved_values.get("include_full_appendix", "") != "Form Only (Sections A–H)":
+    if include_appendix:
         vote_rows = _collect_grant_vote_rows(resolved_values)
         appendix_appended = append_proposal_appendix_to_docx(root, resolved_values, vote_rows)
 
@@ -2284,6 +2364,7 @@ def fill_official_docx(
     report: dict[str, Any] = {
         "filled": exec_report["filled"],
         "skipped": exec_report["skipped"],
+        "fit_notices": exec_report.get("fit_notices", []),
         "auto_propagated": auto_propagated,
         "fill_mode": fill_mode,
         "appendix_appended": appendix_appended,
@@ -2351,7 +2432,7 @@ def _verify_sensitive_value_in_context(val: str, context_text: str) -> bool:
 
 
 _EXPLICIT_STAFF_ID_RE = re.compile(
-    r"""["']?(?:staff[\s_]*id|id[\s_]*staf|no\.?\s*per(?:kerja|\.?)|no\.?\s*staf|nopkj)["']?\s*[:=#-]?\s*["']?(\d{1,10})\b""",
+    r"""["']?(?:staff[\s_]*id|id[\s_]*staf|(?:no\.?|nombor)[\s_]*(?:pekerja|perkerja|per\.?|staf|kakitangan)|nopkj)["']?\s*[:=#-]?\s*["']?(\d{1,10})\b""",
     re.IGNORECASE,
 )
 _EXPLICIT_UUM_EMAIL_RE = re.compile(r"\b([A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)*uum\.edu\.my)\b", re.IGNORECASE)
@@ -2521,7 +2602,7 @@ def _validate_and_merge_autofill_candidates(
         if k not in field_by_key or raw_v is None or (skip_keys and k in skip_keys):
             continue
         fld = field_by_key[k]
-        if fld.get("readonly"):
+        if fld.get("readonly") or fld.get("autofill") is False:
             continue
         if isinstance(raw_v, list):
             raw_str = "\n".join(str(item).strip() for item in raw_v if item is not None and str(item).strip())

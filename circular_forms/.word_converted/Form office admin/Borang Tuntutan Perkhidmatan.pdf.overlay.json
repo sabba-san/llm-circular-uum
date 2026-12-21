@@ -1,0 +1,114 @@
+{
+ "title": "Borang Tuntutan Perkhidmatan",
+ "pages_from": "circular_forms/Form office admin/Borang Tuntutan Perkhidmatan.pdf",
+ "fields": [
+  {
+   "key": "f01_kad_pengenalan",
+   "label": "KAD PENGENALAN",
+   "type": "text",
+   "section": "NO. KAD PENGENALAN NO.PEKERJA/NO.MATRIK.",
+   "page": 1,
+   "box": [
+    0.2877,
+    0.129,
+    0.549,
+    0.145
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_pekerja_no_matrik",
+   "label": "PEKERJA/NO.MATRIK",
+   "type": "text",
+   "section": "NO. KAD PENGENALAN NO.PEKERJA/NO.MATRIK.",
+   "page": 1,
+   "box": [
+    0.8037,
+    0.1255,
+    0.931,
+    0.1415
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_cukai_pendapatan",
+   "label": "CUKAI PENDAPATAN",
+   "type": "text",
+   "section": "NO. KAD PENGENALAN NO.PEKERJA/NO.MATRIK.",
+   "page": 1,
+   "box": [
+    0.2877,
+    0.1489,
+    0.5453,
+    0.1649
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_ovesen",
+   "label": "ovesen",
+   "type": "text",
+   "section": "NO. KAD PENGENALAN NO.PEKERJA/NO.MATRIK.",
+   "page": 1,
+   "box": [
+    0.801,
+    0.1455,
+    0.9392,
+    0.1615
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tempat_memberi_kursus",
+   "label": "TEMPAT MEMBERI KURSUS*",
+   "type": "text",
+   "section": "ALAMAT TEMPAT TINGGAL* TEMPAT MEMBERI KURSUS*",
+   "page": 1,
+   "box": [
+    0.8037,
+    0.1649,
+    0.9392,
+    0.1809
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_alamat_tempat_tinggal",
+   "label": "ALAMAT TEMPAT TINGGAL*",
+   "type": "long_text",
+   "section": "ALAMAT TEMPAT TINGGAL* TEMPAT MEMBERI KURSUS*",
+   "page": 1,
+   "box": [
+    0.2867,
+    0.1683,
+    0.5453,
+    0.1843
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_jarak_tempat_tinggal_ke_uum",
+   "label": "JARAK TEMPAT TINGGAL KE UUM*",
+   "type": "text",
+   "section": "JARAK TEMPAT TINGGAL KE UUM* KM.",
+   "page": 1,
+   "box": [
+    0.3272,
+    0.2236,
+    0.4112,
+    0.2396
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": -0.45
+ }
+}

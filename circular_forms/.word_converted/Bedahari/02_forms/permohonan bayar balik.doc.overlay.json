@@ -1,0 +1,110 @@
+{
+ "title": "PERMOHONAN BAYARAN BALIK (APLLICATION FOR REFUND)",
+ "pages_from": "circular_forms/.word_converted/Bedahari/02_forms/permohonan bayar balik.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_name",
+   "label": "Nama (Name)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.353,
+    0.375,
+    0.853,
+    0.391
+   ]
+  },
+  {
+   "key": "f02_no_matrik_matrix_no",
+   "label": "No. Matrik (Matrix No.)",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.353,
+    0.429,
+    0.853,
+    0.445
+   ]
+  },
+  {
+   "key": "f03_jumlah_amount",
+   "label": "Jumlah (Amount)",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.41,
+    0.485,
+    0.677,
+    0.501
+   ]
+  },
+  {
+   "key": "f04_nama_bank_bank_name",
+   "label": "Nama Bank (Bank Name)",
+   "type": "text",
+   "section": "Maklumat Akaun Bank (Particular of Bank Account)",
+   "page": 1,
+   "box": [
+    0.338,
+    0.613,
+    0.838,
+    0.629
+   ]
+  },
+  {
+   "key": "f05_alamat_bank_bank_address",
+   "label": "Alamat Bank (Bank Address)",
+   "type": "long_text",
+   "section": "Maklumat Akaun Bank (Particular of Bank Account)",
+   "page": 1,
+   "box": [
+    0.338,
+    0.683,
+    0.838,
+    0.719
+   ]
+  },
+  {
+   "key": "f06_no_akaun_account_no",
+   "label": "No. Akaun (Account No.)",
+   "type": "text",
+   "section": "Maklumat Akaun Bank (Particular of Bank Account)",
+   "page": 1,
+   "box": [
+    0.338,
+    0.756,
+    0.838,
+    0.772
+   ]
+  },
+  {
+   "key": "f07_tandatangan_signature",
+   "label": "Tandatangan (Signature)",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.338,
+    0.844,
+    0.529,
+    0.874
+   ]
+  },
+  {
+   "key": "f08_tarikh_date",
+   "label": "Tarikh: (Date)",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.647,
+    0.858,
+    0.838,
+    0.874
+   ]
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+{
+ "title": "BORANG PERMOHONAN PEROLEHAN TANPA PO",
+ "pages_from": "circular_forms/Bedahari/02_forms/BORANG PERMOHONAN PEROLEHAN TANPA PO.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "A. BUTIRAN PERMOHON",
+   "page": 1,
+   "box": [
+    0.403,
+    0.128,
+    0.771,
+    0.144
+   ]
+  },
+  {
+   "key": "f02_no_per",
+   "label": "No. Per :",
+   "type": "text",
+   "section": "A. BUTIRAN PERMOHON",
+   "page": 1,
+   "box": [
+    0.855,
+    0.128,
+    0.934,
+    0.144
+   ]
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "A. BUTIRAN PERMOHON",
+   "page": 1,
+   "box": [
+    0.401,
+    0.151,
+    0.775,
+    0.167
+   ]
+  },
+  {
+   "key": "f04_nama_pembekal",
+   "label": "Nama Pembekal",
+   "type": "text",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.403,
+    0.209,
+    0.931,
+    0.225
+   ]
+  },
+  {
+   "key": "f05_alamat",
+   "label": "Alamat",
+   "type": "long_text",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.403,
+    0.232,
+    0.931,
+    0.27
+   ]
+  },
+  {
+   "key": "f06_nilai_perolehan_rm",
+   "label": "Nilai Perolehan (RM)",
+   "type": "number",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.403,
+    0.275,
+    0.932,
+    0.291
+   ]
+  },
+  {
+   "key": "f07_jenis_barangan_perkhidmatan",
+   "label": "Jenis Barangan / Perkhidmatan",
+   "type": "long_text",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.403,
+    0.296,
+    0.934,
+    0.334
+   ]
+  },
+  {
+   "key": "f08_spesifikasi_model",
+   "label": "Spesifikasi / Model",
+   "type": "text",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.403,
+    0.339,
+    0.931,
+    0.355
+   ]
+  },
+  {
+   "key": "f09_justifikasi_tujuan",
+   "label": "Justifikasi / Tujuan",
+   "type": "long_text",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.401,
+    0.361,
+    0.932,
+    0.399
+   ]
+  },
+  {
+   "key": "f10_kuantiti_bilangan",
+   "label": "Kuantiti / Bilangan",
+   "type": "text",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.401,
+    0.405,
+    0.931,
+    0.421
+   ]
+  },
+  {
+   "key": "f11_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.278,
+    0.453,
+    0.463,
+    0.471
+   ]
+  },
+  {
+   "key": "f12_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "B. MAKLUMAT PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.631,
+    0.441,
+    0.816,
+    0.471
+   ]
+  },
+  {
+   "key": "f13_cadangan",
+   "label": "Cadangan:",
+   "type": "long_text",
+   "section": "C. SEMAKAN PEGAWAI",
+   "page": 1,
+   "box": [
+    0.247,
+    0.549,
+    0.934,
+    0.589
+   ]
+  },
+  {
+   "key": "f14_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "C. SEMAKAN PEGAWAI",
+   "page": 1,
+   "box": [
+    0.278,
+    0.62,
+    0.463,
+    0.638
+   ]
+  },
+  {
+   "key": "f15_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "C. SEMAKAN PEGAWAI",
+   "page": 1,
+   "box": [
+    0.631,
+    0.608,
+    0.815,
+    0.638
+   ]
+  },
+  {
+   "key": "f16_ulasan",
+   "label": "Ulasan :",
+   "type": "long_text",
+   "section": "D. KELULUSAN KETUA JABATAN",
+   "page": 1,
+   "box": [
+    0.235,
+    0.717,
+    0.934,
+    0.755
+   ]
+  },
+  {
+   "key": "f17_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "D. KELULUSAN KETUA JABATAN",
+   "page": 1,
+   "box": [
+    0.278,
+    0.773,
+    0.463,
+    0.792
+   ]
+  },
+  {
+   "key": "f18_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "D. KELULUSAN KETUA JABATAN",
+   "page": 1,
+   "box": [
+    0.635,
+    0.762,
+    0.82,
+    0.792
+   ]
+  },
+  {
+   "key": "f19_tarikh_terima_barang",
+   "label": "Tarikh terima barang :",
+   "type": "date",
+   "section": "E. LAPORAN PRESTASI PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.327,
+    0.862,
+    0.934,
+    0.878
+   ]
+  },
+  {
+   "key": "f20_ulasan",
+   "label": "Ulasan :",
+   "type": "long_text",
+   "section": "E. LAPORAN PRESTASI PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.241,
+    0.884,
+    0.933,
+    0.922
+   ]
+  },
+  {
+   "key": "f21_disediakan_oleh",
+   "label": "Disediakan Oleh",
+   "type": "signature",
+   "section": "E. LAPORAN PRESTASI PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.247,
+    0.936,
+    0.44,
+    0.966
+   ]
+  },
+  {
+   "key": "f22_disahkan_oleh",
+   "label": "Disahkan Oleh",
+   "type": "signature",
+   "section": "E. LAPORAN PRESTASI PEMBEKAL",
+   "page": 1,
+   "box": [
+    0.636,
+    0.936,
+    0.829,
+    0.966
+   ]
+  }
+ ]
+}

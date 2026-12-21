@@ -1,0 +1,156 @@
+{
+ "title": "1.Application Form For Research Paper",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sbm/1.APPLICATION_FORM_FOR_RESEARCH_PAPER.pdf",
+ "fields": [
+  {
+   "key": "f01_2_matric_no",
+   "label": "2 Matric No.",
+   "type": "text",
+   "section": "APPLICATION FORM FOR RESEARCH PAPER",
+   "page": 1,
+   "box": [
+    0.2629,
+    0.315,
+    0.88,
+    0.3284
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_3_programme",
+   "label": "3. Programme",
+   "type": "text",
+   "section": "APPLICATION FORM FOR RESEARCH PAPER",
+   "page": 1,
+   "box": [
+    0.2825,
+    0.3393,
+    0.8955,
+    0.3553
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_4_semester",
+   "label": "4 Semester",
+   "type": "text",
+   "section": "APPLICATION FORM FOR RESEARCH PAPER",
+   "page": 1,
+   "box": [
+    0.2629,
+    0.3771,
+    0.88,
+    0.3905
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_5_course",
+   "label": "5 Course",
+   "type": "text",
+   "section": "APPLICATION FORM FOR RESEARCH PAPER",
+   "page": 1,
+   "box": [
+    0.2629,
+    0.4079,
+    0.88,
+    0.4213
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_6_e_mail",
+   "label": "6 E-Mail",
+   "type": "text",
+   "section": "APPLICATION FORM FOR RESEARCH PAPER",
+   "page": 1,
+   "box": [
+    0.2629,
+    0.4552,
+    0.88,
+    0.4687
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_telephone",
+   "label": "Telephone",
+   "type": "text",
+   "section": "APPLICATION FORM FOR RESEARCH PAPER",
+   "page": 1,
+   "box": [
+    0.2825,
+    0.4796,
+    0.5437,
+    0.4956
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_1_proposed_supervisor_s_1",
+   "label": "1. Proposed Supervisor/s : 1",
+   "type": "text",
+   "section": "2. TOPIC",
+   "page": 1,
+   "box": [
+    0.3703,
+    0.5987,
+    0.7133,
+    0.6147
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_disagree",
+   "label": "Disagree [",
+   "type": "text",
+   "section": "2. TOPIC",
+   "page": 1,
+   "box": [
+    0.5524,
+    0.7156,
+    0.734,
+    0.7316
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_disagree",
+   "label": "[| Disagree [",
+   "type": "text",
+   "section": "2. TOPIC",
+   "page": 1,
+   "box": [
+    0.5524,
+    0.7835,
+    0.734,
+    0.7995
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_signature_on_behalf_of",
+   "label": "Signature: on behalf of",
+   "type": "signature",
+   "section": "FOR OFFICIAL USE",
+   "page": 1,
+   "box": [
+    0.2792,
+    0.8652,
+    0.88,
+    0.8814
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

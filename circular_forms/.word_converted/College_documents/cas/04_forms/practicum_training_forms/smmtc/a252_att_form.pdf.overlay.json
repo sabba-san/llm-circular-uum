@@ -1,0 +1,123 @@
+{
+ "title": "UUM INDUSTRIAL TRAINING ATTENDANCE TIMETABLE FOR A252 SESSION (APRIL 2025)",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/practicum_training_forms/smmtc/a252_att_form.pdf",
+ "fields": [
+  {
+   "key": "f01_student_s_name",
+   "label": "Student's Name:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.189,
+    0.126,
+    0.553,
+    0.142
+   ]
+  },
+  {
+   "key": "f02_matric_no",
+   "label": "Matric No.",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.175,
+    0.15,
+    0.287,
+    0.166
+   ]
+  },
+  {
+   "key": "f03_programme",
+   "label": "Programme",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.398,
+    0.149,
+    0.542,
+    0.165
+   ]
+  },
+  {
+   "key": "f04_completed_checked_by",
+   "label": "Completed & checked by:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.138,
+    0.619,
+    0.273,
+    0.635
+   ]
+  },
+  {
+   "key": "f05_a",
+   "label": "A :",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.606,
+    0.663,
+    0.622,
+    0.68
+   ]
+  },
+  {
+   "key": "f06_na_el_ml",
+   "label": "NA + EL+ ML:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.595,
+    0.704,
+    0.631,
+    0.72
+   ]
+  },
+  {
+   "key": "f07_r",
+   "label": "R:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.593,
+    0.703,
+    0.614,
+    0.719
+   ]
+  },
+  {
+   "key": "f08_hw",
+   "label": "HW:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.581,
+    0.723,
+    0.602,
+    0.739
+   ]
+  },
+  {
+   "key": "f09_t",
+   "label": "T:",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.547,
+    0.764,
+    0.592,
+    0.78
+   ]
+  }
+ ]
+}

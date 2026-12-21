@@ -1,0 +1,66 @@
+{
+ "title": "Intent to Submit Proposal",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Intent_to_Submit_Proposal.pdf",
+ "fields": [
+  {
+   "key": "f01_intend_to_submit",
+   "label": "| intend to submit",
+   "type": "text",
+   "section": "PART TO BE FILLED UP BY STUDENT",
+   "page": 1,
+   "box": [
+    0.2427,
+    0.3074,
+    0.3092,
+    0.3234
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_proposal_title",
+   "label": "Proposal Title",
+   "type": "text",
+   "section": "PART TO BE FILLED UP BY STUDENT",
+   "page": 1,
+   "box": [
+    0.1922,
+    0.4615,
+    0.88,
+    0.4778
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_am_satisfied_with_his_her",
+   "label": "| am satisfied with his/her",
+   "type": "text",
+   "section": "PART II: TO BE FILLED UP BY MAIN SUPERVISOR",
+   "page": 1,
+   "box": [
+    0.281,
+    0.7572,
+    0.3483,
+    0.7732
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_internal_examiner_ii",
+   "label": "Internal Examiner II",
+   "type": "text",
+   "section": "PART IV: APPOINTMENT (BASED ON DECISION OF JILIJKPA SCHOOL)",
+   "page": 2,
+   "box": [
+    0.2379,
+    0.6958,
+    0.88,
+    0.7115
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

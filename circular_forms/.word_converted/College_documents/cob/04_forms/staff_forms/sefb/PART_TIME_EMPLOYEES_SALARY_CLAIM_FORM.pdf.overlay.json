@@ -1,0 +1,266 @@
+{
+ "title": "BORANG TUNTUTAN GAJI PEKERJA SAMBILAN",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sefb/PART_TIME_EMPLOYEES_SALARY_CLAIM_FORM.pdf",
+ "fields": [
+  {
+   "key": "f01_bulan",
+   "label": "BULAN",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.421,
+    0.179,
+    0.658,
+    0.195
+   ]
+  },
+  {
+   "key": "f02_nama",
+   "label": "NAMA",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.175,
+    0.214,
+    0.497,
+    0.23
+   ]
+  },
+  {
+   "key": "f03_no_k_p",
+   "label": "NO. K/P.",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.175,
+    0.237,
+    0.497,
+    0.253
+   ]
+  },
+  {
+   "key": "f04_no_staf",
+   "label": "NO. STAF",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.194,
+    0.259,
+    0.497,
+    0.275
+   ]
+  },
+  {
+   "key": "f05_no_tel_hp",
+   "label": "NO. TEL/HP",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.202,
+    0.282,
+    0.497,
+    0.298
+   ]
+  },
+  {
+   "key": "f06_pusat_tanggungjawab_ptj",
+   "label": "PUSAT TANGGUNGJAWAB (PTJ)",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.694,
+    0.213,
+    0.885,
+    0.229
+   ]
+  },
+  {
+   "key": "f07_jawatan",
+   "label": "JAWATAN",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.572,
+    0.259,
+    0.885,
+    0.275
+   ]
+  },
+  {
+   "key": "f08_kadar_bayaran_harian",
+   "label": "KADAR BAYARAN HARIAN",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.34,
+    0.308,
+    0.5,
+    0.324
+   ]
+  },
+  {
+   "key": "f09_e_mail",
+   "label": "E-MAIL",
+   "type": "text",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.554,
+    0.306,
+    0.885,
+    0.322
+   ]
+  },
+  {
+   "key": "f10_bil_hari_kerja_untuk_tempoh",
+   "label": "BIL. HARI KERJA UNTUK TEMPOH",
+   "type": "number",
+   "section": "MAKLUMAT DIRI",
+   "page": 1,
+   "box": [
+    0.37,
+    0.332,
+    0.882,
+    0.348
+   ]
+  },
+  {
+   "key": "f11_tandatangan_staf",
+   "label": "Tandatangan Staf",
+   "type": "signature",
+   "section": "PENGESAHAN",
+   "page": 1,
+   "box": [
+    0.126,
+    0.612,
+    0.318,
+    0.642
+   ]
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGESAHAN",
+   "page": 1,
+   "box": [
+    0.34,
+    0.626,
+    0.48,
+    0.642
+   ]
+  },
+  {
+   "key": "f13_tandatangan_cop_ketua_pusat_ta",
+   "label": "Tandatangan & Cop Ketua Pusat Tanggungjawab",
+   "type": "signature",
+   "section": "PENGESAHAN",
+   "page": 1,
+   "box": [
+    0.516,
+    0.612,
+    0.811,
+    0.642
+   ]
+  },
+  {
+   "key": "f14_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGESAHAN",
+   "page": 1,
+   "box": [
+    0.69,
+    0.626,
+    0.829,
+    0.642
+   ]
+  },
+  {
+   "key": "f15_tandatangan_penyemak",
+   "label": "Tandatangan Penyemak",
+   "type": "signature",
+   "section": "UNTUK KEGUNAAN PEJABAT BENDAHARI",
+   "page": 1,
+   "box": [
+    0.126,
+    0.712,
+    0.318,
+    0.742
+   ]
+  },
+  {
+   "key": "f16_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "UNTUK KEGUNAAN PEJABAT BENDAHARI",
+   "page": 1,
+   "box": [
+    0.339,
+    0.726,
+    0.477,
+    0.742
+   ]
+  },
+  {
+   "key": "f17_tandatangan_pelulus",
+   "label": "Tandatangan Pelulus",
+   "type": "signature",
+   "section": "UNTUK KEGUNAAN PEJABAT BENDAHARI",
+   "page": 1,
+   "box": [
+    0.125,
+    0.766,
+    0.318,
+    0.796
+   ]
+  },
+  {
+   "key": "f18_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "UNTUK KEGUNAAN PEJABAT BENDAHARI",
+   "page": 1,
+   "box": [
+    0.336,
+    0.78,
+    0.477,
+    0.796
+   ]
+  },
+  {
+   "key": "f19_tandatangan_staf",
+   "label": "Tandatangan Staf",
+   "type": "signature",
+   "section": "UNTUK KEGUNAAN PEJABAT BENDAHARI",
+   "page": 1,
+   "box": [
+    0.502,
+    0.765,
+    0.793,
+    0.795
+   ]
+  },
+  {
+   "key": "f20_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "UNTUK KEGUNAAN PEJABAT BENDAHARI",
+   "page": 1,
+   "box": [
+    0.688,
+    0.779,
+    0.826,
+    0.795
+   ]
+  }
+ ]
+}

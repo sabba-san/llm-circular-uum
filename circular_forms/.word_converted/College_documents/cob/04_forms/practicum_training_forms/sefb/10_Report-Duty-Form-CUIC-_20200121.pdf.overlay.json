@@ -1,0 +1,136 @@
+{
+ "title": "CONFIRMATION OF UUM PRACTICUM DUTY REPORT",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/practicum_training_forms/sefb/10_Report-Duty-Form-CUIC-_20200121.pdf",
+ "fields": [
+  {
+   "key": "f01_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.213,
+    0.051,
+    0.303,
+    0.067
+   ]
+  },
+  {
+   "key": "f02_we_hereby_confirm_that_the_fol",
+   "label": "We hereby confirm that the following student has reported his/her duty on",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.161,
+    0.337,
+    0.874,
+    0.353
+   ]
+  },
+  {
+   "key": "f03_student_name",
+   "label": "Student Name",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.442,
+    0.358,
+    0.879,
+    0.374
+   ]
+  },
+  {
+   "key": "f04_matric_no",
+   "label": "Matric No.",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.442,
+    0.385,
+    0.879,
+    0.401
+   ]
+  },
+  {
+   "key": "f05_programme_of_study",
+   "label": "Programme of Study",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.442,
+    0.411,
+    0.879,
+    0.427
+   ]
+  },
+  {
+   "key": "f06_signature_employer_s_official_",
+   "label": "Signature & Employer's Official Stamp",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.163,
+    0.736,
+    0.502,
+    0.766
+   ]
+  },
+  {
+   "key": "f07_name",
+   "label": "Name",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.371,
+    0.783,
+    0.484,
+    0.799
+   ]
+  },
+  {
+   "key": "f08_designation",
+   "label": "Designation",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.371,
+    0.8,
+    0.484,
+    0.816
+   ]
+  },
+  {
+   "key": "f09_tel_no",
+   "label": "Tel. No.",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.371,
+    0.817,
+    0.484,
+    0.833
+   ]
+  },
+  {
+   "key": "f10_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.371,
+    0.837,
+    0.484,
+    0.853
+   ]
+  }
+ ]
+}

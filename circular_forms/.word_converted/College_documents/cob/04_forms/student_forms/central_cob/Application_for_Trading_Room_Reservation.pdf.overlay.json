@@ -1,0 +1,123 @@
+{
+ "title": "TRADING ROOM RESERVATION FORM",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/central_cob/Application_for_Trading_Room_Reservation.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name:",
+   "type": "text",
+   "section": "A. RESERVATION INFORMATION",
+   "page": 1,
+   "box": [
+    0.186,
+    0.408,
+    0.873,
+    0.424
+   ]
+  },
+  {
+   "key": "f02_programme",
+   "label": "Programme:",
+   "type": "text",
+   "section": "A. RESERVATION INFORMATION",
+   "page": 1,
+   "box": [
+    0.233,
+    0.458,
+    0.458,
+    0.474
+   ]
+  },
+  {
+   "key": "f03_matric_no",
+   "label": "Matric No:",
+   "type": "text",
+   "section": "A. RESERVATION INFORMATION",
+   "page": 1,
+   "box": [
+    0.563,
+    0.458,
+    0.876,
+    0.474
+   ]
+  },
+  {
+   "key": "f04_mobile_no",
+   "label": "Mobile No:",
+   "type": "text",
+   "section": "A. RESERVATION INFORMATION",
+   "page": 1,
+   "box": [
+    0.221,
+    0.507,
+    0.506,
+    0.523
+   ]
+  },
+  {
+   "key": "f05_e_mail",
+   "label": "E-mail:",
+   "type": "text",
+   "section": "A. RESERVATION INFORMATION",
+   "page": 1,
+   "box": [
+    0.583,
+    0.507,
+    0.878,
+    0.523
+   ]
+  },
+  {
+   "key": "f06_date",
+   "label": "Date:",
+   "type": "date",
+   "section": "A. RESERVATION INFORMATION",
+   "page": 1,
+   "box": [
+    0.172,
+    0.556,
+    0.486,
+    0.572
+   ]
+  },
+  {
+   "key": "f07_time",
+   "label": "Time:",
+   "type": "text",
+   "section": "A. RESERVATION INFORMATION",
+   "page": 1,
+   "box": [
+    0.546,
+    0.556,
+    0.869,
+    0.572
+   ]
+  },
+  {
+   "key": "f08_received_by",
+   "label": "Received by:",
+   "type": "text",
+   "section": "B. CONFIRMATION",
+   "page": 1,
+   "box": [
+    0.235,
+    0.769,
+    0.559,
+    0.785
+   ]
+  },
+  {
+   "key": "f09_received_date",
+   "label": "Received date:",
+   "type": "date",
+   "section": "B. CONFIRMATION",
+   "page": 1,
+   "box": [
+    0.251,
+    0.803,
+    0.555,
+    0.819
+   ]
+  }
+ ]
+}

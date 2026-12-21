@@ -83,7 +83,7 @@ def test_sqlite_document_chunks_metadata():
             "WHERE circular_id LIKE 'CIRC-ACE-%' OR circular_id LIKE 'CIRC-CPD-%' "
             "OR circular_id LIKE 'FORM-ACE-%' OR circular_id LIKE 'FORM-CPD-%'"
         ).fetchone()[0]
-        assert ace_coped_docs >= 19
+        assert ace_coped_docs >= 17  # 19 minus two personal filled forms moved out on 2026-12-14
 
         # Ensure previously 0-chunk scanned circulars are now indexed
         for scanned_id in ("CIRC-BEN-079", "CIRC-RMC-151", "CIRC-JUU-188"):
@@ -198,3 +198,53 @@ def test_pb10_2026_full_rates_and_supersession():
         assert college_cnt > 0
     finally:
         con.close()
+
+
+def test_form_without_official_code_gets_file_code_or_blank_for_its_id():
+    """Codeless forms no longer get a cut-off file name ("Borang Permohonan ") as their code."""
+    from src.tracker_sorter import parse_form_metadata
+
+    icc = parse_form_metadata("ICC004_Borang_Perakuan_PenerimaanBayaran_ICC.doc", "x", "", "icc")
+    assert icc["form_code"] == "ICC004"
+    plain = parse_form_metadata("Borang Permohonan Cuti Gantian.pdf", "x", "", "Form office admin")
+    assert plain["form_code"] == ""  # the sorter then fills it with the form ID, e.g. FORM-ADM-091
+
+
+def test_tracker_has_no_cut_off_form_codes():
+    """Every PTJ form in the tracker has a real code or its form ID, never the first 18 chars of its file name."""
+    from src.ingestion import read_excel_tracker
+
+    _, forms = read_excel_tracker(os.path.join(find_root_dir(), "data", "trackers", "circular_Forms_tracker.xlsx"))
+    for f in forms:
+        stem = os.path.splitext(os.path.basename(f["file_path"].replace("\\", "/")))[0]
+        assert f["form_code"] != stem[:18].replace("_", " ").title(), f["id"]
+    codes = {f["id"]: f["form_code"] for f in forms}
+    assert codes["FORM-ADM-091"] == "FORM-ADM-091"
+    assert codes["FORM-FORM-001"] == "ICC004"
+
+
+def test_college_tracker_reader_accepts_openpyxl_saved_workbooks(tmp_path):
+    """openpyxl writes absolute sheet targets and inline strings; both are valid .xlsx and must read the same."""
+    import openpyxl
+    from src.college_ingestion import read_sheet
+
+    path = tmp_path / "tracker.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "college_forms"
+    ws.append(["Form_ID", "Form_Code", "Form_Title"])
+    ws.append(["CFORM-UNI-006", "HEA-M05", "Borang Pertukaran Minor / Minor Change Application"])
+    wb.save(path)
+
+    assert read_sheet(str(path), "college_forms") == [
+        ["Form_ID", "Form_Code", "Form_Title"],
+        ["CFORM-UNI-006", "HEA-M05", "Borang Pertukaran Minor / Minor Change Application"],
+    ]
+
+
+def test_known_college_forms_get_their_printed_code_and_title():
+    from src.college_tracker import clean_readable_title, infer_form_code
+
+    fn = "HEA- BORANG PERTUKARAN MINOR- NEW FORM- BI_.docx"
+    assert clean_readable_title(fn) == "Borang Pertukaran Minor / Minor Change Application"
+    assert infer_form_code(fn, "shared", "student_forms") == "HEA-M05"

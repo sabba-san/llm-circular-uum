@@ -114,6 +114,19 @@ def step_pytest():
     return proc.returncode == 0, summary, out
 
 
+def step_render():
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "--tb=line", "tests/test_page_count.py"],
+        capture_output=True,
+        text=True,
+        timeout=1200,
+        env={**os.environ, "UUM_RENDER_TESTS": "1"},
+    )
+    out = (proc.stdout + "\n" + proc.stderr).strip()
+    summary = out.splitlines()[-1] if out else ""
+    return proc.returncode == 0, summary, out
+
+
 def step_js_tests():
     node = find_node()
     if not node:
@@ -166,6 +179,21 @@ def step_smoke():
             ast.ai.gemini_key, ast.ai.groq_key, ast.ai.openrouter_key = orig_keys
     except Exception as exc:
         return False, "exception", str(exc)
+
+
+def step_bm_ui():
+    node = find_node()
+    if not node:
+        return False, "node not installed", "Install Node.js to run scripts/check_bm_ui.mjs"
+    proc = subprocess.run(
+        [node, "scripts/check_bm_ui.mjs"],
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    out = (proc.stdout + "\n" + proc.stderr).strip()
+    summary = out.splitlines()[-1] if out else ""
+    return proc.returncode == 0, summary, out
 
 
 def step_eval():
@@ -301,6 +329,7 @@ def main():
     parser.add_argument("--ui-fuzz-offline", action="store_true", help="Explicitly run Bombadil against an offline Tier-4 Uvicorn instance")
     parser.add_argument("--ui-fuzz-live", action="store_true", help="Run Bombadil directly against running http://127.0.0.1:8000 instance")
     parser.add_argument("--ui-fuzz-time", default="25s", help="Duration for Bombadil UI fuzzing (default: 25s)")
+    parser.add_argument("--render", action="store_true", help="Also render filled forms and compare page counts with the blanks (slow)")
     parser.add_argument("--verbose", action="store_true", help="Show full command output")
     args = parser.parse_args()
 
@@ -311,9 +340,12 @@ def main():
         ("pytest", step_pytest),
         ("js-tests", step_js_tests),
         ("smoke", step_smoke),
+        ("bm-ui", step_bm_ui),
     ]
     if args.eval:
         steps.append(("ir-eval", step_eval))
+    if args.render:
+        steps.append(("page-count", step_render))
     if args.ui_fuzz or args.ui_fuzz_offline or args.ui_fuzz_live:
         force_offline = not args.ui_fuzz_live
         steps.append(("ui-fuzz", lambda: step_ui_fuzz(time_limit=args.ui_fuzz_time, force_offline=force_offline)))

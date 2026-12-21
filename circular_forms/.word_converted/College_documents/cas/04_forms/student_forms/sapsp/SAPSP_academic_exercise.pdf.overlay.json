@@ -1,0 +1,651 @@
+{
+ "title": "SAPSP academic exercise",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/sapsp/SAPSP_academic_exercise.pdf",
+ "fields": [
+  {
+   "key": "f01_pelajar",
+   "label": "Pelajar",
+   "type": "text",
+   "section": "BORANG CADANGAN PENYELIDIKAN LATIHAN ILMIAH",
+   "page": 1,
+   "box": [
+    0.2856,
+    0.3752,
+    0.8998,
+    0.3912
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "BORANG CADANGAN PENYELIDIKAN LATIHAN ILMIAH",
+   "page": 1,
+   "box": [
+    0.2741,
+    0.4011,
+    0.88,
+    0.4134
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "BORANG CADANGAN PENYELIDIKAN LATIHAN ILMIAH",
+   "page": 1,
+   "box": [
+    0.2741,
+    0.4302,
+    0.88,
+    0.4424
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tajuk",
+   "label": "Tajuk",
+   "type": "text",
+   "section": "BORANG CADANGAN PENYELIDIKAN LATIHAN ILMIAH",
+   "page": 1,
+   "box": [
+    0.2741,
+    0.4587,
+    0.88,
+    0.4709
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG CADANGAN PENYELIDIKAN LATIHAN ILMIAH",
+   "page": 1,
+   "box": [
+    0.2741,
+    0.5744,
+    0.88,
+    0.5867
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_penyelial",
+   "label": "Penyelial",
+   "type": "text",
+   "section": "BORANG CADANGAN PENYELIDIKAN LATIHAN ILMIAH",
+   "page": 1,
+   "box": [
+    0.2741,
+    0.6833,
+    0.88,
+    0.6956
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_penyelia2",
+   "label": "Penyelia2",
+   "type": "text",
+   "section": "BORANG CADANGAN PENYELIDIKAN LATIHAN ILMIAH",
+   "page": 1,
+   "box": [
+    0.2856,
+    0.715,
+    0.8998,
+    0.731
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_pelajar",
+   "label": "Pelajar_",
+   "type": "text",
+   "section": "LATIHAN ILMIAH",
+   "page": 2,
+   "box": [
+    0.2856,
+    0.2076,
+    0.8998,
+    0.2236
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_penyelia",
+   "label": "Penyelia",
+   "type": "text",
+   "section": "LATIHAN ILMIAH",
+   "page": 2,
+   "box": [
+    0.2856,
+    0.2652,
+    0.8998,
+    0.2812
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_tajuk",
+   "label": "Tajuk",
+   "type": "text",
+   "section": "LATIHAN ILMIAH",
+   "page": 2,
+   "box": [
+    0.2856,
+    0.2943,
+    0.8998,
+    0.3103
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_dengan_ini_saya",
+   "label": "Dengan ini saya",
+   "type": "text",
+   "section": "PENGESAHAN PENYELIA",
+   "page": 3,
+   "box": [
+    0.2462,
+    0.7179,
+    0.3168,
+    0.7339
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGESAHAN PENYELIA",
+   "page": 3,
+   "box": [
+    0.1734,
+    0.8777,
+    0.88,
+    0.894
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_nama_pelajar",
+   "label": "Nama Pelajar",
+   "type": "text",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.2741,
+    0.2044,
+    0.88,
+    0.2167
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.2741,
+    0.2335,
+    0.88,
+    0.2457
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.2741,
+    0.2625,
+    0.88,
+    0.2748
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_tajuk",
+   "label": "Tajuk",
+   "type": "text",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.2741,
+    0.291,
+    0.88,
+    0.3033
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.2741,
+    0.3771,
+    0.88,
+    0.3894
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_cadangan_penyelidikan",
+   "label": "Cadangan Penyelidikan",
+   "type": "long_text",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.3774,
+    0.4619,
+    0.4457,
+    0.4779
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_poo",
+   "label": "poo",
+   "type": "text",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.7738,
+    0.4686,
+    0.8953,
+    0.4943
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f20_f_0_34_tarikh",
+   "label": "F 0-34 Tarikh",
+   "type": "date",
+   "section": "BORANG PEMARKAHAN LATIHAN ILMIAH",
+   "page": 4,
+   "box": [
+    0.5358,
+    0.8566,
+    0.88,
+    0.8729
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_pelajar",
+   "label": "Pelajar_",
+   "type": "text",
+   "section": "PEMARKAHAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 5,
+   "box": [
+    0.3057,
+    0.2071,
+    0.9263,
+    0.2231
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "PEMARKAHAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 5,
+   "box": [
+    0.2942,
+    0.2329,
+    0.88,
+    0.2452
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "PEMARKAHAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 5,
+   "box": [
+    0.2942,
+    0.262,
+    0.88,
+    0.2742
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_tajuk",
+   "label": "Tajuk",
+   "type": "text",
+   "section": "PEMARKAHAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 5,
+   "box": [
+    0.3057,
+    0.2937,
+    0.9263,
+    0.3097
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PEMARKAHAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 5,
+   "box": [
+    0.2942,
+    0.3771,
+    0.88,
+    0.3894
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_kajian_pemilihan_lokasi_kajian",
+   "label": "kajian (Pemilihan lokasi kajian &",
+   "type": "text",
+   "section": "KRITERIA DAN RUBRIK PENILAIAN",
+   "page": 5,
+   "box": [
+    0.5642,
+    0.8023,
+    0.6647,
+    0.8183
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_kajian_pengumpulan_data_dan",
+   "label": "kajian (Pengumpulan data dan",
+   "type": "text",
+   "section": "KRITERIA DAN RUBRIK PENILAIAN",
+   "page": 5,
+   "box": [
+    0.5062,
+    0.8604,
+    0.5672,
+    0.8764
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_4_analisis_data_dan",
+   "label": "4, Analisis Data dan",
+   "type": "text",
+   "section": "KRITERIA DAN RUBRIK PENILAIAN",
+   "page": 5,
+   "box": [
+    0.3283,
+    0.8889,
+    0.3933,
+    0.9049
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_markah_laporan_akhir_latihan_iimia",
+   "label": "Markah Laporan Akhir Latihan IImiah",
+   "type": "text",
+   "section": "SAPSP academic exercise",
+   "page": 6,
+   "box": [
+    0.4593,
+    0.3013,
+    0.88,
+    0.3176
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f30_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "SAPSP academic exercise",
+   "page": 6,
+   "box": [
+    0.192,
+    0.8412,
+    0.88,
+    0.8575
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f31_utama_dan_ahli_panel_secara",
+   "label": "Utama dan Ahli Panel Secara",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.7011,
+    0.1689,
+    0.7798,
+    0.1849
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f32_pelajar",
+   "label": "Pelajar_",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.3057,
+    0.2236,
+    0.9263,
+    0.2396
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f33_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.2942,
+    0.2494,
+    0.88,
+    0.2617
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f34_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.2942,
+    0.2785,
+    0.88,
+    0.2908
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f35_tajuk",
+   "label": "Tajuk",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.3057,
+    0.3103,
+    0.9263,
+    0.3263
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f36_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.7776,
+    0.4243,
+    0.9263,
+    0.4403
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f37_arahan_sila_beri_penilaian_anda",
+   "label": "Arahan: Sila Beri Penilaian Anda",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.5247,
+    0.4642,
+    0.6276,
+    0.4802
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f38_persoalan_isu",
+   "label": "Persoalan isu",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.3267,
+    0.548,
+    0.502,
+    0.564
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f39_dan",
+   "label": "dan",
+   "type": "text",
+   "section": "PEMBENTANGAN LAPORAN AKHIR LATIHAN ILMIAH",
+   "page": 7,
+   "box": [
+    0.3565,
+    0.8513,
+    0.4755,
+    0.8673
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f40_sistem",
+   "label": "Sistem",
+   "type": "text",
+   "section": "SAPSP academic exercise",
+   "page": 8,
+   "box": [
+    0.2244,
+    0.215,
+    0.2862,
+    0.231
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f41_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "SAPSP academic exercise",
+   "page": 8,
+   "box": [
+    0.1718,
+    0.8429,
+    0.88,
+    0.8592
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f42_grea",
+   "label": "[Grea",
+   "type": "text",
+   "section": "GRED LATIHAN ILMIAH",
+   "page": 9,
+   "box": [
+    0.8017,
+    0.3889,
+    0.866,
+    0.4049
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f43_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "GRED LATIHAN ILMIAH",
+   "page": 9,
+   "box": [
+    0.1831,
+    0.8657,
+    0.88,
+    0.882
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

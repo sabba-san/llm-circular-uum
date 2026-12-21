@@ -1,0 +1,174 @@
+{
+ "title": "Borang Kebenaran Potongan Gaji Zakat Pendapatan UUM",
+ "pages_from": "circular_forms/Bedahari/02_forms/ZAKATA.pdf",
+ "fields": [
+  {
+   "key": "f01_bersetuju_dengan_jumlah_taksiran_j",
+   "label": "BERSETUJU dengan jumlah taksiran JZNK dan memilin untuk",
+   "type": "number",
+   "section": "PEKELILING ZAKAT",
+   "page": 1,
+   "box": [
+    0.524,
+    0.64,
+    0.88,
+    0.6528
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_kat",
+   "label": "kat",
+   "type": "text",
+   "section": "PEKELILING ZAKAT",
+   "page": 1,
+   "box": [
+    0.4462,
+    0.6461,
+    0.5887,
+    0.6621
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_kod_majikan",
+   "label": "Kod Majikan",
+   "type": "text",
+   "section": "PEKELILING ZAKAT",
+   "page": 1,
+   "box": [
+    0.7486,
+    0.8148,
+    0.8756,
+    0.8308
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_2_bagi_menambah_amaun_zakat_sila",
+   "label": "2 Bagi MENAMBAH AMAUN ZAKAT, Sila",
+   "type": "number",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.4005,
+    0.186,
+    0.4633,
+    0.202
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_bagi_mengurangkan_amaun_zakat_sila",
+   "label": "> Bagi MENGURANGKAN AMAUN ZAKAT, sila",
+   "type": "number",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.4477,
+    0.2139,
+    0.5113,
+    0.2299
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_dengan_melengkapkan_borang_pw02",
+   "label": "dengan melengkapkan borang PW02",
+   "type": "text",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.8275,
+    0.5868,
+    0.9007,
+    0.6028
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_dialamatkan_kepada",
+   "label": "dialamatkan kepada",
+   "type": "text",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.2733,
+    0.6565,
+    0.4767,
+    0.6699
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_jznk_sebelum_atau_pada_10",
+   "label": "JZNK sebelum atau pada 10",
+   "type": "text",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.6829,
+    0.7686,
+    0.7451,
+    0.7846
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_10_bagi",
+   "label": "10 Bagi",
+   "type": "text",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.1557,
+    0.8513,
+    0.2192,
+    0.8673
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_10_bagi_pemohon_yang",
+   "label": "10 Bagi pemohon yang",
+   "type": "text",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.2722,
+    0.8519,
+    0.4184,
+    0.8679
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_potongan_cukai_berjadual_pcb_dan_t",
+   "label": "Potongan Cukai Berjadual (PCB) dan telah",
+   "type": "text",
+   "section": "PEMOHON",
+   "page": 2,
+   "box": [
+    0.677,
+    0.8513,
+    0.7517,
+    0.8673
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": 0.6
+ }
+}

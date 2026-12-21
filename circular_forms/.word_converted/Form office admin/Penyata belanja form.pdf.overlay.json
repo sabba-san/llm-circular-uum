@@ -1,0 +1,84 @@
+{
+ "title": "Penyata Belanja Form",
+ "pages_from": "circular_forms/Form office admin/Penyata belanja form.pdf",
+ "fields": [
+  {
+   "key": "f01_no_resit_ist_teh",
+   "label": "No Resit ist teh",
+   "type": "text",
+   "section": "Penyata Belanja Form",
+   "page": 1,
+   "box": [
+    0.8178,
+    0.2246,
+    0.9547,
+    0.2412
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f02_resit_dan_bil",
+   "label": "resit dan bil",
+   "type": "text",
+   "section": "Penyata Belanja Form",
+   "page": 1,
+   "box": [
+    0.3641,
+    0.8068,
+    0.4275,
+    0.8228
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_disediakan_oleh",
+   "label": "Disediakan oleh",
+   "type": "text",
+   "section": "Penyata Belanja Form",
+   "page": 1,
+   "box": [
+    0.3282,
+    0.8361,
+    0.6652,
+    0.8506
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_tandatangan",
+   "label": "( Tandatangan &",
+   "type": "signature",
+   "section": "Penyata Belanja Form",
+   "page": 1,
+   "box": [
+    0.1151,
+    0.8588,
+    0.4135,
+    0.8878
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tandatangan_cop_ketua_jabatan",
+   "label": "( Tandatangan & Cop Ketua Jabatan)",
+   "type": "signature",
+   "section": "Penyata Belanja Form",
+   "page": 1,
+   "box": [
+    0.5842,
+    0.8565,
+    0.8801,
+    0.8855
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ],
+ "page_deskew": {
+  "1": 0.6
+ }
+}

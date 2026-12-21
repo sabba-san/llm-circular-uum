@@ -1,0 +1,156 @@
+{
+ "title": "Permohonan Kajian",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/student_forms/smmtc/permohonan_kajian.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_program",
+   "label": "Program",
+   "type": "text",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.2093,
+    0.1814,
+    0.7595,
+    0.1974
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_kod",
+   "label": "Kod",
+   "type": "text",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.2206,
+    0.251,
+    0.7708,
+    0.267
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_nama_pensyarah",
+   "label": "Nama Pensyarah",
+   "type": "text",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.2496,
+    0.2863,
+    0.7595,
+    0.3023
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_kami",
+   "label": "Kami",
+   "type": "text",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.1472,
+    0.3137,
+    0.2277,
+    0.3297
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_kami_memohon_untuk",
+   "label": "Kami memohon untuk",
+   "type": "text",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.2955,
+    0.3131,
+    0.4033,
+    0.3291
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_memohon_untuk_mendapatkan_surat",
+   "label": "memohon untuk mendapatkan surat",
+   "type": "text",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.4663,
+    0.3131,
+    0.608,
+    0.3291
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_nama_dan_alamat_di_bawah",
+   "label": "nama dan alamat di bawah",
+   "type": "long_text",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.3299,
+    0.3418,
+    0.88,
+    0.3575
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "MENDAPATKAN MAKLUMAT KAJIAN/TEMUDUGA SYARIKAT",
+   "page": 1,
+   "box": [
+    0.7669,
+    0.7253,
+    0.936,
+    0.7413
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_pegawai_yang_menerima",
+   "label": "Pegawai yang menerima",
+   "type": "text",
+   "section": "UNTUK KEGUNAAN PEJABAT",
+   "page": 1,
+   "box": [
+    0.3823,
+    0.8138,
+    0.88,
+    0.8261
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f10_surat_telah_dikeluarkan_pada",
+   "label": "Surat telah dikeluarkan pada",
+   "type": "text",
+   "section": "UNTUK KEGUNAAN PEJABAT",
+   "page": 1,
+   "box": [
+    0.4169,
+    0.8406,
+    0.88,
+    0.8529
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

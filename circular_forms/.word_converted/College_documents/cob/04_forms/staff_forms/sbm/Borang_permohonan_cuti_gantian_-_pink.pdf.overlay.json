@@ -1,0 +1,69 @@
+{
+ "title": "PERMOHONAN CUTI GANTIAN",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sbm/Borang_permohonan_cuti_gantian_-_pink.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pemohon",
+   "label": "Nama Pemohon",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.454, 0.275, 0.907, 0.292],
+   "autofill": true
+  },
+  {
+   "key": "f02_no_kakitangan",
+   "label": "No. Kakitangan",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.454, 0.313, 0.548, 0.329],
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan_dan_jabatan_kolej",
+   "label": "Jawatan dan Jabatan/Kolej",
+   "type": "text",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.454, 0.350, 0.907, 0.367],
+   "autofill": true
+  },
+  {
+   "key": "f04_jumlah_cuti_dipohon",
+   "label": "Jumlah Cuti Dipohon (hari)",
+   "type": "number",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.454, 0.406, 0.548, 0.423],
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.303, 0.517, 0.415, 0.534],
+   "autofill": true
+  },
+  {
+   "key": "f06_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "A. BUTIR PERMOHONAN",
+   "page": 1,
+   "box": [0.733, 0.503, 0.907, 0.534],
+   "autofill": true
+  },
+  {
+   "key": "f07_kelulusan_ketua_ptj",
+   "label": "Kelulusan Ketua Pusat Tanggungjawab",
+   "type": "text",
+   "section": "B. KELULUSAN KETUA PUSAT TANGGUNGJAWAB",
+   "page": 1,
+   "box": [0.650, 0.600, 0.750, 0.617],
+   "autofill": false
+  }
+ ]
+}

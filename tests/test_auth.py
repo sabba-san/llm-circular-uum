@@ -195,4 +195,42 @@ def test_login_rate_limiting_returns_429(monkeypatch, tmp_path):
         )
     assert last_resp is not None
     assert last_resp.status_code == 429
+    assert last_resp.json()["code"] == "rate_login"
     assert int(last_resp.headers.get("retry-after", "0")) >= 1
+
+
+def test_auth_errors_carry_a_code_the_page_translates(monkeypatch, tmp_path):
+    _isolated_users_db(monkeypatch, tmp_path)
+    client = TestClient(web_app.app)
+    csrf = client.get("/api/auth/me").json()["csrf_token"]
+
+    bad_login = client.post(
+        "/api/auth/login",
+        headers={"X-CSRF-Token": csrf},
+        json={"email": "nobody@uum.edu.my", "password": "wrong-password-1234"},
+    )
+    assert bad_login.status_code == 401 and bad_login.json()["code"] == "login_invalid"
+
+    short_pw = client.post(
+        "/api/auth/register",
+        headers={"X-CSRF-Token": csrf},
+        json={"full_name": "Ahmad Faiz", "email": "a@uum.edu.my", "password": "short"},
+    )
+    assert short_pw.status_code == 400
+    assert short_pw.json()["field"] == "password" and short_pw.json()["code"] == "password_short"
+
+    no_csrf = client.post("/api/auth/login", json={"email": "a@uum.edu.my", "password": "x"})
+    assert no_csrf.status_code == 403 and no_csrf.json()["code"] == "csrf"
+
+
+def test_every_auth_error_code_has_english_and_malay_text():
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    server = (root / "src" / "auth.py").read_text() + (root / "web_app.py").read_text()
+    codes = set(re.findall(r'code="(\w+)"', server)) | set(re.findall(r'"code": "(\w+)"', server))
+    i18n = (root / "static" / "i18n.js").read_text()
+    assert len(codes) >= 11
+    missing = sorted(c for c in codes if i18n.count(f'"std.srv.{c}":') != 2)
+    assert not missing, f"auth error codes without both en and ms text in static/i18n.js: {missing}"

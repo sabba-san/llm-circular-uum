@@ -1,0 +1,294 @@
+{
+ "title": "Room Reservation Form",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sefb/ROOM_RESERVATION_FORM.pdf",
+ "fields": [
+  {
+   "key": "f01_lengkap_diisi",
+   "label": "lengkap diisi",
+   "type": "text",
+   "section": "BORANG TEMPAHAN RUANG GUNASAMA",
+   "page": 1,
+   "box": [
+    0.2464,
+    0.2766,
+    0.38,
+    0.2926
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.1899,
+    0.4214,
+    0.8852,
+    0.4374
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.1891,
+    0.4454,
+    0.5806,
+    0.4614
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_pekerja",
+   "label": "Pekerja",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.779,
+    0.4459,
+    0.8844,
+    0.4619
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_matrik_lo",
+   "label": "Matrik Lo",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.7782,
+    0.4699,
+    0.8836,
+    0.4859
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_majlis",
+   "label": "Majlis",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.1875,
+    0.5332,
+    0.8828,
+    0.5492
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.1875,
+    0.5776,
+    0.4372,
+    0.5936
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_masa",
+   "label": "Masa",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.1867,
+    0.6016,
+    0.7635,
+    0.6176
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_peminjaman_kemudahan_tempat_dan",
+   "label": "peminjaman kemudahan tempat dan",
+   "type": "text",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.588,
+    0.1415,
+    0.6523,
+    0.1575
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_kemudahan_tempat_dan_peralatan",
+   "label": "kemudahan tempat dan peralatan",
+   "type": "text",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.6984,
+    0.1409,
+    0.7724,
+    0.1569
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_keadaan_keselamatan_kehilangan_ata",
+   "label": "keadaan, keselamatan, kehilangan atau",
+   "type": "text",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.6581,
+    0.2179,
+    0.8038,
+    0.2339
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_kehilangan_atau_kerosakan_peralata",
+   "label": "kehilangan atau kerosakan peralatan dan",
+   "type": "text",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.8515,
+    0.2185,
+    0.9327,
+    0.2345
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.6589,
+    0.4466,
+    0.8715,
+    0.4756
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_fandatangar",
+   "label": "Fandatangar",
+   "type": "text",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.2512,
+    0.4596,
+    0.4621,
+    0.4756
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_tol",
+   "label": "TOL",
+   "type": "text",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.5469,
+    0.5919,
+    0.67,
+    0.6079
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_tol",
+   "label": "TOL",
+   "type": "text",
+   "section": "Room Reservation Form",
+   "page": 2,
+   "box": [
+    0.7194,
+    0.5919,
+    0.8707,
+    0.6079
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_unbk_jpp",
+   "label": "UNBK, JPP)-",
+   "type": "text",
+   "section": "BAHAGIAN B (Tindakan UNBK, JPP)- : i",
+   "page": 2,
+   "box": [
+    0.5894,
+    0.6782,
+    0.88,
+    0.6859
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_tidak",
+   "label": "Tidak",
+   "type": "text",
+   "section": "BAHAGIAN B (Tindakan UNBK, JPP)- : i",
+   "page": 2,
+   "box": [
+    0.6114,
+    0.7076,
+    0.6837,
+    0.7236
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "BAHAGIAN B (Tindakan UNBK, JPP)- : i",
+   "page": 2,
+   "box": [
+    0.1174,
+    0.747,
+    0.8546,
+    0.808
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "2": -0.6
+ }
+}

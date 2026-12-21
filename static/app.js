@@ -8,73 +8,75 @@
   "use strict";
 
   // ==================== Configuration & Constants ====================
+  // label is the i18n key for the composer's scope menu.
   const SCOPES = [
-    { id: "All", label: "All UUM" },
-    { id: "CAS", label: "CAS (Arts & Sciences)" },
-    { id: "COB", label: "COB (Business)" },
-    { id: "COLGIS", label: "COLGIS (Law & Govt)" },
-    { id: "HEA", label: "HEA Shared (Calendars & Forms)" },
-    { id: "RMC", label: "RMC (Research Grants & GRA)" },
-    { id: "Bendahari", label: "Bendahari (Finance & Claims)" },
-    { id: "ICC", label: "ICC (Innovation & IP)" },
-    { id: "JUU", label: "JUU (Legal & Statutes)" },
-    { id: "CoPED", label: "CoPED & Global ACE (SOC)" },
+    { id: "All", label: "scope.all" },
+    { id: "CAS", label: "scope.CAS" },
+    { id: "COB", label: "scope.COB" },
+    { id: "COLGIS", label: "scope.COLGIS" },
+    { id: "HEA", label: "scope.HEA" },
+    { id: "RMC", label: "scope.RMC" },
+    { id: "Bendahari", label: "scope.Bendahari" },
+    { id: "ICC", label: "scope.ICC" },
+    { id: "JUU", label: "scope.JUU" },
+    { id: "CoPED", label: "scope.CoPED" },
   ];
 
   const GUEST_BANNER_KEY = "uum_guest_banner_dismissed";
-  // The first starters fill the welcome screen; the rest become the rail Demo Questions.
+  // The first starters fill the welcome screen; all of them feed the question suggestions.
   const WELCOME_STARTER_COUNT = 4;
 
   const STARTERS = [
     {
       role: "Lecturer / Researcher",
-      title: "How to Apply for a UUM Research Grant",
+      title: "How do I apply for a research grant?",
       summary: "FORM-RMC-073 eligibility, budget and Dean endorsement steps.",
       scope: "RMC",
       query: "How do I apply for a UUM research grant and which official form is required?",
     },
     {
       role: "Student",
-      title: "HEA Minor Course Registration",
-      summary: "Prosedur dan borang rasmi permohonan pendaftaran kursus Minor di HEA.",
+      title: "Bagaimana menukar kursus Minor?",
+      summary: "Prosedur dan borang rasmi pertukaran kursus Minor di HEA.",
       scope: "HEA",
-      query: "Apakah prosedur dan borang yang diperlukan untuk permohonan pendaftaran kursus Minor di HEA?",
+      query: "Bagaimana menukar kursus Minor?",
     },
     {
       role: "Postgrad",
-      title: "Postgraduate Thesis Proposal Notice (SAPSP)",
+      title: "Which form do I submit before my thesis proposal?",
       summary: "Required CAS postgraduate form for Notice of Intention to Submit Research Proposal.",
       scope: "CAS",
       query: "Which form should a postgraduate student submit for Notice of Intention to Submit Research Proposal in SAPSP?",
     },
     {
       role: "Lecturer / GRA",
-      title: "GRA Appointment & Allowance Ceilings",
+      title: "How much can I pay a graduate research assistant?",
       summary: "Qualification rules, monthly allowance limits, and RMC 008 appointment package.",
       scope: "RMC",
       query: "What are the requirements and allowance ceilings to appoint a Graduate Research Assistant (GRA)?",
     },
     {
       role: "Lecturer / Staff",
-      title: "External Speaker Honorarium Rates",
+      title: "Berapakah kadar saguhati penceramah luar?",
       summary: "Kadar bayaran saguhati penceramah luar sektor swasta mengikut Pekeliling Bendahari.",
       scope: "Bendahari",
       query: "Berapakah kadar bayaran saguhati penceramah luar daripada sektor swasta mengikut Pekeliling Bendahari?",
     },
     {
       role: "Staff / PTJ",
-      title: "University Asset Disposal Procedure",
+      title: "Bagaimana melupuskan aset universiti yang rosak?",
       summary: "Langkah dan borang rasmi Jabatan Bendahari bagi pelupusan aset universiti rosak.",
       scope: "Bendahari",
       query: "Apakah proses dan borang yang diperlukan untuk pelupusan aset universiti yang rosak?",
     },
   ];
 
+  // i18n keys for the document-type tags.
   const DOC_TYPE_LABELS = {
-    circular: "Circular",
-    admin_form: "PTJ Form",
-    college_doc: "Academic Handbook",
-    college_form: "Student Form",
+    circular: "cat.tag.circular",
+    admin_form: "cat.tag.admin_form",
+    college_doc: "cat.tag.college_doc",
+    college_form: "cat.tag.college_form",
   };
 
   const MAX_SAVED_THREADS = 25;
@@ -86,6 +88,8 @@
   const LAST_SESSION_KEY = "uum_last_session";
   const FORM_DRAFTS_KEY = "uum_form_drafts";
   const FORM_DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+  // Guest drafts keep private fields in sessionStorage only, so they are gone when the tab closes.
+  const FORM_DRAFTS_PRIVATE_KEY = "uum_form_drafts_private";
 
   // SVG Icon Templates
   const ICONS = {
@@ -95,6 +99,8 @@
     shrinkWidth: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
     starFilled: '<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     starOutline: '<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    bookmark: '<svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    pencil: '<svg class="icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     message: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     close: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
     academic: '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
@@ -339,15 +345,11 @@
     const out = {};
     let mutated = false;
     try {
-      const raw = localStorage.getItem(FORM_DRAFTS_KEY);
-      if (!raw) return out;
-      const parsed = JSON.parse(raw);
-      if (!isPlainRecord(parsed) || parsed.v !== 1 || !isPlainRecord(parsed.drafts)) {
-        return out;
-      }
+      const parsed = JSON.parse(localStorage.getItem(FORM_DRAFTS_KEY) || "null");
+      const stored = isPlainRecord(parsed) && parsed.v === 1 && isPlainRecord(parsed.drafts) ? parsed.drafts : {};
       const now = Date.now();
-      for (const docId of Object.keys(parsed.drafts)) {
-        const entry = parsed.drafts[docId];
+      for (const docId of Object.keys(stored)) {
+        const entry = stored[docId];
         if (!isPlainRecord(entry) || !isPlainRecord(entry.data)) {
           mutated = true;
           continue;
@@ -356,6 +358,16 @@
         if (!Number.isFinite(ts) || now - ts > FORM_DRAFT_MAX_AGE_MS) {
           mutated = true;
           continue;
+        }
+        const legacyValues = isPlainRecord(entry.data.values) ? entry.data.values : {};
+        if (
+          Object.keys(legacyValues).some((k) => isGuestPrivateKey(k)) ||
+          entry.data.contextNote ||
+          entry.data.expertLeaderStaffId ||
+          entry.data.expertTrackStats
+        ) {
+          // Saved before private fields moved to sessionStorage: rewrite below to take them out of localStorage.
+          mutated = true;
         }
         out[docId] = {
           values: isPlainRecord(entry.data.values) ? { ...entry.data.values } : {},
@@ -374,15 +386,31 @@
     } catch (_) {
       return {};
     }
-    if (mutated) {
-      try {
-        const cleaned = {};
-        for (const k of Object.keys(out)) {
-          cleaned[k] = { updatedAt: out[k].updatedAt || Date.now(), data: out[k] };
-        }
-        localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: cleaned }));
-      } catch (_) {}
+    let privateMap = {};
+    try {
+      privateMap = JSON.parse(sessionStorage.getItem(FORM_DRAFTS_PRIVATE_KEY) || "{}");
+    } catch (_) {
+      privateMap = {};
     }
+    if (isPlainRecord(privateMap)) {
+      // Another tab may have dropped a draft that holds only private data: this tab's sessionStorage still owns it.
+      for (const docId of Object.keys(privateMap)) {
+        const p = privateMap[docId];
+        if (!isPlainRecord(p)) continue;
+        if (!out[docId]) {
+          out[docId] = {
+            values: {}, contextNote: "", uploadedFileName: "", includeOlderExpertRecords: false,
+            expertLeaderStaffId: "", expertLeaderName: "", expertTrackStats: null, aiFilled: {},
+            completion: 0, carryDeclined: false, updatedAt: Date.now(),
+          };
+        }
+        if (isPlainRecord(p.values)) Object.assign(out[docId].values, p.values);
+        if (p.contextNote) out[docId].contextNote = String(p.contextNote);
+        if (p.expertLeaderStaffId) out[docId].expertLeaderStaffId = String(p.expertLeaderStaffId);
+        if (isPlainRecord(p.expertTrackStats)) out[docId].expertTrackStats = { ...p.expertTrackStats };
+      }
+    }
+    if (mutated) writeGuestDraftStores(out);
     return out;
   }
 
@@ -446,13 +474,15 @@
     sidebarBackdrop: document.getElementById("sidebarBackdrop"),
     centerPane: document.getElementById("centerPane"),
     btnMobileMenu: document.getElementById("btnMobileMenu"),
+    btnFormStudioMenu: document.getElementById("btnFormStudioMenu"),
+    btnFormStudioSources: document.getElementById("btnFormStudioSources"),
+    formStudioRefsCount: document.getElementById("formStudioRefsCount"),
     btnCollapseSidebar: document.getElementById("btnCollapseSidebar"),
     btnCloseMobileSidebar: document.getElementById("btnCloseMobileSidebar"),
     btnNewThread: document.getElementById("btnNewThread"),
     btnClearThreads: document.getElementById("btnClearThreads"),
     threadsList: document.getElementById("threadsList"),
     kbStatsFooter: document.getElementById("kbStatsFooter"),
-    sidebarDemoList: document.getElementById("sidebarDemoList"),
     badgeTotalDocs: document.getElementById("badgeTotalDocs"),
     badgeSavedCount: document.getElementById("badgeSavedCount"),
     heroDocCount: document.getElementById("heroDocCount"),
@@ -597,7 +627,7 @@
       dom.rightPane.style.width = "";
       dom.rightPane.style.minWidth = "";
     }
-    if (notify) showToast("Document panel width reset");
+    if (notify) showToast(tr("pane.widthReset"));
   }
 
   function isRightPaneWidened() {
@@ -688,6 +718,33 @@
   function showUndoToast(message, onUndo, undoneMessage) {
     if (!window.UUMToast) return;
     window.UUMToast.show({ message, onUndo, undoneMessage });
+  }
+
+  // Drafts and the filled Word form keep dates as DD/MM/YYYY; <input type="date"> works in YYYY-MM-DD.
+  function dmyToIso(text) {
+    const raw = String(text || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})$/);
+    if (!m) return "";
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    const d = new Date(Date.UTC(year, month - 1, day));
+    if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return "";
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  }
+
+  function isoToDmy(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  }
+
+  // A date control shows nothing for text it can't read; the draft keeps that text until the user picks a date.
+  // Returns the value the draft should store: ISO dates (from AI fill) become DD/MM/YYYY for the Word form.
+  function setFieldControlValue(control, value) {
+    const isDate = control.type === "date";
+    control.value = isDate ? dmyToIso(value) : value;
+    return isDate && /^\d{4}-\d{2}-\d{2}$/.test(String(value).trim()) ? isoToDmy(String(value).trim()) : value;
   }
 
   function tr(key, vars) {
@@ -824,6 +881,9 @@
         localStorage.removeItem(key);
       } catch (_) {}
     }
+    try {
+      sessionStorage.removeItem(FORM_DRAFTS_PRIVATE_KEY);
+    } catch (_) {}
   }
 
   function readCookieValue(name) {
@@ -895,6 +955,8 @@
   function setDraftSaveStatus(key) {
     if (!dom.formStudioSaveStatus) return;
     const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    dom.formStudioSaveStatus.dataset.statusKey = key;
+    dom.formStudioSaveStatus.dataset.statusTime = time;
     dom.formStudioSaveStatus.textContent = tr(key, { time });
     dom.formStudioSaveStatus.classList.toggle("is-error", key === "draft.saveFailed");
   }
@@ -945,11 +1007,12 @@
     for (const el of [dom.guestSavedNotice, dom.guestFormNotice]) {
       if (el) el.classList.toggle("hidden", isSignedIn);
     }
-    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed());
+    // The banner only matters once a guest has something stored on this device.
+    const hasLocalData =
+      state.threads.length > 0 || state.savedItems.length > 0 || Object.keys(state.formDraftByDoc || {}).length > 0;
+    if (dom.guestBanner) dom.guestBanner.classList.toggle("hidden", isSignedIn || isGuestBannerDismissed() || !hasLocalData);
     if (dom.savedHeaderDesc) {
-      dom.savedHeaderDesc.textContent = isSignedIn
-        ? "Pinned conversations, bookmarked circulars, and form drafts synced to your account."
-        : "Pinned conversations, bookmarked circulars, and temporary local form drafts.";
+      dom.savedHeaderDesc.textContent = tr(isSignedIn ? "saved.descAccount" : "saved.descGuest");
     }
   }
 
@@ -1025,30 +1088,6 @@
     // "synced" only when an account actually holds the data; guests keep it in this browser.
     const key = state.authUser ? "rail.synced" : "rail.local";
     dom.kbStatsFooter.textContent = total ? tr(key, { n: total }) : tr("rail.loadingIndex");
-  }
-
-  // Rail Demo Questions reuse the welcome STARTERS so there is one curated list.
-  function renderSidebarDemoQuestions() {
-    if (!dom.sidebarDemoList) return;
-    dom.sidebarDemoList.replaceChildren();
-    for (const bm of STARTERS.slice(WELCOME_STARTER_COUNT)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "demo-question-btn";
-      btn.setAttribute("aria-label", tr("rail.demoAsk", { q: bm.query }));
-      const scope = document.createElement("span");
-      scope.className = "demo-question-scope";
-      scope.textContent = `${bm.scope} · ${isMalayText(bm.query) ? "BM" : "EN"}`;
-      const text = document.createElement("span");
-      text.className = "demo-question-text";
-      text.textContent = bm.title;
-      btn.append(scope, text);
-      btn.addEventListener("click", () => {
-        closeMobileSidebar();
-        triggerSearch(bm.query, bm.scope, { persistScope: false });
-      });
-      dom.sidebarDemoList.appendChild(btn);
-    }
   }
 
   function applyLanguageButtons() {
@@ -1152,7 +1191,7 @@
 
     if (hadGuestData) {
       pushUserStateToServer().then(() => {
-        showToast("Merged your guest chats and drafts into your account");
+        showToast(tr("account.merged"));
       });
     }
   }
@@ -1185,9 +1224,12 @@
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.add("hidden");
     if (dom.centerPane) dom.centerPane.inert = false;
     if (dom.rightPane) dom.rightPane.inert = false;
-    if (dom.btnMobileMenu) {
-      dom.btnMobileMenu.setAttribute("aria-expanded", "false");
-      if (restoreFocus) dom.btnMobileMenu.focus();
+    // The page header and the Form Studio title row each have a menu button; focus the one on screen.
+    const menuButtons = [dom.btnMobileMenu, dom.btnFormStudioMenu].filter(Boolean);
+    for (const btn of menuButtons) btn.setAttribute("aria-expanded", "false");
+    if (restoreFocus) {
+      const visibleBtn = menuButtons.find((btn) => btn.offsetParent !== null);
+      if (visibleBtn) visibleBtn.focus();
     }
   }
 
@@ -1198,8 +1240,8 @@
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.classList.toggle("hidden", !willOpen);
     if (dom.centerPane) dom.centerPane.inert = willOpen;
     if (dom.rightPane) dom.rightPane.inert = willOpen;
-    if (dom.btnMobileMenu) {
-      dom.btnMobileMenu.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    for (const btn of [dom.btnMobileMenu, dom.btnFormStudioMenu]) {
+      if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     }
     if (willOpen && dom.btnCloseMobileSidebar) {
       dom.btnCloseMobileSidebar.focus();
@@ -1209,7 +1251,10 @@
   // ==================== Theme Controller ====================
   function applyTheme(theme) {
     state.activeTheme = theme;
+    dom.html.classList.add("no-transitions");
     dom.html.setAttribute("data-theme", theme);
+    void dom.html.offsetHeight; // flush styles with transitions off, then restore next frame
+    requestAnimationFrame(() => dom.html.classList.remove("no-transitions"));
     localStorage.setItem("uum_theme", theme);
     if (dom.themeDarkBtn && dom.themeLightBtn) {
       dom.themeDarkBtn.classList.toggle("active", theme === "dark");
@@ -1230,9 +1275,9 @@
 
     if (dom.currentThreadTitle) {
       if (state.activeView === "catalog") {
-        dom.currentThreadTitle.textContent = "Documents & Forms";
+        dom.currentThreadTitle.textContent = tr("nav.docs");
       } else if (state.activeView === "saved") {
-        dom.currentThreadTitle.textContent = "Saved";
+        dom.currentThreadTitle.textContent = tr("nav.saved");
       } else if (state.activeView === "form") {
         dom.currentThreadTitle.textContent =
           (state.currentFormDoc && (state.currentFormDoc.title || state.currentFormDoc.code)) || "Form Workspace";
@@ -1269,17 +1314,18 @@
     if (dom.btnToggleRightPane) {
       const showSourcesBtn = (onSearch && hasSources) || Boolean(state.currentDocInViewer);
       dom.btnToggleRightPane.classList.toggle("hidden", !showSourcesBtn);
+      if (dom.btnFormStudioSources) dom.btnFormStudioSources.classList.toggle("hidden", !showSourcesBtn);
     }
   }
 
   function syncScopeControls() {
     const scopeObj = SCOPES.find((s) => s.id === state.activeScope) || SCOPES[0];
-    if (dom.scopeBtnLabel) dom.scopeBtnLabel.textContent = scopeObj.id === "All" ? "All UUM" : scopeObj.id;
+    if (dom.scopeBtnLabel) dom.scopeBtnLabel.textContent = scopeObj.id === "All" ? tr("scope.all") : scopeObj.id;
     if (dom.btnScopeMenu) dom.btnScopeMenu.classList.toggle("active", state.activeScope !== "All");
     if (dom.btnClearScope) {
       const isScoped = state.activeScope !== "All";
       dom.btnClearScope.classList.toggle("hidden", !isScoped);
-      if (dom.clearScopeLabel) dom.clearScopeLabel.textContent = `Filtering: ${scopeObj.id}`;
+      if (dom.clearScopeLabel) dom.clearScopeLabel.textContent = tr("scope.filtering", { scope: scopeObj.id });
     }
     renderScopePopovers();
     syncHeaderUI();
@@ -1611,7 +1657,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `popover-item ${sc.id === state.activeScope ? "active" : ""}`;
-      btn.innerHTML = `<span class="popover-item-title">${escapeHtml(sc.label)}</span>`;
+      btn.innerHTML = `<span class="popover-item-title">${escapeHtml(tr(sc.label))}</span>`;
       btn.addEventListener("click", () => {
         state.activeScope = sc.id;
         dom.scopePopover.classList.add("hidden");
@@ -1632,31 +1678,11 @@
       pill.setAttribute("role", "listitem");
       pill.title = bm.query;
 
-      const topRow = document.createElement("div");
-      topRow.className = "scenario-card-top";
-
-      const metaRow = document.createElement("div");
-      metaRow.className = "scenario-pill-meta";
-
-      const scopeTag = document.createElement("span");
-      scopeTag.className = "scenario-role-tag";
-      scopeTag.textContent = bm.scope || bm.role;
-
-      const langTag = document.createElement("span");
-      langTag.className = "scenario-lang-tag";
-      langTag.textContent = isMalayText(bm.query) ? "BM" : "EN";
-
-      metaRow.appendChild(scopeTag);
-      metaRow.appendChild(langTag);
-
-      topRow.appendChild(metaRow);
-
       const titleSpan = document.createElement("span");
       titleSpan.className = "scenario-title-text";
       titleSpan.textContent = bm.title;
 
       pill.appendChild(titleSpan);
-      pill.appendChild(topRow);
 
       // Starter uses its domain scope for this query without locking future typed queries
       pill.addEventListener("click", () => triggerSearch(bm.query, bm.scope, { persistScope: false }));
@@ -1673,10 +1699,11 @@
     const citedCount = citedIndexes ? citedIndexes.length : checkedCount;
     if (dom.refsCountPill) dom.refsCountPill.textContent = citedCount;
     if (dom.headerRefsCount) dom.headerRefsCount.textContent = citedCount;
+    if (dom.formStudioRefsCount) dom.formStudioRefsCount.textContent = citedCount;
     if (dom.rightMetaLabel) {
       dom.rightMetaLabel.textContent = citedIndexes
-        ? `${citedCount} cited · ${checkedCount} checked`
-        : `${checkedCount} Sources Cited`;
+        ? tr("pane.metaCited", { cited: citedCount, checked: checkedCount })
+        : tr("pane.metaSources", { n: checkedCount });
     }
     syncHeaderUI();
 
@@ -1724,9 +1751,9 @@
         <div class="ref-badge-num">${idx + 1}</div>
         <div class="ref-title-box">
           <h4 class="ref-title">${escapeHtml(src.title || src.circular_ref_no)}</h4>
-          <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || "Official Clause")}</div>
+          <div class="ref-dept">${escapeHtml(src.department || src.college)} &bull; ${escapeHtml(src.section_heading || tr("pane.clause"))}</div>
         </div>
-        <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${isSaved ? "Remove Bookmark" : "Save"}">
+        <button type="button" class="ref-save-btn ${isSaved ? "saved" : ""}" data-idx="${idx}" title="${escapeHtml(tr(isSaved ? "bookmark.remove" : "bookmark.add"))}">
           ${isSaved ? ICONS.starFilled : ICONS.starOutline}
         </button>
       </div>
@@ -1739,10 +1766,10 @@
         <div class="ref-footer-left">
           <span class="fmt-badge ${escapeHtml(fmtClass)}">${escapeHtml(src.file_format || "PDF")}</span>
           <span class="ref-pill-tag">${escapeHtml(viewerPageLabel(src.page_number || 1, src.page_count))}</span>
-          ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">Form Attached</span>` : ""}
+          ${src.required_forms && src.required_forms !== "-" ? `<span class="ref-pill-tag" title="${escapeHtml(src.required_forms)}">${escapeHtml(tr("pane.formAttached"))}</span>` : ""}
         </div>
         <button type="button" class="btn-inspect-doc" data-idx="${idx}">
-          <span>Inspect &rarr;</span>
+          <span>${escapeHtml(tr("pane.inspect"))} &rarr;</span>
         </button>
       </div>
     `;
@@ -1825,7 +1852,7 @@
 
   function renderViewerHeader(docMeta) {
     const docId = docMeta.doc_id || docMeta.circular_id;
-    const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
+    const title = docMeta.title || docMeta.circular_ref_no || tr("viewer.untitled");
     const fmt = (docMeta.file_format || "PDF").toUpperCase();
     const page = docMeta.page_number || 1;
 
@@ -1838,7 +1865,7 @@
       dom.viewerDocSub.title = dom.viewerDocSub.textContent;
     }
     if (dom.mobileInspectorCode) {
-      const codeRef = docMeta.code || docMeta.circular_ref_no || docId || "Document";
+      const codeRef = docMeta.code || docMeta.circular_ref_no || docId || tr("viewer.untitled");
       dom.mobileInspectorCode.textContent = `${codeRef} · p.${page}`;
     }
   }
@@ -1848,7 +1875,7 @@
     if (!docMeta) return;
 
     const docId = docMeta.doc_id || docMeta.circular_id;
-    const title = docMeta.title || docMeta.circular_ref_no || "UUM Document";
+    const title = docMeta.title || docMeta.circular_ref_no || tr("viewer.untitled");
     const fmt = (docMeta.file_format || "PDF").toUpperCase();
     const page = docMeta.page_number || 1;
     const isInlineViewable = fmt === "PDF" || fmt === "PNG" || fmt === "JPG" || fmt === "JPEG";
@@ -1863,7 +1890,7 @@
       btnWide.id = "btnToggleWideViewer";
       btnWide.className = "btn-action-icon";
       const wide = isRightPaneWidened();
-      btnWide.title = wide ? "Restore Default Panel Width" : "Widen Document Viewer";
+      btnWide.title = tr(wide ? "viewer.restoreWidth" : "viewer.widen");
       btnWide.setAttribute("aria-label", btnWide.title);
       btnWide.innerHTML = wide ? ICONS.shrinkWidth : ICONS.expandWidth;
       btnWide.addEventListener("click", () => {
@@ -1884,17 +1911,17 @@
       btnExternal.href = `/api/document/${encodeURIComponent(docId)}/preview#page=${page}`;
       btnExternal.target = "_blank";
       btnExternal.rel = "noopener noreferrer";
-      btnExternal.title = "Open Document in New Tab";
+      btnExternal.title = tr("viewer.openNewTab");
       btnExternal.innerHTML = '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
       if (dom.viewerActions) dom.viewerActions.appendChild(btnExternal);
     }
 
-    // 1.5. Checklist action button in Viewer toolbar
+    // 1.5. Fill-form action button in Viewer toolbar
     const btnFillForm = document.createElement("button");
     btnFillForm.type = "button";
     btnFillForm.className = "btn-action-icon btn-viewer-fill";
-    btnFillForm.title = "Open Submission Checklist & Official Form Helper";
-    btnFillForm.innerHTML = `${ICONS.checklist}<span>Checklist</span>`;
+    btnFillForm.title = tr("action.fillFormHint");
+    btnFillForm.innerHTML = `${ICONS.checklist}<span>${escapeHtml(tr("action.fillForm"))}</span>`;
     btnFillForm.addEventListener("click", () => {
       openFormBuilder(docMeta);
     });
@@ -1905,7 +1932,7 @@
     btnDownload.className = "btn-action-icon";
     btnDownload.href = `/api/document/${encodeURIComponent(docId)}/download`;
     btnDownload.download = "";
-    btnDownload.title = "Download File";
+    btnDownload.title = tr("viewer.download");
     btnDownload.innerHTML = '<svg class="icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
     if (dom.viewerActions) dom.viewerActions.appendChild(btnDownload);
 
@@ -1915,7 +1942,7 @@
     const btnSave = document.createElement("button");
     btnSave.type = "button";
     btnSave.className = `btn-action-icon ${isSaved ? "saved" : ""}`;
-    btnSave.title = isSaved ? "Remove Bookmark" : "Save";
+    btnSave.title = tr(isSaved ? "bookmark.remove" : "bookmark.add");
     btnSave.innerHTML = isSaved ? ICONS.starFilled : ICONS.starOutline;
     btnSave.addEventListener("click", () => {
       toggleSaveItem(docMeta);
@@ -1948,7 +1975,7 @@
       const iframe = document.createElement("iframe");
       iframe.className = "pdf-iframe";
       iframe.src = `/api/document/${encodeURIComponent(docId)}/preview#page=${page}`;
-      iframe.title = `PDF Document Preview - ${title}`;
+      iframe.title = tr("viewer.pdfTitle", { title });
       dom.viewerBody.appendChild(iframe);
     } else if (fmt === "PNG" || fmt === "JPG" || fmt === "JPEG") {
       const container = document.createElement("div");
@@ -1966,23 +1993,23 @@
         <div class="doc-download-card">
           <div class="doc-download-info">
             <h4>${escapeHtml(title)}</h4>
-            <p>${escapeHtml(fmt)} Document • ${escapeHtml(docMeta.department || docMeta.college || "UUM")}</p>
+            <p>${escapeHtml(tr("viewer.docMeta", { fmt, dept: docMeta.department || docMeta.college || "UUM" }))}</p>
           </div>
           <div class="doc-download-actions">
             <button type="button" class="btn-fill-docx-primary" id="btnViewerCardFillDocx">
               ${ICONS.checklist}
-              <span>Checklist</span>
+              <span>${escapeHtml(tr("action.fillForm"))}</span>
             </button>
             <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-download-primary" download>
               ${ICONS.download}
-              <span>Download ${escapeHtml(fmt)}</span>
+              <span>${escapeHtml(tr("viewer.downloadFmt", { fmt }))}</span>
             </a>
           </div>
         </div>
         <div class="doc-sections-list">
           <div class="doc-section-card">
-            <div class="doc-section-heading">Document Excerpt</div>
-            <div class="doc-section-body">${escapeHtml(docMeta.chunk_text || "Loading preview sections...")}</div>
+            <div class="doc-section-heading">${escapeHtml(tr("viewer.excerpt"))}</div>
+            <div class="doc-section-body">${escapeHtml(docMeta.chunk_text || tr("viewer.loadingPreview"))}</div>
           </div>
         </div>
       `;
@@ -1998,7 +2025,7 @@
           .then((data) => {
             if (!data || !data.sections || data.sections.length === 0) {
               const bodyElem = container.querySelector(".doc-section-body");
-              if (bodyElem && !docMeta.chunk_text) bodyElem.textContent = "Use the Download button above to open this official form.";
+              if (bodyElem && !docMeta.chunk_text) bodyElem.textContent = tr("viewer.useDownload");
               return;
             }
             const sectionsList = container.querySelector(".doc-sections-list");
@@ -2008,7 +2035,7 @@
                 const card = document.createElement("div");
                 card.className = "doc-section-card";
                 card.innerHTML = `
-                  <div class="doc-section-heading">${escapeHtml(sec.heading || `Page ${sec.page}`)}</div>
+                  <div class="doc-section-heading">${escapeHtml(sec.heading || tr("viewer.page", { page: sec.page }))}</div>
                   <div class="doc-section-body">${escapeHtml(sec.text || "")}</div>
                 `;
                 sectionsList.appendChild(card);
@@ -2023,8 +2050,13 @@
   function resetViewerPlaceholder() {
     state.currentDocInViewer = null;
     state.activeCardIndex = null;
-    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = "Select a document to inspect";
-    if (dom.viewerDocSub) dom.viewerDocSub.textContent = "No document loaded";
+    paintViewerPlaceholder();
+  }
+
+  function paintViewerPlaceholder() {
+    if (dom.viewerDocTitle) dom.viewerDocTitle.textContent = tr("viewer.noneTitle");
+    if (dom.viewerDocSub) dom.viewerDocSub.textContent = tr("viewer.noneSub");
+    if (dom.mobileInspectorCode) dom.mobileInspectorCode.textContent = tr("pane.sourcesInspector");
     if (dom.viewerActions) dom.viewerActions.replaceChildren();
     if (dom.viewerBody) {
       dom.viewerBody.innerHTML = `
@@ -2032,8 +2064,8 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
-          <h3>No Document Selected</h3>
-          <p>Click any citation pill, source card, or document row to open its PDF, image, or form preview here.</p>
+          <h2>${escapeHtml(tr("viewer.emptyTitle"))}</h2>
+          <p>${escapeHtml(tr("viewer.emptyBody"))}</p>
         </div>
       `;
     }
@@ -2067,44 +2099,81 @@
     } catch (_) {}
   }
 
-  function persistFormDrafts() {
-    if (state.authUser) {
-      scheduleServerUserSync();
-      renderSavedDraftsList();
-      return;
+  // Private fields, pasted notes (they often hold the same IC/bank numbers) and the looked-up
+  // Staff ID stay in this tab only; everything else may go to localStorage.
+  // Keys of converted forms come from printed labels (f02_phone_no, f05_kad_pengenalan_passport_no), so match words, not exact names.
+  function isGuestPrivateKey(key) {
+    return /(^|_)(ic|nric|mykad|kp|kad_pengenalan|passport|pasport|phone|telefon|tel|hp|handphone|mobile|email|emel|e_mel|address|alamat|staff_id|matric|matrik|account|akaun)(_|$)/i.test(String(key || ""));
+  }
+
+  function splitGuestPrivateDraft(d) {
+    const shared = {};
+    const privateValues = {};
+    const values = isPlainRecord(d && d.values) ? d.values : {};
+    for (const k of Object.keys(values)) {
+      if (isGuestPrivateKey(k)) privateValues[k] = values[k];
+      else shared[k] = values[k];
     }
+    return {
+      shared,
+      private: {
+        values: privateValues,
+        contextNote: String((d && d.contextNote) || ""),
+        expertLeaderStaffId: String((d && d.expertLeaderStaffId) || ""),
+        expertTrackStats: (d && d.expertTrackStats) || null,
+      },
+    };
+  }
+
+  function writeGuestDraftStores(drafts) {
     const wrapped = {};
+    const privateMap = {};
     const now = Date.now();
-    for (const docId of Object.keys(state.formDraftByDoc)) {
-      const d = state.formDraftByDoc[docId];
+    for (const docId of Object.keys(drafts || {})) {
+      const d = drafts[docId];
       if (!isPlainRecord(d)) continue;
       const hasValues = isPlainRecord(d.values) && Object.keys(d.values).some((k) => String(d.values[k] || "").trim() !== "");
       const hasNote = Boolean(String(d.contextNote || "").trim());
       if (!hasValues && !hasNote) continue;
       const ts = Number.isFinite(Number(d.updatedAt)) ? Number(d.updatedAt) : now;
       d.updatedAt = ts;
+      const split = splitGuestPrivateDraft(d);
       wrapped[docId] = {
         updatedAt: ts,
         data: {
-          values: isPlainRecord(d.values) ? d.values : {},
-          contextNote: String(d.contextNote || ""),
+          values: split.shared,
+          contextNote: "",
           uploadedFileName: String(d.uploadedFileName || ""),
           includeOlderExpertRecords: Boolean(d.includeOlderExpertRecords),
-          expertLeaderStaffId: String(d.expertLeaderStaffId || ""),
+          expertLeaderStaffId: "",
           expertLeaderName: String(d.expertLeaderName || ""),
-          expertTrackStats: d.expertTrackStats || null,
+          expertTrackStats: null,
           aiFilled: isPlainRecord(d.aiFilled) ? d.aiFilled : {},
           completion: Number(d.completion) || 0,
           carryDeclined: Boolean(d.carryDeclined),
         },
       };
+      const p = split.private;
+      if (Object.keys(p.values).length > 0 || p.contextNote || p.expertLeaderStaffId || p.expertTrackStats) {
+        privateMap[docId] = p;
+      }
     }
-    let saved = true;
     try {
       localStorage.setItem(FORM_DRAFTS_KEY, JSON.stringify({ v: 1, drafts: wrapped }));
+      sessionStorage.setItem(FORM_DRAFTS_PRIVATE_KEY, JSON.stringify(privateMap));
+      return true;
     } catch (_) {
-      saved = false;
+      return false;
     }
+  }
+
+  function persistFormDrafts() {
+    if (state.authUser) {
+      scheduleServerUserSync();
+      renderSavedDraftsList();
+      return;
+    }
+    const saved = writeGuestDraftStores(state.formDraftByDoc);
     setDraftSaveStatus(saved ? "draft.savedLocal" : "draft.saveFailed");
     renderSavedDraftsList();
     return saved;
@@ -2113,7 +2182,7 @@
   function clearAllFormDrafts() {
     const draftsBefore = { ...(state.formDraftByDoc || {}) };
     if (Object.keys(draftsBefore).length === 0) {
-      showToast("No saved form drafts to clear");
+      showToast(tr("drafts.noneToClear"));
       return;
     }
     state.formDraftByDoc = {};
@@ -2122,6 +2191,7 @@
     } else {
       try {
         localStorage.removeItem(FORM_DRAFTS_KEY);
+        sessionStorage.removeItem(FORM_DRAFTS_PRIVATE_KEY);
       } catch (_) {}
     }
     renderSavedDraftsList();
@@ -2403,19 +2473,19 @@
 
     const title = document.createElement("h3");
     title.textContent =
-      (docMeta && (docMeta.title || docMeta.code || docMeta.circular_ref_no)) || "Full-Page Form Workspace";
+      (docMeta && (docMeta.title || docMeta.code || docMeta.circular_ref_no)) || tr("builder.title");
     card.appendChild(title);
 
     const desc = document.createElement("p");
     desc.textContent =
-      "Multi-section forms open in a dedicated full-page workspace so checklists, UUM Experts lookup, and Word preview have room to breathe.";
+      tr("builder.desc");
     card.appendChild(desc);
 
     if (docMeta && (docMeta.doc_id || docMeta.circular_id || docMeta.id)) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn-export-docx";
-      btn.textContent = "Open Full-Page Form Workspace";
+      btn.textContent = tr("action.fillForm");
       btn.addEventListener("click", () => openFormBuilder(docMeta));
       card.appendChild(btn);
     }
@@ -2493,6 +2563,25 @@
     }
   }
 
+  // Rebuilds the Form Studio chrome in the new language. Typed values live in the draft, so they survive;
+  // scroll position and which sections are open are put back.
+  function relocalizeFormStudio() {
+    const doc = state.currentFormDoc;
+    const schema = state.currentFormSchema;
+    if (state.activeView !== "form" || !doc || !schema || schema.doc_id !== doc.doc_id) return;
+    const scroller = dom.formStudioBody && dom.formStudioBody.closest(".form-studio-container");
+    const scrollTop = scroller ? scroller.scrollTop : 0;
+    const openStates = Array.from(dom.formStudioBody.querySelectorAll("details")).map((d) => d.open);
+    renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
+    dom.formStudioBody.querySelectorAll("details").forEach((d, i) => {
+      if (i < openStates.length) d.open = openStates[i];
+    });
+    if (scroller) scroller.scrollTop = scrollTop;
+    if (dom.formStudioSaveStatus && dom.formStudioSaveStatus.dataset.statusKey) {
+      dom.formStudioSaveStatus.textContent = tr(dom.formStudioSaveStatus.dataset.statusKey, { time: dom.formStudioSaveStatus.dataset.statusTime });
+    }
+  }
+
   function openFormByDocId(rawDocId, opts = {}) {
     const cleanId = String(rawDocId || "").trim();
     if (!cleanId || cleanId.length > 120) {
@@ -2500,7 +2589,7 @@
       try {
         window.history.replaceState(null, "", "/");
       } catch (_) {}
-      showToast("Form not found — showing UUM Guide home");
+      showToast(tr("studio.notFound"));
       return Promise.resolve(false);
     }
     return fetch(`/api/doc/${encodeURIComponent(cleanId)}`)
@@ -2514,12 +2603,12 @@
         try {
           window.history.replaceState(null, "", "/");
         } catch (_) {}
-        showToast("Requested form was not found — showing UUM Guide home");
+        showToast(tr("studio.notFoundOpen"));
         return false;
       })
       .catch(() => {
         switchView("search");
-        showToast("Unable to load requested form right now");
+        showToast(tr("studio.loadFailedToast"));
         return false;
       });
   }
@@ -2541,7 +2630,7 @@
       }
     }
 
-    const fallbackTitle = docMeta.title || docMeta.code || docMeta.circular_ref_no || "UUM Form";
+    const fallbackTitle = docMeta.title || docMeta.code || docMeta.circular_ref_no || tr("studio.formFallback");
     const enterFormDOM = () => {
       if (dom.rightPane) {
         dom.rightPane.classList.add("collapsed");
@@ -2549,9 +2638,9 @@
       switchView("form");
       renderBuilderSideShortcut(docMeta);
       if (dom.formStudioTitle) dom.formStudioTitle.textContent = fallbackTitle;
-      if (dom.formStudioSub) dom.formStudioSub.textContent = "Loading submission checklist and official fields...";
+      if (dom.formStudioSub) dom.formStudioSub.textContent = tr("studio.loadingSub");
       if (dom.builderDocTitle) dom.builderDocTitle.textContent = fallbackTitle;
-      if (dom.builderDocSub) dom.builderDocSub.textContent = "Open in Full-Page Form Workspace";
+      if (dom.builderDocSub) dom.builderDocSub.textContent = tr("builder.sub");
       if (dom.btnFormStudioNewTab) {
         dom.btnFormStudioNewTab.href = `/?form=${encodeURIComponent(docId)}`;
       }
@@ -2563,7 +2652,10 @@
         dom.btnFormStudioDownloadFilled.onclick = null;
       }
       if (dom.btnFormStudioSave) dom.btnFormStudioSave.classList.add("hidden");
-      if (dom.formStudioSaveStatus) dom.formStudioSaveStatus.textContent = "";
+      if (dom.formStudioSaveStatus) {
+        dom.formStudioSaveStatus.textContent = "";
+        delete dom.formStudioSaveStatus.dataset.statusKey;
+      }
       if (dom.btnFormStudioOriginal) {
         dom.btnFormStudioOriginal.onclick = () => {
           openDocumentInInspector(docMeta, null, true, true);
@@ -2573,7 +2665,7 @@
         dom.formStudioBody.innerHTML = `
           <div class="refs-empty-state">
             <span class="spinner-inline"></span>
-            <p style="margin-top:10px;">Loading workspace for <strong>${escapeHtml(fallbackTitle)}</strong>...</p>
+            <p style="margin-top:10px;">${escapeHtml(tr("studio.loading", { title: fallbackTitle }))}</p>
           </div>
         `;
       }
@@ -2602,8 +2694,8 @@
         if (dom.formStudioBody) {
           dom.formStudioBody.innerHTML = `
             <div class="refs-empty-state">
-              <h3>Unable to Load Form Workspace</h3>
-              <p>You can still download the official file directly from the toolbar above.</p>
+              <h3>${escapeHtml(tr("studio.loadFailedTitle"))}</h3>
+              <p>${escapeHtml(tr("studio.loadFailedBody"))}</p>
             </div>
           `;
         }
@@ -2791,7 +2883,7 @@
     const sectionsSummary = [];
 
     sections.forEach((sec, secIdx) => {
-      const secTitle = String(sec.title || `Section ${secIdx + 1}`);
+      const secTitle = String(sec.title || `${tr("studio.sectionFallback")} ${secIdx + 1}`);
       const fields = Array.isArray(sec.fields) ? sec.fields : [];
       let secReqTotal = 0;
       let secReqFilled = 0;
@@ -2824,7 +2916,8 @@
         if (!key) continue;
         const isVisible = isConditionalFieldVisible(fld, vals);
         visibleByKey[key] = isVisible;
-        if (!isVisible) {
+        // Signatures are uploaded images kept outside draft.values, so they never count as typed fields.
+        if (!isVisible || fld.signature) {
           requiredByKey[key] = false;
           continue;
         }
@@ -2907,7 +3000,7 @@
           } else if (!val) {
             missingRequired.push({
               key: isGrant && key === "requested_budget" ? "vote_11000" : key,
-              label: isGrant && key === "requested_budget" ? "Section F Budget (at least one Vot line with RM > 0)" : label,
+              label: isGrant && key === "requested_budget" ? tr("studio.budgetMissing") : label,
               sectionIndex: secIdx,
               sectionTitle: secTitle,
             });
@@ -2989,8 +3082,11 @@
           ? Math.round((totalFilled / totalFields) * 100)
           : 100;
 
+    const ready = missingRequired.length === 0 && placeholderWarnings.length === 0;
     return {
-      ready: missingRequired.length === 0 && placeholderWarnings.length === 0,
+      ready,
+      // A form with no required fields is downloadable at once, but only complete when every field is filled.
+      complete: ready && (requiredTotal > 0 || totalFilled === totalFields),
       completionPct,
       requiredFilled,
       requiredTotal,
@@ -3029,7 +3125,7 @@
       const mode = meta && meta.mode === "computed" ? "computed" : "manual";
       const rule = meta && meta.rule ? String(meta.rule) : "";
       const afterDownload = Boolean(meta && meta.after_download);
-      const tag = meta && meta.tag ? String(meta.tag) : afterDownload ? tr("form.afterDownloadTag") : "";
+      const tag = afterDownload ? tr("form.afterDownloadTag") : meta && meta.tag ? String(meta.tag) : "";
 
       let checked = false;
       let jumpSectionIndex = 0;
@@ -3069,6 +3165,9 @@
       } else {
         checked = Boolean(checkedStore[text]);
       }
+      // Attachments only count for paper documents; computed items always follow the form state.
+      const stored = checkedStore[text];
+      const attachment = mode === "manual" && !afterDownload && isPlainRecord(stored) ? stored : null;
 
       items.push({
         index: idx,
@@ -3079,6 +3178,7 @@
         afterDownload,
         tag,
         blocking: mode === "computed" && !afterDownload,
+        attachment,
         jumpSectionIndex,
         jumpKey,
       });
@@ -3155,7 +3255,7 @@
         key: m.key,
         sectionIndex: m.sectionIndex,
         label: m.label,
-        meta: `${m.sectionTitle} · Required`,
+        meta: tr("studio.requiredMeta", { section: m.sectionTitle }),
         isWarning: false,
       });
     }
@@ -3168,7 +3268,7 @@
             key: ci.jumpKey,
             sectionIndex: ci.jumpSectionIndex,
             label: ci.text,
-            meta: "Supporting Docs Checklist",
+            meta: tr("studio.supportingDocs"),
             isWarning: false,
           });
         }
@@ -3189,7 +3289,7 @@
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "missing-notice-close";
-    closeBtn.setAttribute("aria-label", "Dismiss notice");
+    closeBtn.setAttribute("aria-label", tr("studio.dismissNotice"));
     closeBtn.textContent = "×";
     closeBtn.addEventListener("click", () => {
       if (opts && opts.onDismiss) opts.onDismiss();
@@ -3214,7 +3314,7 @@
       info.append(lbl, meta);
       const jump = document.createElement("span");
       jump.className = "missing-notice-jump";
-      jump.textContent = "Jump →";
+      jump.textContent = tr("studio.jump");
       rowBtn.append(info, jump);
       rowBtn.addEventListener("click", () => {
         if (opts && opts.onJump) opts.onJump(item.key, item.sectionIndex);
@@ -3250,6 +3350,113 @@
     return notice;
   }
 
+  // Uploaded e-signatures stay in this page's memory only: never saved to drafts, localStorage or the server disk.
+  const formSignatures = {};
+  const SIGNATURE_MAX_BYTES = 1024 * 1024;
+  const SIGNATURE_MAX_PX = 2000; // same limit as src/form_overlay.py, checked here so the user learns at upload, not download
+
+  function buildSignatureControl(docId, field, labelEl) {
+    const store = (formSignatures[docId] = formSignatures[docId] || {});
+    const wrap = document.createElement("div");
+    wrap.className = "builder-signature";
+    const group = document.createElement("div");
+    group.className = "builder-signature-options";
+    group.setAttribute("role", "radiogroup");
+    group.setAttribute("aria-labelledby", labelEl.id);
+    const name = `sig_${docId}_${field.key}`.replace(/[^A-Za-z0-9_-]/g, "_");
+    const makeOption = (value, text) => {
+      const opt = document.createElement("label");
+      opt.className = "builder-signature-option";
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = name;
+      radio.value = value;
+      opt.append(radio, document.createTextNode(` ${text}`));
+      group.appendChild(opt);
+      return radio;
+    };
+    const paperRadio = makeOption("paper", tr("studio.sigPaper"));
+    const uploadRadio = makeOption("upload", tr("studio.sigUpload"));
+
+    const uploadRow = document.createElement("div");
+    uploadRow.className = "builder-signature-upload";
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/png,image/jpeg";
+    fileInput.setAttribute("aria-label", tr("studio.sigFileLabel", { label: field.label }));
+    const thumb = document.createElement("img");
+    thumb.className = "builder-signature-thumb";
+    thumb.alt = tr("studio.sigAlt", { label: field.label });
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn-proposal-tool";
+    removeBtn.textContent = tr("studio.sigRemove");
+    uploadRow.append(fileInput, thumb, removeBtn);
+
+    const refresh = () => {
+      const url = store[field.key];
+      if (url) thumb.src = url;
+      else thumb.removeAttribute("src");
+      thumb.classList.toggle("hidden", !url);
+      removeBtn.classList.toggle("hidden", !url);
+      uploadRow.classList.toggle("hidden", !uploadRadio.checked);
+    };
+    paperRadio.addEventListener("change", () => {
+      delete store[field.key];
+      fileInput.value = "";
+      refresh();
+    });
+    uploadRadio.addEventListener("change", () => {
+      refresh();
+      fileInput.focus();
+    });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg"].includes(file.type)) {
+        showToast(tr("studio.sigType"));
+        fileInput.value = "";
+        return;
+      }
+      if (file.size > SIGNATURE_MAX_BYTES) {
+        showToast(tr("studio.sigSize"));
+        fileInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = String(reader.result || "");
+        const probe = new Image();
+        probe.onload = () => {
+          if (Math.max(probe.naturalWidth, probe.naturalHeight) > SIGNATURE_MAX_PX) {
+            showToast(tr("studio.sigPixels", { px: SIGNATURE_MAX_PX }));
+            fileInput.value = "";
+            return;
+          }
+          store[field.key] = url;
+          refresh();
+        };
+        probe.onerror = () => {
+          showToast(tr("studio.sigUnreadable"));
+          fileInput.value = "";
+        };
+        probe.src = url;
+      };
+      reader.readAsDataURL(file);
+    });
+    removeBtn.addEventListener("click", () => {
+      delete store[field.key];
+      fileInput.value = "";
+      refresh();
+      fileInput.focus();
+    });
+
+    (store[field.key] ? uploadRadio : paperRadio).checked = true;
+    refresh();
+    wrap.append(group, uploadRow);
+    return wrap;
+  }
+
   function renderFormBuilderSchema(schema, docMeta) {
     if (!dom.formStudioBody || !schema) return;
     const docId = schema.doc_id || docMeta.doc_id;
@@ -3277,8 +3484,11 @@
     }
     const fmt = (schema.file_format || docMeta.file_format || "PDF").toUpperCase();
 
-    const fullTitle = `${schema.title || "UUM Form"} (${schema.form_code || docId})`;
-    const fullSub = schema.subtitle || `${schema.department || "UUM"} • Official Submission Checklist`;
+    const baseTitle = schema.title || tr("studio.formFallback");
+    const titleCode = schema.form_code || docId;
+    // Many official titles already end with their code, e.g. "... (RMC 008)".
+    const fullTitle = baseTitle.includes(titleCode) ? baseTitle : `${baseTitle} (${titleCode})`;
+    const fullSub = schema.subtitle || tr("studio.officialChecklist", { dept: schema.department || "UUM" });
     if (dom.formStudioTitle) dom.formStudioTitle.textContent = fullTitle;
     if (dom.formStudioSub) dom.formStudioSub.textContent = fullSub;
     if (dom.builderDocTitle) dom.builderDocTitle.textContent = fullTitle;
@@ -3286,16 +3496,25 @@
 
     dom.formStudioBody.replaceChildren();
 
-    // Optional Related Forms Quick-Switcher Bar (e.g., RMC Grant Package: RMC-073 / RMC 001 / RMC 008 / BEN-036)
+    // Related forms in the same process (e.g., RMC grant: RMC-073 / RMC 001 / RMC 008), collapsed so it doesn't read as part of this form
     if (packageForms.length > 1) {
+      const currentStep = packageForms.find((f) => f.current);
+      const relDetails = document.createElement("details");
+      relDetails.className = "builder-related-details";
+      relDetails.id = "builderRelatedFormsBar";
+      const relLbl = document.createElement("summary");
+      relLbl.className = "builder-related-label";
+      relLbl.textContent = tr("package.title", { n: currentStep ? currentStep.step : 1, total: packageForms.length });
       const relBar = document.createElement("nav");
       relBar.className = "builder-related-bar";
-      relBar.id = "builderRelatedFormsBar";
-      relBar.setAttribute("aria-label", tr("package.title"));
-      const relLbl = document.createElement("span");
-      relLbl.className = "builder-related-label";
-      relLbl.textContent = tr("package.title");
-      relBar.appendChild(relLbl);
+      relBar.setAttribute("aria-label", tr("package.navLabel"));
+      const relChevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      relChevron.setAttribute("class", "disclosure-chevron");
+      relChevron.setAttribute("viewBox", "0 0 24 24");
+      relChevron.setAttribute("aria-hidden", "true");
+      relChevron.innerHTML = '<polyline points="9 18 15 12 9 6"/>';
+      relLbl.appendChild(relChevron);
+      relDetails.append(relLbl, relBar);
       for (const rf of packageStepStatus(packageForms, state.formDraftByDoc)) {
         const pill = document.createElement("button");
         pill.type = "button";
@@ -3316,7 +3535,7 @@
           rf.state === "done" ? tr("package.done") : rf.state === "partial" ? tr("package.percent", { n: rf.percent }) : tr("package.notStarted");
         const pillMeta = document.createElement("span");
         pillMeta.className = "pkg-step-meta";
-        pillMeta.textContent = tr(`package.when.${rf.stage}`);
+        pillMeta.textContent = rf.current ? tr(`package.when.${rf.stage}`) : `${tr(`package.when.${rf.stage}`)} · ${tr("package.opensSeparate")}`;
         const pillHead = document.createElement("span");
         pillHead.className = "pkg-step-head";
         pillHead.append(pillNum, pillCode, pillStatus);
@@ -3332,7 +3551,7 @@
         }
         relBar.appendChild(pill);
       }
-      dom.formStudioBody.appendChild(relBar);
+      dom.formStudioBody.appendChild(relDetails);
     }
 
     const gridWrap = document.createElement("div");
@@ -3358,12 +3577,12 @@
       stepsSummary.className = "builder-collapsible-summary";
       const stepsTitle = document.createElement("span");
       stepsTitle.className = "builder-section-title";
-      stepsTitle.textContent = "Steps to Submit";
+      stepsTitle.textContent = tr("studio.stepsTitle");
       const stepsMetaWrap = document.createElement("span");
       stepsMetaWrap.className = "builder-collapsible-meta";
       const stepsBadge = document.createElement("span");
       stepsBadge.className = "builder-progress-pill";
-      stepsBadge.textContent = `${steps.length} steps`;
+      stepsBadge.textContent = tr("studio.stepsCount", { n: steps.length });
       const stepsChev = document.createElement("span");
       stepsChev.className = "builder-collapsible-chev";
       stepsChev.textContent = "▾";
@@ -3404,7 +3623,7 @@
       headerRow.className = "builder-collapsible-summary";
       const checkTitle = document.createElement("span");
       checkTitle.className = "builder-section-title";
-      checkTitle.textContent = "Supporting Docs Checklist";
+      checkTitle.textContent = tr("studio.supportingDocs");
       const checkMetaWrap = document.createElement("span");
       checkMetaWrap.className = "builder-collapsible-meta";
       const progressPill = document.createElement("span");
@@ -3522,10 +3741,12 @@
           entry.cb.checked = itemState.checked;
           entry.row.classList.toggle("checked", itemState.checked);
           if (entry.fileLine) {
-            const att = isPlainRecord(checkedMap[itemState.text]) ? checkedMap[itemState.text] : null;
+            const att = itemState.attachment;
             const [, attachBtn, fileName, removeBtn] = entry.fileLine.children;
             attachBtn.textContent = att ? tr("checklist.replaceFile") : tr("checklist.attach");
-            fileName.textContent = att ? `📎 ${att.name} · ${Math.max(1, Math.round(Number(att.size) / 1024))} KB` : "";
+            fileName.textContent = att
+              ? `📎 ${att.name} · ${Math.max(1, Math.round(Number(att.size) / 1024))} KB · ${tr("checklist.attachedHere")}`
+              : "";
             removeBtn.classList.toggle("hidden", !att);
           }
         }
@@ -3533,7 +3754,7 @@
         const done = clState.readyCount;
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         const isDone = total > 0 && done === total;
-        progressPill.textContent = `${done} / ${total} ready`;
+        progressPill.textContent = tr("studio.checklistReady", { done, total });
         progressPill.classList.toggle("complete", isDone);
         fillBar.style.width = `${pct}%`;
         fillBar.classList.toggle("complete", isDone);
@@ -3557,9 +3778,9 @@
       dlWrap.innerHTML = `
         <a href="/api/document/${encodeURIComponent(docId)}/download" class="btn-official-download" id="btnDownloadOfficialForm" download>
           ${ICONS.download}
-          <span>Download Official Form (${escapeHtml(fmt)})</span>
+          <span>${escapeHtml(tr("studio.downloadOfficial", { fmt }))}</span>
         </a>
-        <div class="builder-official-note">Original unmodified UUM official form — preserves exact university layout and approval stamps.</div>
+        <div class="builder-official-note">${escapeHtml(tr("studio.officialNote"))}</div>
       `;
       leftCol.appendChild(dlWrap);
     }
@@ -3586,12 +3807,21 @@
       autoSummary.className = "builder-autofill-summary";
       const autoSumLeft = document.createElement("span");
       autoSumLeft.className = "builder-autofill-summary-left";
-      autoSumLeft.textContent = "Quick Auto-Fill (Upload CV / PDF or Paste Notes)";
+      autoSumLeft.textContent = tr("studio.autofillSummary");
+      autoSumLeft.prepend(createIconNode(ICONS.sparkle));
       const autoSumRight = document.createElement("span");
       autoSumRight.className = "builder-collapsible-meta";
       const mcpBadge = document.createElement("span");
       mcpBadge.className = "builder-optional-badge builder-mcp-badge";
-      mcpBadge.textContent = schema.fill_mode === "dynamic_mcp" ? "Dynamic .docx" : "Official .docx";
+      mcpBadge.textContent = schema.converted_kind === "excel_cellmap"
+        ? tr("studio.kindExcel")
+        : schema.converted_kind === "overlay"
+        ? tr("studio.kindOverlay")
+        : schema.converted_kind === "fillsheet"
+        ? tr("studio.kindFillsheet", { src: schema.converted_from })
+        : schema.converted_from
+        ? tr("studio.kindWordCopy", { src: schema.converted_from })
+        : schema.fill_mode === "dynamic_mcp" ? tr("studio.kindDynamic") : tr("studio.kindOfficial");
       const autoChev = document.createElement("span");
       autoChev.className = "builder-collapsible-chev";
       autoChev.textContent = "▾";
@@ -3612,18 +3842,17 @@
       const uploadedName = draft.uploadedFileName || "";
       autoCard.innerHTML = `
         <div class="builder-autofill-top">
-          <div class="builder-autofill-title">${ICONS.sparkle}<span>Upload CV / Proposal or Paste Notes</span></div>
+          <div class="builder-autofill-title">${ICONS.sparkle}<span>${escapeHtml(tr("studio.autofillTitle"))}</span></div>
           <div class="builder-autofill-actions">
-            <button type="button" class="btn-autofill-upload" id="btnBuilderUploadCv" title="Upload your CV, Resume, or Research Proposal (.pdf, .docx, .txt)">
+            <button type="button" class="btn-autofill-upload" id="btnBuilderUploadCv" title="${escapeHtml(tr("studio.uploadTitle"))}">
               ${ICONS.doc}
-              <span>Upload PDF/CV</span>
+              <span>${escapeHtml(tr("studio.uploadBtn"))}</span>
             </button>
             <button type="button" class="btn-autofill-spark" id="btnBuilderAutoFill">
               ${ICONS.sparkle}
-              <span>Auto-Fill</span>
+              <span>${escapeHtml(tr("studio.autoFillBtn"))}</span>
             </button>
-            <button type="button" class="btn-builder-clear" id="btnBuilderClear">Clear</button>
-            <button type="button" class="btn-builder-clear" id="btnBuilderClearDrafts" title="Delete all saved form drafts across all forms">Clear drafts</button>
+            <button type="button" class="btn-builder-clear" id="btnBuilderClear" title="${escapeHtml(tr("studio.clearFormTitle"))}">${escapeHtml(tr("studio.clearForm"))}</button>
           </div>
         </div>
         <div class="builder-autofill-status hidden" id="builderAutoFillStatus" role="status" aria-live="polite">
@@ -3632,15 +3861,15 @@
         <input type="file" id="builderCvFileInput" class="hidden" accept=".pdf,.docx,.txt,.md" />
         <div class="builder-uploaded-chip ${uploadedName ? "" : "hidden"}" id="builderUploadedFileChip">
           <span class="builder-uploaded-chip-name" id="builderUploadedFileName">${escapeHtml(uploadedName)}</span>
-          <button type="button" class="builder-uploaded-chip-remove" id="btnRemoveUploadedCv" title="Remove attached file">&times;</button>
+          <button type="button" class="builder-uploaded-chip-remove" id="btnRemoveUploadedCv" title="${escapeHtml(tr("checklist.removeFile"))}">&times;</button>
         </div>
         <textarea
           class="builder-context-note"
           id="builderContextInput"
           rows="3"
-          placeholder="Upload your CV/Resume/Proposal PDF above, or paste brief researcher/budget notes here and click Auto-Fill..."
+          placeholder="${escapeHtml(tr("studio.notesPlaceholder"))}"
         >${escapeHtml(defaultCtx)}</textarea>
-        <div class="builder-privacy-hint">Powered by MS Word MCP (preserves official logos, embedded fonts &amp; OpenXML styles). Shared details auto-flow across sub-forms and IDs are never guessed.</div>
+        <div class="builder-privacy-hint">${escapeHtml(tr("studio.privacyHint"))}</div>
       `;
       autoDetails.appendChild(autoCard);
       optBody.appendChild(autoDetails);
@@ -3696,9 +3925,8 @@
             }
             draft.aiFilled = isPlainRecord(draft.aiFilled) ? draft.aiFilled : {};
             for (const k of drafted) {
-              draft.values[k] = String(got[k]).trim();
+              draft.values[k] = setFieldControlValue(inputMap[k], String(got[k]).trim());
               draft.aiFilled[k] = true;
-              inputMap[k].value = draft.values[k];
               markAiFilled(k, true);
             }
             draft.updatedAt = Date.now();
@@ -3708,7 +3936,7 @@
               // Targets were empty before drafting, so undo empties them again.
               for (const k of drafted) {
                 draft.values[k] = "";
-                if (inputMap[k]) inputMap[k].value = "";
+                if (inputMap[k]) setFieldControlValue(inputMap[k], "");
                 delete draft.aiFilled[k];
                 markAiFilled(k, false);
               }
@@ -3754,7 +3982,7 @@
       progHeader.className = "builder-checklist-header";
       const progTitle = document.createElement("div");
       progTitle.className = "builder-section-title";
-      progTitle.textContent = "Form Completion Progress";
+      progTitle.textContent = tr("studio.progressTitle");
       const progPctPill = document.createElement("span");
       progPctPill.className = "builder-progress-pill";
       progPctPill.id = "builderFormProgressPct";
@@ -3838,25 +4066,25 @@
           }
         }
 
-        const isReady = report.ready;
+        const isReady = report.complete;
         draft.completion = isReady ? 100 : Math.min(report.completionPct, 99);
         btnNextForm.classList.toggle("hidden", !(isReady && packageNext));
-        progPctPill.textContent = isReady ? "100% Ready" : `${report.completionPct}%`;
+        progPctPill.textContent = isReady ? tr("studio.ready100") : `${report.completionPct}%`;
         progPctPill.classList.toggle("complete", isReady);
         progFillBar.style.width = `${report.completionPct}%`;
         progFillBar.classList.toggle("complete", isReady);
 
         const metaParts = [];
         if (report.requiredTotal > 0) {
-          metaParts.push(`${report.requiredFilled}/${report.requiredTotal} required`);
+          metaParts.push(tr("studio.reqCount", { filled: report.requiredFilled, total: report.requiredTotal }));
           if (report.optionalTotal > 0) {
-            metaParts.push(`${report.optionalFilled}/${report.optionalTotal} optional`);
+            metaParts.push(tr("studio.optCount", { filled: report.optionalFilled, total: report.optionalTotal }));
           }
         } else {
-          metaParts.push(`${report.totalFilled}/${report.totalFields} fields filled`);
+          metaParts.push(tr("studio.fieldsFilled", { filled: report.totalFilled, total: report.totalFields }));
         }
         if (report.placeholderWarnings.length > 0) {
-          metaParts.push(`${report.placeholderWarnings.length} warning${report.placeholderWarnings.length === 1 ? "" : "s"}`);
+          metaParts.push(tr("studio.warnings", { n: report.placeholderWarnings.length }));
         }
         progMeta.textContent = metaParts.join(" · ");
         progMeta.classList.toggle("has-warnings", report.placeholderWarnings.length > 0);
@@ -3864,9 +4092,8 @@
         const nextIssue = report.placeholderWarnings[0] || report.missingRequired[0];
         if (nextIssue) {
           btnNextIncomplete.classList.remove("hidden");
-          btnNextIncomplete.textContent = nextIssue.message
-            ? `Fix: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`
-            : `Next Incomplete: ${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""} →`;
+          const shortLabel = `${nextIssue.label.slice(0, 34)}${nextIssue.label.length > 34 ? "..." : ""}`;
+          btnNextIncomplete.textContent = tr(nextIssue.message ? "studio.fixItem" : "studio.nextIncomplete", { label: shortLabel });
           btnNextIncomplete.onclick = () => jumpToFormField(nextIssue.key, nextIssue.sectionIndex);
         } else {
           btnNextIncomplete.classList.add("hidden");
@@ -3968,18 +4195,15 @@
 
       const setBuilderFieldValue = (key, value) => {
         const strVal = String(value == null ? "" : value);
-        draft.values[key] = strVal;
+        draft.values[key] = inputMap[key] ? setFieldControlValue(inputMap[key], strVal) : strVal;
         draft.updatedAt = Date.now();
-        if (inputMap[key]) {
-          inputMap[key].value = strVal;
-        }
         persistFormDrafts();
       };
 
       const fetchAndApplyExpertProfile = (staffId, lookupMode, yearsOverride, triggerBtn) => {
         const sid = String(staffId || "").trim();
         if (!/^\d{1,10}$/.test(sid)) {
-          showToast("Enter a numeric Staff ID (No.Per.) or search by name first");
+          showToast(tr("studio.expertNeedId"));
           return Promise.resolve(null);
         }
         const yearsParam = yearsOverride != null ? yearsOverride : draft.includeOlderExpertRecords ? 0 : 3;
@@ -3988,7 +4212,7 @@
           .then((res) =>
             res.json().then((payload) => {
               if (!res.ok) {
-                throw new Error((payload && payload.error) || "Unable to retrieve profile from UUM Experts");
+                throw new Error((payload && payload.error) || tr("studio.expertProfileFail"));
               }
               return payload;
             })
@@ -4057,17 +4281,17 @@
             refreshAllSectionCounters();
 
             if (lookupMode === "grant_leader" || lookupMode === "track_only") {
-              const scopeNote = yearsParam === 0 ? "all years" : "last 3 years";
+              const scopeNote = tr(yearsParam === 0 ? "studio.expertScopeAll" : "studio.expertScopeRecent");
               showToast(
-                `UUM Experts: ${prof.name} (ID ${prof.staff_id}) • ${projCount} grant(s) & ${pubCount} publication(s) (${scopeNote})`
+                tr("studio.expertToast", { name: prof.name, id: prof.staff_id, proj: projCount, pub: pubCount, scope: scopeNote })
               );
             } else {
-              showToast(`Retrieved ${prof.name} (Staff ID: ${prof.staff_id}) from UUM Experts`);
+              showToast(tr("studio.expertRetrieved", { name: prof.name, id: prof.staff_id }));
             }
             return prof;
           })
           .catch((err) => {
-            showToast((err && err.message) || "UUM Experts lookup unavailable — fill fields manually");
+            showToast((err && err.message) || tr("studio.expertUnavailable"));
             return null;
           })
           .finally(() => {
@@ -4091,15 +4315,15 @@
         const statusEl = document.createElement("div");
         statusEl.className = "expert-results-status";
         statusEl.textContent = isNumericId
-          ? `Looking up Staff ID ${extractedSid} on UUM Experts...`
-          : "Searching UUM Experts...";
+          ? tr("studio.expertLookingUp", { id: extractedSid })
+          : tr("studio.expertSearching");
         resultsContainer.appendChild(statusEl);
 
         fetch(`/api/uum-experts/search?q=${encodeURIComponent(q)}`)
           .then((res) =>
             res.json().then((payload) => {
               if (!res.ok) {
-                throw new Error((payload && payload.error) || "UUM Experts search failed");
+                throw new Error((payload && payload.error) || tr("studio.expertSearchFailed"));
               }
               return payload;
             })
@@ -4110,7 +4334,7 @@
             if (items.length === 0) {
               const emptyEl = document.createElement("div");
               emptyEl.className = "expert-results-status";
-              emptyEl.textContent = `No matching UUM staff found for "${q}".`;
+              emptyEl.textContent = tr("studio.expertNoMatch", { q });
               resultsContainer.appendChild(emptyEl);
               return;
             }
@@ -4125,7 +4349,7 @@
               nameSpan.textContent = item.name || "";
               const idSpan = document.createElement("span");
               idSpan.className = "expert-result-id";
-              idSpan.textContent = `Staff ID: ${item.staff_id || ""}`;
+              idSpan.textContent = tr("studio.staffIdLabel", { id: item.staff_id || "" });
               topRow.appendChild(nameSpan);
               topRow.appendChild(idSpan);
 
@@ -4134,7 +4358,7 @@
               if (item.email) metaParts.push(item.email);
               const metaDiv = document.createElement("div");
               metaDiv.className = "expert-result-meta";
-              metaDiv.textContent = metaParts.join(" • ") || "UUM Academic Staff";
+              metaDiv.textContent = metaParts.join(" • ") || tr("studio.academicStaff");
 
               itemBtn.appendChild(topRow);
               itemBtn.appendChild(metaDiv);
@@ -4150,7 +4374,7 @@
             resultsContainer.replaceChildren();
             const errEl = document.createElement("div");
             errEl.className = "expert-results-status";
-            errEl.textContent = (err && err.message) || "Could not reach UUM Experts right now.";
+            errEl.textContent = (err && err.message) || tr("studio.expertUnreachable");
             resultsContainer.appendChild(errEl);
           })
           .finally(() => {
@@ -4166,8 +4390,8 @@
         head.className = "builder-expert-head";
         const headSpan = document.createElement("span");
         headSpan.textContent = onDirectStaffId
-          ? "Find Lecturer by Staff ID or Name (UUM Experts)"
-          : "Add Co-Researcher by Staff ID or Name (UUM Experts)";
+          ? tr("studio.findLecturer")
+          : tr("studio.addCoResearcher");
         head.innerHTML = ICONS.users;
         head.appendChild(headSpan);
         box.appendChild(head);
@@ -4184,7 +4408,7 @@
         searchBtn.type = "button";
         searchBtn.className = "btn-expert-search";
         const btnSpan = document.createElement("span");
-        btnSpan.textContent = onDirectStaffId ? "Find / Autofill" : "Search";
+        btnSpan.textContent = tr(onDirectStaffId ? "studio.findAutofill" : "studio.search");
         searchBtn.innerHTML = ICONS.search;
         searchBtn.appendChild(btnSpan);
 
@@ -4201,7 +4425,7 @@
           const extractedSid = extractStaffIdInput(q);
           const isNumericId = Boolean(extractedSid);
           if (!isNumericId && q.length < 2) {
-            showToast("Enter a Staff ID (No.Per.) or at least 2 characters of a name to search UUM Experts");
+            showToast(tr("studio.expertNeedQuery"));
             return;
           }
           if (isNumericId && onDirectStaffId) {
@@ -4353,7 +4577,7 @@
         secSummary.className = "builder-subsec-summary";
         const secTitleSpan = document.createElement("span");
         secTitleSpan.className = "builder-subsec-title";
-        secTitleSpan.textContent = sec.title || "Official Form Fields";
+        secTitleSpan.textContent = sec.title || tr("studio.officialFields");
         const secRightMeta = document.createElement("span");
         secRightMeta.className = "builder-collapsible-meta";
         let budgetSubtotalPill = null;
@@ -4426,14 +4650,14 @@
           olderCb.type = "checkbox";
           olderCb.checked = Boolean(draft.includeOlderExpertRecords);
           const toggleTxt = document.createElement("span");
-          toggleTxt.textContent = "Include older UUM Experts records (>3 years)";
+          toggleTxt.textContent = tr("studio.olderRecords");
           toggleLabel.appendChild(olderCb);
           toggleLabel.appendChild(toggleTxt);
 
           const syncBtn = document.createElement("button");
           syncBtn.type = "button";
           syncBtn.className = "btn-expert-sync-track";
-          syncBtn.innerHTML = `${ICONS.search}<span>Sync from Staff ID</span>`;
+          syncBtn.innerHTML = `${ICONS.search}<span>${escapeHtml(tr("studio.syncStaffId"))}</span>`;
 
           controlsRow.appendChild(toggleLabel);
           controlsRow.appendChild(syncBtn);
@@ -4445,16 +4669,16 @@
             const st = draft.expertTrackStats;
             if (!st) {
               statusSpan.textContent = draft.includeOlderExpertRecords
-                ? "UUM Experts filter: All available years (select Project Leader or click Sync from Staff ID)."
-                : "UUM Experts filter: Strict last 3 years per RMC guideline.";
+                ? tr("studio.filterAll")
+                : tr("studio.filterStrict");
               return;
             }
-            const modeLabel = st.yearsWindow === 0 ? "all years" : "last 3 years";
+            const modeLabel = tr(st.yearsWindow === 0 ? "studio.expertScopeAll" : "studio.expertScopeRecent");
             const olderHint =
               st.yearsWindow > 0 && (st.totalProjects > st.projCount || st.totalPubs > st.pubCount)
-                ? ` (${st.totalProjects} total grants / ${st.totalPubs} total publications on profile)`
+                ? tr("studio.olderHint", { grants: st.totalProjects, pubs: st.totalPubs })
                 : "";
-            statusSpan.textContent = `Synced ${st.name} (ID ${st.staffId}): ${st.projCount} grant(s), ${st.pubCount} publication(s) [${modeLabel}]${olderHint}`;
+            statusSpan.textContent = tr("studio.synced", { name: st.name, id: st.staffId, proj: st.projCount, pub: st.pubCount, scope: modeLabel, older: olderHint });
           };
           updateTrackRecordBanner();
 
@@ -4512,7 +4736,7 @@
 
           const reqTag = document.createElement("span");
           reqTag.className = "builder-required-tag";
-          reqTag.textContent = "Required";
+          reqTag.textContent = tr("studio.requiredTag");
           if (!f.required && !f.required_if) {
             reqTag.classList.add("hidden");
           }
@@ -4522,12 +4746,12 @@
           if (f.sensitive) {
             const badge = document.createElement("span");
             badge.className = "builder-sensitive-tag";
-            badge.textContent = f.required || f.required_if ? "Private · Not AI-Guessed" : "Optional / Private";
+            badge.textContent = tr(f.required || f.required_if ? "studio.privateNoAi" : "studio.optionalPrivate");
             labelRow.appendChild(badge);
           } else if (f.optional_tag && !f.required && !f.required_if) {
             const optBadge = document.createElement("span");
             optBadge.className = "builder-sensitive-tag";
-            optBadge.textContent = "Optional";
+            optBadge.textContent = tr("studio.optionalTag");
             labelRow.appendChild(optBadge);
           }
           fieldWrap.appendChild(labelRow);
@@ -4537,8 +4761,8 @@
             const lookupMode = f.expert_lookup;
             const lookupHint =
               lookupMode === "grant_leader"
-                ? "Type Staff ID (e.g. 5698) for instant autofill, or Name (e.g. Azizi) to search..."
-                : "Type Staff ID (No.Per.) for instant autofill, or Name to search UUM Experts...";
+                ? tr("studio.hintLeader")
+                : tr("studio.hintStaff");
             const lookupBox = buildExpertSearchWidget(
               lookupHint,
               (picked, btnEl) => {
@@ -4572,10 +4796,15 @@
             for (const optVal of f.options) {
               const opt = document.createElement("option");
               opt.value = optVal;
-              opt.textContent = optVal || "— Select an option —";
+              opt.textContent = optVal || tr("studio.selectOption");
               if (optVal === savedVal) opt.selected = true;
               control.appendChild(opt);
             }
+          } else if (f.type === "date") {
+            control = document.createElement("input");
+            control.type = "date";
+            control.className = "builder-input";
+            control.value = dmyToIso(savedVal);
           } else {
             control = document.createElement("input");
             control.type = "text";
@@ -4594,7 +4823,7 @@
               delete draft.aiFilled[f.key];
               markAiFilled(f.key, false);
             }
-            draft.values[f.key] = control.value;
+            draft.values[f.key] = control.type === "date" ? isoToDmy(control.value) : control.value;
             draft.updatedAt = Date.now();
             persistFormDrafts();
             updateSecCount();
@@ -4615,15 +4844,15 @@
             pickerWrap.className = "co-researchers-widget";
 
             const coLookup = buildExpertSearchWidget(
-              "Search co-researcher by Name or Staff ID on UUM Experts...",
+              tr("studio.coSearchHint"),
               (picked) => {
                 if (coRows.length >= maxCoRows) {
-                  showToast(`Maximum of ${maxCoRows} other researchers reached`);
+                  showToast(tr("studio.coMax", { n: maxCoRows }));
                   return;
                 }
                 const pickedId = String((picked && picked.staff_id) || "").trim();
                 if (pickedId && coRows.some((r) => r.staff_id === pickedId)) {
-                  showToast(`Staff ID ${pickedId} is already in Other Researchers`);
+                  showToast(tr("studio.coDuplicate", { id: pickedId }));
                   return;
                 }
                 coRows.push({
@@ -4633,7 +4862,7 @@
                 });
                 commitCoRows();
                 renderCoTable();
-                showToast(`Added ${picked.name} (Staff ID: ${pickedId})`);
+                showToast(tr("studio.coAdded", { name: picked.name, id: pickedId }));
               }
             );
             pickerWrap.appendChild(coLookup);
@@ -4649,7 +4878,7 @@
             const addManualBtn = document.createElement("button");
             addManualBtn.type = "button";
             addManualBtn.className = "btn-co-add-manual";
-            addManualBtn.textContent = "+ Add Manual Row";
+            addManualBtn.textContent = tr("studio.addManualRow");
             footerRow.appendChild(countBadge);
             footerRow.appendChild(addManualBtn);
             pickerWrap.appendChild(footerRow);
@@ -4667,13 +4896,13 @@
 
             const renderCoTable = () => {
               tableWrap.replaceChildren();
-              countBadge.textContent = `${coRows.length} / ${maxCoRows} co-researchers (tick √ 1 Next Appointed Leader)`;
+              countBadge.textContent = tr("studio.coCount", { n: coRows.length, max: maxCoRows });
               addManualBtn.disabled = coRows.length >= maxCoRows;
 
               if (coRows.length === 0) {
                 const emptyNote = document.createElement("div");
                 emptyNote.className = "co-researchers-empty";
-                emptyNote.textContent = "Search UUM Experts above to add co-researchers with their Staff ID (No.Per.), or click + Add Manual Row.";
+                emptyNote.textContent = tr("studio.coEmpty");
                 tableWrap.appendChild(emptyNote);
                 return;
               }
@@ -4683,8 +4912,8 @@
               headEl.innerHTML = `
                 <span>No.</span>
                 <span>Name / Nama</span>
-                <span>Staff ID</span>
-                <span title="Please tick (√) one only / Sila tanda (√) 1 sahaja">Next Leader</span>
+                <span>${escapeHtml(tr("studio.colStaffId"))}</span>
+                <span title="Please tick (√) one only / Sila tanda (√) 1 sahaja">${escapeHtml(tr("studio.colNextLeader"))}</span>
                 <span></span>
               `;
               tableWrap.appendChild(headEl);
@@ -4700,7 +4929,7 @@
                 const nameInp = document.createElement("input");
                 nameInp.type = "text";
                 nameInp.className = "builder-input co-col-input";
-                nameInp.placeholder = "Full name";
+                nameInp.placeholder = tr("studio.fullName");
                 nameInp.value = rowObj.name;
                 nameInp.addEventListener("input", () => {
                   rowObj.name = nameInp.value;
@@ -4713,7 +4942,7 @@
                 const idInp = document.createElement("input");
                 idInp.type = "text";
                 idInp.className = "builder-input co-col-input co-col-id";
-                idInp.placeholder = "ID or name";
+                idInp.placeholder = tr("studio.idOrName");
                 idInp.value = rowObj.staff_id;
                 idInp.addEventListener("input", () => {
                   rowObj.staff_id = idInp.value;
@@ -4723,7 +4952,7 @@
                 const idFindBtn = document.createElement("button");
                 idFindBtn.type = "button";
                 idFindBtn.className = "btn-co-id-lookup";
-                idFindBtn.title = "Look up co-researcher by Staff ID (No.Per.) or name";
+                idFindBtn.title = tr("studio.coLookupTitle");
                 idFindBtn.textContent = "ID→";
 
                 const coResults = document.createElement("div");
@@ -4734,14 +4963,14 @@
                   nameInp.value = rowObj.name;
                   idInp.value = rowObj.staff_id;
                   commitCoRows();
-                  showToast(`Filled co-researcher: ${rowObj.name} (${rowObj.staff_id})`);
+                  showToast(tr("studio.coFilled", { name: rowObj.name, id: rowObj.staff_id }));
                 };
                 const lookupCoById = () => {
                   const raw = idInp.value.trim() || nameInp.value.trim();
                   const sid = extractStaffIdInput(raw);
                   if (!sid) {
                     if (raw.length < 2) {
-                      showToast("Enter a Staff ID (No.Per.) or at least 2 letters of a name in this row first");
+                      showToast(tr("studio.coNeedQuery"));
                       return;
                     }
                     searchExpertsInto(raw, coResults, idFindBtn, fillCoRow);
@@ -4753,13 +4982,13 @@
                     .then(({ ok, p }) => {
                       const first = ok && p && Array.isArray(p.results) && p.results[0] ? p.results[0] : null;
                       if (!first || !first.name) {
-                        showToast(`No UUM staff found for Staff ID ${sid}`);
+                        showToast(tr("studio.coNotFound", { id: sid }));
                         return;
                       }
                       fillCoRow({ name: first.name, staff_id: first.staff_id || sid });
                     })
                     .catch(() => {
-                      showToast("UUM Experts lookup unavailable right now");
+                      showToast(tr("studio.coLookupDown"));
                     })
                     .finally(() => {
                       idFindBtn.disabled = false;
@@ -4779,7 +5008,7 @@
 
                 const tickWrap = document.createElement("label");
                 tickWrap.className = "co-col-tick";
-                tickWrap.title = "Tick as Next Appointed Leader (one only)";
+                tickWrap.title = tr("studio.coTickTitle");
                 const tickCb = document.createElement("input");
                 tickCb.type = "checkbox";
                 tickCb.checked = Boolean(rowObj.next_leader);
@@ -4799,7 +5028,7 @@
                 const delBtn = document.createElement("button");
                 delBtn.type = "button";
                 delBtn.className = "btn-co-remove";
-                delBtn.title = "Remove researcher";
+                delBtn.title = tr("studio.coRemove");
                 delBtn.textContent = "×";
                 delBtn.addEventListener("click", () => {
                   coRows.splice(rIdx, 1);
@@ -4844,7 +5073,7 @@
             gHead.className = "gantt-matrix-head";
             const gCaption = document.createElement("span");
             gCaption.className = "gantt-matrix-caption";
-            gCaption.textContent = "Click Q1-Q4 cells to schedule milestones (auto-synced to Appendix A Gantt table).";
+            gCaption.textContent = tr("studio.ganttCaption");
             gHead.appendChild(gCaption);
             ganttWrap.appendChild(gHead);
 
@@ -4856,8 +5085,8 @@
             const thead = document.createElement("thead");
             const hRow = document.createElement("tr");
             const headers = [
-              { label: "Activity / Milestone", cls: "" },
-              { label: "Deliverable", cls: "" },
+              { label: tr("studio.ganttActivity"), cls: "" },
+              { label: tr("studio.ganttDeliverable"), cls: "" },
               { label: "Q1", cls: "gantt-q-col" },
               { label: "Q2", cls: "gantt-q-col" },
               { label: "Q3", cls: "gantt-q-col" },
@@ -4897,35 +5126,35 @@
             const renderGanttMatrix = () => {
               tbody.replaceChildren();
               ganttRows.forEach((rowObj, rowIdx) => {
-                const tr = document.createElement("tr");
+                const rowEl = document.createElement("tr");
 
                 const tdAct = document.createElement("td");
                 const actInp = document.createElement("input");
                 actInp.type = "text";
                 actInp.className = "gantt-matrix-input";
                 actInp.value = rowObj.activity;
-                actInp.placeholder = "e.g., Literature Review & Ethics";
-                actInp.setAttribute("aria-label", `Milestone ${rowIdx + 1} activity`);
+                actInp.placeholder = tr("studio.ganttActPh");
+                actInp.setAttribute("aria-label", tr("studio.ganttActLabel", { n: rowIdx + 1 }));
                 actInp.addEventListener("input", () => {
                   rowObj.activity = actInp.value;
                   syncGanttToControl();
                 });
                 tdAct.appendChild(actInp);
-                tr.appendChild(tdAct);
+                rowEl.appendChild(tdAct);
 
                 const tdDeliv = document.createElement("td");
                 const delivInp = document.createElement("input");
                 delivInp.type = "text";
                 delivInp.className = "gantt-matrix-input";
                 delivInp.value = rowObj.deliverable;
-                delivInp.placeholder = "e.g., Review Matrix";
-                delivInp.setAttribute("aria-label", `Milestone ${rowIdx + 1} deliverable`);
+                delivInp.placeholder = tr("studio.ganttDelivPh");
+                delivInp.setAttribute("aria-label", tr("studio.ganttDelivLabel", { n: rowIdx + 1 }));
                 delivInp.addEventListener("input", () => {
                   rowObj.deliverable = delivInp.value;
                   syncGanttToControl();
                 });
                 tdDeliv.appendChild(delivInp);
-                tr.appendChild(tdDeliv);
+                rowEl.appendChild(tdDeliv);
 
                 for (let qi = 0; qi < 4; qi += 1) {
                   const tdQ = document.createElement("td");
@@ -4935,7 +5164,7 @@
                   qBtn.className = "gantt-q-btn";
                   const isOn = Boolean(rowObj.quarters[qi]);
                   qBtn.setAttribute("aria-pressed", isOn ? "true" : "false");
-                  qBtn.setAttribute("aria-label", `Milestone ${rowIdx + 1} Quarter ${qi + 1}`);
+                  qBtn.setAttribute("aria-label", tr("studio.ganttQuarterLabel", { n: rowIdx + 1, q: qi + 1 }));
                   qBtn.textContent = `Q${qi + 1}`;
                   qBtn.addEventListener("click", () => {
                     rowObj.quarters[qi] = !rowObj.quarters[qi];
@@ -4944,7 +5173,7 @@
                     syncGanttToControl();
                   });
                   tdQ.appendChild(qBtn);
-                  tr.appendChild(tdQ);
+                  rowEl.appendChild(tdQ);
                 }
 
                 const tdRm = document.createElement("td");
@@ -4952,8 +5181,8 @@
                 const rmBtn = document.createElement("button");
                 rmBtn.type = "button";
                 rmBtn.className = "gantt-row-remove";
-                rmBtn.title = "Remove milestone row";
-                rmBtn.setAttribute("aria-label", `Remove milestone ${rowIdx + 1}`);
+                rmBtn.title = tr("studio.ganttRemoveTitle");
+                rmBtn.setAttribute("aria-label", tr("studio.ganttRemoveLabel", { n: rowIdx + 1 }));
                 rmBtn.appendChild(createIconNode(ICONS.close));
                 rmBtn.addEventListener("click", () => {
                   ganttRows.splice(rowIdx, 1);
@@ -4964,9 +5193,9 @@
                   syncGanttToControl();
                 });
                 tdRm.appendChild(rmBtn);
-                tr.appendChild(tdRm);
+                rowEl.appendChild(tdRm);
 
-                tbody.appendChild(tr);
+                tbody.appendChild(rowEl);
               });
             };
 
@@ -4975,7 +5204,7 @@
             const addRowBtn = document.createElement("button");
             addRowBtn.type = "button";
             addRowBtn.className = "btn-gantt-add";
-            addRowBtn.textContent = "+ Add milestone";
+            addRowBtn.textContent = tr("studio.addMilestone");
             addRowBtn.addEventListener("click", () => {
               ganttRows.push({ activity: "", deliverable: "", quarters: [false, false, false, false], customTimeline: "" });
               renderGanttMatrix();
@@ -4987,7 +5216,7 @@
             rawDetails.className = "gantt-raw-details";
             const rawSummary = document.createElement("summary");
             rawSummary.className = "gantt-raw-summary";
-            rawSummary.textContent = "Edit raw pipe-separated format (Activity | Deliverable | Q1, Q2)";
+            rawSummary.textContent = tr("studio.ganttRaw");
             rawDetails.appendChild(rawSummary);
             rawDetails.appendChild(control);
             ganttWrap.appendChild(rawDetails);
@@ -5012,8 +5241,8 @@
             const lookupBtn = document.createElement("button");
             lookupBtn.type = "button";
             lookupBtn.className = "btn-staff-id-lookup";
-            lookupBtn.textContent = "Retrieve & Autofill";
-            lookupBtn.title = "Retrieve lecturer details & 3-year track record by Staff ID (No.Per.) or name";
+            lookupBtn.textContent = tr("studio.retrieveAutofill");
+            lookupBtn.title = tr("studio.retrieveTitle");
             const staffResults = document.createElement("div");
             staffResults.className = "expert-results-list hidden";
             const triggerStaffIdAutofill = () => {
@@ -5024,7 +5253,7 @@
                 return;
               }
               if (raw.length < 2) {
-                showToast("Enter a Staff ID (No.Per.) or at least 2 letters of a name");
+                showToast(tr("studio.retrieveNeed"));
                 return;
               }
               searchExpertsInto(raw, staffResults, lookupBtn, (item) => {
@@ -5042,6 +5271,10 @@
             staffRow.appendChild(lookupBtn);
             fieldWrap.appendChild(staffRow);
             fieldWrap.appendChild(staffResults);
+          } else if (f.signature) {
+            lbl.id = `${inputId}_label`;
+            lbl.removeAttribute("for");
+            fieldWrap.appendChild(buildSignatureControl(docId, f, lbl));
           } else {
             if (f.key === "staff_id" && sectionExpertLookupMode) {
               control.addEventListener("keydown", (ev) => {
@@ -5081,7 +5314,7 @@
       btnPreviewMcp.className = "btn-preview-mcp";
       btnPreviewMcp.id = "btnPreviewFilledDocx";
       btnPreviewMcp.innerHTML = `${ICONS.doc}<span>${
-        isGrantProposal ? "Preview Complete Proposal" : "Preview Filled Document"
+        escapeHtml(tr(isGrantProposal ? "studio.previewProposal" : "studio.previewFilled"))
       }</span>`;
       exportRow.appendChild(btnPreviewMcp);
 
@@ -5090,7 +5323,7 @@
       btnExportOfficial.className = "btn-export-docx";
       btnExportOfficial.id = "btnDownloadFilledDocx";
       btnExportOfficial.innerHTML = `${ICONS.download}<span>${
-        isGrantProposal ? "Download Complete Proposal (.docx)" : "Download Filled Official Form (.docx)"
+        escapeHtml(tr(isGrantProposal ? "studio.downloadProposalDocx" : "studio.downloadFilledDocx"))
       }</span>`;
       exportRow.appendChild(btnExportOfficial);
 
@@ -5131,7 +5364,7 @@
         const ctxText = String(overrideText || (ctxTextarea ? ctxTextarea.value : "") || "").trim();
         if (!ctxText) {
           setAutoFillStatus(null);
-          showToast("Upload a CV/PDF or enter brief notes above first to Auto-Fill");
+          showToast(tr("studio.autofillNeed"));
           return;
         }
         setAutoFillStatus(tr("autofill.working"));
@@ -5151,9 +5384,7 @@
             const before = { values: { ...draft.values }, aiFilled: { ...draft.aiFilled } };
             const { applied, kept } = mergeAutofillValues(draft.values, suggested, draft.aiFilled);
             for (const k of applied) {
-              const v = String(suggested[k]).trim();
-              inputMap[k].value = v;
-              draft.values[k] = v;
+              draft.values[k] = setFieldControlValue(inputMap[k], String(suggested[k]).trim());
               draft.aiFilled[k] = true;
               markAiFilled(k, true);
             }
@@ -5174,7 +5405,7 @@
               for (const k of applied) {
                 const prev = before.values[k] || "";
                 draft.values[k] = prev;
-                if (inputMap[k]) inputMap[k].value = prev;
+                if (inputMap[k]) setFieldControlValue(inputMap[k], prev);
                 markAiFilled(k, Boolean(before.aiFilled[k]));
               }
               draft.aiFilled = before.aiFilled;
@@ -5184,7 +5415,7 @@
             }, tr("autofill.undone"));
           })
           .catch(() => {
-            showToast("Auto-Fill unavailable offline — extracted notes are ready below for copy/paste");
+            showToast(tr("studio.autofillOffline"));
           })
           .finally(() => {
             setAutoFillStatus(null);
@@ -5224,12 +5455,12 @@
                   const errMsg =
                     (payload && payload.error) ||
                     (res.status === 404
-                      ? "Upload endpoint not found (HTTP 404) — restart the server to load the update"
-                      : `Could not extract file (HTTP ${res.status})`);
+                      ? tr("studio.upload404")
+                      : tr("studio.extractFailed", { status: res.status }));
                   throw new Error(errMsg);
                 }
                 if (!payload) {
-                  throw new Error("Server returned an unexpected response while reading the file");
+                  throw new Error(tr("studio.badResponse"));
                 }
                 return payload;
               })
@@ -5239,18 +5470,18 @@
               const fname = String((data && data.filename) || picked.name);
               const existingNote = (ctxTextarea ? ctxTextarea.value : "").trim();
               const combined = existingNote && !existingNote.includes(extractedText.slice(0, 60))
-                ? `${existingNote}\n\n--- Extracted from ${fname} ---\n${extractedText}`.slice(0, 12000)
+                ? `${existingNote}\n\n${tr("studio.extractedFrom", { file: fname })}\n${extractedText}`.slice(0, 12000)
                 : extractedText;
               if (ctxTextarea) ctxTextarea.value = combined;
               draft.contextNote = combined;
-              draft.uploadedFileName = `${fname} (${extractedText.length} chars)`;
-              if (uploadedChipName) uploadedChipName.textContent = `Attached: ${draft.uploadedFileName}`;
+              draft.uploadedFileName = tr("studio.chars", { name: fname, n: extractedText.length });
+              if (uploadedChipName) uploadedChipName.textContent = tr("studio.attached", { name: draft.uploadedFileName });
               if (uploadedChip) uploadedChip.classList.remove("hidden");
               runAutoFill(combined);
             })
             .catch((err) => {
               setAutoFillStatus(null);
-              showToast((err && err.message) || "Failed to read uploaded PDF/DOCX");
+              showToast((err && err.message) || tr("studio.readFailed"));
             })
             .finally(() => {
               cvFileInput.value = "";
@@ -5266,36 +5497,22 @@
         });
       }
 
-      // Wire Clear & Clear all drafts
+      // Clear form: drop this form's saved draft and signatures, then re-render so typing starts a fresh draft.
       const btnClear = autoCard.querySelector("#btnBuilderClear");
-      const btnClearDrafts = autoCard.querySelector("#btnBuilderClearDrafts");
-      if (btnClearDrafts) {
-        btnClearDrafts.addEventListener("click", () => {
-          clearAllFormDrafts();
-        });
-      }
       if (btnClear) {
         btnClear.addEventListener("click", () => {
-          draft.values = {};
-          draft.contextNote = "";
-          draft.uploadedFileName = "";
-          draft.expertLeaderStaffId = "";
-          draft.expertLeaderName = "";
-          draft.expertTrackStats = null;
-          draft.updatedAt = Date.now();
+          const removedDraft = state.formDraftByDoc[docId];
+          const removedSignatures = formSignatures[docId];
+          delete state.formDraftByDoc[docId];
+          delete formSignatures[docId];
           persistFormDrafts();
-          if (ctxTextarea) ctxTextarea.value = "";
-          if (uploadedChip) uploadedChip.classList.add("hidden");
-          for (const k of Object.keys(inputMap)) {
-            inputMap[k].value = "";
-          }
-          if (updateTrackRecordBanner) {
-            updateTrackRecordBanner();
-          }
-          refreshAllSectionCounters();
-          mcpPreviewBox.replaceChildren();
-          mcpPreviewBox.classList.add("hidden");
-          showToast("Cleared optional fill fields");
+          renderFormBuilderSchema(schema, docMeta);
+          showUndoToast(tr("studio.formCleared"), () => {
+            if (removedDraft) state.formDraftByDoc[docId] = removedDraft;
+            if (removedSignatures) formSignatures[docId] = removedSignatures;
+            persistFormDrafts();
+            renderFormBuilderSchema(schema, docMeta);
+          }, tr("drafts.restored"));
         });
       }
 
@@ -5354,11 +5571,11 @@
         const titleEl = document.createElement("strong");
         titleEl.textContent =
           pdoc && pdoc.is_grant_proposal
-            ? "Complete Single Proposal Document Preview"
-            : "Complete Filled Document Preview";
+            ? tr("studio.previewTitleGrant")
+            : tr("studio.previewTitleForm");
         const statsEl = document.createElement("span");
-        const extraTag = rep.appendix_appended ? " • Appendix A & Gantt Included" : "";
-        statsEl.textContent = `${filledList.length} Word cells filled • ${autoList.length} auto-propagated${extraTag}`;
+        const extraTag = rep.appendix_appended ? tr("studio.previewAppendix") : "";
+        statsEl.textContent = tr("studio.previewStats", { cells: filledList.length, auto: autoList.length, extra: extraTag });
         metaLeft.appendChild(titleEl);
         metaLeft.appendChild(statsEl);
 
@@ -5368,7 +5585,7 @@
         const btnPrint = document.createElement("button");
         btnPrint.type = "button";
         btnPrint.className = "btn-proposal-tool";
-        btnPrint.textContent = "Print / Save PDF";
+        btnPrint.textContent = tr("studio.printPdf");
         btnPrint.addEventListener("click", () => {
           window.print();
         });
@@ -5376,21 +5593,21 @@
         const modeTabs = document.createElement("div");
         modeTabs.className = "preview-mode-tabs";
         modeTabs.setAttribute("role", "tablist");
-        modeTabs.setAttribute("aria-label", "Preview format");
+        modeTabs.setAttribute("aria-label", tr("studio.previewFormat"));
 
         const btnModeSheet = document.createElement("button");
         btnModeSheet.type = "button";
         btnModeSheet.className = "preview-mode-tab";
         btnModeSheet.setAttribute("role", "tab");
         btnModeSheet.setAttribute("aria-selected", "true");
-        btnModeSheet.textContent = "Proposal Sheet";
+        btnModeSheet.textContent = tr("studio.proposalSheet");
 
         const btnModeXml = document.createElement("button");
         btnModeXml.type = "button";
         btnModeXml.className = "preview-mode-tab";
         btnModeXml.setAttribute("role", "tab");
         btnModeXml.setAttribute("aria-selected", "false");
-        btnModeXml.textContent = "Word XML Tables";
+        btnModeXml.textContent = tr("studio.wordXml");
 
         modeTabs.appendChild(btnModeSheet);
         modeTabs.appendChild(btnModeXml);
@@ -5417,10 +5634,10 @@
           uni.textContent = "UNIVERSITI UTARA MALAYSIA";
           const h3 = document.createElement("h3");
           h3.className = "proposal-doc-title";
-          h3.textContent = pdoc.title || "Official Proposal Form";
+          h3.textContent = pdoc.title || tr("studio.officialProposal");
           const sub = document.createElement("div");
           sub.className = "proposal-doc-sub";
-          sub.textContent = `${pdoc.form_code || docId} • ${pdoc.department || "UUM"} • ${pdoc.filled_count}/${pdoc.total_fields} fields completed`;
+          sub.textContent = `${pdoc.form_code || docId} • ${pdoc.department || "UUM"} • ${tr("studio.fieldsCompleted", { filled: pdoc.filled_count, total: pdoc.total_fields })}`;
           banner.appendChild(uni);
           banner.appendChild(h3);
           banner.appendChild(sub);
@@ -5450,9 +5667,9 @@
             const secHead = document.createElement("div");
             secHead.className = "proposal-doc-section-head";
             const secH = document.createElement("h4");
-            secH.textContent = sec.title || "Section";
+            secH.textContent = sec.title || tr("studio.sectionFallback");
             const secCnt = document.createElement("span");
-            secCnt.textContent = `${sec.filled_count || 0}/${sec.total_count || 0} filled`;
+            secCnt.textContent = tr("studio.sectionFilled", { filled: sec.filled_count || 0, total: sec.total_count || 0 });
             secHead.appendChild(secH);
             secHead.appendChild(secCnt);
             secEl.appendChild(secHead);
@@ -5479,7 +5696,7 @@
               if (fld.auto_propagated) {
                 const tag = document.createElement("span");
                 tag.className = "proposal-auto-badge";
-                tag.textContent = "Auto";
+                tag.textContent = tr("studio.autoBadge");
                 kEl.appendChild(tag);
               }
               const vEl = document.createElement("div");
@@ -5499,7 +5716,7 @@
               lbl.textContent = nf.label || nf.key;
               const body = document.createElement("div");
               body.className = `proposal-narrative-body${nf.value ? "" : " is-empty"}`;
-              body.textContent = nf.value || "Not filled yet";
+              body.textContent = nf.value || tr("studio.notFilled");
               blk.appendChild(lbl);
               blk.appendChild(body);
               secEl.appendChild(blk);
@@ -5517,14 +5734,14 @@
                 if (coList.length > 0) {
                   secEl.appendChild(
                     buildSafeTable(
-                      ["No.", "Name", "Staff ID (No.Per.)", "Next Leader"],
+                      [tr("studio.tblNo"), tr("studio.tblName"), `${tr("studio.colStaffId")} (No.Per.)`, tr("studio.colNextLeader")],
                       coList.map((r) => [r.no, r.name, r.staff_id, r.next_leader])
                     )
                   );
                 } else {
                   const empty = document.createElement("div");
                   empty.className = "proposal-kv-val is-empty";
-                  empty.textContent = "No co-researchers added";
+                  empty.textContent = tr("studio.noCo");
                   secEl.appendChild(empty);
                 }
               }
@@ -5538,14 +5755,14 @@
                 if (gList.length > 0) {
                   secEl.appendChild(
                     buildSafeTable(
-                      ["No.", "Research Title", "Grant", "Role", "Start", "End", "Status"],
+                      [tr("studio.tblNo"), tr("studio.tblResearchTitle"), tr("studio.tblGrant"), tr("studio.tblRole"), tr("studio.tblStart"), tr("studio.tblEnd"), tr("studio.tblStatus")],
                       gList.map((r) => [r.no, r.title, r.grant, r.role, r.start, r.end, r.status])
                     )
                   );
                 } else {
                   const e1 = document.createElement("div");
                   e1.className = "proposal-kv-val is-empty";
-                  e1.textContent = "No grant track record entries";
+                  e1.textContent = tr("studio.noGrants");
                   secEl.appendChild(e1);
                 }
 
@@ -5557,14 +5774,14 @@
                 if (pList.length > 0) {
                   secEl.appendChild(
                     buildSafeTable(
-                      ["No.", "Publication Title", "Journal / Book", "Year"],
+                      [tr("studio.tblNo"), tr("studio.tblPubTitle"), tr("studio.tblJournal"), tr("studio.tblYear")],
                       pList.map((r) => [r.no, r.title, r.venue, r.year])
                     )
                   );
                 } else {
                   const e2 = document.createElement("div");
                   e2.className = "proposal-kv-val is-empty";
-                  e2.textContent = "No publication entries";
+                  e2.textContent = tr("studio.noPubs");
                   secEl.appendChild(e2);
                 }
               }
@@ -5578,7 +5795,7 @@
                 if (gantt.length > 0) {
                   secEl.appendChild(
                     buildSafeTable(
-                      ["No.", "Activity / Milestone", "Deliverable", "Q1", "Q2", "Q3", "Q4"],
+                      [tr("studio.tblNo"), tr("studio.ganttActivity"), tr("studio.ganttDeliverable"), "Q1", "Q2", "Q3", "Q4"],
                       gantt.map((item) => {
                         const qs = Array.isArray(item.quarters) ? item.quarters : [false, false, false, false];
                         return [
@@ -5597,7 +5814,7 @@
                 } else {
                   const eg = document.createElement("div");
                   eg.className = "proposal-kv-val is-empty";
-                  eg.textContent = "Add Gantt milestone rows in Section E to render the Q1–Q4 schedule";
+                  eg.textContent = tr("studio.noGantt");
                   secEl.appendChild(eg);
                 }
               }
@@ -5608,15 +5825,15 @@
                 if (pdoc.requested_budget) {
                   rows.push({
                     _isTotal: true,
-                    cells: ["TOTAL AMOUNT / JUMLAH BESAR", "Auto-Summed Requested Grant Amount", pdoc.requested_budget],
+                    cells: ["TOTAL AMOUNT / JUMLAH BESAR", tr("studio.autoSummed"), pdoc.requested_budget],
                   });
                 }
                 if (rows.length > 0) {
-                  secEl.appendChild(buildSafeTable(["Vote / Vot", "Expenditure Breakdown", "Subtotal"], rows));
+                  secEl.appendChild(buildSafeTable(["Vote / Vot", tr("studio.tblBreakdown"), tr("studio.tblSubtotal")], rows));
                 } else {
                   const eb = document.createElement("div");
                   eb.className = "proposal-kv-val is-empty";
-                  eb.textContent = "No budget votes entered yet";
+                  eb.textContent = tr("studio.noVotes");
                   secEl.appendChild(eb);
                 }
               }
@@ -5628,8 +5845,7 @@
           if (pdoc.appendix_included) {
             const foot = document.createElement("div");
             foot.className = "proposal-doc-footer-note";
-            foot.textContent =
-              "Single-Document Export Ready: Downloading .docx combines Official RMC Form (Sections A–H) + Enclosed Appendix A (Full Research Proposal, Flow Chart, Milestone Gantt Table & Budget Summary) into one Word document.";
+            foot.textContent = tr("studio.exportReady");
             sheet.appendChild(foot);
           }
 
@@ -5644,7 +5860,7 @@
           card.className = "builder-mcp-preview-item";
           const head = document.createElement("div");
           head.className = "builder-mcp-preview-heading";
-          head.textContent = `Table #${tbl.index} — ${tbl.heading || "Section"}`;
+          head.textContent = tr("studio.tableN", { n: tbl.index, heading: tbl.heading || tr("studio.sectionFallback") });
           card.appendChild(head);
           const lines = Array.isArray(tbl.lines) ? tbl.lines : [];
           const pre = document.createElement("div");
@@ -5675,7 +5891,7 @@
         const sp = document.createElement("span");
         sp.className = "spinner-inline";
         const ltxt = document.createElement("span");
-        ltxt.textContent = "Compiling complete proposal preview via MS Word MCP...";
+        ltxt.textContent = tr("studio.compiling");
         loading.appendChild(sp);
         loading.appendChild(ltxt);
         mcpPreviewBox.appendChild(loading);
@@ -5683,10 +5899,10 @@
         fetch("/api/form-preview-filled", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ doc_id: docId, values: draft.values }),
+          body: JSON.stringify({ doc_id: docId, values: draft.values, signatures: formSignatures[docId] || {} }),
         })
           .then((res) => {
-            if (!res.ok) throw new Error("Preview failed");
+            if (!res.ok) throw new Error(tr("studio.previewFailed"));
             return res.json();
           })
           .then((data) => {
@@ -5696,7 +5912,7 @@
             mcpPreviewBox.replaceChildren();
             const errBox = document.createElement("div");
             errBox.className = "builder-mcp-preview-loading";
-            errBox.textContent = "Could not compile proposal preview right now.";
+            errBox.textContent = tr("studio.previewFailed");
             mcpPreviewBox.appendChild(errBox);
           })
           .finally(() => {
@@ -5748,19 +5964,30 @@
 
       const executeOfficialDocxDownload = () => {
         setDownloadButtonsDisabled(true);
-        let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}_filled.docx`;
+        const defaultExt = schema.converted_kind === "excel_cellmap" ? "_filled.xlsx" : "_filled.docx";
+        let downloadFilename = `${(schema.form_code || "UUM_Form").replace(/[^A-Za-z0-9._-]+/g, "_")}${defaultExt}`;
         fetch("/api/form-fill-official", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             doc_id: docId,
             values: draft.values,
+            signatures: formSignatures[docId] || {},
           }),
         })
-          .then((res) => {
-            if (!res.ok) throw new Error("Failed to fill official .docx");
+          .then(async (res) => {
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error(err.error || "");
+            }
             const disp = res.headers.get("Content-Disposition") || "";
             downloadFilename = parseDispositionFilename(disp, downloadFilename);
+            const fitKeys = (res.headers.get("X-Fit-Notices") || "").split(",").filter(Boolean);
+            if (fitKeys.length > 0) {
+              const schemaFields = (schema.sections || []).flatMap((sec) => sec.fields || []);
+              const labels = fitKeys.map((k) => (schemaFields.find((f) => f.key === k) || { label: k }).label);
+              showToast(tr("download.fitNotice", { fields: labels.join(", ") }));
+            }
             return res.blob();
           })
           .then((blob) => {
@@ -5774,8 +6001,9 @@
             setTimeout(() => URL.revokeObjectURL(url), 1500);
             showNextStepsCard();
           })
-          .catch(() => {
-            showToast("Could not fill official .docx — use Blank Template above");
+          .catch((err) => {
+            // fetch rejects with TypeError when offline; only server-sent reasons are worth showing as-is.
+            showToast((!(err instanceof TypeError) && err.message) || tr("studio.fillFailed"));
           })
           .finally(() => {
             setDownloadButtonsDisabled(false);
@@ -5814,9 +6042,7 @@
       if (dom.btnFormStudioDownloadFilled) {
         dom.btnFormStudioDownloadFilled.classList.remove("hidden");
         if (dom.btnFormStudioDownloadFilledLabel) {
-          dom.btnFormStudioDownloadFilledLabel.textContent = isGrantProposal
-            ? "Download Complete Proposal"
-            : "Download Filled Form";
+          dom.btnFormStudioDownloadFilledLabel.textContent = tr(isGrantProposal ? "studio.downloadProposal" : "studio.downloadFilled");
         }
         dom.btnFormStudioDownloadFilled.onclick = () => handleOfficialDownloadClick("top");
       }
@@ -5829,8 +6055,8 @@
       const infoCard = document.createElement("div");
       infoCard.className = "builder-section-card";
       infoCard.innerHTML = `
-        <div class="builder-section-title">Official ${escapeHtml(fmt)} Document</div>
-        <p class="builder-official-note" style="margin:0;">This official UUM form is a ${escapeHtml(fmt)} template. Use the checklist on the left to prepare supporting attachments, then click <strong>Download Official Form</strong> to complete and submit.</p>
+        <div class="builder-section-title">${escapeHtml(tr("studio.officialDocTitle", { fmt }))}</div>
+        <p class="builder-official-note" style="margin:0;">${escapeHtml(tr("studio.officialDocBody", { fmt }))}</p>
       `;
       rightCol.appendChild(infoCard);
     }
@@ -5884,6 +6110,7 @@
       if (th && th.pinned) pinnedCount += 1;
     }
     if (dom.badgeSavedCount) dom.badgeSavedCount.textContent = state.savedItems.length + pinnedCount;
+    updateGuestNoticesVisibility();
   }
 
   function renderSavedChatsList() {
@@ -5898,8 +6125,8 @@
     if (pinnedThreads.length === 0) {
       dom.savedChatsList.innerHTML = `
         <div class="refs-empty-state">
-          <h3>No Saved Chats Yet</h3>
-          <p>Click the ★ icon beside any chat in Recents to pin and save it here.</p>
+          <h3>${escapeHtml(tr("saved.noChatsTitle"))}</h3>
+          <p>${escapeHtml(tr("saved.noChatsBody"))}</p>
         </div>
       `;
       return;
@@ -5913,13 +6140,13 @@
         <div class="cat-item-left">
           <div class="cat-item-title">${escapeHtml(th.title)}</div>
           <div class="cat-item-meta">
-            <span>${escapeHtml(th.scope || "All UUM")}</span>
-            <span>${turnCount} question${turnCount === 1 ? "" : "s"}</span>
+            <span>${escapeHtml(th.scope || tr("scope.all"))}</span>
+            <span>${escapeHtml(tr(turnCount === 1 ? "saved.questionOne" : "saved.questions", { n: turnCount }))}</span>
             ${th.updatedAt ? `<span>${escapeHtml(th.updatedAt)}</span>` : ""}
           </div>
         </div>
         <div class="cat-item-right">
-          <button type="button" class="btn-action-icon btn-unpin-saved-chat" title="Unpin saved chat">★</button>
+          <button type="button" class="btn-action-icon btn-unpin-saved-chat" title="${escapeHtml(tr("saved.unpin"))}">${ICONS.bookmark}</button>
         </div>
       `;
       card.querySelector(".btn-unpin-saved-chat").addEventListener("click", (e) => {
@@ -5996,10 +6223,10 @@
       const metaEl = document.createElement("div");
       metaEl.className = "cat-item-meta";
       const countSpan = document.createElement("span");
-      countSpan.textContent = `${filledCnt} field${filledCnt === 1 ? "" : "s"} saved`;
+      countSpan.textContent = tr(filledCnt === 1 ? "saved.fieldOne" : "saved.fields", { n: filledCnt });
       const expirySpan = document.createElement("span");
       expirySpan.className = `draft-expiry-badge${daysLeft <= 2 ? " expiring-soon" : ""}`;
-      expirySpan.textContent = `Expires in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
+      expirySpan.textContent = tr(daysLeft === 1 ? "saved.expiresOne" : "saved.expires", { n: daysLeft });
       metaEl.appendChild(countSpan);
       metaEl.appendChild(expirySpan);
       left.appendChild(titleEl);
@@ -6010,7 +6237,7 @@
       const resumeBtn = document.createElement("button");
       resumeBtn.type = "button";
       resumeBtn.className = "btn-cat-action";
-      resumeBtn.textContent = "Resume";
+      resumeBtn.textContent = tr("saved.resume");
       resumeBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         openFormByDocId(did);
@@ -6018,8 +6245,8 @@
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "btn-draft-delete";
-      delBtn.title = "Delete this saved form draft";
-      delBtn.setAttribute("aria-label", `Delete draft ${(meta && meta.title) || did}`);
+      delBtn.title = tr("saved.deleteOneTitle");
+      delBtn.setAttribute("aria-label", tr("saved.deleteDraft", { title: (meta && meta.title) || did }));
       delBtn.appendChild(createIconNode(ICONS.close));
       delBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -6047,10 +6274,20 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3>No Saved Items Yet</h3>
-          <p>Click the star icon on any source card or document viewer to bookmark important circulars and forms here.</p>
+          <h3>${escapeHtml(tr("saved.noDocsTitle"))}</h3>
+          <p>${escapeHtml(tr("saved.noDocsBody"))}</p>
+          <div class="empty-state-actions">
+            <button type="button" class="btn-empty-primary" data-empty-go="search">${escapeHtml(tr("nav.ask"))}</button>
+            <button type="button" class="btn-empty-secondary" data-empty-go="catalog">${escapeHtml(tr("nav.docs"))}</button>
+          </div>
         </div>
       `;
+      for (const btn of dom.savedList.querySelectorAll("[data-empty-go]")) {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.emptyGo);
+          if (btn.dataset.emptyGo === "search" && dom.queryInput) dom.queryInput.focus();
+        });
+      }
       return;
     }
 
@@ -6062,12 +6299,12 @@
           <div class="cat-item-title">${escapeHtml(item.title || item.circular_ref_no)}</div>
           <div class="cat-item-meta">
             <span>${escapeHtml(item.department || item.college || "UUM")}</span>
-            <span>Page ${escapeHtml(String(item.page_number || 1))}</span>
+            <span>${escapeHtml(tr("viewer.page", { page: item.page_number || 1 }))}</span>
           </div>
         </div>
         <div class="cat-item-right">
           <span class="fmt-badge ${escapeHtml((item.file_format || "PDF").toLowerCase())}">${escapeHtml(item.file_format || "PDF")}</span>
-          <button type="button" class="btn-action-icon btn-remove-saved" title="Remove Bookmark">
+          <button type="button" class="btn-action-icon btn-remove-saved" title="${escapeHtml(tr("bookmark.remove"))}">
             ${ICONS.close}
           </button>
         </div>
@@ -6090,11 +6327,12 @@
   function updateCatalogTypeCounts() {
     const st = state.catalogStats || {};
     const total = st.total_documents || state.catalogItems.length;
-    if (dom.optTypeAll) dom.optTypeAll.textContent = `All Types (${total})`;
-    if (dom.optTypeCollegeDoc) dom.optTypeCollegeDoc.textContent = `Academic Handbooks & Guides (${st.total_college_docs || 0})`;
-    if (dom.optTypeCollegeForm) dom.optTypeCollegeForm.textContent = `Student & College Forms (${st.total_college_forms || 0})`;
-    if (dom.optTypeCircular) dom.optTypeCircular.textContent = `Circulars & Statutes (${st.total_circulars || 0})`;
-    if (dom.optTypeAdminForm) dom.optTypeAdminForm.textContent = `PTJ & Staff Forms (${st.total_admin_forms || 0})`;
+    const withCount = (key, n) => (n ? `${tr(key)} (${n})` : tr(key));
+    if (dom.optTypeAll) dom.optTypeAll.textContent = withCount("cat.type.all", total);
+    if (dom.optTypeCollegeDoc) dom.optTypeCollegeDoc.textContent = withCount("cat.type.college_doc", st.total_college_docs || 0);
+    if (dom.optTypeCollegeForm) dom.optTypeCollegeForm.textContent = withCount("cat.type.college_form", st.total_college_forms || 0);
+    if (dom.optTypeCircular) dom.optTypeCircular.textContent = withCount("cat.type.circular", st.total_circulars || 0);
+    if (dom.optTypeAdminForm) dom.optTypeAdminForm.textContent = withCount("cat.type.admin_form", st.total_admin_forms || 0);
   }
 
   function loadCatalog() {
@@ -6147,8 +6385,8 @@
     if (dom.catalogCountBar) {
       dom.catalogCountBar.textContent =
         visibleSlice.length < filtered.length
-          ? `Showing ${visibleSlice.length} of ${filtered.length} matching documents`
-          : `Showing ${filtered.length} of ${state.catalogItems.length} documents`;
+          ? tr("cat.countFiltered", { shown: visibleSlice.length, total: filtered.length })
+          : tr("cat.countAll", { shown: filtered.length, total: state.catalogItems.length });
     }
 
     dom.catalogList.replaceChildren();
@@ -6158,10 +6396,10 @@
       emptyBox.className = "refs-empty-state";
 
       const emptyHeading = document.createElement("h3");
-      emptyHeading.textContent = "No matching documents";
+      emptyHeading.textContent = tr("cat.emptyTitle");
 
       const emptyDesc = document.createElement("p");
-      emptyDesc.textContent = "No circulars or forms matched your current filter. Clear filters or ask UUM directly.";
+      emptyDesc.textContent = tr("cat.emptyBody");
 
       const actionsRow = document.createElement("div");
       actionsRow.className = "empty-state-actions";
@@ -6169,7 +6407,7 @@
       const clearBtn = document.createElement("button");
       clearBtn.type = "button";
       clearBtn.className = "btn-empty-secondary";
-      clearBtn.textContent = "Clear filters";
+      clearBtn.textContent = tr("cat.clearFilters");
       clearBtn.addEventListener("click", () => {
         if (dom.catSearchInput) dom.catSearchInput.value = "";
         if (dom.catTypeSelect) dom.catTypeSelect.value = "all";
@@ -6182,7 +6420,7 @@
         const askBtn = document.createElement("button");
         askBtn.type = "button";
         askBtn.className = "btn-empty-primary";
-        askBtn.textContent = "Ask UUM instead";
+        askBtn.textContent = tr("cat.askInstead");
         askBtn.addEventListener("click", () => {
           const rawQ = dom.catSearchInput ? dom.catSearchInput.value.trim() : query;
           switchView("search");
@@ -6205,7 +6443,7 @@
       for (const item of visibleSlice) {
         const row = document.createElement("div");
         row.className = "catalog-item-card";
-        const typeLabel = DOC_TYPE_LABELS[item.doc_type] || item.doc_type || "Document";
+        const typeLabel = DOC_TYPE_LABELS[item.doc_type] ? tr(DOC_TYPE_LABELS[item.doc_type]) : item.doc_type || tr("cat.tag.document");
         const isFormItem = item.doc_type === "admin_form" || item.doc_type === "college_form";
         const itemKey = item.chunk_id || item.doc_id;
         const isSaved = savedKeys.has(itemKey);
@@ -6232,14 +6470,14 @@
 
         if (item.page_count) {
           const pgSpan = document.createElement("span");
-          pgSpan.textContent = `${item.page_count} pages`;
+          pgSpan.textContent = tr("cat.pages", { n: item.page_count });
           metaEl.appendChild(pgSpan);
         }
         if (item.doc_type === "circular") {
           const isHist = String(item.status || "").toLowerCase().includes("supersed") || String(item.status || "").toLowerCase().includes("histor");
           const statusPill = document.createElement("span");
           statusPill.className = `cat-status-pill${isHist ? " historical" : ""}`;
-          statusPill.textContent = isHist ? "Historical" : "Active";
+          statusPill.textContent = tr(isHist ? "cat.status.historical" : "cat.status.active");
           metaEl.appendChild(statusPill);
         }
 
@@ -6252,8 +6490,8 @@
         const bmBtn = document.createElement("button");
         bmBtn.type = "button";
         bmBtn.className = `btn-cat-bookmark${isSaved ? " saved" : ""}`;
-        bmBtn.title = isSaved ? "Remove bookmark" : "Bookmark document";
-        bmBtn.setAttribute("aria-label", `${isSaved ? "Remove bookmark for" : "Bookmark"} ${item.title || item.doc_id}`);
+        bmBtn.title = tr(isSaved ? "bookmark.remove" : "bookmark.add");
+        bmBtn.setAttribute("aria-label", tr(isSaved ? "bookmark.removeFor" : "bookmark.addFor", { title: item.title || item.doc_id }));
         bmBtn.setAttribute("aria-pressed", isSaved ? "true" : "false");
         bmBtn.appendChild(createIconNode(isSaved ? ICONS.starFilled : ICONS.starOutline));
         bmBtn.addEventListener("click", (e) => {
@@ -6267,10 +6505,10 @@
           const fillBtn = document.createElement("button");
           fillBtn.type = "button";
           fillBtn.className = "btn-cat-fill";
-          fillBtn.title = "View submission checklist and official form";
+          fillBtn.title = tr("action.fillFormHint");
           fillBtn.appendChild(createIconNode(ICONS.checklist));
           const fillTxt = document.createElement("span");
-          fillTxt.textContent = "Checklist";
+          fillTxt.textContent = tr("action.fillForm");
           fillBtn.appendChild(fillTxt);
           fillBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -6300,7 +6538,7 @@
       dom.catalogPagination.classList.toggle("hidden", remaining <= 0);
       if (remaining > 0) {
         const nextBatch = Math.min(remaining, CATALOG_PAGE_SIZE);
-        dom.btnCatalogLoadMore.textContent = `Show ${nextBatch} more (${remaining} remaining)`;
+        dom.btnCatalogLoadMore.textContent = tr("cat.loadMore", { n: nextBatch, remaining });
       }
     }
   }
@@ -6331,13 +6569,13 @@
     syncHeaderUI();
 
     const userTurn = document.createElement("div");
-    userTurn.className = "turn-user";
+    userTurn.className = "turn-user turn-enter";
     fillUserTurn(userTurn, queryText);
     dom.turnsContainer.appendChild(userTurn);
 
     const totalDocs = state.catalogStats.total_documents || state.catalogItems.length || "official";
     const assistantTurn = document.createElement("div");
-    assistantTurn.className = "turn-assistant";
+    assistantTurn.className = "turn-assistant turn-enter";
 
     const metaRow = document.createElement("div");
     metaRow.className = "turn-assistant-meta";
@@ -6532,7 +6770,7 @@
             <div class="form-chip-actions">
               <a href="${dlUrl}" class="form-chip-download icon-btn" download aria-label="${escapeHtml(tr("forms.download"))}: ${escapeHtml(displayTitle)}" title="${escapeHtml(tr("forms.download"))}">${ICONS.download}</a>
               <button type="button" class="form-chip-preview" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.preview"))}</button>
-              <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("forms.fill"))}</button>
+              <button type="button" class="form-chip-fill" data-form-id="${escapeHtml(f.doc_id)}">${escapeHtml(tr("action.fillForm"))}</button>
             </div>
           </div>
         `;
@@ -6826,8 +7064,8 @@
           recoveryButtonHtml("again", tr("outcome.tryAgain"), false)
         )
       : "";
-    const scopeLabel = targetScope === "All" ? "All UUM" : targetScope;
-    const docsFilterLabel = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
+    const scopeLabel = targetScope === "All" ? tr("scope.all") : targetScope;
+    const docsFilterLabel = tr(state.filterActive ? "filter.activeOnly" : "filter.all");
 
     // Collapsed by default — no noisy developer plumbing above the answer
     const traceHtml =
@@ -6840,7 +7078,7 @@
               ${ICONS.academic}
               <span>${escapeHtml(checkedLabel)}</span>
             </span>
-            <span>Scope: <strong>${escapeHtml(scopeLabel)}</strong></span>
+            <span>${escapeHtml(tr("scope.label"))}: <strong>${escapeHtml(scopeLabel)}</strong></span>
           </div>
           <svg class="rag-steps-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </summary>
@@ -6860,7 +7098,6 @@
     assistantTurn.innerHTML = `
       <div class="turn-assistant-meta">
         <span class="assistant-identity">${ICONS.academic}<span>UUM Guide</span></span>
-        ${sources.length > 0 ? `<span class="assistant-engine-badge">${escapeHtml(checkedLabel)}</span>` : ""}
       </div>
       ${limitedHtml}
       ${traceHtml}
@@ -6964,7 +7201,7 @@
         } else if (mode === "historical") {
           state.filterActive = false;
           if (dom.btnActiveToggle) dom.btnActiveToggle.classList.remove("active");
-          if (dom.activeToggleLabel) dom.activeToggleLabel.textContent = "All Docs (incl. Historical)";
+          syncActiveToggleLabel();
           triggerSearch(queryText, targetScope, { persistScope: false });
         }
       });
@@ -7117,7 +7354,15 @@
     if (!target) return;
     target.pinned = !target.pinned;
     persistThreads();
-    showToast(target.pinned ? "Chat pinned to Saved Chats" : "Chat unpinned");
+    showToast(tr(target.pinned ? "chats.pinned" : "chats.unpinned"));
+  }
+
+  function renameThread(threadId, title) {
+    const target = state.threads.find((t) => t.id === threadId);
+    if (!target) return;
+    target.title = title.slice(0, 120);
+    persistThreads();
+    showToast(tr("chats.renamed"));
   }
 
   function restoreSavedThread(th) {
@@ -7225,10 +7470,43 @@
       btn.title = th.turns && th.turns[0] ? th.turns[0].query : th.title;
       btn.addEventListener("click", () => restoreSavedThread(th));
 
+      const renameBtn = document.createElement("button");
+      renameBtn.type = "button";
+      renameBtn.className = "btn-thread-rename";
+      renameBtn.appendChild(createIconNode(ICONS.pencil));
+      renameBtn.title = tr("chats.rename");
+      renameBtn.setAttribute("aria-label", `${tr("chats.rename")}: ${th.title}`);
+      renameBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "thread-rename-input";
+        input.maxLength = 120;
+        input.value = th.title;
+        input.setAttribute("aria-label", tr("chats.rename"));
+        let done = false;
+        const finish = (save) => {
+          if (done) return;
+          done = true;
+          const next = input.value.trim();
+          if (save && next && next !== th.title) renameThread(th.id, next);
+          else renderThreadHistory();
+        };
+        input.addEventListener("click", (ev) => ev.stopPropagation());
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") finish(true);
+          else if (ev.key === "Escape") finish(false);
+        });
+        input.addEventListener("blur", () => finish(true));
+        btn.replaceWith(input);
+        input.focus();
+        input.select();
+      });
+
       const pinBtn = document.createElement("button");
       pinBtn.type = "button";
       pinBtn.className = `btn-thread-pin${isPinned ? " pinned" : ""}`;
-      pinBtn.textContent = "★";
+      pinBtn.appendChild(createIconNode(ICONS.bookmark));
       pinBtn.title = isPinned ? "Unpin saved chat" : "Pin / Save chat";
       pinBtn.setAttribute("aria-label", `${isPinned ? "Unpin" : "Pin"} chat ${th.title}`);
       pinBtn.addEventListener("click", (e) => {
@@ -7248,6 +7526,7 @@
       });
 
       row.appendChild(btn);
+      row.appendChild(renameBtn);
       row.appendChild(pinBtn);
       row.appendChild(delBtn);
       dom.threadsList.appendChild(row);
@@ -7296,6 +7575,32 @@
     persistLastSession();
   }
 
+  function syncActiveToggleLabel() {
+    if (dom.activeToggleLabel) dom.activeToggleLabel.textContent = tr(state.filterActive ? "filter.activeOnly" : "filter.all");
+  }
+
+  // Text that JS renders (not data-i18n markup) is repainted here when the language changes.
+  function renderLanguageDependentViews() {
+    syncHeaderUI();
+    syncScopeControls();
+    syncActiveToggleLabel();
+    updateCatalogTypeCounts();
+    renderCatalogItems(false);
+    renderSavedChatsList();
+    renderSavedList();
+    updateGuestNoticesVisibility();
+    renderReferenceCards(state.currentSources, state.currentCitedIndexes);
+    if (state.currentDocInViewer) {
+      renderViewerContent();
+    } else {
+      paintViewerPlaceholder();
+    }
+    if (dom.sidebar && dom.btnCollapseSidebar && dom.sidebar.classList.contains("collapsed")) {
+      dom.btnCollapseSidebar.title = tr("rail.expand");
+      dom.btnCollapseSidebar.setAttribute("aria-label", dom.btnCollapseSidebar.title);
+    }
+  }
+
   // ==================== Event Listeners ====================
   function bindEvents() {
     if (dom.themeLightBtn) dom.themeLightBtn.addEventListener("click", () => applyTheme("light"));
@@ -7310,8 +7615,9 @@
         applyLanguageButtons();
         renderHeaderAuthUI();
         renderKbStatus();
-        renderSidebarDemoQuestions();
         renderThreadHistory();
+        renderLanguageDependentViews();
+        relocalizeFormStudio();
       });
     }
 
@@ -7331,6 +7637,7 @@
     }
 
     if (dom.btnMobileMenu) dom.btnMobileMenu.addEventListener("click", toggleMobileSidebar);
+    if (dom.btnFormStudioMenu) dom.btnFormStudioMenu.addEventListener("click", toggleMobileSidebar);
     if (dom.btnCloseMobileSidebar) dom.btnCloseMobileSidebar.addEventListener("click", () => closeMobileSidebar(true));
     if (dom.sidebarBackdrop) dom.sidebarBackdrop.addEventListener("click", () => closeMobileSidebar(true));
 
@@ -7338,15 +7645,13 @@
       dom.btnCollapseSidebar.addEventListener("click", () => {
         const isCollapsed = dom.sidebar.classList.toggle("collapsed");
         dom.btnCollapseSidebar.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
-        dom.btnCollapseSidebar.title = isCollapsed ? "Expand sidebar" : "Collapse sidebar";
-        dom.btnCollapseSidebar.setAttribute("aria-label", isCollapsed ? "Expand sidebar" : "Collapse sidebar");
+        dom.btnCollapseSidebar.title = tr(isCollapsed ? "rail.expand" : "rail.collapse");
+        dom.btnCollapseSidebar.setAttribute("aria-label", dom.btnCollapseSidebar.title);
       });
     }
 
-    if (dom.btnToggleRightPane) {
-      dom.btnToggleRightPane.addEventListener("click", () => {
-        dom.rightPane.classList.toggle("collapsed");
-      });
+    for (const btn of [dom.btnToggleRightPane, dom.btnFormStudioSources]) {
+      if (btn) btn.addEventListener("click", () => dom.rightPane.classList.toggle("collapsed"));
     }
 
     if (dom.btnCloseRightPane) dom.btnCloseRightPane.addEventListener("click", closeInspectorPane);
@@ -7403,9 +7708,7 @@
         state.filterActive = !state.filterActive;
         dom.btnActiveToggle.classList.toggle("active", state.filterActive);
         dom.btnActiveToggle.setAttribute("aria-pressed", state.filterActive ? "true" : "false");
-        if (dom.activeToggleLabel) {
-          dom.activeToggleLabel.textContent = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
-        }
+        syncActiveToggleLabel();
       });
     }
 
@@ -7466,7 +7769,7 @@
         state.formDraftByDoc = loadStoredFormDrafts();
         if (state.currentFormDoc && state.currentFormSchema) {
           renderFormBuilderSchema(state.currentFormSchema, state.currentFormDoc);
-          showToast("Form draft updated in another tab — reloaded latest draft");
+          showToast(tr("studio.updatedElsewhere"));
         }
       } else if (ev.key === "uum_threads") {
         state.threads = normalizeStoredThreads(safeReadStorage("uum_threads", []));
@@ -7493,9 +7796,9 @@
         if (addedCount > 0) {
           persistSavedItems();
           renderReferenceCards(state.currentSources);
-          showToast(`Saved ${addedCount} cited document${addedCount > 1 ? "s" : ""} to Saved`);
+          showToast(tr(addedCount > 1 ? "saved.addedMany" : "saved.addedOne", { n: addedCount }));
         } else {
-          showToast("All cited sources are already in Saved");
+          showToast(tr("saved.alreadySaved"));
         }
         dom.btnSaveThread.style.color = "var(--primary)";
         setTimeout(() => (dom.btnSaveThread.style.color = ""), 1500);
@@ -7583,34 +7886,14 @@
     if (session.filterActive === true || session.filterActive === false) {
       state.filterActive = session.filterActive;
       if (dom.btnActiveToggle) dom.btnActiveToggle.classList.toggle("active", state.filterActive);
-      if (dom.activeToggleLabel) {
-        dom.activeToggleLabel.textContent = state.filterActive ? "Active Docs Only" : "All Docs (incl. Historical)";
-      }
+      syncActiveToggleLabel();
     }
     if (session.activeScope && SCOPES.some((s) => s.id === session.activeScope)) {
       state.activeScope = session.activeScope;
       syncScopeControls();
     }
 
-    // Opening the site starts on a fresh question; earlier chats stay one click away in Recents.
-    if (session.activeView === "catalog") {
-      switchView("catalog");
-    } else if (session.activeView === "saved") {
-      switchView("saved");
-    } else if (session.activeView === "form" && isPlainRecord(session.activeFormDoc) && session.activeFormDoc.doc_id) {
-      const formDocId = String(session.activeFormDoc.doc_id).trim();
-      fetch(`/api/doc/${encodeURIComponent(formDocId)}`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((preview) => {
-          if (preview && preview.meta && preview.meta.doc_id) {
-            openFormBuilder(preview.meta, { skipPushState: true, animate: false });
-          } else {
-            state.currentFormDoc = null;
-            persistLastSession();
-          }
-        })
-        .catch(() => {});
-    }
+    // A bare "/" always opens Ask; other views are reached by their own URLs (?view=, ?form=) or Recents.
   }
 
   // ==================== Initialization ====================
@@ -7621,7 +7904,6 @@
     }
     initRightPaneResizer();
     renderWelcomeStarters();
-    renderSidebarDemoQuestions();
     applyLanguageButtons();
     renderKbStatus();
     renderThreadHistory();
@@ -7630,6 +7912,9 @@
     updateSavedBadge();
     syncScopeControls();
     bindEvents();
+    syncActiveToggleLabel();
+    updateCatalogTypeCounts();
+    paintViewerPlaceholder();
     const urlParams = new URLSearchParams(window.location.search);
     const initialFormParam = urlParams.get("form");
     const initialViewParam = urlParams.get("view");

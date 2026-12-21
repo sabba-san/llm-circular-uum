@@ -1,0 +1,171 @@
+{
+ "title": "6 Borang Masuk Lewat",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/staff_forms/sapsp/6_borang_masuk_lewat.pdf",
+ "fields": [
+  {
+   "key": "f01_borang",
+   "label": "BORANG",
+   "type": "text",
+   "section": "BORANG PERMOHONAN KEBENARAN MASUK LEWAT",
+   "page": 1,
+   "box": [
+    0.4027,
+    0.166,
+    0.4686,
+    0.182
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_tarikh_masuk",
+   "label": "Tarikh Masuk",
+   "type": "date",
+   "section": "BORANG PERMOHONAN KEBENARAN MASUK LEWAT",
+   "page": 1,
+   "box": [
+    0.2302,
+    0.2527,
+    0.4694,
+    0.2687
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_mosuk",
+   "label": "MOSUK",
+   "type": "text",
+   "section": "BORANG PERMOHONAN KEBENARAN MASUK LEWAT",
+   "page": 1,
+   "box": [
+    0.6267,
+    0.2527,
+    0.9134,
+    0.2687
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_jumlah_jam_lewott",
+   "label": "Jumlah Jam Lewott",
+   "type": "number",
+   "section": "BORANG PERMOHONAN KEBENARAN MASUK LEWAT",
+   "page": 1,
+   "box": [
+    0.2278,
+    0.28,
+    0.4742,
+    0.296
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tujucm",
+   "label": "/ tUjUCM",
+   "type": "text",
+   "section": "BORANG PERMOHONAN KEBENARAN MASUK LEWAT",
+   "page": 1,
+   "box": [
+    0.2762,
+    0.3068,
+    0.915,
+    0.3228
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "BORANG PERMOHONAN KEBENARAN MASUK LEWAT",
+   "page": 1,
+   "box": [
+    0.1956,
+    0.3429,
+    0.2567,
+    0.3719
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tandatangan_pemohon",
+   "label": "Tandatangan Pemohon",
+   "type": "signature",
+   "section": "BORANG PERMOHONAN KEBENARAN MASUK LEWAT",
+   "page": 1,
+   "box": [
+    0.2657,
+    0.3474,
+    0.5371,
+    0.3764
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tancatangon",
+   "label": "TANCAtANGON",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.7008,
+    0.5976,
+    0.9206,
+    0.6136
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f09_catatan",
+   "label": "Catatan",
+   "type": "long_text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.1559,
+    0.7055,
+    0.88,
+    0.7195
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f10_masa_jam_pegawai_lewat_masuk_beker",
+   "label": "masa/jam pegawai lewat masuk bekerja",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.6718,
+    0.7236,
+    0.8022,
+    0.7396
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f11_ini_perlu_disimpan_untuk_rujukan_d",
+   "label": "ini perlu disimpan untuk rujukan di masa",
+   "type": "text",
+   "section": "KELULUSAN KETUA JABATAN/ PTJ",
+   "page": 1,
+   "box": [
+    0.5348,
+    0.7835,
+    0.5999,
+    0.7995
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

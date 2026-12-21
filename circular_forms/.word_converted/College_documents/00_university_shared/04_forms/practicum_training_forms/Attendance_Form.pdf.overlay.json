@@ -1,0 +1,66 @@
+{
+ "title": "Attendance Form",
+ "pages_from": "circular_forms/College_documents/00_university_shared/04_forms/practicum_training_forms/Attendance_Form.pdf",
+ "fields": [
+  {
+   "key": "f01_reviewed_and_checked_by",
+   "label": "Reviewed and checked by",
+   "type": "text",
+   "section": "ATTENDANCE",
+   "page": 1,
+   "box": [
+    0.3094,
+    0.8372,
+    0.88,
+    0.8546
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_employer_signature_and_stamp",
+   "label": "Employer Signature and Stamp",
+   "type": "signature",
+   "section": "ATTENDANCE",
+   "page": 1,
+   "box": [
+    0.1217,
+    0.8463,
+    0.3453,
+    0.8753
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_employer_signature_and_stamp",
+   "label": "Employer Signature and Stamp",
+   "type": "signature",
+   "section": "ATTENDANCE",
+   "page": 2,
+   "box": [
+    0.1217,
+    0.8742,
+    0.3453,
+    0.9032
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_reviewed_and_checked_by",
+   "label": "Reviewed and checked by",
+   "type": "text",
+   "section": "ATTENDANCE",
+   "page": 2,
+   "box": [
+    0.3094,
+    0.8652,
+    0.88,
+    0.8826
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

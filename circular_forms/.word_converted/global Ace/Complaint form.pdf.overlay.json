@@ -1,0 +1,99 @@
+{
+ "title": "Global ACE Certification Complaint Form (CSPD-3-FRM-6-GAS)",
+ "pages_from": "circular_forms/global Ace/Complaint form.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name",
+   "type": "text",
+   "section": "Section B TO BE FILLED BY CLIENT RELATIONSHIP TEAM",
+   "page": 2,
+   "box": [
+    0.5313,
+    0.2555,
+    0.9072,
+    0.2715
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_taking_the_complaint",
+   "label": "Taking the Complaint",
+   "type": "text",
+   "section": "Section B TO BE FILLED BY CLIENT RELATIONSHIP TEAM",
+   "page": 2,
+   "box": [
+    0.5313,
+    0.2852,
+    0.9064,
+    0.3012
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_name_and_initials_of_the",
+   "label": "Name and Initials of the",
+   "type": "text",
+   "section": "Section B TO BE FILLED BY CLIENT RELATIONSHIP TEAM",
+   "page": 2,
+   "box": [
+    0.3934,
+    0.5736,
+    0.4729,
+    0.5896
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_name_and_initials_of",
+   "label": "Name and Initials of",
+   "type": "text",
+   "section": "Section B TO BE FILLED BY CLIENT RELATIONSHIP TEAM",
+   "page": 2,
+   "box": [
+    0.5265,
+    0.5702,
+    0.896,
+    0.5862
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_personnel_investigating_the_compla",
+   "label": "Personnel Investigating the Complaint",
+   "type": "text",
+   "section": "Section B TO BE FILLED BY CLIENT RELATIONSHIP TEAM",
+   "page": 2,
+   "box": [
+    0.5265,
+    0.5982,
+    0.896,
+    0.6142
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_contacted_with_investigation_and_a",
+   "label": "Contacted with Investigation and Action",
+   "type": "long_text",
+   "section": "CERTIFICATION",
+   "page": 3,
+   "box": [
+    0.4842,
+    0.1967,
+    0.8977,
+    0.24
+   ],
+   "align": "center",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": -0.6
+ }
+}

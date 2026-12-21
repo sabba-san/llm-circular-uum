@@ -1,0 +1,201 @@
+{
+ "title": "Colloquium Registration Form SEFB",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Colloquium Registration Form_SEFB.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.1888,
+    0.3074,
+    0.8741,
+    0.3234
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_programme",
+   "label": "Programme",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.2338,
+    0.373,
+    0.4066,
+    0.389
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.5023,
+    0.373,
+    0.6108,
+    0.389
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_phone_number",
+   "label": "Phone Number",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.7596,
+    0.373,
+    0.8675,
+    0.389
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_e_mail",
+   "label": "E-mail",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.1888,
+    0.4294,
+    0.2532,
+    0.4454
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_e_mail_address",
+   "label": "E-mail address",
+   "type": "long_text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.2618,
+    0.438,
+    0.5548,
+    0.454
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_current_semester",
+   "label": "Current Semester",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.722,
+    0.438,
+    0.8734,
+    0.454
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_research_paper_title",
+   "label": "Research/ Paper Title",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.3208,
+    0.5035,
+    0.8756,
+    0.5195
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.3179,
+    0.5862,
+    0.8726,
+    0.6022
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_name",
+   "label": "Name",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.3216,
+    0.621,
+    0.866,
+    0.637
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_suggested_reviewers",
+   "label": "Suggested Reviewers",
+   "type": "text",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.3323,
+    0.6736,
+    0.88,
+    0.6899
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_signature_1st_and_official_stamp",
+   "label": "Signature (1st and Official Stamp",
+   "type": "signature",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.1203,
+    0.7967,
+    0.4353,
+    0.8257
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SEFB POSTGRADUATE COLLOQUIUM",
+   "page": 1,
+   "box": [
+    0.6424,
+    0.8097,
+    0.8815,
+    0.8257
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

@@ -313,20 +313,95 @@ def _replace_paragraph_runs_preserving_style(
     p.append(_build_styled_run(new_text, r_pr))
 
 
+def _estimate_cell_lines(target_tc: ET.Element, text: str, r_pr: ET.Element | None) -> int:
+    """Rough count of rendered lines for `text` in this cell, from its width and font size."""
+    tc_w = target_tc.find(f"{W}tcPr/{W}tcW")
+    width_twips = int(tc_w.get(f"{W}w", "0")) if tc_w is not None and tc_w.get(f"{W}type", "dxa") == "dxa" else 0
+    sz = r_pr.find(f"{W}sz") if r_pr is not None else None
+    font_half_pts = int(sz.get(f"{W}val", "20")) if sz is not None else 20
+    # Average glyph is about half the font size wide: half-points * 10 = twips per character.
+    chars_per_line = max(8, (width_twips - 230) // max(1, font_half_pts * 5)) if width_twips else 60
+    return sum(max(1, -(-len(line) // chars_per_line)) for line in (clean_xml_text(text).splitlines() or [""]))
+
+
+_ACRONYM_RE = re.compile(r"[A-Z0-9&/\- ]{2,12}")
+
+
+def _short_form(text: str) -> str:
+    """Shorter wording for a value that overflows its box, losing no facts the reader needs.
+
+    'School of Computing (Pusat Pengajian Pengkomputeran), UUM College of Arts and Sciences (UUM CAS)'
+    -> 'School of Computing, UUM CAS': a bracketed acronym replaces the long name it abbreviates,
+    and a bracketed translation is dropped.
+    """
+    # Split at each bracket, not at commas: college names can contain commas.
+    parts: list[str] = []
+    pos = 0
+    for m in re.finditer(r"([^()]*?)\s*\(([^()]*)\)", text):
+        name, inner = m.group(1).strip(" ,"), m.group(2).strip()
+        if name and _ACRONYM_RE.fullmatch(inner):
+            parts.append(inner)
+        elif name and re.search(r"[a-z]", inner):
+            parts.append(name)
+        else:
+            parts.append(m.group(0).strip(" ,"))
+        pos = m.end()
+    parts.append(text[pos:].strip(" ,"))
+    return ", ".join(p for p in parts if p)
+
+
+def _fit_value_to_budget(
+    target_tc: ET.Element, text: str, r_pr: ET.Element | None, max_lines: int
+) -> tuple[str, ET.Element | None, str]:
+    """Fit-budget: short form, then at most 1pt smaller, then a notice. Never truncates."""
+    if _estimate_cell_lines(target_tc, text, r_pr) <= max_lines:
+        return text, r_pr, ""
+    short = _short_form(text)
+    if short != text and _estimate_cell_lines(target_tc, short, r_pr) <= max_lines:
+        return short, r_pr, "shortened"
+    sz = r_pr.find(f"{W}sz") if r_pr is not None else None
+    if r_pr is None or sz is None:
+        return short, r_pr, "too long for its box"
+    smaller = copy.deepcopy(r_pr)
+    new_size = str(max(2, int(sz.get(f"{W}val", "20")) - 2))
+    for tag in ("sz", "szCs"):
+        el = smaller.find(f"{W}{tag}")
+        if el is not None:
+            el.set(f"{W}val", new_size)
+    fits = _estimate_cell_lines(target_tc, short, smaller) <= max_lines
+    action = ("shortened, " if short != text else "") + "1pt smaller"
+    return short, smaller, action if fits else f"{action}, still too long for its box"
+
+
 def _inject_replace(target_tc: ET.Element, text: str, fallback_tc: ET.Element | None = None) -> None:
-    """Replace cell paragraphs while preserving <w:tcPr>, <w:pPr>, and <w:rPr>."""
+    """Replace cell paragraphs while preserving <w:tcPr>, <w:pPr>, and <w:rPr>.
+
+    Template rows often get their height from empty paragraphs, so the empty ones are kept
+    (minus the lines the text itself takes) and the filled row stays as tall as the blank.
+    """
     p_pr, r_pr = _extract_cell_style(target_tc, fallback_tc=fallback_tc, strip_bold=True)
-    for old_p in list(target_tc.findall(f"{W}p")):
+    old_ps = list(target_tc.findall(f"{W}p"))
+    spare = [p for p in old_ps if not _para_text(p).strip() and p.find(f".//{W}drawing") is None]
+    keep = max(0, len(old_ps) - _estimate_cell_lines(target_tc, text, r_pr))
+    for old_p in old_ps:
         target_tc.remove(old_p)
     new_p = ET.SubElement(target_tc, f"{W}p")
     if p_pr is not None:
         new_p.append(p_pr)
     new_p.append(_build_styled_run(text, r_pr))
+    for pad_p in spare[len(spare) - min(keep, len(spare)):]:
+        target_tc.append(pad_p)
 
 
-def _inject_append_para(target_tc: ET.Element, text: str) -> None:
-    """Append a new styled <w:p> inside a labeled cell, trimming trailing blank filler paragraphs."""
+def _inject_append_para(target_tc: ET.Element, text: str, fit_lines: int = 0) -> tuple[str, str]:
+    """Append a new styled <w:p> inside a labeled cell, trimming trailing blank filler paragraphs.
+
+    With fit_lines, the value is fitted to that many lines first. Returns (written text, fit notice).
+    """
     p_pr, r_pr = _extract_cell_style(target_tc, fallback_tc=target_tc, strip_bold=True, strip_italic=True)
+    notice = ""
+    if fit_lines:
+        text, r_pr, notice = _fit_value_to_budget(target_tc, text, r_pr, fit_lines)
     direct_ps = target_tc.findall(f"{W}p")
     while len(direct_ps) > 1:
         tail_txt = _para_text(direct_ps[-1]).strip()
@@ -339,6 +414,7 @@ def _inject_append_para(target_tc: ET.Element, text: str) -> None:
     if p_pr is not None:
         new_p.append(p_pr)
     new_p.append(_build_styled_run(text, r_pr))
+    return text, notice
 
 
 def _inject_append_after_label(target_tc: ET.Element, text: str, para_match: str) -> bool:
@@ -501,7 +577,11 @@ def _inject_section_heading_insert(
     clear_until_anchor: str = "",
     skip_bilingual: bool = True,
 ) -> bool:
-    """Insert styled prose below a sub-heading inside a composite cell, optionally clearing sample lines."""
+    """Insert styled prose below a sub-heading inside a composite cell, optionally clearing sample lines.
+
+    The cell's trailing empty spacer paragraphs give it its blank height, so the lines the new
+    text adds (net of removed sample lines) are taken from them and the cell keeps that height.
+    """
     needle = re.sub(r"\s+", " ", heading_anchor).strip().lower()
     stop_needle = re.sub(r"\s+", " ", clear_until_anchor).strip().lower()
     children = list(target_tc)
@@ -526,6 +606,7 @@ def _inject_section_heading_insert(
             insert_after += 1
 
     # Optionally remove sample placeholder lines (e.g., "Example/Contoh", "To investigate ......")
+    removed_lines = 0
     if stop_needle:
         scan = insert_after + 1
         while scan < len(children):
@@ -548,6 +629,7 @@ def _inject_section_heading_insert(
             ):
                 target_tc.remove(ch)
                 children.pop(scan)
+                removed_lines += 1
                 continue
             scan += 1
 
@@ -564,6 +646,14 @@ def _inject_section_heading_insert(
     except ValueError:
         ref_pos = len(live_children) - 1
     target_tc.insert(ref_pos + 1, new_p)
+
+    surplus = _estimate_cell_lines(target_tc, text, r_pr) - removed_lines
+    while surplus > 0:
+        last = list(target_tc)[-1]
+        if last is new_p or last.tag != f"{W}p" or _para_text(last).strip() or last.find(f".//{W}drawing") is not None:
+            break
+        target_tc.remove(last)
+        surplus -= 1
     return True
 
 
@@ -647,8 +737,31 @@ def _inject_table_rows(
     return written > 0
 
 
-def _keep_table_row_range_together(rows_els: list[ET.Element], start_row: int, end_row: int) -> None:
-    """Keep a contiguous sub-table block together across page breaks via cantSplit and keepNext."""
+def keep_heading_rows_with_next(root: ET.Element, headings: tuple[str, ...]) -> int:
+    """Mark heading rows keep-with-next so a section heading never sits alone at the bottom of a page."""
+    marked = 0
+    for tr in root.iter(f"{W}tr"):
+        tcs = tr.findall(f"{W}tc")
+        row_txt = re.sub(r"\s+", " ", " ".join(_direct_cell_text(tc) for tc in tcs)).strip().upper()
+        # Short rows only: the outer page-wrapper rows hold whole sections and must stay splittable.
+        if not row_txt or len(row_txt) > 300 or not row_txt.startswith(headings):
+            continue
+        for tc in tcs:
+            for p in tc.findall(f"{W}p"):
+                p_pr = p.find(f"{W}pPr")
+                if p_pr is None:
+                    p_pr = ET.Element(f"{W}pPr")
+                    p.insert(0, p_pr)
+                if p_pr.find(f"{W}keepNext") is None:
+                    p_pr.insert(0, ET.Element(f"{W}keepNext"))
+        marked += 1
+    return marked
+
+
+def _keep_table_row_range_together(
+    rows_els: list[ET.Element], start_row: int, end_row: int, keep_with_next: bool = True
+) -> None:
+    """Make rows unsplittable (cantSplit) and, with keep_with_next, chain them onto one page (keepNext)."""
     lo = max(0, start_row)
     hi = min(len(rows_els) - 1, end_row)
     if lo > hi:
@@ -661,7 +774,7 @@ def _keep_table_row_range_together(rows_els: list[ET.Element], start_row: int, e
             tr.insert(0, tr_pr)
         if tr_pr.find(f"{W}cantSplit") is None:
             ET.SubElement(tr_pr, f"{W}cantSplit")
-        if r_idx < hi:
+        if keep_with_next and r_idx < hi:
             for tc in tr.findall(f"{W}tc"):
                 for p in tc.findall(f"{W}p"):
                     p_pr = p.find(f"{W}pPr")
@@ -704,6 +817,7 @@ def apply_mapping_specs(
     """Execute declarative OpenXML mapping rules onto a parsed document.xml root."""
     filled_keys: list[str] = []
     skipped_keys: list[str] = []
+    fit_notices: list[dict[str, str]] = []
 
     for spec in mapping:
         key = str(spec["key"])
@@ -822,8 +936,12 @@ def apply_mapping_specs(
             if found_keep:
                 k_rows, k_r_idx, _k_c_idx = found_keep
                 k_start = k_r_idx + int(spec.get("row_offset", 0)) - int(spec.get("header_rows_above", 0))
-                k_end = k_r_idx + int(spec.get("row_offset", 0)) + int(spec.get("max_rows", 5)) - 1
-                _keep_table_row_range_together(k_rows, k_start, k_end)
+                first_data = k_r_idx + int(spec.get("row_offset", 0))
+                k_end = first_data + int(spec.get("max_rows", 5)) - 1
+                # Every row stays whole and the heading rows stay with the first data row, but later rows
+                # may flow onto the next page as in the blank template, so filling adds no page.
+                _keep_table_row_range_together(k_rows, k_start, first_data)
+                _keep_table_row_range_together(k_rows, first_data, k_end, keep_with_next=False)
 
         raw_val = clean_xml_text(str(values.get(key) or "")).strip()
         if not raw_val:
@@ -902,7 +1020,11 @@ def apply_mapping_specs(
             occ = int(spec.get("occurrence", 0))
             seen = 0
             ok = False
+            # Floating text boxes hold office stamps (e.g. RMC 008 "SEMAKAN DI PERINGKAT RMC"); never write there.
+            in_textbox = {tp for box in root.iter(f"{W}txbxContent") for tp in box.iter(f"{W}p")}
             for p in root.iter(f"{W}p"):
+                if p in in_textbox:
+                    continue
                 pt = re.sub(r"\s+", " ", _para_text(p)).strip()
                 pt_low = pt.lower()
                 matched = (pt_low == needle) if match_mode == "exact" else (needle in pt_low)
@@ -996,7 +1118,9 @@ def apply_mapping_specs(
         target_tc = target_tcs[target_c]
 
         if mode == "append_para":
-            _inject_append_para(target_tc, raw_val)
+            written, notice = _inject_append_para(target_tc, raw_val, fit_lines=int(spec.get("fit_lines", 0)))
+            if notice:
+                fit_notices.append({"key": key, "action": notice, "value": written})
             filled_keys.append(key)
         elif mode == "append_after_label":
             ok = _inject_append_after_label(target_tc, raw_val, str(spec.get("para_match") or spec["anchor"]))
@@ -1031,7 +1155,7 @@ def apply_mapping_specs(
             _inject_replace(target_tc, raw_val, fallback_tc=anchor_tc)
             filled_keys.append(key)
 
-    return {"filled": filled_keys, "skipped": skipped_keys}
+    return {"filled": filled_keys, "skipped": skipped_keys, "fit_notices": fit_notices}
 
 
 def apply_generic_docx_edits(
@@ -1462,7 +1586,16 @@ def compact_bank_account_individu_layout(root: ET.Element, values: dict[str, str
         new_rows: list[ET.Element] = []
         for lbl_txt, colon_txt, val_txt in footer_specs:
             cloned_tr = copy.deepcopy(footer_row)
+            # Each copy holds one line of the original 3-line row: drop its full-row minimum height and
+            # its empty spacer paragraphs, or the block triples in height and spills onto page 2.
+            tr_pr = cloned_tr.find(f"{W}trPr")
+            tr_h = tr_pr.find(f"{W}trHeight") if tr_pr is not None else None
+            if tr_pr is not None and tr_h is not None:
+                tr_pr.remove(tr_h)
             c_tcs = cloned_tr.findall(f"{W}tc")
+            for tc in c_tcs[2:5]:
+                for extra_p in tc.findall(f"{W}p")[1:]:
+                    tc.remove(extra_p)
             if len(c_tcs) >= 5:
                 _inject_replace(c_tcs[2], lbl_txt)
                 _inject_replace(c_tcs[3], colon_txt)
@@ -1488,64 +1621,6 @@ def compact_bank_account_individu_layout(root: ET.Element, values: dict[str, str
                 jc = p.find(f"{W}pPr/{W}jc")
                 if jc is not None and jc.get(f"{W}val") == "both":
                     _set_para_left_align(p)
-
-
-def compact_rmc008_coi_layout(root: ET.Element) -> None:
-    """Replace 18+ fake-break blank paragraphs before RMC 008 COI logo with one clean page break."""
-    parent_map = {child: par for par in root.iter() for child in par}
-    coi_heading: ET.Element | None = None
-    for p in root.iter(f"{W}p"):
-        if "borang pengisytiharan konflik kepentingan ra/gra" in _para_text(p).lower():
-            coi_heading = p
-            break
-    if coi_heading is None:
-        return
-
-    container = parent_map.get(coi_heading)
-    if container is None:
-        return
-
-    sibs = list(container)
-    h_pos = sibs.index(coi_heading)
-
-    # Locate the UUM RMC logo paragraph immediately preceding the COI heading
-    logo_pos: int | None = None
-    for idx in range(h_pos - 1, max(-1, h_pos - 8), -1):
-        el = sibs[idx]
-        if el.tag == f"{W}p" and (el.find(f".//{W}drawing") is not None or el.find(f".//{W}pict") is not None):
-            logo_pos = idx
-            break
-
-    anchor_pos = logo_pos if logo_pos is not None else h_pos
-
-    # Remove all consecutive empty spacer paragraphs right before the logo/heading
-    spacers_before: list[ET.Element] = []
-    idx = anchor_pos - 1
-    while idx >= 0 and _is_empty_spacer_para(sibs[idx]):
-        spacers_before.append(sibs[idx])
-        idx -= 1
-    for sp in spacers_before:
-        container.remove(sp)
-
-    # Insert one explicit page break right before the RMC logo so COI starts cleanly at top of page
-    anchor_el = sibs[anchor_pos]
-    new_pos = list(container).index(anchor_el)
-    pb_p = ET.Element(f"{W}p")
-    pb_r = ET.SubElement(pb_p, f"{W}r")
-    pb_br = ET.SubElement(pb_r, f"{W}br")
-    pb_br.set(f"{W}type", "page")
-    container.insert(new_pos, pb_p)
-
-    # Collapse double blank spacer paragraphs between Logo -> Heading -> Saya,... down to 1 blank line
-    updated_sibs = list(container)
-    h_idx = updated_sibs.index(coi_heading)
-    to_trim: list[ET.Element] = []
-    for k in range(max(0, h_idx - 4), min(len(updated_sibs) - 1, h_idx + 4)):
-        if _is_empty_spacer_para(updated_sibs[k]) and _is_empty_spacer_para(updated_sibs[k + 1]):
-            to_trim.append(updated_sibs[k])
-    for el in to_trim:
-        if el in list(container):
-            container.remove(el)
 
 
 def append_proposal_appendix_to_docx(
@@ -1748,6 +1823,10 @@ def append_proposal_appendix_to_docx(
     return True
 
 
+DATE_LABEL_RE = re.compile(r"\s*(date|tarikh)\b", re.IGNORECASE)
+SIGNATURE_LABEL_RE = re.compile(r"tandatangan|signature|t\s*/\s*tangan|t\.\s*tangan", re.IGNORECASE)
+
+
 def build_dynamic_docx_schema_and_mapping(
     docx_path: str,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -1773,6 +1852,10 @@ def build_dynamic_docx_schema_and_mapping(
         }
         if staff_id_re.search(lbl):
             fld_entry["staff_id_lookup"] = "dynamic_staff"
+        if SIGNATURE_LABEL_RE.search(lbl):
+            fld_entry["signature"] = True
+        elif DATE_LABEL_RE.match(lbl):
+            fld_entry["type"] = "date"
         ui_fields.append(fld_entry)
         mapping_specs.append(
             {

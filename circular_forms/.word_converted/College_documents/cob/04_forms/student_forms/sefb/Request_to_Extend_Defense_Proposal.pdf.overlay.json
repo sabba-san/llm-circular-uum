@@ -1,0 +1,231 @@
+{
+ "title": "Request to Extend Defense Proposal",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Request_to_Extend_Defense_Proposal.pdf",
+ "fields": [
+  {
+   "key": "f01_proposal_title",
+   "label": "Proposal Title",
+   "type": "text",
+   "section": "PART I: TO BE COMPLETED BY THE CANDIDATE",
+   "page": 1,
+   "box": [
+    0.1988,
+    0.4381,
+    0.88,
+    0.4544
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_extension_please_use_additional_pa",
+   "label": "extension (please use additional paper if necessary)",
+   "type": "text",
+   "section": "PART I: TO BE COMPLETED BY THE CANDIDATE",
+   "page": 1,
+   "box": [
+    0.6191,
+    0.6303,
+    0.88,
+    0.6494
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_hereby_agree_disagree_with_the",
+   "label": "| hereby agree/disagree with the",
+   "type": "text",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.343,
+    0.1136,
+    0.4147,
+    0.1296
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_request_to_extend_the_defence_of",
+   "label": "request to extend the defence of",
+   "type": "text",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.7006,
+    0.1141,
+    0.8771,
+    0.1301
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_recent",
+   "label": "Recent",
+   "type": "text",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.1498,
+    0.162,
+    0.2937,
+    0.178
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_progress_please_justify_basis_for",
+   "label": "Progress (please justify basis for",
+   "type": "text",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.4897,
+    0.162,
+    0.6322,
+    0.178
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_date_of_proposal_defence_if_agreed",
+   "label": "date of proposal defence (if agreed)",
+   "type": "date",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.4565,
+    0.6495,
+    0.8866,
+    0.6655
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_exceeded_the_maximum_period_allowe",
+   "label": "exceeded the maximum period allowed to",
+   "type": "text",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.6859,
+    0.6734,
+    0.748,
+    0.6894
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.0819,
+    0.8451,
+    0.3247,
+    0.8741
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_date",
+   "label": "Date",
+   "type": "date",
+   "section": "PART Il: TO BE COMPLETED BY THE MAIN SUPERVISOR",
+   "page": 2,
+   "box": [
+    0.7405,
+    0.8741,
+    0.9228,
+    0.8901
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_signature_official_stamp",
+   "label": "Signature & Official Stamp",
+   "type": "signature",
+   "section": "FOR APPROVAL (BASED ON DECISION OF JIL COB)",
+   "page": 3,
+   "box": [
+    0.0767,
+    0.2425,
+    0.3092,
+    0.2715
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_date",
+   "label": "Date",
+   "type": "date",
+   "section": "FOR APPROVAL (BASED ON DECISION OF JIL COB)",
+   "page": 3,
+   "box": [
+    0.7405,
+    0.2715,
+    0.9228,
+    0.2875
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_received_date",
+   "label": "Received Date",
+   "type": "date",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 3,
+   "box": [
+    0.2198,
+    0.3416,
+    0.4921,
+    0.3576
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f14_processing_date",
+   "label": "Processing Date",
+   "type": "date",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 3,
+   "box": [
+    0.2198,
+    0.3735,
+    0.4914,
+    0.3895
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f15_signature_stamp",
+   "label": "Signature & Stamp",
+   "type": "signature",
+   "section": "FOR OFFICE USE ONLY",
+   "page": 3,
+   "box": [
+    0.2383,
+    0.4244,
+    0.4914,
+    0.4534
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

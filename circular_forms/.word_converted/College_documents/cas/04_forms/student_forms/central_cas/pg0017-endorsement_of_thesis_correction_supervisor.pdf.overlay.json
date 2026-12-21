@@ -1,0 +1,111 @@
+{
+ "title": "PG0017-Endorsement Of Thesis Correction Supervisor",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/central_cas/pg0017-endorsement_of_thesis_correction_supervisor.pdf",
+ "fields": [
+  {
+   "key": "f01_with",
+   "label": "With",
+   "type": "text",
+   "section": "ENDORSEMENT OF THESIS CORRECTION",
+   "page": 1,
+   "box": [
+    0.1771,
+    0.4534,
+    0.2414,
+    0.4694
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_thesis_of_candidate",
+   "label": "thesis of candidate",
+   "type": "text",
+   "section": "ENDORSEMENT OF THESIS CORRECTION",
+   "page": 1,
+   "box": [
+    0.6775,
+    0.4619,
+    0.8715,
+    0.4779
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_entitled",
+   "label": "entitled",
+   "type": "text",
+   "section": "ENDORSEMENT OF THESIS CORRECTION",
+   "page": 1,
+   "box": [
+    0.2098,
+    0.4883,
+    0.88,
+    0.5046
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_to_inform_that_i_have_fully",
+   "label": "to inform that I have fully",
+   "type": "text",
+   "section": "ENDORSEMENT OF THESIS CORRECTION",
+   "page": 1,
+   "box": [
+    0.5389,
+    0.5417,
+    0.604,
+    0.5577
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_examination_which_was_held_on",
+   "label": "examination, which was held on",
+   "type": "text",
+   "section": "ENDORSEMENT OF THESIS CORRECTION",
+   "page": 1,
+   "box": [
+    0.4478,
+    0.6004,
+    0.6056,
+    0.6164
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_signature_and_official_stamp",
+   "label": "Signature and Official Stamp",
+   "type": "signature",
+   "section": "ENDORSEMENT OF THESIS CORRECTION",
+   "page": 1,
+   "box": [
+    0.1239,
+    0.7534,
+    0.4694,
+    0.7824
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_date",
+   "label": "Date",
+   "type": "date",
+   "section": "ENDORSEMENT OF THESIS CORRECTION",
+   "page": 1,
+   "box": [
+    0.6074,
+    0.7664,
+    0.8779,
+    0.7824
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

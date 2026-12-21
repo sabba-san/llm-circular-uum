@@ -1,0 +1,216 @@
+{
+ "title": "Borang Tuntutan Gaji Pekerja Sambilan Harian (PSH)",
+ "pages_from": "circular_forms/Bedahari/02_forms/borang-tuntutan-gaji-pekerja-sambilan-4-1.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "NAMA",
+   "type": "text",
+   "section": "NAMA: PUSAT TANGGUNGJAWAB/PTJ:",
+   "page": 1,
+   "box": [
+    0.1905,
+    0.1445,
+    0.5379,
+    0.1659
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_staf",
+   "label": "STAF",
+   "type": "text",
+   "section": "NO. STAF : JAWATAN:",
+   "page": 1,
+   "box": [
+    0.2131,
+    0.181,
+    0.5379,
+    0.1927
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan",
+   "label": ": JAWATAN",
+   "type": "text",
+   "section": "NO. STAF : JAWATAN:",
+   "page": 1,
+   "box": [
+    0.6329,
+    0.1787,
+    0.88,
+    0.1927
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_kadar_bulanan_harian",
+   "label": "KADAR BULANAN HARIAN",
+   "type": "text",
+   "section": "KADAR BULANAN HARIAN:",
+   "page": 1,
+   "box": [
+    0.3973,
+    0.2092,
+    0.5342,
+    0.2223
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f05_tandatangan_staf",
+   "label": "Tandatangan Staf",
+   "type": "signature",
+   "section": "PENGESAHAN:",
+   "page": 1,
+   "box": [
+    0.1335,
+    0.5698,
+    0.3147,
+    0.5988
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tarikh_tandatangan_tanggungjawab_c",
+   "label": "Tarikh Tandatangan Tanggungjawab & Cop Ketua Pusat",
+   "type": "signature",
+   "section": "PENGESAHAN:",
+   "page": 1,
+   "box": [
+    0.3519,
+    0.5698,
+    0.7329,
+    0.5988
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f07_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGESAHAN:",
+   "page": 1,
+   "box": [
+    0.7701,
+    0.5828,
+    0.8707,
+    0.5988
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_tandatangan_tarikh_penyemak",
+   "label": "Tandatangan Tarikh Penyemak",
+   "type": "signature",
+   "section": "PENGKOSAN",
+   "page": 1,
+   "box": [
+    0.4609,
+    0.6836,
+    0.6777,
+    0.7469
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f09_tandatangan_penyemak",
+   "label": "Tandatangan Penyemak",
+   "type": "signature",
+   "section": "PENGKOSAN",
+   "page": 1,
+   "box": [
+    0.1335,
+    0.6918,
+    0.3147,
+    0.7208
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGKOSAN",
+   "page": 1,
+   "box": [
+    0.3519,
+    0.7048,
+    0.4509,
+    0.7208
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tandatangan_pelulus",
+   "label": "Tandatangan Pelulus",
+   "type": "signature",
+   "section": "PENGKOSAN",
+   "page": 1,
+   "box": [
+    0.1335,
+    0.7722,
+    0.3147,
+    0.8012
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh_tandatangan_staf",
+   "label": "Tarikh Tandatangan Staf",
+   "type": "signature",
+   "section": "PENGKOSAN",
+   "page": 1,
+   "box": [
+    0.3519,
+    0.7722,
+    0.6733,
+    0.8012
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENGKOSAN",
+   "page": 1,
+   "box": [
+    0.7153,
+    0.7852,
+    0.828,
+    0.8012
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_yang_perlu_dikepilkan_bersama_bora",
+   "label": "yang perlu dikepilkan Bersama borang tuntutan gqji)",
+   "type": "text",
+   "section": "PENGKOSAN",
+   "page": 1,
+   "box": [
+    0.6216,
+    0.8674,
+    0.88,
+    0.882
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

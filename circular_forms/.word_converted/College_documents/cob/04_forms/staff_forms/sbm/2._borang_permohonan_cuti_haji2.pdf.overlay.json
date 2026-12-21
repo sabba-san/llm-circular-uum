@@ -1,0 +1,366 @@
+{
+ "title": "2. Borang Permohonan Cuti Haji2",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/sbm/2._borang_permohonan_cuti_haji2.pdf",
+ "fields": [
+  {
+   "key": "f01_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.3392,
+    0.1808,
+    0.888,
+    0.1968
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_pekerja",
+   "label": "Pekerja",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.34,
+    0.2076,
+    0.4774,
+    0.2236
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.6304,
+    0.2071,
+    0.888,
+    0.2231
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_jabatan_fakulti",
+   "label": "Jabatan/Fakulti",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.34,
+    0.2344,
+    0.888,
+    0.2504
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_tarikh_cuti_yang_dipohon",
+   "label": "Tarikh Cuti Yang Dipohon",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.3978,
+    0.2618,
+    0.5217,
+    0.2778
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_hingga",
+   "label": "hingga",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.5869,
+    0.2618,
+    0.695,
+    0.2778
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_tempoh",
+   "label": "Tempoh",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.7759,
+    0.2612,
+    0.8857,
+    0.2772
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_belum",
+   "label": "Belum",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.7989,
+    0.2806,
+    0.8596,
+    0.2966
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_2_pemah_tidak",
+   "label": "2 Pemah/tidak",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.2775,
+    0.3103,
+    0.4181,
+    0.3263
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_sebelum_ini_jika_pernah_nyatakan_t",
+   "label": "sebelum ini. Jika pernah nyatakan tarikh",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.8036,
+    0.3165,
+    0.8849,
+    0.3325
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.34,
+    0.3577,
+    0.5787,
+    0.3867
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.7475,
+    0.3701,
+    0.8825,
+    0.3861
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_saya_menyokong_tidak",
+   "label": "Saya *menyokong/tidak",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.3558,
+    0.4591,
+    0.5471,
+    0.4751
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_menyokong_permohonan_di_atas",
+   "label": "menyokong permohonan di atas",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.6113,
+    0.4712,
+    0.88,
+    0.4863
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.2807,
+    0.4921,
+    0.8888,
+    0.5629
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.2791,
+    0.5874,
+    0.5186,
+    0.6164
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.6937,
+    0.601,
+    0.8825,
+    0.617
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_tanda_dalam_kotak",
+   "label": "Tanda (¥ ) dalam kotak",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.4563,
+    0.7424,
+    0.5344,
+    0.7584
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_disediakan_jika",
+   "label": "disediakan, jika",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.5742,
+    0.7424,
+    0.6539,
+    0.7584
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_tidak",
+   "label": "tidak",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.4136,
+    0.7692,
+    0.494,
+    0.7852
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_sila",
+   "label": "Sila",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.2554,
+    0.796,
+    0.3255,
+    0.812
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_surat_dari_agensi_pengurusan_haji",
+   "label": "surat dari Agensi Pengurusan Haji",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.6494,
+    0.796,
+    0.7543,
+    0.812
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_pengurusan_haji_yang_mengesahkan_t",
+   "label": "Pengurusan Haji yang mengesahkan tarikh",
+   "type": "date",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.81,
+    0.7966,
+    0.8864,
+    0.8126
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_tempoh_cuti_haji_bukan",
+   "label": "Tempoh Cuti Haji bukan",
+   "type": "text",
+   "section": "PERMOHONAN CUTI HAJE",
+   "page": 1,
+   "box": [
+    0.4144,
+    0.837,
+    0.5194,
+    0.853
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

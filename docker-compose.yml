@@ -13,6 +13,9 @@ services:
     env_file:
       - path: .env
         required: false
+    # Lets OLLAMA_URL=http://host.docker.internal:11434 reach Ollama running on the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./data:/app/data
       - ./circular_forms:/app/circular_forms

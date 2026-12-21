@@ -1,0 +1,141 @@
+{
+ "title": "Submission of Draft Thesis for REVIVA Voce Session",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Submission_of_Draft_Thesis_for_REVIVA_Voce_Session.pdf",
+ "fields": [
+  {
+   "key": "f01_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SESSION",
+   "page": 1,
+   "box": [
+    0.1888,
+    0.2817,
+    0.3594,
+    0.2977
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_a_candidate_of_the",
+   "label": "a candidate of the",
+   "type": "text",
+   "section": "SUBMISSION OF AMENDED THESIS/DISSERTATION FOR REVIVA SESSION",
+   "page": 1,
+   "box": [
+    0.2788,
+    0.5446,
+    0.3453,
+    0.5606
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_a_candidate_of_the_programme_of",
+   "label": "a candidate of the Programme of",
+   "type": "text",
+   "section": "SUBMISSION OF AMENDED THESIS/DISSERTATION FOR REVIVA SESSION",
+   "page": 1,
+   "box": [
+    0.368,
+    0.552,
+    0.8748,
+    0.568
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_hereby_submit_amended",
+   "label": "hereby submit Amended",
+   "type": "text",
+   "section": "SUBMISSION OF AMENDED THESIS/DISSERTATION FOR REVIVA SESSION",
+   "page": 1,
+   "box": [
+    0.3931,
+    0.5765,
+    0.5157,
+    0.5925
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "SUBMISSION OF AMENDED THESIS/DISSERTATION FOR REVIVA SESSION",
+   "page": 1,
+   "box": [
+    0.1498,
+    0.7619,
+    0.3365,
+    0.7909
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_supervisor_s_signature_official_st",
+   "label": "Supervisor's Signature & Official Stamp",
+   "type": "signature",
+   "section": "SUBMISSION OF AMENDED THESIS/DISSERTATION FOR REVIVA SESSION",
+   "page": 1,
+   "box": [
+    0.6239,
+    0.7619,
+    0.8763,
+    0.7909
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_recipient",
+   "label": "Recipient",
+   "type": "text",
+   "section": "(FOR OFFICE USE ONLY)",
+   "page": 1,
+   "box": [
+    0.2191,
+    0.8581,
+    0.4552,
+    0.8741
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f08_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "(FOR OFFICE USE ONLY)",
+   "page": 1,
+   "box": [
+    0.6051,
+    0.8617,
+    0.88,
+    0.8809
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f09_official_stamp",
+   "label": "Official Stamp",
+   "type": "text",
+   "section": "(FOR OFFICE USE ONLY)",
+   "page": 1,
+   "box": [
+    0.2519,
+    0.8931,
+    0.88,
+    0.9122
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

@@ -53,7 +53,9 @@ def read_sheet(excel_path, sheet_name):
                 rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
                 for rel in rels.iter("{http://schemas.openxmlformats.org/package/2006/relationships}Relationship"):
                     if rel.attrib["Id"] == r_id:
-                        sheet_target = "xl/" + rel.attrib["Target"]
+                        # Targets may be relative to xl/ or absolute from the package root (openpyxl writes "/xl/...").
+                        target = rel.attrib["Target"]
+                        sheet_target = target.lstrip("/") if target.startswith("/") else "xl/" + target
                         break
                 break
 
@@ -75,6 +77,8 @@ def read_sheet(excel_path, sheet_name):
                 val = v.text if v is not None else ""
                 if c.attrib.get("t") == "s" and val.isdigit():
                     val = shared_strings[int(val)]
+                elif c.attrib.get("t") == "inlineStr":
+                    val = "".join(n.text or "" for n in c.iter("{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t"))
                 r_vals.append(val)
             rows.append(r_vals)
         return rows

@@ -1,0 +1,114 @@
+{
+ "title": "D- Borang Maklumat Akaun",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/sqs/Copy of D- Borang Maklumat Akaun.pdf",
+ "fields": [
+  {
+   "key": "f01_kepada",
+   "label": "Kepada",
+   "type": "text",
+   "section": "D- Borang Maklumat Akaun",
+   "page": 1,
+   "box": [
+    0.1978,
+    0.1286,
+    0.88,
+    0.1522
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_kad",
+   "label": "Kad",
+   "type": "text",
+   "section": "BORANG MAKLUMAT AKAUN (INDIVIDU)",
+   "page": 1,
+   "box": [
+    0.3229,
+    0.3638,
+    0.4734,
+    0.3798
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_akaun_bank",
+   "label": "Akaun Bank",
+   "type": "text",
+   "section": "BORANG MAKLUMAT AKAUN (INDIVIDU)",
+   "page": 1,
+   "box": [
+    0.3229,
+    0.4106,
+    0.89,
+    0.4266
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_alamat_bank",
+   "label": "Alamat Bank",
+   "type": "long_text",
+   "section": "BORANG MAKLUMAT AKAUN (INDIVIDU)",
+   "page": 1,
+   "box": [
+    0.3221,
+    0.5417,
+    0.8892,
+    0.6193
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_alamat",
+   "label": "Alamat",
+   "type": "long_text",
+   "section": "BORANG MAKLUMAT AKAUN (INDIVIDU)",
+   "page": 1,
+   "box": [
+    0.5475,
+    0.7494,
+    0.88,
+    0.7628
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_telefon_fax",
+   "label": "Telefon/Fax",
+   "type": "text",
+   "section": "BORANG MAKLUMAT AKAUN (INDIVIDU)",
+   "page": 1,
+   "box": [
+    0.5475,
+    0.8184,
+    0.88,
+    0.8324
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_email",
+   "label": "Email",
+   "type": "text",
+   "section": "BORANG MAKLUMAT AKAUN (INDIVIDU)",
+   "page": 1,
+   "box": [
+    0.5434,
+    0.8418,
+    0.88,
+    0.8552
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": 0.6
+ }
+}

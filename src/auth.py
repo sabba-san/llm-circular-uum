@@ -54,11 +54,12 @@ _SCRYPT_DKLEN = 32
 class AuthError(Exception):
     """Structured authentication or validation error safe to return to clients."""
 
-    def __init__(self, message: str, status_code: int = 400, field: str = "") -> None:
+    def __init__(self, message: str, status_code: int = 400, field: str = "", code: str = "") -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code
         self.field = field
+        self.code = code
 
 
 def _ph(is_postgres: bool) -> str:
@@ -166,23 +167,25 @@ def validate_registration_input(
     """Validate and normalize public registration fields against strict allow-lists."""
     clean_email = (email or "").strip().lower()
     if not clean_email or len(clean_email) > 254 or not _EMAIL_RE.match(clean_email):
-        raise AuthError("Enter a valid email address.", status_code=400, field="email")
+        raise AuthError("Enter a valid email address.", status_code=400, field="email", code="email_invalid")
 
     clean_name = " ".join((full_name or "").strip().split())
     if len(clean_name) < 2 or len(clean_name) > 150:
-        raise AuthError("Enter your full name (2 to 150 characters).", status_code=400, field="full_name")
+        raise AuthError("Enter your full name (2 to 150 characters).", status_code=400, field="full_name", code="name_invalid")
 
     if not password or len(password) < MIN_PASSWORD_LEN:
         raise AuthError(
             f"Password must be at least {MIN_PASSWORD_LEN} characters.",
             status_code=400,
             field="password",
+            code="password_short",
         )
     if len(password) > MAX_PASSWORD_LEN:
         raise AuthError(
             f"Password cannot exceed {MAX_PASSWORD_LEN} characters.",
             status_code=400,
             field="password",
+            code="password_long",
         )
 
     clean_role = (role or "student").strip().lower()
@@ -191,6 +194,7 @@ def validate_registration_input(
             "Select a valid role (student, lecturer, staff, or other).",
             status_code=400,
             field="role",
+            code="role_invalid",
         )
 
     clean_ptj = (ptj_code or "All").strip()
@@ -270,7 +274,7 @@ def register_user(
         cur = con.cursor()
         cur.execute(f"SELECT id FROM users WHERE email = {p};", (fields["email"],))
         if cur.fetchone() is not None:
-            raise AuthError("An account with this email already exists.", status_code=409, field="email")
+            raise AuthError("An account with this email already exists.", status_code=409, field="email", code="email_taken")
 
         cur.execute(
             f"INSERT INTO users (id, email, password_hash, full_name, role, staff_matric_no, ptj_code, created_at, updated_at) "
@@ -311,7 +315,7 @@ def authenticate_user(
     """Verify email and password, returning public user profile or raising AuthError(401)."""
     clean_email = (email or "").strip().lower()
     if not clean_email or not password:
-        raise AuthError("Enter both your email and password.", status_code=400)
+        raise AuthError("Enter both your email and password.", status_code=400, code="login_missing")
 
     con, is_pg = open_users_db(db_path)
     p = _ph(is_pg)
@@ -328,7 +332,7 @@ def authenticate_user(
         con.close()
 
     if row is None or not verify_password(password, str(row[2])):
-        raise AuthError("Invalid email or password.", status_code=401)
+        raise AuthError("Invalid email or password.", status_code=401, code="login_invalid")
 
     return _format_public_user((row[0], row[1], row[3], row[4], row[5], row[6]))
 

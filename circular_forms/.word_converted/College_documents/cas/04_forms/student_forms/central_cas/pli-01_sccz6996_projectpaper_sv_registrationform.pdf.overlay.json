@@ -1,0 +1,126 @@
+{
+ "title": "Pli-01 Sccz6996 Projectpaper Sv Registrationform",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/student_forms/central_cas/pli-01_sccz6996_projectpaper_sv_registrationform.pdf",
+ "fields": [
+  {
+   "key": "f01_of_semester",
+   "label": "of semester",
+   "type": "text",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.2856,
+    0.38,
+    0.88,
+    0.394
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_proposed_topic_title",
+   "label": "Proposed Topic/Title",
+   "type": "text",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.2856,
+    0.4581,
+    0.88,
+    0.4766
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_proposed",
+   "label": "Proposed",
+   "type": "text",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.1948,
+    0.5497,
+    0.2808,
+    0.5657
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_due_date_to_provide",
+   "label": "due date to provide",
+   "type": "date",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.1102,
+    0.6888,
+    0.193,
+    0.7048
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_supervisor_regularly_and_complete",
+   "label": "supervisor regularly and complete",
+   "type": "text",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.7371,
+    0.6894,
+    0.803,
+    0.7054
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_student_s_signature",
+   "label": "Student’s Signature",
+   "type": "signature",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.1593,
+    0.7511,
+    0.4541,
+    0.7801
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.6412,
+    0.7641,
+    0.8473,
+    0.7801
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_date",
+   "label": "Date",
+   "type": "date",
+   "section": "SUPERVISOR REGISTRATION FORM",
+   "page": 1,
+   "box": [
+    0.6227,
+    0.8695,
+    0.7925,
+    0.8855
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "title": "Borang Tuntutan Bayaran Elaun Kerja Lebih Masa (OT)",
+ "pages_from": "circular_forms/Bedahari/02_forms/borang elaun lebih masa.pdf",
+ "fields": [
+  {
+   "key": "f01_sb_sf_b_ai",
+   "label": "SB SF B! ai",
+   "type": "text",
+   "section": "Borang Tuntutan Bayaran Elaun Kerja Lebih Masa (OT)",
+   "page": 1,
+   "box": [
+    0.2907,
+    0.1136,
+    0.745,
+    0.1296
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_s_ge_of_is_zis",
+   "label": "S| GE oF: is zis : =",
+   "type": "long_text",
+   "section": "Borang Tuntutan Bayaran Elaun Kerja Lebih Masa (OT)",
+   "page": 1,
+   "box": [
+    0.2909,
+    0.1323,
+    0.6833,
+    0.1847
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f03_i_3_a_zee_i_b38_aa",
+   "label": "i 3 a zee i B38 Aa",
+   "type": "long_text",
+   "section": "Borang Tuntutan Bayaran Elaun Kerja Lebih Masa (OT)",
+   "page": 1,
+   "box": [
+    0.2901,
+    0.1881,
+    0.6833,
+    0.2406
+   ],
+   "align": "center",
+   "autofill": true
+  },
+  {
+   "key": "f04_3_1_8_pi_283_wa_sya_bi_ges_3",
+   "label": "3 1 8 Pi 283 wa sya Bi ges 3",
+   "type": "long_text",
+   "section": "Borang Tuntutan Bayaran Elaun Kerja Lebih Masa (OT)",
+   "page": 1,
+   "box": [
+    0.2901,
+    0.2993,
+    0.6825,
+    0.3426
+   ],
+   "align": "center",
+   "autofill": true
+  }
+ ],
+ "page_deskew": {
+  "1": 0.45
+ }
+}

@@ -1,0 +1,136 @@
+{
+ "title": "Borang Pembetulan Biodata Pelajar",
+ "pages_from": "circular_forms/.word_converted/College_documents/cas/04_forms/student_forms/smmtc/borang_pembetulan_biodata.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_no_matrik",
+   "label": "No. Matrik",
+   "type": "text",
+   "section": "Maklumat Sedia ada",
+   "page": 1,
+   "box": [
+    0.317,
+    0.249,
+    0.477,
+    0.265
+   ]
+  },
+  {
+   "key": "f02_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "Maklumat Sedia ada",
+   "page": 1,
+   "box": [
+    0.634,
+    0.249,
+    0.852,
+    0.265
+   ]
+  },
+  {
+   "key": "f03_no_kad_pengenalan",
+   "label": "No. Kad Pengenalan",
+   "type": "text",
+   "section": "Maklumat Sedia ada",
+   "page": 1,
+   "box": [
+    0.368,
+    0.278,
+    0.534,
+    0.294
+   ]
+  },
+  {
+   "key": "f04_program",
+   "label": "Program",
+   "type": "text",
+   "section": "Maklumat Sedia ada",
+   "page": 1,
+   "box": [
+    0.633,
+    0.278,
+    0.844,
+    0.294
+   ]
+  },
+  {
+   "key": "f05_no_telefon",
+   "label": "No. Telefon",
+   "type": "text",
+   "section": "Maklumat Sedia ada",
+   "page": 1,
+   "box": [
+    0.657,
+    0.365,
+    0.847,
+    0.381
+   ]
+  },
+  {
+   "key": "f06_nama",
+   "label": "Nama",
+   "type": "text",
+   "section": "Maklumat Yang Perlu Dipinda/Maklumat Baru",
+   "page": 1,
+   "box": [
+    0.262,
+    0.467,
+    0.672,
+    0.483
+   ]
+  },
+  {
+   "key": "f07_no_kad_pengenalan",
+   "label": "No. Kad Pengenalan",
+   "type": "text",
+   "section": "Maklumat Yang Perlu Dipinda/Maklumat Baru",
+   "page": 1,
+   "box": [
+    0.37,
+    0.511,
+    0.671,
+    0.527
+   ]
+  },
+  {
+   "key": "f08_no_telefon",
+   "label": "No. Telefon",
+   "type": "text",
+   "section": "Maklumat Yang Perlu Dipinda/Maklumat Baru",
+   "page": 1,
+   "box": [
+    0.303,
+    0.554,
+    0.541,
+    0.57
+   ]
+  },
+  {
+   "key": "f09_tandatangan_pelajar",
+   "label": "Tandatangan Pelajar",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.361,
+    0.685,
+    0.508,
+    0.715
+   ]
+  },
+  {
+   "key": "f10_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.617,
+    0.699,
+    0.736,
+    0.715
+   ]
+  }
+ ]
+}

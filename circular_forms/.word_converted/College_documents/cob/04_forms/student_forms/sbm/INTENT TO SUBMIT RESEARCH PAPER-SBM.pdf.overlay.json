@@ -1,0 +1,486 @@
+{
+ "title": "Intent To Submit Research Paper-SBM",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sbm/INTENT TO SUBMIT RESEARCH PAPER-SBM.pdf",
+ "fields": [
+  {
+   "key": "f01_intent_to_submit_research",
+   "label": "| intent to submit research",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.3526,
+    0.4032,
+    0.4147,
+    0.4192
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_submit_my_research_paper_dissertat",
+   "label": "submit my research paper/dissertation to be",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.4846,
+    0.4038,
+    0.5518,
+    0.4198
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_h_p_no",
+   "label": "H/P No",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.4676,
+    0.4705,
+    0.6094,
+    0.4865
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_email",
+   "label": "Email",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.6756,
+    0.4705,
+    0.8889,
+    0.4865
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_master_by_coursework_and",
+   "label": "[| Master by Coursework and",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.5185,
+    0.5514,
+    0.5946,
+    0.5674
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_research",
+   "label": "Research",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.2051,
+    0.5896,
+    0.2709,
+    0.6056
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_research_paper_dissertation_title",
+   "label": "Research Paper/Dissertation Title",
+   "type": "text",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.3315,
+    0.6012,
+    0.88,
+    0.6169
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_candidate_s_signature",
+   "label": "Candidate’s Signature",
+   "type": "signature",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.0767,
+    0.7266,
+    0.2384,
+    0.7556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_date",
+   "label": "Date",
+   "type": "date",
+   "section": "INTENT TO SUBMIT GRADUATE RESEARCH PAPER/DISSERTATION",
+   "page": 1,
+   "box": [
+    0.7677,
+    0.7396,
+    0.897,
+    0.7556
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_main",
+   "label": "Main",
+   "type": "text",
+   "section": "PART II (To be filled up by the Supervisor)",
+   "page": 2,
+   "box": [
+    0.1645,
+    0.1147,
+    0.2406,
+    0.1307
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_date",
+   "label": "Date",
+   "type": "date",
+   "section": "PART II (To be filled up by the Supervisor)",
+   "page": 2,
+   "box": [
+    0.1656,
+    0.2318,
+    0.5077,
+    0.2537
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_date",
+   "label": "Date",
+   "type": "date",
+   "section": "PART II (To be filled up by the Supervisor)",
+   "page": 2,
+   "box": [
+    0.5712,
+    0.2318,
+    0.88,
+    0.2537
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_part_iii_to_be_filled_by_the_main",
+   "label": "PART III | (To be filled by the Main",
+   "type": "text",
+   "section": "PART III (To be filled up by the Main Supervisor)",
+   "page": 2,
+   "box": [
+    0.3975,
+    0.2909,
+    0.484,
+    0.3069
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_hereby_nominate_the",
+   "label": "| hereby nominate the",
+   "type": "text",
+   "section": "PART III (To be filled up by the Main Supervisor)",
+   "page": 2,
+   "box": [
+    0.2442,
+    0.3205,
+    0.3158,
+    0.3365
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_hereby_nominate_the_examiners_as_d",
+   "label": "hereby nominate the examiners as details below",
+   "type": "text",
+   "section": "PART III (To be filled up by the Main Supervisor)",
+   "page": 2,
+   "box": [
+    0.4503,
+    0.3321,
+    0.88,
+    0.3478
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_1_name_1d",
+   "label": "1 Name 1D",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.1896,
+    0.4089,
+    0.8889,
+    0.4249
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_cong",
+   "label": "CONG",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.4431,
+    0.4987,
+    0.4591
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_no_to",
+   "label": "NO to",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.4767,
+    0.3343,
+    0.4927
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_ham_phone_no",
+   "label": "HAM PHONE NO?",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.4617,
+    0.4767,
+    0.6293,
+    0.4927
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_phone_no",
+   "label": "PHONE NO?",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.6911,
+    0.4767,
+    0.8771,
+    0.4927
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_2_name",
+   "label": "2 Name",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.5412,
+    0.8925,
+    0.5572
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f22_cong",
+   "label": "CONG",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.5754,
+    0.4987,
+    0.5914
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f23_hamg_prone_no",
+   "label": "HAMG PRONE NO!",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.4698,
+    0.609,
+    0.6285,
+    0.625
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f24_prone_no",
+   "label": "PRONE NO!",
+   "type": "text",
+   "section": "INTERNAL EXAMINER",
+   "page": 2,
+   "box": [
+    0.6896,
+    0.609,
+    0.8807,
+    0.625
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f25_1_name",
+   "label": "1 Name",
+   "type": "text",
+   "section": "CHAIRMAN",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.7002,
+    0.8925,
+    0.7162
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f26_cong",
+   "label": "CONG",
+   "type": "text",
+   "section": "CHAIRMAN",
+   "page": 2,
+   "box": [
+    0.1933,
+    0.7418,
+    0.4987,
+    0.7578
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f27_hamg_prone_no",
+   "label": "HAMG PRONE NO!",
+   "type": "text",
+   "section": "CHAIRMAN",
+   "page": 2,
+   "box": [
+    0.4698,
+    0.776,
+    0.6285,
+    0.792
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f28_prone_no",
+   "label": "PRONE NO!",
+   "type": "text",
+   "section": "CHAIRMAN",
+   "page": 2,
+   "box": [
+    0.6896,
+    0.776,
+    0.8807,
+    0.792
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f29_appointment_of",
+   "label": "Appointment of",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.1992,
+    0.8633,
+    0.2664,
+    0.8793
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f30_appointment_of_examiners",
+   "label": "Appointment of Examiners",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.2744,
+    0.8678,
+    0.3911,
+    0.8838
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f31_appointment_research_paper_dissert",
+   "label": "Appointment Research Paper/Dissertation Submitted to",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.3909,
+    0.8804,
+    0.4582,
+    0.8964
+   ],
+   "align": "underline",
+   "autofill": false
+  },
+  {
+   "key": "f32_paper_dissertation_submitted_to",
+   "label": "Paper/Dissertation Submitted to",
+   "type": "text",
+   "section": "PART IV (For Office Use Only)",
+   "page": 2,
+   "box": [
+    0.4661,
+    0.8849,
+    0.5747,
+    0.9009
+   ],
+   "align": "underline",
+   "autofill": false
+  }
+ ]
+}

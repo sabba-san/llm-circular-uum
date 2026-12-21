@@ -1,0 +1,214 @@
+{
+ "title": "BORANG PERMOHONAN UNTUK MENYEWA MESIN FOTOSTAT",
+ "pages_from": "circular_forms/.word_converted/Bedahari/02_forms/borangfotostat.doc.render.pdf",
+ "fields": [
+  {
+   "key": "f01_nama_pusat_tanggungjawab",
+   "label": "Nama Pusat Tanggungjawab",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.386,
+    0.125,
+    0.951,
+    0.153
+   ]
+  },
+  {
+   "key": "f02_bilangan_kakitangan",
+   "label": "Bilangan Kakitangan",
+   "type": "number",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.386,
+    0.155,
+    0.951,
+    0.183
+   ]
+  },
+  {
+   "key": "f03_mesin_fotostat_akan_ditempatka",
+   "label": "Mesin Fotostat Akan Ditempatkan di",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.386,
+    0.184,
+    0.951,
+    0.214
+   ]
+  },
+  {
+   "key": "f04_syarikat_pembekal",
+   "label": "Syarikat Pembekal",
+   "type": "text",
+   "section": "CADANGAN SEWA MESIN FOTOSTAT",
+   "page": 1,
+   "box": [
+    0.221,
+    0.242,
+    0.528,
+    0.269
+   ]
+  },
+  {
+   "key": "f05_jenama",
+   "label": "Jenama",
+   "type": "text",
+   "section": "CADANGAN SEWA MESIN FOTOSTAT",
+   "page": 1,
+   "box": [
+    0.146,
+    0.268,
+    0.528,
+    0.296
+   ]
+  },
+  {
+   "key": "f06_kapasiti",
+   "label": "Kapasiti",
+   "type": "text",
+   "section": "CADANGAN SEWA MESIN FOTOSTAT",
+   "page": 1,
+   "box": [
+    0.142,
+    0.294,
+    0.528,
+    0.321
+   ]
+  },
+  {
+   "key": "f07_komponen_mesin",
+   "label": "Komponen Mesin",
+   "type": "long_text",
+   "section": "CADANGAN SEWA MESIN FOTOSTAT",
+   "page": 1,
+   "box": [
+    0.53,
+    0.252,
+    0.732,
+    0.393
+   ]
+  },
+  {
+   "key": "f08_kadar_sewa_rm",
+   "label": "Kadar Sewa (RM)",
+   "type": "long_text",
+   "section": "CADANGAN SEWA MESIN FOTOSTAT",
+   "page": 1,
+   "box": [
+    0.734,
+    0.252,
+    0.951,
+    0.393
+   ]
+  },
+  {
+   "key": "f09_justifikasi_permohonan",
+   "label": "Justifikasi Permohonan",
+   "type": "long_text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.061,
+    0.423,
+    0.951,
+    0.516
+   ]
+  },
+  {
+   "key": "f10_jenama_kapasiti_heavy_medium_l",
+   "label": "Jenama & Kapasiti (HEAVY/MEDIUM/LIGHTDUTY)",
+   "type": "text",
+   "section": "MAKLUMAT MESIN FOTOSTAT SEDIA ADA",
+   "page": 1,
+   "box": [
+    0.061,
+    0.569,
+    0.347,
+    0.656
+   ]
+  },
+  {
+   "key": "f11_tahun_dibeli_sewa",
+   "label": "Tahun Dibeli/Sewa",
+   "type": "text",
+   "section": "MAKLUMAT MESIN FOTOSTAT SEDIA ADA",
+   "page": 1,
+   "box": [
+    0.349,
+    0.569,
+    0.528,
+    0.656
+   ]
+  },
+  {
+   "key": "f12_ditempatkan_di",
+   "label": "Ditempatkan di",
+   "type": "text",
+   "section": "MAKLUMAT MESIN FOTOSTAT SEDIA ADA",
+   "page": 1,
+   "box": [
+    0.53,
+    0.569,
+    0.724,
+    0.656
+   ]
+  },
+  {
+   "key": "f13_bilangan_kegunaan_sebulan_copi",
+   "label": "Bilangan Kegunaan Sebulan (Copies)",
+   "type": "number",
+   "section": "MAKLUMAT MESIN FOTOSTAT SEDIA ADA",
+   "page": 1,
+   "box": [
+    0.726,
+    0.569,
+    0.951,
+    0.656
+   ]
+  },
+  {
+   "key": "f14_tandatangan_ketua_unit_bahagia",
+   "label": "Tandatangan Ketua Unit/Bahagian",
+   "type": "signature",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.11,
+    0.685,
+    0.387,
+    0.715
+   ]
+  },
+  {
+   "key": "f15_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.702,
+    0.7,
+    0.837,
+    0.716
+   ]
+  },
+  {
+   "key": "f16_tandatangan_ketua_ptj",
+   "label": "Tandatangan Ketua PTJ",
+   "type": "signature",
+   "section": "KELULUSAN",
+   "page": 1,
+   "box": [
+    0.626,
+    0.802,
+    0.877,
+    0.832
+   ]
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "title": "Appendix-B Supervisory form Std",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/student_forms/sefb/Appendix-B_Supervisory_form_Std.pdf",
+ "fields": [
+  {
+   "key": "f01_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.6402,
+    0.3713,
+    0.8542,
+    0.3873
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_date_of_meeting",
+   "label": "Date of meeting",
+   "type": "date",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.2906,
+    0.4038,
+    0.4656,
+    0.4198
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_next_date_of_meeting",
+   "label": "Next date of meeting",
+   "type": "date",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.6468,
+    0.4038,
+    0.8608,
+    0.4198
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_discussion",
+   "label": "Discussion",
+   "type": "text",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.2515,
+    0.4288,
+    0.3247,
+    0.4448
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_discussion_summary",
+   "label": "Discussion summary",
+   "type": "text",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.3337,
+    0.4433,
+    0.88,
+    0.4601
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_action_to_be_taken",
+   "label": "Action to be taken",
+   "type": "text",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.3138,
+    0.6354,
+    0.88,
+    0.6522
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_student_s_signature_supervisor_s_s",
+   "label": "Student’s signature: Supervisor’s signature",
+   "type": "signature",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.1586,
+    0.7505,
+    0.863,
+    0.7795
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_student_s_signature",
+   "label": "Student’s signature",
+   "type": "signature",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.3194,
+    0.783,
+    0.4847,
+    0.812
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_supervisor_s_signature",
+   "label": "Supervisor’s signature",
+   "type": "signature",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.6675,
+    0.7841,
+    0.8527,
+    0.8131
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_date",
+   "label": "Date",
+   "type": "date",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.2069,
+    0.8298,
+    0.5468,
+    0.8541
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_date",
+   "label": "Date",
+   "type": "date",
+   "section": "ACADEMIC RESEARCH PAPER SUPERVISIORY FORM",
+   "page": 1,
+   "box": [
+    0.6073,
+    0.8321,
+    0.88,
+    0.8484
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

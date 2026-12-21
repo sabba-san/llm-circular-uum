@@ -1,0 +1,51 @@
+{
+ "title": "4Application for Letter of Confirmation",
+ "pages_from": "circular_forms/College_documents/colgis/04_forms/student_forms/sog/4Application_for_Letter_of_Confirmation.pdf",
+ "fields": [
+  {
+   "key": "f01_name",
+   "label": "Name",
+   "type": "text",
+   "section": "APPLICATION",
+   "page": 1,
+   "box": [
+    0.3422,
+    0.426,
+    0.8712,
+    0.442
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_matric_no",
+   "label": "Matric No",
+   "type": "text",
+   "section": "APPLICATION",
+   "page": 1,
+   "box": [
+    0.7397,
+    0.5269,
+    0.8734,
+    0.5429
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_student_s_signature",
+   "label": "Student’s Signature",
+   "type": "signature",
+   "section": "APPLICATION",
+   "page": 1,
+   "box": [
+    0.3422,
+    0.7836,
+    0.602,
+    0.8126
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

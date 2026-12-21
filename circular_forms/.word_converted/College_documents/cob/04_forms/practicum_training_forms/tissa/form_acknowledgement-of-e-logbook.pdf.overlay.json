@@ -1,0 +1,231 @@
+{
+ "title": "Form Acknowledgement Of E-Logbook",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/practicum_training_forms/tissa/form_acknowledgement-of-e-logbook.pdf",
+ "fields": [
+  {
+   "key": "f01_student_s_details",
+   "label": "Student’s Details",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.2775,
+    0.2318,
+    0.88,
+    0.2469
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.285,
+    0.2853,
+    0.5024,
+    0.3143
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_date",
+   "label": "Date",
+   "type": "date",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.285,
+    0.341,
+    0.5024,
+    0.357
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_e_logbook_link",
+   "label": "E-Logbook Link",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.2671,
+    0.3902,
+    0.88,
+    0.4054
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_e_logbook_link",
+   "label": "E-Logbook Link",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.3197,
+    0.4146,
+    0.9416,
+    0.4306
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_in_the_school_s_database_for_futur",
+   "label": "in the School's database for future use,",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.6775,
+    0.434,
+    0.7546,
+    0.45
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_for_future_use_particularly_for_au",
+   "label": "for future use, particularly for audit",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.8386,
+    0.434,
+    0.9037,
+    0.45
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_supervisor_s_acknowledgement",
+   "label": "Supervisor’s Acknowledgement",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.4032,
+    0.5237,
+    0.88,
+    0.5416
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_as_a",
+   "label": "As a",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.1634,
+    0.5417,
+    0.3219,
+    0.5577
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_i_have_read_and_reviewed_the",
+   "label": "I have read and reviewed the",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.5864,
+    0.5423,
+    0.7031,
+    0.5583
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_name",
+   "label": "Name",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.2012,
+    0.6426,
+    0.2865,
+    0.6586
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_name_ofsupervisor",
+   "label": "Name ofsupervisor:;",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.3084,
+    0.6483,
+    0.6902,
+    0.6643
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.3084,
+    0.6781,
+    0.5395,
+    0.7071
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_date",
+   "label": "Date",
+   "type": "date",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.3084,
+    0.7339,
+    0.5395,
+    0.7499
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_organisation_stamp",
+   "label": "Organisation stamp",
+   "type": "text",
+   "section": "Form Acknowledgement Of E-Logbook",
+   "page": 1,
+   "box": [
+    0.3017,
+    0.7814,
+    0.88,
+    0.7982
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

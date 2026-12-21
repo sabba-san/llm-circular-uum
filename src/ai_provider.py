@@ -7,6 +7,8 @@ Supports:
 3. OpenRouter API (OPENROUTER_MODEL, free tier) - Secondary Fallback
 """
 
+import base64
+import json
 import os
 import re
 import time
@@ -394,6 +396,8 @@ class AIProvider:
         self.ollama_chat_model = os.environ.get("OLLAMA_CHAT_MODEL", "llama3.1").strip()
         self.ollama_num_ctx = int(os.environ.get("OLLAMA_NUM_CTX", "8192"))
         self.ollama_timeout = float(os.environ.get("OLLAMA_TIMEOUT", "120"))
+        # OLLAMA_FALLBACK=1: when every cloud provider fails, answer locally before the offline engine.
+        self.ollama_fallback = os.environ.get("OLLAMA_FALLBACK", "").strip() == "1"
 
     def _live_embeddings(self) -> bool:
         return self.embedding_provider == "ollama" or bool(self.gemini_key)
@@ -667,6 +671,7 @@ class AIProvider:
                 "5. CLARIFICATION ON AMBIGUOUS CONTEXT: If the user's question depends on missing context—such as their specific degree programme/school (CAS/COB/COLGIS), study level and intake session/cohort, applicant role (staff/speaker/student/GRA), specific grant/allowance scheme, or official travel claim parameters (staff SSPA/SSM grade, transport mode and round-trip distance in km, hotel receipt vs. lodging, and whether meals are provided by the organizer)—do NOT silently assume one profile, programme, or grant scheme. State clearly in '**Key Takeaway:**' that the answer varies by that missing context, ask a concise 1-sentence clarifying question (ending with '?'), and briefly summarize the active baseline options shown in the retrieved sources. Put the clarifying question in the '**Key Takeaway:**' paragraph as its own sentence. Examples of the expected shape (placeholders, not real figures):\n"
                 "   - Q: 'How many credit hours do I need to graduate?' -> '**Key Takeaway:** The total depends on your programme and intake session: <Programme A> requires <N> credit hours [Source 1], while <Programme B> requires <M> [Source 2]. Which programme and intake session are you in?'\n"
                 "   - Q: 'How much allowance can I claim?' -> '**Key Takeaway:** Rates differ by your role and the type of claim (travel, speaker fee, meals) [Source 1]. Are you claiming as academic staff, administrative staff, a part-time speaker, or a student/GRA, and for which type of claim?'\n"
+                "   - Exception: if the sources show one form that is used university-wide (even when it is filed under several schools), answer directly and do NOT ask which school or college the user is from. Only ask when the sources show genuinely different forms or rules per school.\n"
                 "6. OUT-OF-SCOPE GUARDRAIL: If the question is completely unrelated to UUM (e.g., '2+2', general coding, weather, trivia), immediately state in '**Key Takeaway:**' that you only answer questions grounded in official UUM documents and circulars.\n"
                 "7. STEP-BY-STEP CALCULATIONS & DOMESTIC MALAYSIA SCOPE: When the user asks to calculate a claim, mileage, lodging, hotel, or meal allowance, use ONLY the rates in the active cited circular, map any SSM grade to its SSPA equivalent if shown in Lampiran A, split tiered mileage cleanly (first 500 km vs 501 km and above), and show each arithmetic line item and final RM total. Peninsular Malaysia (Semenanjung Malaysia), Sabah, Sarawak, and WP Labuan are ALL domestic travel within Malaysia ('Dalam Negeri') using Lampiran D; Lampiran E ('Luar Negeri') applies strictly to international travel outside Malaysia."
             )
@@ -696,6 +701,7 @@ class AIProvider:
                 "5. PENJELASAN BAGI SOALAN KABUR / KURANG KONTEKS: Jika jawapan bergantung kepada maklumat yang tidak dinyatakan oleh pengguna—seperti program pengajian/pusat pengajian, tahap pengajian dan sesi kemasukan (kohort), kategori pemohon (staf akademik, pentadbiran, penceramah sambilan, atau pelajar/GRA), skim geran/jenis elaun, atau butiran tuntutan perjalanan rasmi (gred SSPA/SSM, mod pengangkutan serta jarak pergi-balik dalam km, penginapan hotel beresit atau lojing, dan sama ada makan disediakan oleh penganjur)—JANGAN buat andaian satu kategori sahaja. Nyatakan dengan jelas dalam '**Rumusan Utama:**' bahawa kadar/jumlah berbeza mengikut konteks tersebut, ajukan satu soalan penjelasan yang ringkas (diakhiri tanda '?'), dan ringkaskan kadar asas terkini yang terdapat dalam sumber. Letakkan soalan penjelasan dalam perenggan '**Rumusan Utama:**' sebagai ayat tersendiri. Contoh bentuk jawapan (pemegang tempat, bukan angka sebenar):\n"
                 "   - S: 'Berapa jam kredit untuk bergraduat?' -> '**Rumusan Utama:** Jumlahnya bergantung kepada program dan sesi kemasukan anda: <Program A> memerlukan <N> jam kredit [Source 1], manakala <Program B> memerlukan <M> [Source 2]. Apakah program dan sesi kemasukan anda?'\n"
                 "   - S: 'Berapa kadar elaun yang saya boleh tuntut?' -> '**Rumusan Utama:** Kadar berbeza mengikut kategori anda dan jenis tuntutan (perjalanan, saguhati penceramah, makan) [Source 1]. Adakah anda staf akademik, staf pentadbiran, penceramah sambilan, atau pelajar/GRA, dan apakah jenis tuntutan tersebut?'\n"
+                "   - Pengecualian: jika sumber menunjukkan satu borang yang digunakan di seluruh universiti (walaupun disimpan di beberapa pusat pengajian), jawab terus dan JANGAN tanya pusat pengajian atau kolej pengguna. Tanya hanya jika sumber menunjukkan borang atau peraturan yang benar-benar berbeza mengikut pusat pengajian.\n"
                 "6. KAWALAN SKOP: Jika soalan tiada kaitan langsung dengan UUM (contohnya '2+2', pengaturcaraan, pengetahuan am), nyatakan terus dalam '**Rumusan Utama:**' bahawa anda hanya menjawab soalan berkaitan dokumen rasmi UUM sahaja.\n"
                 "7. PENGIRAAN LANGKAH DEMI LANGKAH & SKOP DALAM NEGERI: Apabila pengguna meminta pengiraan tuntutan, perbatuan, lojing, hotel, atau elaun makan, gunakan kadar dalam pekeliling aktif yang dipetik sahaja, padankan gred SSM kepada gred SSPA jika dinyatakan dalam Lampiran A, pecahkan kiraan jarak bertingkat (500 km pertama dan 501 km seterusnya), dan tunjukkan setiap baris kiraan serta jumlah akhir dalam RM. Semenanjung Malaysia, Sabah, Sarawak, dan WP Labuan semuanya ialah perjalanan Dalam Negeri di Malaysia yang menggunakan Lampiran D; Lampiran E ('Luar Negeri') hanya untuk perjalanan antarabangsa ke luar Malaysia."
             )
@@ -780,7 +786,13 @@ class AIProvider:
             if res_text:
                 return res_text, f"OpenRouter ({OPENROUTER_MODEL})"
 
-        # 4. Fallback Extractive Synthesizer (when no API key configured yet)
+        # 4. Local Ollama model, so a cloud outage still gets a written answer
+        if self.ollama_fallback:
+            res_text = self._call_ollama(sys_instruction, user_prompt)
+            if res_text:
+                return res_text, f"Ollama ({self.ollama_chat_model})"
+
+        # 5. Fallback Extractive Synthesizer (when no API key configured yet)
         return self._extractive_fallback(user_query, retrieved_chunks)
 
     def _call_gemini(self, prompt, handoff_on_429: bool = False):
@@ -893,9 +905,14 @@ class AIProvider:
             ],
             # The default context window would silently truncate the ~5k-token prompt.
             "options": {"num_ctx": self.ollama_num_ctx, "temperature": 0.2},
+            # Keep the model in VRAM between questions; a cold load adds several seconds.
+            "keep_alive": "30m",
+            # Thinking models (qwen3) would spend the timeout reasoning; RAG answers don't need it.
+            "think": False,
         }
         try:
-            res = requests.post(f"{self.ollama_url}/api/chat", json=payload, timeout=self.ollama_timeout)
+            # Short connect timeout: an unreachable host must not stall the request for the whole read budget.
+            res = requests.post(f"{self.ollama_url}/api/chat", json=payload, timeout=(3, self.ollama_timeout))
             if res.status_code == 200:
                 content = (res.json().get("message") or {}).get("content") or ""
                 cleaned = normalize_citation_tags(_strip_reasoning_tags(content))
@@ -906,6 +923,65 @@ class AIProvider:
                 logger.warning(f"Ollama chat returned status {res.status_code}: {res.text[:120]}")
         except requests.RequestException as e:
             logger.warning(f"Ollama chat failed: {e}")
+        return None
+
+    def complete_json(self, system_prompt: str, user_content: str, images: list[bytes] | None = None) -> dict[str, Any] | None:
+        """Return a JSON object from Gemini, then Groq; None when every model fails or replies with non-JSON.
+
+        images (PNG bytes) are sent to Gemini only; Groq is skipped for image requests.
+        Internal mode (AI_PRIMARY_PROVIDER=ollama) returns None: forms must not leave the machine.
+        """
+        if self.primary_provider == "ollama":
+            return None
+        # Raw text on purpose: normalize_citation_tags would rewrite bracketed numbers inside the JSON.
+        attempts: list[tuple[str, str, dict[str, Any], dict[str, str]]] = []
+        if self.gemini_key:
+            for model in self._get_gemini_models():
+                attempts.append((
+                    model,
+                    # Key in a header, not the URL: requests puts the URL into exception text that gets logged.
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    {
+                        "systemInstruction": {"parts": [{"text": system_prompt}]},
+                        "contents": [{"parts": [
+                            *({"inline_data": {"mime_type": "image/png", "data": base64.b64encode(img).decode()}} for img in images or []),
+                            {"text": user_content},
+                        ]}],
+                        "generationConfig": {"temperature": 0.1, "maxOutputTokens": 8192, "responseMimeType": "application/json"},
+                    },
+                    {"x-goog-api-key": self.gemini_key},
+                ))
+        if self.groq_key and not images:
+            for model in self._get_groq_models():
+                attempts.append((
+                    model,
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    {
+                        "model": model,
+                        "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_content}],
+                        "temperature": 0.1,
+                        "max_tokens": 6144,
+                        "response_format": {"type": "json_object"},
+                    },
+                    {"Authorization": f"Bearer {self.groq_key}"},
+                ))
+        for model, url, payload, headers in attempts:
+            try:
+                res = requests.post(url, json=payload, headers=headers, timeout=90 if images else 60)
+                if res.status_code != 200:
+                    logger.warning(f"JSON completion ({model}) status {res.status_code}: {res.text[:120]}")
+                    continue
+                data = res.json()
+                if "candidates" in data:
+                    parts = (data["candidates"][0].get("content") or {}).get("parts") or []
+                    text = "".join(p.get("text", "") for p in parts if not p.get("thought", False))
+                else:
+                    text = data["choices"][0]["message"]["content"] or ""
+                parsed = json.loads(_strip_reasoning_tags(text))
+                if isinstance(parsed, dict):
+                    return parsed
+            except (requests.RequestException, ValueError, KeyError, IndexError) as e:
+                logger.warning(f"JSON completion ({model}) failed: {e}")
         return None
 
     def _call_openrouter(self, system_prompt, user_content):

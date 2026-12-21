@@ -1,0 +1,321 @@
+{
+ "title": "Borang Tempahan Ruang Guna Sama 1",
+ "pages_from": "circular_forms/College_documents/cob/04_forms/staff_forms/tissa/borang_tempahan_ruang_guna_sama_1.pdf",
+ "fields": [
+  {
+   "key": "f01_tempahan_i_ruang_bagi_guna_sama",
+   "label": "Tempahan i. ruang bagi: guna sama",
+   "type": "text",
+   "section": "BORANG TEMPAHAN RUANG GUNASAMA",
+   "page": 1,
+   "box": [
+    0.3003,
+    0.1831,
+    0.3663,
+    0.1991
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f02_jawatan",
+   "label": "Jawatan",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.2423,
+    0.4174,
+    0.6322,
+    0.4334
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f03_pekerja",
+   "label": "Pekerja",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.8314,
+    0.4174,
+    0.9335,
+    0.4334
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f04_matrik",
+   "label": "Matrik",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.8314,
+    0.4414,
+    0.9335,
+    0.4574
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f05_vip",
+   "label": "VIP",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.2423,
+    0.5258,
+    0.7256,
+    0.5418
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f06_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.2423,
+    0.5497,
+    0.4928,
+    0.5657
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f07_masa",
+   "label": "Masa",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.2423,
+    0.5736,
+    0.4928,
+    0.5896
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f08_ruang_legar_dkg",
+   "label": "Ruang Legar DKG",
+   "type": "text",
+   "section": "MAKLUMAT PEMOHON",
+   "page": 1,
+   "box": [
+    0.6887,
+    0.7458,
+    0.7724,
+    0.7618
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f09_kerusi_plastik_lain_lain",
+   "label": "Kerusi (Plastik) Lain-lain",
+   "type": "text",
+   "section": "UNIT UNIT UNIT UNIT",
+   "page": 1,
+   "box": [
+    0.3823,
+    0.8503,
+    0.5218,
+    0.8729
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f10_mematuhi_syarat_syarat",
+   "label": "Mematuhi syarat-syarat",
+   "type": "text",
+   "section": "Borang Tempahan Ruang Guna Sama 1",
+   "page": 2,
+   "box": [
+    0.331,
+    0.1233,
+    0.4162,
+    0.1393
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f11_peminjaman_kemudahan_tempat_dan",
+   "label": "peminjaman kemudahan tempat dan",
+   "type": "text",
+   "section": "Borang Tempahan Ruang Guna Sama 1",
+   "page": 2,
+   "box": [
+    0.6009,
+    0.1227,
+    0.6652,
+    0.1387
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f12_kemudahan_tempat_dan_peralatan",
+   "label": "kemudahan tempat dan peralatan",
+   "type": "text",
+   "section": "Borang Tempahan Ruang Guna Sama 1",
+   "page": 2,
+   "box": [
+    0.7129,
+    0.1227,
+    0.7845,
+    0.1387
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f13_sama_dan",
+   "label": "sama dan",
+   "type": "text",
+   "section": "Borang Tempahan Ruang Guna Sama 1",
+   "page": 2,
+   "box": [
+    0.4244,
+    0.1529,
+    0.5468,
+    0.1689
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f14_guna_sama_dan_peralatan_dengan_bai",
+   "label": "guna sama dan peralatan dengan baik serta",
+   "type": "text",
+   "section": "Borang Tempahan Ruang Guna Sama 1",
+   "page": 2,
+   "box": [
+    0.6323,
+    0.1535,
+    0.7426,
+    0.1695
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f15_keadaan_keselamatan_kehilangan_ata",
+   "label": "keadaan, keselamatan, kehilangan atau",
+   "type": "text",
+   "section": "Borang Tempahan Ruang Guna Sama 1",
+   "page": 2,
+   "box": [
+    0.6468,
+    0.1985,
+    0.7877,
+    0.2145
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f16_pensyarah",
+   "label": ": PENSYARAH",
+   "type": "text",
+   "section": "PENSYARAH PEGAWAI",
+   "page": 2,
+   "box": [
+    0.5646,
+    0.4015,
+    0.6297,
+    0.4175
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f17_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "PENSYARAH PEGAWAI",
+   "page": 2,
+   "box": [
+    0.2662,
+    0.4165,
+    0.5218,
+    0.4282
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f18_tarikh",
+   "label": "Tarikh",
+   "type": "date",
+   "section": "PENSYARAH PEGAWAI",
+   "page": 2,
+   "box": [
+    0.2662,
+    0.5157,
+    0.5218,
+    0.5274
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f19_ulasan",
+   "label": "Ulasan",
+   "type": "long_text",
+   "section": "BAHAGIAN B (Tindakan UHBK, JPP)",
+   "page": 2,
+   "box": [
+    0.1464,
+    0.7242,
+    0.8804,
+    0.7852
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f20_tandatangan",
+   "label": "Tandatangan",
+   "type": "signature",
+   "section": "BAHAGIAN B (Tindakan UHBK, JPP)",
+   "page": 2,
+   "box": [
+    0.2858,
+    0.7967,
+    0.5234,
+    0.8257
+   ],
+   "align": "underline",
+   "autofill": true
+  },
+  {
+   "key": "f21_tarik",
+   "label": "Tarik",
+   "type": "text",
+   "section": "BAHAGIAN B (Tindakan UHBK, JPP)",
+   "page": 2,
+   "box": [
+    0.7677,
+    0.8416,
+    0.9078,
+    0.8576
+   ],
+   "align": "underline",
+   "autofill": true
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "_meta": {
+  "title": "PERMOHONAN PELUPUSAN ASET ALIH YANG TIADA KOD PENGENALAN ID",
+  "source": "circular_forms/Bedahari/02_forms/BORANG_PERMOHONAN_LUPUS_BARANG_TIADA_KOD_PENGENALAN_ID_1.xlsx"
+ },
+ "f01_nama_ptj": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "D7",
+  "label": "Nama PTJ / Pusat Kos / Inasis",
+  "section": "MAKLUMAT PTJ",
+  "type": "text",
+  "autofill": true
+ },
+ "f02_kategori_barang_lupus": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "D8",
+  "label": "Kategori Barang Lupus (ICT / Perabot & Kelengkapan Lain)",
+  "section": "MAKLUMAT PTJ",
+  "type": "text",
+  "autofill": true
+ },
+ "f03_item_1_keterangan": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "C16",
+  "label": "Item 1: Keterangan Barang Untuk Dilupus",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 1)",
+  "type": "text",
+  "autofill": true
+ },
+ "f04_item_1_model": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "D16",
+  "label": "Item 1: Model / No. Siri",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 1)",
+  "type": "text",
+  "autofill": true
+ },
+ "f05_item_1_kuantiti": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "E16",
+  "label": "Item 1: Kuantiti",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 1)",
+  "type": "number",
+  "autofill": true
+ },
+ "f06_item_1_lokasi": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "F16",
+  "label": "Item 1: Lokasi Disimpan",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 1)",
+  "type": "text",
+  "autofill": true
+ },
+ "f07_item_1_justifikasi": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "G16",
+  "label": "Item 1: Keterangan Keadaan / Justifikasi Pelupusan",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 1)",
+  "type": "long_text",
+  "autofill": true
+ },
+ "f08_item_2_keterangan": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "C17",
+  "label": "Item 2: Keterangan Barang Untuk Dilupus",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 2)",
+  "type": "text",
+  "autofill": true
+ },
+ "f09_item_2_model": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "D17",
+  "label": "Item 2: Model / No. Siri",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 2)",
+  "type": "text",
+  "autofill": true
+ },
+ "f10_item_2_kuantiti": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "E17",
+  "label": "Item 2: Kuantiti",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 2)",
+  "type": "number",
+  "autofill": true
+ },
+ "f11_item_2_lokasi": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "F17",
+  "label": "Item 2: Lokasi Disimpan",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 2)",
+  "type": "text",
+  "autofill": true
+ },
+ "f12_item_2_justifikasi": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "G17",
+  "label": "Item 2: Keterangan Keadaan / Justifikasi Pelupusan",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 2)",
+  "type": "long_text",
+  "autofill": true
+ },
+ "f13_item_3_keterangan": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "C18",
+  "label": "Item 3: Keterangan Barang Untuk Dilupus",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 3)",
+  "type": "text",
+  "autofill": true
+ },
+ "f14_item_3_model": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "D18",
+  "label": "Item 3: Model / No. Siri",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 3)",
+  "type": "text",
+  "autofill": true
+ },
+ "f15_item_3_kuantiti": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "E18",
+  "label": "Item 3: Kuantiti",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 3)",
+  "type": "number",
+  "autofill": true
+ },
+ "f16_item_3_lokasi": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "F18",
+  "label": "Item 3: Lokasi Disimpan",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 3)",
+  "type": "text",
+  "autofill": true
+ },
+ "f17_item_3_justifikasi": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "G18",
+  "label": "Item 3: Keterangan Keadaan / Justifikasi Pelupusan",
+  "section": "DIISI OLEH PUSAT TANGGUNGJAWAB (ITEM 3)",
+  "type": "long_text",
+  "autofill": true
+ },
+ "f18_laporan_pemeriksaan_tarikh": {
+  "sheet": "MAKLUMAT BARANG",
+  "cell": "H16",
+  "label": "Tarikh Diperiksa (Jawatankuasa Pemeriksa)",
+  "section": "LAPORAN PEMERIKSAAN OLEH JAWATANKUASA PEMERIKSA",
+  "type": "date",
+  "autofill": false
+ },
+ "f19_pengesahan_ketua_ptj_tandatangan": {
+  "sheet": "PENGESAHAN PTJ",
+  "cell": "E5:E6",
+  "label": "Tandatangan Ketua Jabatan/PTJ",
+  "section": "PERSETUJUAN KETUA JABATAN/PTJ",
+  "type": "signature",
+  "autofill": false
+ }
+}

@@ -1,0 +1,201 @@
+{
+ "title": "REPORT SUPERVISOR EVALUATION FORM",
+ "pages_from": "circular_forms/College_documents/cas/04_forms/practicum_training_forms/smmtc/prak02.pdf",
+ "fields": [
+  {
+   "key": "f01_semester",
+   "label": "Semester",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.397,
+    0.255,
+    0.502,
+    0.271
+   ]
+  },
+  {
+   "key": "f02_session",
+   "label": "Session",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.6,
+    0.255,
+    0.715,
+    0.271
+   ]
+  },
+  {
+   "key": "f03_a",
+   "label": "A",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.465,
+    0.294,
+    0.501,
+    0.315
+   ]
+  },
+  {
+   "key": "f04_student_name",
+   "label": "Student Name",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.318,
+    0.452,
+    0.895,
+    0.468
+   ]
+  },
+  {
+   "key": "f05_matric_no",
+   "label": "Matric No.",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.318,
+    0.473,
+    0.895,
+    0.489
+   ]
+  },
+  {
+   "key": "f06_programme",
+   "label": "Programme",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.318,
+    0.494,
+    0.895,
+    0.51
+   ]
+  },
+  {
+   "key": "f07_organization",
+   "label": "Organization",
+   "type": "text",
+   "section": "",
+   "page": 1,
+   "box": [
+    0.318,
+    0.515,
+    0.895,
+    0.531
+   ]
+  },
+  {
+   "key": "f08_name",
+   "label": "Name",
+   "type": "text",
+   "section": "Report Supervisor",
+   "page": 1,
+   "box": [
+    0.316,
+    0.639,
+    0.651,
+    0.655
+   ]
+  },
+  {
+   "key": "f09_staff_id",
+   "label": "Staff ID",
+   "type": "text",
+   "section": "Report Supervisor",
+   "page": 1,
+   "box": [
+    0.736,
+    0.638,
+    0.788,
+    0.654
+   ]
+  },
+  {
+   "key": "f10_signature",
+   "label": "Signature",
+   "type": "signature",
+   "section": "Report Supervisor",
+   "page": 1,
+   "box": [
+    0.316,
+    0.656,
+    0.651,
+    0.686
+   ]
+  },
+  {
+   "key": "f11_date",
+   "label": "Date",
+   "type": "date",
+   "section": "Report Supervisor",
+   "page": 1,
+   "box": [
+    0.74,
+    0.667,
+    0.883,
+    0.683
+   ]
+  },
+  {
+   "key": "f12_official_stamp",
+   "label": "Official Stamp",
+   "type": "text",
+   "section": "Report Supervisor",
+   "page": 1,
+   "box": [
+    0.316,
+    0.692,
+    0.651,
+    0.708
+   ]
+  },
+  {
+   "key": "f13_grand_total_a_b_c_d_390",
+   "label": "Grand Total (A + B + C + D = 390)",
+   "type": "number",
+   "section": "SECTION D: INDIVIDUAL ASSESMENT (TOTAL = 30) (5%)",
+   "page": 4,
+   "box": [
+    0.683,
+    0.274,
+    0.891,
+    0.29
+   ]
+  },
+  {
+   "key": "f14_marks_in_100_grand_total_390_x",
+   "label": "Marks in 100% (grand total/390 x 100)",
+   "type": "number",
+   "section": "SECTION D: INDIVIDUAL ASSESMENT (TOTAL = 30) (5%)",
+   "page": 4,
+   "box": [
+    0.682,
+    0.29,
+    0.891,
+    0.306
+   ]
+  },
+  {
+   "key": "f15_marks_in_60_grand_total_390_x_",
+   "label": "Marks in 60% (grand total/390 x 60)",
+   "type": "number",
+   "section": "SECTION D: INDIVIDUAL ASSESMENT (TOTAL = 30) (5%)",
+   "page": 4,
+   "box": [
+    0.683,
+    0.307,
+    0.891,
+    0.324
+   ]
+  }
+ ]
+}
