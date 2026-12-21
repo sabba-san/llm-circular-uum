@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create account | UUM Guide &amp; Official Forms</title>
+  <title data-i18n="std.title.register">Create account | UUM Guide &amp; Official Forms</title>
   <link rel="stylesheet" href="/static/tokens.css" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body class="page-standalone">
-  <a href="#authMain" class="skip-link">Skip to registration form</a>
+  <a href="#authMain" class="skip-link" data-i18n="std.skip.register">Skip to registration form</a>
   <div class="standalone-shell">
     <header class="standalone-header">
       <a href="/" class="standalone-brand">
@@ -21,21 +21,25 @@
         </span>
       </a>
 
-      <nav class="standalone-nav" aria-label="Utility">
-        <a href="/welcome" class="standalone-nav-link">Overview</a>
-        <button type="button" class="btn-standalone-theme" id="btnStandaloneTheme" aria-label="Toggle color theme">
-          <span id="standaloneThemeLabel">Dark</span>
+      <nav class="standalone-nav" aria-label="Utility" data-i18n-attr="aria-label:std.nav.utility">
+        <a href="/welcome" class="standalone-nav-link" data-i18n="std.nav.overview">Overview</a>
+        <button type="button" class="btn-standalone-theme" id="btnStandaloneTheme" aria-label="Toggle color theme" data-i18n-attr="aria-label:std.theme.toggleLabel">
+          <span id="standaloneThemeLabel" data-i18n="theme.dark">Dark</span>
         </button>
-        <a href="/" class="standalone-nav-link">Continue as guest</a>
+        <div class="theme-switcher lang-switcher" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.group">
+          <button type="button" class="theme-btn" data-lang-val="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+          <button type="button" class="theme-btn" data-lang-val="ms" lang="ms" aria-label="Bahasa Melayu" aria-pressed="false">BM</button>
+        </div>
+        <a href="/" class="standalone-nav-link" data-i18n="std.guest">Continue as guest</a>
       </nav>
     </header>
 
     <main id="authMain" class="auth-page-main">
       <div class="auth-container auth-container-wide">
         <div class="auth-header">
-          <span class="hero-badge">Free Account &middot; Cross-Device Sync</span>
-          <h1 class="auth-title">Create your account</h1>
-          <p class="auth-subtitle">
+          <span class="hero-badge" data-i18n="std.reg.badge">Free Account &middot; Cross-Device Sync</span>
+          <h1 class="auth-title" data-i18n="std.reg.title">Create your account</h1>
+          <p class="auth-subtitle" data-i18n="std.reg.sub">
             Store your saved citations, pinned chats, and official .docx form drafts securely instead of browser-only temporary storage.
           </p>
         </div>
@@ -46,7 +50,7 @@
           <div id="authFormError" class="auth-error-banner hidden" role="alert"></div>
 
           <div class="auth-field">
-            <label for="regFullName" class="auth-label">Full name</label>
+            <label for="regFullName" class="auth-label" data-i18n="std.reg.fullName">Full name</label>
             <input
               id="regFullName"
               name="full_name"
@@ -61,7 +65,7 @@
           </div>
 
           <div class="auth-field">
-            <label for="regEmail" class="auth-label">Email address</label>
+            <label for="regEmail" class="auth-label" data-i18n="std.field.email">Email address</label>
             <input
               id="regEmail"
               name="email"
@@ -77,45 +81,46 @@
 
           <div class="auth-grid-2">
             <div class="auth-field">
-              <label for="regRole" class="auth-label">Role</label>
+              <label for="regRole" class="auth-label" data-i18n="std.reg.role">Role</label>
               <select id="regRole" name="role" class="auth-input" required>
-                <option value="student">Student</option>
-                <option value="lecturer">Academic Staff / Lecturer</option>
-                <option value="staff">Administrative / PTJ Staff</option>
-                <option value="other">Other / External</option>
+                <option value="student" data-i18n="std.reg.role.student">Student</option>
+                <option value="lecturer" data-i18n="std.reg.role.lecturer">Academic Staff / Lecturer</option>
+                <option value="staff" data-i18n="std.reg.role.staff">Administrative / PTJ Staff</option>
+                <option value="other" data-i18n="std.reg.role.other">Other / External</option>
               </select>
             </div>
 
             <div class="auth-field">
-              <label for="regStaffId" class="auth-label">Staff or Matric No. (optional)</label>
+              <label for="regStaffId" class="auth-label" data-i18n="std.reg.staffId">Staff or Matric No. (optional)</label>
               <input
                 id="regStaffId"
                 name="staff_matric_no"
                 type="text"
                 class="auth-input auth-input-mono"
                 placeholder="No.Per. 4821 or 291042"
+                data-i18n-attr="placeholder:std.reg.staffIdPlaceholder"
               />
             </div>
           </div>
 
           <div class="auth-field">
-            <label for="regPtj" class="auth-label">College or PTJ</label>
+            <label for="regPtj" class="auth-label" data-i18n="std.reg.ptj">College or PTJ</label>
             <select id="regPtj" name="ptj_code" class="auth-input">
-              <option value="All">All UUM</option>
-              <option value="CAS">UUM CAS (Arts &amp; Sciences)</option>
-              <option value="COB">UUM COB (Business)</option>
-              <option value="COLGIS">UUM COLGIS (Law, Gov &amp; International Studies)</option>
-              <option value="HEA">HEA / CUIC (Academic Affairs)</option>
-              <option value="RMC">Research Management Centre (RMC)</option>
+              <option value="All" data-i18n="std.reg.ptj.all">All UUM</option>
+              <option value="CAS" data-i18n="std.reg.ptj.cas">UUM CAS (Arts &amp; Sciences)</option>
+              <option value="COB" data-i18n="std.reg.ptj.cob">UUM COB (Business)</option>
+              <option value="COLGIS" data-i18n="std.reg.ptj.colgis">UUM COLGIS (Law, Gov &amp; International Studies)</option>
+              <option value="HEA" data-i18n="std.reg.ptj.hea">HEA / CUIC (Academic Affairs)</option>
+              <option value="RMC" data-i18n="std.reg.ptj.rmc">Research Management Centre (RMC)</option>
               <option value="Bendahari">Jabatan Bendahari</option>
-              <option value="ICC">Innovation &amp; Commercialization (ICC)</option>
+              <option value="ICC" data-i18n="std.reg.ptj.icc">Innovation &amp; Commercialization (ICC)</option>
               <option value="JUU">Jabatan Undang-Undang (JUU)</option>
               <option value="CoPED">CoPED &amp; Global ACE (SOC)</option>
             </select>
           </div>
 
           <div class="auth-field">
-            <label for="regPassword" class="auth-label">Password</label>
+            <label for="regPassword" class="auth-label" data-i18n="std.field.password">Password</label>
             <div class="auth-password-wrap">
               <input
                 id="regPassword"
@@ -124,6 +129,7 @@
                 class="auth-input auth-input-password"
                 autocomplete="new-password"
                 placeholder="Create a strong password"
+                data-i18n-attr="placeholder:std.reg.passPlaceholder"
                 minlength="8"
                 maxlength="128"
                 required
@@ -134,6 +140,7 @@
                 class="btn-password-toggle"
                 id="toggleRegPassword"
                 aria-label="Show password"
+                data-i18n-attr="aria-label:std.pw.show"
                 aria-pressed="false"
                 data-password-target="regPassword"
               >
@@ -143,41 +150,42 @@
                 </svg>
               </button>
             </div>
-            <p id="regPasswordHint" class="auth-field-hint">Minimum 8 characters. Any letters, numbers, or symbols are allowed.</p>
+            <p id="regPasswordHint" class="auth-field-hint" data-i18n="std.reg.hint">Minimum 8 characters. Any letters, numbers, or symbols are allowed.</p>
             <p id="regPasswordError" class="auth-field-error hidden" aria-live="polite"></p>
           </div>
 
-          <p class="auth-pdpa-notice">
+          <p class="auth-pdpa-notice" data-i18n="std.reg.pdpa">
             Privacy notice (Malaysia PDPA): Your name, email, optional Staff or Matric number, and saved workspace drafts are stored only to provide cross-device sync and are never shared externally.
           </p>
 
           <button type="submit" id="btnAuthSubmit" class="btn-standalone-primary btn-auth-submit">
-            <span>Create account</span>
+            <span data-i18n="std.createAccount">Create account</span>
           </button>
         </form>
 
         <p class="auth-switch-row">
-          <span>Already have an account?</span>
-          <a href="/login">Sign in</a>
+          <span data-i18n="std.reg.haveAccount">Already have an account?</span>
+          <a href="/login" data-i18n="account.signIn">Sign in</a>
         </p>
         <p class="auth-guest-row">
-          <a href="/">Continue without signing in (guest mode)</a>
+          <a href="/" data-i18n="std.guestMode">Continue without signing in (guest mode)</a>
         </p>
       </div>
     </main>
 
     <footer class="standalone-footer">
       <div class="standalone-footer-meta">
-        <span class="cat-doc-code">{{TOTAL_DOCS}} official documents indexed</span>
+        <span class="cat-doc-code">{{TOTAL_DOCS}} <span data-i18n="std.docsIndexed">official documents indexed</span></span>
         <span>Sintok, Kedah &middot; Universiti Utara Malaysia</span>
       </div>
       <div class="standalone-footer-links">
-        <a href="/welcome">Overview</a>
-        <a href="/">Workspace</a>
+        <a href="/welcome" data-i18n="std.nav.overview">Overview</a>
+        <a href="/" data-i18n="std.nav.workspace">Workspace</a>
       </div>
     </footer>
   </div>
 
+  <script src="/static/i18n.js"></script>
   <script src="/static/auth.js"></script>
 </body>
 </html>

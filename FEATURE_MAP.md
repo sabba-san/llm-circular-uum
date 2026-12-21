@@ -49,6 +49,7 @@ Compact index of user-facing views, HTTP routes, webhooks, CLIs, and core module
 - `scripts/word_mcp_server.py`: Standalone stdio MS Word MCP server (`./venv/bin/python scripts/word_mcp_server.py`; guide in `docs/WORD_MCP_GUIDE.md`)
 - `eval/run_ir_eval.py`: Phase 5 IR benchmark (`P@K`, `R@K`, `MRR@K`, `nDCG@K`, weight ablation) against `eval/datasets/bilingual_eval_set.json` -> `eval/results/baseline_results.json`
 - `eval/run_gen_eval.py`: End-to-end generation benchmark (20 cases, 4 deterministic checks + cross-provider LLM-as-a-Judge) against `eval/datasets/generation_eval_set.json` -> `eval/results/gen_eval_results.json` & `eval/results/GEN_EVAL_ANALYSIS.md`
+- `scripts/check_bm_ui.mjs`: Bahasa Melayu UI check (default `scripts/verify` step `bm-ui`): own offline server + headless Chrome, opens /welcome, /login, /register, Catalog, Saved and Form Studio with `uum_lang=ms` and fails on English UI text (i18n.js EN values that BM translates, plus known phrases), raw i18n keys, a missing EN/BM switch, or the old fill-action names; `--shots <dir>` saves EN/BM screenshots
 - `scripts/verify`: Unified verification CLI (`--eval`, `--render` page-count check of filled vs blank forms via LibreOffice or Word-on-WSL in `tests/test_page_count.py`, `--ui-fuzz`, `--ui-fuzz-offline`, `--verbose`)
 
 ## 5. Core Domain Package (`src/`)

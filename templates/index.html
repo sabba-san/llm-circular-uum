@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <a href="#centerPane" class="skip-link">Skip to workspace</a>
+  <a href="#centerPane" class="skip-link" data-i18n="skip.workspace">Skip to workspace</a>
   <div class="app-layout">
     <div class="sidebar-backdrop hidden" id="sidebarBackdrop" aria-hidden="true"></div>
 
@@ -96,15 +96,15 @@
             <h1 class="thread-title" id="currentThreadTitle">UUM Guide &amp; Forms</h1>
           </div>
           <span class="scope-indicator hidden" id="activeScopeBadge">All UUM</span>
-          <span class="status-tag is-active hidden" id="activeDocsBadge" data-i18n="header.activeDocs">Active documents</span>
+          <span class="status-tag is-active hidden" id="activeDocsBadge" data-i18n="filter.activeOnly">Active documents only</span>
         </div>
         <div class="header-right">
-          <button type="button" class="btn-header-ghost hidden" id="btnSaveThread" title="Save cited documents to Saved" aria-label="Save cited documents to Saved">
+          <button type="button" class="btn-header-ghost hidden" id="btnSaveThread" title="Save cited documents to Saved" aria-label="Save cited documents to Saved" data-i18n-attr="title:header.saveCited;aria-label:header.saveCited">
             <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </button>
-          <button type="button" class="btn-header-pill hidden" id="btnToggleRightPane" title="Toggle Sources Panel">
+          <button type="button" class="btn-header-pill hidden" id="btnToggleRightPane" title="Toggle Sources Panel" data-i18n-attr="title:pane.toggleSources">
             <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            <span>Sources</span>
+            <span data-i18n="inspector.sources">Sources</span>
             <span class="header-badge-count" id="headerRefsCount">0</span>
           </button>
         </div>
@@ -144,7 +144,7 @@
           <form class="prompt-box" id="searchForm">
             <div class="autopredict-menu hidden" id="autoPredictMenu" role="listbox" aria-label="Suggested questions" data-i18n-attr="aria-label:suggest.label"></div>
             <div class="prompt-input-row">
-              <label for="queryInput" class="visually-hidden">Search query</label>
+              <label for="queryInput" class="visually-hidden" data-i18n="composer.queryLabel">Ask a question</label>
               <textarea
                 id="queryInput"
                 class="prompt-textarea"
@@ -154,7 +154,8 @@
                 aria-controls="autoPredictMenu"
                 aria-expanded="false"
                 placeholder="Ask about a procedure or form"
-                aria-label="Search query"
+                aria-label="Ask a question"
+                data-i18n-attr="placeholder:composer.placeholder;aria-label:composer.queryLabel"
               ></textarea>
             </div>
 
@@ -163,33 +164,33 @@
               <div class="prompt-toolbar-left">
                 <!-- Scope Selector Popover -->
                 <div class="popover-wrapper">
-                  <button type="button" class="prompt-pill-btn" id="btnScopeMenu" title="Filter by College or PTJ" aria-haspopup="true" aria-expanded="false">
+                  <button type="button" class="prompt-pill-btn" id="btnScopeMenu" title="Filter by College or PTJ" data-i18n-attr="title:scope.filterTitle" aria-haspopup="true" aria-expanded="false">
                     <svg class="icon-svg-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                     <span id="scopeBtnLabel">All UUM</span>
                     <svg class="icon-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                   </button>
                   <div class="popover-menu hidden" id="scopePopover" role="menu">
-                    <div class="popover-title">Filter by College or PTJ</div>
+                    <div class="popover-title" data-i18n="scope.filterTitle">Filter by College or PTJ</div>
                     <div class="popover-items-list" id="scopePopoverList"></div>
                   </div>
                 </div>
 
                 <!-- Removable Active Scope Clear Chip -->
-                <button type="button" class="prompt-pill-btn scope-clear-pill hidden" id="btnClearScope" title="Clear scope filter and search All UUM">
+                <button type="button" class="prompt-pill-btn scope-clear-pill hidden" id="btnClearScope" title="Clear scope filter and search All UUM" data-i18n-attr="title:scope.clearTitle">
                   <span id="clearScopeLabel">Clear filter</span>
                   <svg class="icon-svg-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
 
                 <!-- Active Documents Toggle Pill -->
-                <button type="button" class="prompt-pill-btn active" id="btnActiveToggle" title="Toggle active documents only vs historical/superseded" aria-pressed="true">
+                <button type="button" class="prompt-pill-btn active" id="btnActiveToggle" title="Toggle active documents only vs historical/superseded" data-i18n-attr="title:filter.toggleTitle" aria-pressed="true">
                   <span class="active-dot"></span>
-                  <span id="activeToggleLabel">Active Docs Only</span>
+                  <span id="activeToggleLabel" data-i18n="filter.activeOnly">Active documents only</span>
                 </button>
               </div>
 
               <div class="prompt-toolbar-right">
-                <span class="prompt-key-hint">Press <kbd>Enter</kbd></span>
-                <button type="submit" class="btn-send" id="btnSubmitQuery" title="Ask UUM" aria-label="Submit search">
+                <span class="prompt-key-hint"><span data-i18n="composer.press">Press</span> <kbd>Enter</kbd></span>
+                <button type="submit" class="btn-send" id="btnSubmitQuery" title="Ask UUM" aria-label="Submit question" data-i18n-attr="title:nav.ask;aria-label:composer.send">
                   <svg viewBox="0 0 24 24" class="send-svg"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                 </button>
               </div>
@@ -202,33 +203,33 @@
       <section class="center-view hidden" id="viewCatalog">
         <div class="catalog-container">
           <div class="catalog-header">
-            <h2>Documents &amp; Forms</h2>
-            <p>Browse official UUM circulars, academic handbooks, and downloadable forms. Click any item to preview or download.</p>
+            <h2 data-i18n="nav.docs">Documents &amp; Forms</h2>
+            <p data-i18n="cat.intro">Browse official UUM circulars, academic handbooks, and downloadable forms. Click any item to preview or download.</p>
           </div>
           <div class="catalog-filters">
-            <label for="catSearchInput" class="visually-hidden">Search documents and forms</label>
-            <input type="search" id="catSearchInput" class="input-control" placeholder="Search title, code, school, or keyword (e.g., RMC 008, PG001, Grant, Minor)..." />
-            <select id="catTypeSelect" class="select-control" aria-label="Filter by Document Type">
+            <label for="catSearchInput" class="visually-hidden" data-i18n="cat.searchLabel">Search documents and forms</label>
+            <input type="search" id="catSearchInput" class="input-control" placeholder="Search title, code, school, or keyword (e.g., RMC 008, PG001, Grant, Minor)..." data-i18n-attr="placeholder:cat.searchPlaceholder" />
+            <select id="catTypeSelect" class="select-control" aria-label="Filter by document type" data-i18n-attr="aria-label:cat.typeLabel">
               <option value="all" id="optTypeAll">All Types</option>
               <option value="college_doc" id="optTypeCollegeDoc">Academic Handbooks &amp; Guides</option>
               <option value="college_form" id="optTypeCollegeForm">Student &amp; College Forms</option>
               <option value="circular" id="optTypeCircular">Circulars &amp; Statutes</option>
               <option value="admin_form" id="optTypeAdminForm">PTJ &amp; Staff Forms</option>
             </select>
-            <select id="catCollegeSelect" class="select-control" aria-label="Filter by College or PTJ">
-              <option value="all">All Colleges &amp; PTJs</option>
-              <option value="CAS">UUM CAS (Arts &amp; Sciences)</option>
-              <option value="COB">UUM COB (Business)</option>
-              <option value="COLGIS">UUM COLGIS (Law, Gov &amp; Intl)</option>
-              <option value="Shared">HEA / CUIC (University Shared)</option>
+            <select id="catCollegeSelect" class="select-control" aria-label="Filter by College or PTJ" data-i18n-attr="aria-label:scope.filterTitle">
+              <option value="all" data-i18n="cat.college.all">All Colleges &amp; PTJs</option>
+              <option value="CAS" data-i18n="cat.college.CAS">UUM CAS (Arts &amp; Sciences)</option>
+              <option value="COB" data-i18n="cat.college.COB">UUM COB (Business)</option>
+              <option value="COLGIS" data-i18n="cat.college.COLGIS">UUM COLGIS (Law, Gov &amp; Intl)</option>
+              <option value="Shared" data-i18n="cat.college.Shared">HEA / CUIC (University Shared)</option>
               <option value="Bendahari">Jabatan Bendahari</option>
-              <option value="RMC">Research Management Centre (RMC)</option>
-              <option value="ICC">Innovation &amp; Commercialization (ICC)</option>
+              <option value="RMC" data-i18n="cat.college.RMC">Research Management Centre (RMC)</option>
+              <option value="ICC" data-i18n="cat.college.ICC">Innovation &amp; Commercialization (ICC)</option>
               <option value="JUU">Jabatan Undang-Undang (JUU)</option>
               <option value="CoPED">CoPED &amp; Global ACE Cybersecurity (SOC)</option>
             </select>
           </div>
-          <div class="catalog-count-bar" id="catalogCountBar">Loading documents...</div>
+          <div class="catalog-count-bar" id="catalogCountBar" data-i18n="cat.loading">Loading documents...</div>
           <div class="catalog-list" id="catalogList"></div>
           <div class="catalog-pagination hidden" id="catalogPagination">
             <button type="button" class="btn-load-more" id="btnCatalogLoadMore">Show more documents</button>
@@ -241,44 +242,44 @@
         <div class="catalog-container">
           <div class="catalog-header saved-header-row">
             <div>
-              <h2>Saved Chats, Documents &amp; Forms</h2>
+              <h2 data-i18n="saved.title">Saved Chats, Documents &amp; Forms</h2>
               <p id="savedHeaderDesc">Pinned conversations, bookmarked circulars, and form drafts.</p>
             </div>
-            <button type="button" class="btn-clear-drafts" id="btnClearAllDrafts" title="Delete all saved form drafts">Clear drafts</button>
+            <button type="button" class="btn-clear-drafts" id="btnClearAllDrafts" title="Delete all saved form drafts" data-i18n="saved.clearDrafts" data-i18n-attr="title:saved.clearDraftsTitle">Clear drafts</button>
           </div>
           <div class="guest-banner-inline" id="guestSavedNotice">
-            <span>Guest mode: saved chats and form drafts are temporary in this browser.</span>
-            <a href="/login">Sign in to save across devices</a>
+            <span data-i18n="saved.guestNotice">Guest mode: saved chats and form drafts are temporary in this browser.</span>
+            <a href="/login" data-i18n="saved.guestSignIn">Sign in to save across devices</a>
           </div>
           <div class="saved-subsection">
-            <h3 class="saved-subsection-title">Saved Chats</h3>
+            <h3 class="saved-subsection-title" data-i18n="saved.chats">Saved Chats</h3>
             <div class="catalog-list" id="savedChatsList"></div>
           </div>
           <div class="saved-subsection hidden" id="savedDraftsSection">
             <div class="saved-subsection-header">
-              <h3 class="saved-subsection-title">In-progress form drafts</h3>
-              <span class="draft-storage-note">7-day local storage</span>
+              <h3 class="saved-subsection-title" data-i18n="saved.drafts">In-progress form drafts</h3>
+              <span class="draft-storage-note" data-i18n="saved.draftNote">7-day local storage</span>
             </div>
             <div class="catalog-list" id="savedDraftsList"></div>
           </div>
           <div class="saved-subsection">
-            <h3 class="saved-subsection-title">Saved Documents &amp; Forms</h3>
+            <h3 class="saved-subsection-title" data-i18n="saved.docs">Saved Documents &amp; Forms</h3>
             <div class="catalog-list" id="savedList"></div>
           </div>
         </div>
       </section>
 
       <!-- VIEW D: FULL-PAGE FORM WORKSPACE -->
-      <section class="center-view hidden" id="viewFormStudio" aria-label="Official Form Workspace">
+      <section class="center-view hidden" id="viewFormStudio" aria-label="Official Form Workspace" data-i18n-attr="aria-label:studio.workspace">
         <div class="form-studio-container">
           <div class="form-studio-topbar">
             <div class="form-studio-topbar-left">
               <button type="button" class="btn-mobile-menu" id="btnFormStudioMenu" title="Open navigation" aria-label="Open navigation" data-i18n-attr="title:rail.openMenu;aria-label:rail.openMenu" aria-expanded="false" aria-controls="leftSidebar">
                 <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
               </button>
-              <button type="button" class="btn-form-back" id="btnFormStudioBack" title="Back to Chat (Esc)">
+              <button type="button" class="btn-form-back" id="btnFormStudioBack" title="Back to Chat (Esc)" data-i18n-attr="title:studio.backTitle">
                 <svg class="icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                <span>Back to Chat</span>
+                <span data-i18n="studio.back">Back to Chat</span>
               </button>
               <div class="form-studio-title-wrap">
                 <h1 class="form-studio-title" id="formStudioTitle" tabindex="-1">Official Form Workspace</h1>
@@ -286,36 +287,36 @@
               </div>
             </div>
             <div class="form-studio-actions">
-              <button type="button" class="btn-header-pill hidden" id="btnFormStudioSources" title="Toggle Sources Panel">
+              <button type="button" class="btn-header-pill hidden" id="btnFormStudioSources" title="Toggle Sources Panel" data-i18n-attr="title:studio.sourcesTitle">
                 <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                <span>Sources</span>
+                <span data-i18n="inspector.sources">Sources</span>
                 <span class="header-badge-count" id="formStudioRefsCount">0</span>
               </button>
-              <button type="button" class="btn-form-studio-action" id="btnFormStudioOriginal" title="Inspect original official file">
+              <button type="button" class="btn-form-studio-action" id="btnFormStudioOriginal" title="Inspect original official file" data-i18n-attr="title:studio.viewOriginalTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span>View Original</span>
+                <span data-i18n="studio.viewOriginal">View Original</span>
               </button>
-              <a href="/" target="_blank" rel="noopener" class="btn-form-studio-action" id="btnFormStudioNewTab" title="Open this form workspace in a new browser tab">
-                <span>Open in New Tab &#8599;</span>
+              <a href="/" target="_blank" rel="noopener" class="btn-form-studio-action" id="btnFormStudioNewTab" title="Open this form workspace in a new browser tab" data-i18n-attr="title:studio.newTabTitle">
+                <span data-i18n="studio.newTab">Open in New Tab &#8599;</span>
               </a>
               <span class="form-studio-save-status" id="formStudioSaveStatus" aria-live="polite"></span>
-              <button type="button" class="btn-form-studio-action hidden" id="btnFormStudioSave" title="Save this draft to continue later (Ctrl+S)">
+              <button type="button" class="btn-form-studio-action hidden" id="btnFormStudioSave" title="Save this draft to continue later (Ctrl+S)" data-i18n-attr="title:studio.saveDraftTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                <span>Save draft</span>
+                <span data-i18n="studio.saveDraft">Save draft</span>
               </button>
-              <a href="#" download class="btn-form-studio-action" id="btnFormStudioDownload" title="Download blank unmodified official template">
+              <a href="#" download class="btn-form-studio-action" id="btnFormStudioDownload" title="Download blank unmodified official template" data-i18n-attr="title:studio.blankTemplateTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Blank Template</span>
+                <span data-i18n="studio.blankTemplate">Blank Template</span>
               </a>
-              <button type="button" class="btn-form-studio-primary hidden" id="btnFormStudioDownloadFilled" title="Download completed official .docx">
+              <button type="button" class="btn-form-studio-primary hidden" id="btnFormStudioDownloadFilled" title="Download completed official .docx" data-i18n-attr="title:studio.downloadFilledTitle">
                 <svg class="icon-svg-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="btnFormStudioDownloadFilledLabel">Download Complete Proposal</span>
+                <span id="btnFormStudioDownloadFilledLabel" data-i18n="studio.downloadProposal">Download Complete Proposal</span>
               </button>
             </div>
           </div>
           <div class="guest-banner-inline guest-form-notice" id="guestFormNotice">
             <span data-i18n="draft.privateGuestNotice">Private fields aren't kept after you close this tab — sign in to save them.</span>
-            <a href="/login">Sign in to save</a>
+            <a href="/login" data-i18n="studio.signInToSave">Sign in to save</a>
           </div>
           <div class="form-studio-body" id="formStudioBody"></div>
         </div>
@@ -323,7 +324,7 @@
     </main>
 
     <!-- ==================== 3. RIGHT PANE (SOURCES & INSPECTOR) ==================== -->
-    <aside class="right-pane collapsed" id="rightPane" aria-label="Sources and Document Inspector">
+    <aside class="right-pane collapsed" id="rightPane" aria-label="Sources and Document Inspector" data-i18n-attr="aria-label:pane.label">
       <div
         class="right-pane-resizer"
         id="rightPaneResizer"
@@ -331,6 +332,7 @@
         aria-orientation="vertical"
         aria-label="Resize sources and document panel"
         title="Drag left to enlarge document viewer (double-click to reset)"
+        data-i18n-attr="aria-label:pane.resize;title:pane.resizeHint"
       ></div>
       <div class="mobile-inspector-bar" id="mobileInspectorBar">
         <button type="button" class="btn-mobile-back-answer" id="btnMobileBackAnswer">
@@ -368,8 +370,8 @@
           <div class="empty-icon-wrap">
             <svg class="icon-empty-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
           </div>
-          <h2>Cited Sources &amp; Forms Will Appear Here</h2>
-          <p>Ask a question or pick a document from Documents &amp; Forms to view the exact supporting excerpt, page number, and file preview.</p>
+          <h2 data-i18n="pane.refsEmptyTitle">Cited Sources &amp; Forms Will Appear Here</h2>
+          <p data-i18n="pane.refsEmptyBody">Ask a question or pick a document from Documents &amp; Forms to view the exact supporting excerpt, page number, and file preview.</p>
         </div>
         <div class="refs-cards-list" id="refsCardsList"></div>
       </div>
@@ -402,8 +404,8 @@
       <div class="right-tab-panel hidden" id="panelBuilder" role="tabpanel" aria-labelledby="tabBtnBuilder">
         <div class="viewer-toolbar" id="builderToolbar">
           <div class="viewer-doc-info">
-            <div class="viewer-doc-title" id="builderDocTitle">Submission Checklist &amp; Official Form</div>
-            <div class="viewer-doc-sub" id="builderDocSub">Select any form to view steps, checklist &amp; official download</div>
+            <div class="viewer-doc-title" id="builderDocTitle" data-i18n="pane.builderTitle">Submission Checklist &amp; Official Form</div>
+            <div class="viewer-doc-sub" id="builderDocSub" data-i18n="pane.builderSub">Select any form to view steps, checklist &amp; official download</div>
           </div>
           <div class="viewer-actions" id="builderHeaderActions"></div>
         </div>
@@ -412,8 +414,8 @@
             <div class="empty-icon-wrap">
               <svg class="icon-empty-svg" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </div>
-            <h2>Choose a Form to View Its Checklist</h2>
-            <p>Click <strong>Checklist</strong> on any form chip in chat, in the Viewer toolbar, or in Documents &amp; Forms to track your submission steps and download the official UUM file.</p>
+            <h2 data-i18n="pane.builderEmptyTitle">Choose a Form to View Its Checklist</h2>
+            <p data-i18n="pane.builderEmptyBody">Click Fill form on any form chip in chat, in the Viewer toolbar, or in Documents &amp; Forms to track your submission steps and download the official UUM file.</p>
           </div>
         </div>
       </div>
